@@ -709,31 +709,48 @@
       <h2><span class="idx">09</span>AI連携設計</h2>
       <h3>フロー</h3>
       <ol>
-        <li>フロントが日本語テキストを <code>POST /api/entries/{id}/ai-suggest</code> に送信</li>
-        <li>バックエンドの <code>ai_service</code> がシステムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ</li>
-        <li>フォーマル度の異なる複数表現・ニュアンス・使用場面・例文を含む構造化レスポンスを受け取る</li>
-        <li>フロントでプレビュー表示 → ユーザーが採用したいものだけチェック</li>
-        <li>採用分のみ <code>POST /api/entries/{id}/expressions</code> でDB保存</li>
+        <li>フロントが日本語テキストだけを <code>POST /api/ai/suggest</code> に送信（この時点ではDBに何も作らない）</li>
+        <li><code>ai_service</code>が(a)ローカル埋め込みモデルでベクトル化し既存entryとの重複候補を算出、(b)システムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ、の2つを行う</li>
+        <li>重複候補と、フォーマル度の異なる複数の表現候補（ニュアンス・使用場面・例文つき）を1つのレスポンスにまとめて返す</li>
+        <li>フロントが重複候補と表現候補を同時に提示。ユーザーは「別entryとして新規登録」か「既存entryに追加」を選び、採用したい表現にチェック</li>
+        <li>新規登録なら<code>POST /api/entries</code>、既存entryへの統合なら<code>POST /api/entries/{existing_id}/expressions</code>で、選んだ分だけ初めてDBに保存する</li>
       </ol>
-      <h3>構造化出力スキーマ（概念例）</h3>
+      <h3>Tool Use スキーマ（実装用）</h3>
+      <p>Claude APIの<code>tools</code>にこの定義を渡し、<code>tool_choice</code>で強制的にこのツールを使わせることで、自由文ではなく構造化データのみを返させる。</p>
       <pre>{
-  "expressions": [
-    {
-      "english_text": "He's so annoying.",
-      "formality": "neutral",
-      "nuance": "一般的で角が立ちにくい言い方",
-      "example_sentence": "Honestly, he's so annoying when he does that.",
-      "example_translation": "正直、彼がそれをやるとマジでむかつく"
+  "name": "propose_expressions",
+  "description": "日本語の口語フレーズに対して、ニュアンスの異なる英語表現を複数提案する",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "expressions": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "properties": {
+            "english_text": { "type": "string" },
+            "formality": { "type": "string", "enum": ["casual", "neutral", "formal", "slang"] },
+            "nuance": { "type": "string", "description": "ニュアンスの違いを日本語で説明" },
+            "example_sentence": { "type": "string" },
+            "example_translation": { "type": "string" }
+          },
+          "required": ["english_text", "formality", "nuance", "example_sentence", "example_translation"]
+        }
+      }
     },
-    {
-      "english_text": "He's getting on my nerves.",
-      "formality": "casual",
-      "nuance": "苛立ちが蓄積している感じのニュアンス",
-      "example_sentence": "That guy is really getting on my nerves lately.",
-      "example_translation": "あいつ最近マジでむかつくんだよね"
-    }
-  ]
+    "required": ["expressions"]
+  }
 }</pre>
+      <p>呼び出し時は <code>tool_choice: {"type": "tool", "name": "propose_expressions"}</code> を指定し、<code>tool_use</code>ブロックの<code>input</code>をそのままパースする。システムプロンプトの概要:</p>
+      <pre>あなたは日本語の口語表現を自然な英語表現に変換する翻訳アシスタントです。
+入力は教科書的ではない日常会話・感情表現であることが多いです。
+以下を満たす2〜5個の英語表現を propose_expressions ツールで提案してください。
+- フォーマル度が重複しないように選ぶ（casual/neutral/formal/slangから）
+- ネイティブが実際に使う自然な言い回しであること
+- 各表現のニュアンスの違いと使用場面を日本語で説明すること
+- 例文と日本語訳を付けること</pre>
       <h3>設計上の方針</h3>
       <ul>
         <li>APIキーは必ずバックエンドの環境変数で保持し、フロントには一切渡さない</li>
@@ -755,9 +772,10 @@
         </table>
       </div>
       <ol>
-        <li>entry登録時、<code>japanese_text</code>をローカル埋め込みモデルでベクトル化し <code>entry_embeddings</code> に保存</li>
-        <li>保存前に、既存の全entryベクトルとのコサイン類似度を計算（数千件規模ならDB内ループで十分、専用ベクトルDBは不要）</li>
-        <li>最大類似度が0.92以上なら登録確認ダイアログで重複候補を提示し、「別entryとして登録」「既存entryに表現を追加」を選ばせる</li>
+        <li><code>POST /api/ai/suggest</code>の中で、入力された<code>japanese_text</code>をローカル埋め込みモデルでその場でベクトル化する（まだDBには保存しない）</li>
+        <li>既存の全entryの<code>entry_embeddings</code>とのコサイン類似度を計算（数千件規模ならDB内ループで十分、専用ベクトルDBは不要）</li>
+        <li>最大類似度が0.92以上なら<code>duplicate_candidates</code>としてレスポンスに含め、フロントが登録確認ダイアログで「別entryとして登録」「既存entryに表現を追加」を選ばせる</li>
+        <li><code>POST /api/entries</code>で新規entryが確定した時点で初めて埋め込みベクトルを<code>entry_embeddings</code>に保存する</li>
         <li>詳細画面・テスト解答画面では、0.75〜0.92の範囲のentryを「類似フレーズ」として都度計算し表示する</li>
       </ol>
     </section>
