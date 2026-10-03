@@ -517,24 +517,189 @@
 
     <section id="api">
       <h2><span class="idx">08</span>API設計</h2>
-      <p class="lede">RESTful。AI提案は <code>ai-suggest</code> でプレビューのみ返し、採用時に初めてDBへ書き込む2段階設計にする（無駄な保存を防ぐ）。</p>
+      <p class="lede">RESTful。AI提案は<code>japanese_text</code>だけを渡す形でentryに依存させず、確定するまでDBに何も作らない設計にする（重複と判定されて統合を選んだ場合に空のentryが残る問題を避けるため）。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Method</th><th>Path</th><th>概要</th></tr></thead>
           <tbody>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>日本語フレーズを新規登録</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/ai/suggest</code></td><td>日本語テキストから表現候補と重複候補を生成（entry非依存、DB未保存のプレビュー）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>新規entryを作成（採用した表現をまとめて同時保存）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/entries</code></td><td>一覧取得（検索・タグ絞り込み対応）</td></tr>
-            <tr><td><span class="pill get">GET</span></td><td><code>/api/entries/{id}</code></td><td>詳細取得（expressions・例文を含む）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/entries/{id}</code></td><td>詳細取得（expressions・例文・類似entryを含む）</td></tr>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/entries/{id}</code></td><td>編集</td></tr>
             <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/entries/{id}</code></td><td>削除</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/ai-suggest</code></td><td>AIに英語表現候補を生成依頼（DB未保存のプレビュー）</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/expressions</code></td><td>選んだ表現（AI提案 or 手動）をDBに採用保存</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/expressions</code></td><td>既存entryに表現を追加保存（重複統合フロー、詳細画面からの追加の両方で使用）</td></tr>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/expressions/{id}</code></td><td>表現の編集</td></tr>
             <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/expressions/{id}</code></td><td>表現の削除</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得・作成</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の指定に基づき出題セットを生成</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>解答結果を記録しSRSパラメータを更新</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>リクエスト／レスポンス例</h3>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/ai/suggest</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
+        <pre>{
+  "japanese_text": "あいつマジむかつくんだよねー"
+}</pre>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200</p>
+        <pre>{
+  "duplicate_candidates": [
+    { "entry_id": 58, "japanese_text": "イライラする", "similarity": 0.94 }
+  ],
+  "expressions": [
+    {
+      "english_text": "He's getting on my nerves.",
+      "formality": "casual",
+      "nuance": "苛立ちが蓄積している感じのニュアンス",
+      "example_sentence": "That guy is really getting on my nerves lately.",
+      "example_translation": "あいつ最近マジでむかつくんだよね"
+    },
+    {
+      "english_text": "He's so annoying.",
+      "formality": "neutral",
+      "nuance": "一般的で角が立ちにくい言い方",
+      "example_sentence": "Honestly, he's so annoying when he does that.",
+      "example_translation": "正直、彼がそれをやるとマジでむかつく"
+    }
+  ],
+  "model": "claude-haiku-4-5",
+  "usage": { "input_tokens": 180, "output_tokens": 240 }
+}</pre>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/entries</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request（手動登録・AI採用後の確定、どちらもこの形）</p>
+        <pre>{
+  "type": "phrase",
+  "japanese_text": "あいつマジむかつくんだよねー",
+  "note": "友達との会話で使う",
+  "tag_ids": [3, 7],
+  "expressions": [
+    {
+      "english_text": "He's getting on my nerves.",
+      "formality": "casual",
+      "nuance": "苛立ちが蓄積している感じのニュアンス",
+      "source": "ai",
+      "example_sentences": [
+        { "english_sentence": "That guy is really getting on my nerves lately.", "japanese_translation": "あいつ最近マジでむかつくんだよね" }
+      ]
+    }
+  ]
+}</pre>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 201（idが採番された完全なentry）</p>
+        <pre>{
+  "id": 42,
+  "type": "phrase",
+  "japanese_text": "あいつマジむかつくんだよねー",
+  "note": "友達との会話で使う",
+  "tags": [{ "id": 3, "name": "感情" }, { "id": 7, "name": "口語" }],
+  "expressions": [{ "id": 101, "english_text": "He's getting on my nerves.", "formality": "casual" }],
+  "created_at": "2026-10-03T09:00:00Z",
+  "updated_at": "2026-10-03T09:00:00Z"
+}</pre>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">GET /api/entries?query=むかつく&amp;tag_id=3&amp;page=1&amp;page_size=20</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Response 200（一覧は軽量化のためexpression件数のみ）</p>
+        <pre>{
+  "items": [
+    { "id": 42, "type": "phrase", "japanese_text": "あいつマジむかつくんだよねー", "expression_count": 2, "tags": [{ "id": 3, "name": "感情" }] }
+  ],
+  "total": 134,
+  "page": 1,
+  "page_size": 20
+}</pre>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">GET /api/entries/42</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Response 200（詳細画面向け、類似entryを含む）</p>
+        <pre>{
+  "id": 42,
+  "type": "phrase",
+  "japanese_text": "あいつマジむかつくんだよねー",
+  "note": "友達との会話で使う",
+  "tags": [{ "id": 3, "name": "感情" }],
+  "expressions": [
+    {
+      "id": 101,
+      "english_text": "He's getting on my nerves.",
+      "formality": "casual",
+      "nuance": "苛立ちが蓄積している感じのニュアンス",
+      "source": "ai",
+      "example_sentences": [
+        { "id": 501, "english_sentence": "That guy is really getting on my nerves lately.", "japanese_translation": "あいつ最近マジでむかつくんだよね" }
+      ]
+    }
+  ],
+  "similar_entries": [
+    { "entry_id": 58, "japanese_text": "イライラする", "similarity": 0.81 }
+  ],
+  "created_at": "2026-10-03T09:00:00Z",
+  "updated_at": "2026-10-03T09:00:00Z"
+}</pre>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/session</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
+        <pre>{ "status_filter": "weak", "limit": 20, "new_item_ratio": 0.2 }</pre>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200</p>
+        <pre>{
+  "session_id": "b3f1c2e4",
+  "items": [
+    {
+      "study_item_id": 901,
+      "expression_id": 101,
+      "quiz_type": "ja_to_en",
+      "prompt": "あいつマジむかつくんだよねー",
+      "choices": ["He's getting on my nerves.", "He's so kind.", "I'm so tired.", "That's hilarious."]
+    }
+  ]
+}</pre>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/901/review</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
+        <pre>{
+  "session_id": "b3f1c2e4",
+  "selected_answer": "He's getting on my nerves.",
+  "result": "correct",
+  "response_time_ms": 2400
+}</pre>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（インライン表示用に次回間隔と類似フレーズを返す）</p>
+        <pre>{
+  "study_item_id": 901,
+  "result": "correct",
+  "new_interval_days": 3,
+  "new_ease_factor": 2.6,
+  "due_date": "2026-10-06",
+  "similar_expressions": [{ "expression_id": 205, "english_text": "He's really getting to me.", "entry_id": 58 }]
+}</pre>
+      </div>
+
+      <h3>エラーレスポンスの統一フォーマット</h3>
+      <p>FastAPIの例外ハンドラを上書きし、バリデーションエラーも含めて全エラーをこの形に統一する。</p>
+      <pre>{
+  "error": {
+    "code": "ENTRY_NOT_FOUND",
+    "message": "指定されたentryが見つかりません",
+    "details": {}
+  }
+}</pre>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>code</th><th>HTTP</th><th>発生状況</th></tr></thead>
+          <tbody>
+            <tr><td><code>VALIDATION_ERROR</code></td><td>422</td><td>リクエストボディのスキーマ不正</td></tr>
+            <tr><td><code>ENTRY_NOT_FOUND</code></td><td>404</td><td>指定idのentryが存在しない</td></tr>
+            <tr><td><code>EXPRESSION_NOT_FOUND</code></td><td>404</td><td>指定idのexpressionが存在しない</td></tr>
+            <tr><td><code>TAG_NOT_FOUND</code></td><td>404</td><td>指定idのtagが存在しない</td></tr>
+            <tr><td><code>AI_PROVIDER_ERROR</code></td><td>502</td><td>Claude API呼び出しの失敗・タイムアウト</td></tr>
+            <tr><td><code>INTERNAL_ERROR</code></td><td>500</td><td>想定外の内部エラー</td></tr>
           </tbody>
         </table>
       </div>
