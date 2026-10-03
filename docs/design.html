@@ -1,0 +1,880 @@
+<title>英単語＆フレーズ帳 — 設計書</title>
+<style>
+  :root {
+    --bg: #EEF1ED;
+    --surface: #FFFFFF;
+    --surface-alt: #E4E9E1;
+    --text: #1B2420;
+    --text-muted: #5C6B61;
+    --border: #D2D9CD;
+    --accent: #2F6E58;
+    --accent-strong: #1F4D3C;
+    --accent-soft: #DCEAE2;
+    --code-bg: #1B2420;
+    --code-text: #D9E6DD;
+    --good: #3C7A52;
+    --good-soft: #DCEEE1;
+    --warn: #A6752E;
+    --warn-soft: #F3E7D4;
+    --info: #3B6EA5;
+    --info-soft: #DCE7F2;
+    --critical: #B23B3B;
+    --critical-soft: #F5DEDE;
+    --shadow: 0 1px 2px rgba(27,36,32,.06), 0 8px 24px -16px rgba(27,36,32,.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10140F;
+      --surface: #171C17;
+      --surface-alt: #1E2520;
+      --text: #E7ECE5;
+      --text-muted: #9DAC9C;
+      --border: #2A332A;
+      --accent: #74CCA6;
+      --accent-strong: #9BE3C3;
+      --accent-soft: #1C3328;
+      --code-bg: #0C100C;
+      --code-text: #CFE3D7;
+      --good: #6FBE8C;
+      --good-soft: #1C3225;
+      --warn: #D6A862;
+      --warn-soft: #362A16;
+      --info: #7FA9D6;
+      --info-soft: #1B2A3A;
+      --critical: #E08080;
+      --critical-soft: #3A1E1E;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10140F; --surface: #171C17; --surface-alt: #1E2520;
+    --text: #E7ECE5; --text-muted: #9DAC9C; --border: #2A332A;
+    --accent: #74CCA6; --accent-strong: #9BE3C3; --accent-soft: #1C3328;
+    --code-bg: #0C100C; --code-text: #CFE3D7;
+    --good: #6FBE8C; --good-soft: #1C3225; --warn: #D6A862; --warn-soft: #362A16;
+    --info: #7FA9D6; --info-soft: #1B2A3A; --critical: #E08080; --critical-soft: #3A1E1E;
+  }
+  :root[data-theme="light"] {
+    --bg: #EEF1ED; --surface: #FFFFFF; --surface-alt: #E4E9E1;
+    --text: #1B2420; --text-muted: #5C6B61; --border: #D2D9CD;
+    --accent: #2F6E58; --accent-strong: #1F4D3C; --accent-soft: #DCEAE2;
+    --code-bg: #1B2420; --code-text: #D9E6DD;
+    --good: #3C7A52; --good-soft: #DCEEE1; --warn: #A6752E; --warn-soft: #F3E7D4;
+    --info: #3B6EA5; --info-soft: #DCE7F2; --critical: #B23B3B; --critical-soft: #F5DEDE;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: ui-serif, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    font-weight: 600;
+    text-wrap: balance;
+    color: var(--text);
+  }
+  a { color: var(--accent-strong); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 18px 28px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .toc-brand {
+    font-family: ui-serif, "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    margin: 0 0 2px;
+  }
+  .toc-brand span { color: var(--accent-strong); }
+  .toc-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 0 0 20px;
+    letter-spacing: .03em;
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 5px 8px;
+    margin: 1px 0;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .toc a:hover { background: var(--surface-alt); color: var(--text); }
+  .toc a .n {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--accent-strong);
+    flex: 0 0 auto;
+  }
+
+  main { padding: 48px 40px 120px; min-width: 0; }
+
+  header.doc-head {
+    margin-bottom: 44px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  h1.title { font-size: 32px; line-height: 1.3; margin: 0 0 10px; }
+  .tagline { font-size: 16px; color: var(--text-muted); margin: 0 0 20px; max-width: 58ch; }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .meta-row span {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+    background: var(--surface);
+  }
+
+  section { margin-bottom: 52px; scroll-margin-top: 20px; }
+  section > h2 {
+    display: flex; align-items: baseline; gap: 12px;
+    font-size: 22px;
+    margin: 0 0 6px;
+  }
+  section > h2 .idx {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  section > .lede { color: var(--text-muted); margin: 0 0 20px; max-width: 70ch; }
+  h3 { font-size: 16px; margin: 26px 0 10px; }
+  p { max-width: 72ch; }
+  ul, ol { max-width: 72ch; padding-left: 1.3em; }
+  li { margin: 4px 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--text-muted); background: var(--surface-alt);
+    position: sticky; top: 0;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-alt); }
+  td code, p code, li code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; background: var(--surface-alt); padding: .1em .4em; border-radius: 4px; }
+
+  .pill { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 5px; letter-spacing: .02em; }
+  .pill.get { background: var(--info-soft); color: var(--info); }
+  .pill.post { background: var(--good-soft); color: var(--good); }
+  .pill.patch { background: var(--warn-soft); color: var(--warn); }
+  .pill.delete { background: var(--critical-soft); color: var(--critical); }
+
+  .chip { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .chip.mvp { background: var(--good-soft); color: var(--good); }
+  .chip.ext { background: var(--info-soft); color: var(--info); }
+  .chip.future { background: var(--warn-soft); color: var(--warn); }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 12.8px;
+    line-height: 1.65;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  .index-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .index-card h4 {
+    margin: 0 0 2px; font-size: 14.5px; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent-strong);
+  }
+  .index-card .desc { font-size: 12.5px; color: var(--text-muted); margin: 0 0 10px; }
+  .index-card dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; font-size: 12.8px; }
+  .index-card dt { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text-muted); }
+  .index-card dd { margin: 0; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+  .flow {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .flow .box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; box-shadow: var(--shadow); min-width: 140px; text-align: center;
+  }
+  .flow .box strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .flow .box small { color: var(--text-muted); font-size: 11.5px; }
+  .flow .arrow { color: var(--text-muted); font-size: 18px; }
+
+  .note {
+    border-radius: 10px; padding: 12px 16px; font-size: 13.3px; max-width: 72ch;
+    border: 1px solid var(--border); background: var(--surface-alt);
+  }
+  .note.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+  .note.warn b { color: var(--warn); }
+
+  footer { color: var(--text-muted); font-size: 12px; padding-top: 24px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.toc {
+      position: static; height: auto; width: 100%;
+      border-right: none; border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    nav.toc ol { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+    nav.toc a { white-space: nowrap; }
+    main { padding: 32px 20px 100px; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="目次">
+    <p class="toc-brand"><span>単語帳</span> 設計書</p>
+    <p class="toc-sub">Design Doc / Draft v1</p>
+    <ol>
+      <li><a href="#overview"><span class="n">01</span>概要・コンセプト</a></li>
+      <li><a href="#scope"><span class="n">02</span>スコープと利用者</a></li>
+      <li><a href="#requirements"><span class="n">03</span>機能要件</a></li>
+      <li><a href="#nfr"><span class="n">04</span>非機能要件</a></li>
+      <li><a href="#stack"><span class="n">05</span>技術スタック</a></li>
+      <li><a href="#architecture"><span class="n">06</span>アーキテクチャ</a></li>
+      <li><a href="#data-model"><span class="n">07</span>データモデル</a></li>
+      <li><a href="#api"><span class="n">08</span>API設計</a></li>
+      <li><a href="#ai"><span class="n">09</span>AI連携設計</a></li>
+      <li><a href="#ui"><span class="n">10</span>画面構成</a></li>
+      <li><a href="#study"><span class="n">11</span>学習機能ロジック</a></li>
+      <li><a href="#testing"><span class="n">12</span>テスト戦略</a></li>
+      <li><a href="#tooling"><span class="n">13</span>開発環境・ツール</a></li>
+      <li><a href="#phases"><span class="n">14</span>開発フェーズ</a></li>
+      <li><a href="#dirs"><span class="n">15</span>ディレクトリ構成</a></li>
+      <li><a href="#security"><span class="n">16</span>セキュリティ・運用</a></li>
+      <li><a href="#adr"><span class="n">17</span>意思決定ログ</a></li>
+      <li><a href="#roadmap"><span class="n">18</span>拡張ロードマップ</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="doc-head">
+      <p class="eyebrow">個人開発 — Webアプリ 設計書</p>
+      <h1 class="title">自分だけの英単語＆フレーズ帳</h1>
+      <p class="tagline">「あいつマジむかつくんだよねー」のような、教科書に載らない自分語をAIと一緒に英語化し、自分専用の辞書として育てながらテストで定着させるアプリの設計方針。</p>
+      <div class="meta-row">
+        <span>Status: Draft v1</span>
+        <span>Scope: Web / ローカル個人利用</span>
+        <span>Updated: 2026-10-01</span>
+      </div>
+    </header>
+
+    <section id="overview">
+      <h2><span class="idx">01</span>概要・コンセプト</h2>
+      <p class="lede">既存の英単語アプリは「教科書的に正しい」表現しか扱わない。このアプリは逆に、自分がよく使う口語・感情表現・スラング寄りの日本語を起点に、AIが複数の英語表現（フォーマル度・ニュアンス違い）を提案し、採用したものだけが自分専用の辞書に育つ、という体験を作る。</p>
+      <div class="card">
+        <h3 style="margin-top:0">コア体験フロー</h3>
+        <ol>
+          <li>日本語の一言・セリフを自由入力する（例: 「あいつマジむかつくんだよねー」）</li>
+          <li>AIが英語表現の候補を複数提示する（カジュアル／フォーマル／スラング、それぞれニュアンス解説・例文つき）</li>
+          <li>気に入った表現だけを選んで「採用」し、自分の単語帳DBに保存する</li>
+          <li>採用した単語・フレーズは、後から単語テスト／フレーズテストの出題対象になる</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="scope">
+      <h2><span class="idx">02</span>スコープと想定利用者</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">想定利用者</h3>
+          <p>開発者本人のみが使うローカル／個人利用アプリ。マルチユーザー認証は作らないが、将来の拡張を妨げないよう、データモデルに <code>user_id</code> を最初から予約しておく。</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">対象プラットフォーム</h3>
+          <p>まずはWebアプリ（ブラウザ）として作成。レスポンシブ対応はしておき、スマホのブラウザからローカル／自宅サーバーへアクセスする利用も想定する。ネイティブアプリ化はスコープ外。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <h2><span class="idx">03</span>機能要件</h2>
+      <p class="lede"><span class="chip mvp">MVP</span> は最初に作る核、<span class="chip ext">拡張</span> はMVP後すぐ着手、<span class="chip future">将来</span> は余力があれば。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>機能</th><th>内容</th><th>区分</th></tr></thead>
+          <tbody>
+            <tr><td>日本語フレーズ登録</td><td>自由入力でセリフ・単語を登録。メモ・タグ付与</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>一覧・検索</td><td>登録済み項目の一覧表示、キーワード・タグ検索</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>AI表現提案</td><td>日本語入力からAIが複数英語表現・ニュアンス・例文を生成</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>表現の採用・保存</td><td>AI提案から選んだもの／自分で書いたものをDBに保存</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>単語・フレーズ編集／削除</td><td>登録後の修正、不要分の削除</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>タグ・カテゴリ分類</td><td>感情・シーン別などの自由タグ付け</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>類似フレーズ表示</td><td>埋め込みベクトルの類似度で、意味が近い別entryを詳細・テスト画面に提示。日付を跨いだ「よく使う言い回し」に気づける</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>重複フレーズ検出</td><td>登録時に類似度が極めて高い既存entryがあれば警告し、新規作成ではなく既存entryへの表現追加を提案</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の出題</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>間隔反復（SRS）</td><td>正答率に応じて出題間隔を自動調整</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>学習セッション結果表示</td><td>出題終了後に正答数・誤答一覧をまとめて表示し、復習導線を出す</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>学習統計</td><td>習得率、連続学習日数、苦手表現の可視化</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>設定画面</td><td>AIモデル切替（haiku/sonnet）、1日の学習目標設定、DBバックアップ導線</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>発音・リスニング</td><td>TTSでの読み上げ、音声問題</td><td><span class="chip future">将来</span></td></tr>
+            <tr><td>マルチユーザー化</td><td>ログイン・ユーザーごとのデータ分離</td><td><span class="chip future">将来</span></td></tr>
+            <tr><td>共有機能</td><td>自作単語帳セットの共有・インポート</td><td><span class="chip future">将来</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="nfr">
+      <h2><span class="idx">04</span>非機能要件</h2>
+      <div class="card-grid">
+        <div class="card"><h3 style="margin-top:0">パフォーマンス</h3><p style="margin-bottom:0">一覧・検索は手元データ量（〜数千件想定）でストレスなく動作。AI提案はAPIレイテンシ込みで数秒以内を許容。</p></div>
+        <div class="card"><h3 style="margin-top:0">可搬性</h3><p style="margin-bottom:0">DBはファイル1つ（SQLite）で完結させ、PCの買い替えやバックアップが容易な構成にする。</p></div>
+        <div class="card"><h3 style="margin-top:0">コスト管理</h3><p style="margin-bottom:0">AI APIは従量課金のため、呼び出し回数・トークン量をログし、意図しない連打を防ぐUI/レート制御を入れる。</p></div>
+        <div class="card"><h3 style="margin-top:0">拡張性</h3><p style="margin-bottom:0">マルチユーザー化・クラウド移行を見据え、DB抽象化（ORM）とAPI層の分離を最初から徹底する。</p></div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2><span class="idx">05</span>技術スタック</h2>
+      <p class="lede">フロントエンドとバックエンドを分離した構成。個人開発での保守しやすさと、AI連携のしやすさを優先して選定。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>領域</th><th>選定</th><th>理由</th></tr></thead>
+          <tbody>
+            <tr><td>フロントエンド</td><td>React 18 + TypeScript + Vite</td><td>情報量が多く個人開発での資料・解決策が豊富。Viteで開発体験が速い</td></tr>
+            <tr><td>UI</td><td>Tailwind CSS + 自作コンポーネント</td><td>デザインシステムを自由に組める。shadcn/ui系のパターンを部分採用可</td></tr>
+            <tr><td>サーバー状態管理</td><td>TanStack Query</td><td>API取得・キャッシュ・再検証をシンプルに扱える</td></tr>
+            <tr><td>フォーム・バリデーション</td><td>React Hook Form + Zod</td><td>登録フォームの型安全なバリデーション</td></tr>
+            <tr><td>バックエンド</td><td>Python 3.12 + FastAPI</td><td>型安全・自動OpenAPIドキュメント生成・AI SDKとの相性が良い</td></tr>
+            <tr><td>ORM / マイグレーション</td><td>SQLAlchemy 2.0 + Alembic</td><td>DB抽象化により将来PostgreSQLへ移行しやすい</td></tr>
+            <tr><td>DB</td><td>SQLite（ファイルDB）</td><td>個人ローカル利用に最適。バックアップ＝ファイルコピーで完結</td></tr>
+            <tr><td>AI API</td><td>Anthropic Claude API</td><td>構造化出力（Tool Use）が扱いやすく、日本語ニュアンス理解の精度が高い</td></tr>
+            <tr><td>AIモデル運用</td><td>既定 <code>claude-haiku-4-5</code>、高精度時 <code>claude-sonnet-5</code></td><td>日常利用は低コスト・低レイテンシ優先、難しい表現のみ上位モデルに切替可能な設計</td></tr>
+            <tr><td>埋め込みモデル</td><td>ローカル多言語モデル（例: <code>multilingual-e5-small</code>）</td><td>類似フレーズ判定・重複検出を、都度のAPI課金なしで実行するため</td></tr>
+            <tr><td>パッケージ管理</td><td>frontend: pnpm / backend: uv</td><td>高速・再現性の高い依存関係解決</td></tr>
+            <tr><td>コンテナ</td><td>Docker Compose</td><td>ローカル起動を1コマンド化、将来のクラウド移行も見据える</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2><span class="idx">06</span>システムアーキテクチャ</h2>
+      <p class="lede">シンプルな3層構成。AI呼び出しは必ずバックエンド経由にし、APIキーをフロントに露出させない。</p>
+      <div class="card">
+        <div class="flow">
+          <div class="box"><strong>ブラウザ</strong><small>React SPA</small></div>
+          <div class="arrow">⇄ REST/JSON</div>
+          <div class="box"><strong>FastAPI</strong><small>API / ビジネスロジック</small></div>
+          <div class="arrow">⇄</div>
+          <div class="box"><strong>SQLite</strong><small>自分専用DB</small></div>
+        </div>
+        <div class="flow" style="margin-top:14px">
+          <div class="box" style="min-width:140px"></div>
+          <div class="arrow" style="visibility:hidden">x</div>
+          <div class="box"><strong>FastAPI</strong><small>AIサービス層</small></div>
+          <div class="arrow">⇄ HTTPS</div>
+          <div class="box"><strong>Claude API</strong><small>Anthropic</small></div>
+        </div>
+        <p class="note" style="margin-top:16px">バックエンドに <code>services/ai_service.py</code> を設け、プロンプト組み立て・レスポンス検証・コストログ記録を集約する。フロントはAIの存在を意識せず、<code>/api/entries/{id}/ai-suggest</code> を呼ぶだけでよい。</p>
+      </div>
+    </section>
+
+    <section id="data-model">
+      <h2><span class="idx">07</span>データモデル設計</h2>
+      <p class="lede">「1つの日本語フレーズ（entries）」に対して「複数の英語表現（expressions）」が紐づく構造が核。これが"同じ日本語でも違う言い方"を表現する。</p>
+      <div class="card-grid">
+        <div class="index-card">
+          <h4>entries</h4>
+          <p class="desc">登録された日本語フレーズ・単語の本体</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>user_id</dt><dd>将来用に予約（現状は固定値）</dd>
+            <dt>type</dt><dd><code>word</code> / <code>phrase</code></dd>
+            <dt>japanese_text</dt><dd>元の日本語</dd>
+            <dt>note</dt><dd>自由メモ</dd>
+            <dt>created_at / updated_at</dt><dd>タイムスタンプ</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>expressions</h4>
+          <p class="desc">entryに紐づく英語表現。1つの日本語に複数持てる</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>entry_id</dt><dd>FK → entries</dd>
+            <dt>english_text</dt><dd>英語表現</dd>
+            <dt>formality</dt><dd><code>casual/neutral/formal/slang</code></dd>
+            <dt>nuance</dt><dd>ニュアンス解説</dd>
+            <dt>source</dt><dd><code>ai</code> / <code>manual</code></dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>example_sentences</h4>
+          <p class="desc">各expressionの使用例</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>expression_id</dt><dd>FK → expressions</dd>
+            <dt>english_sentence</dt><dd>例文</dd>
+            <dt>japanese_translation</dt><dd>訳</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>entry_embeddings</h4>
+          <p class="desc">類似フレーズ判定・重複検出に使う埋め込みベクトル</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>entry_id</dt><dd>FK → entries（1対1）</dd>
+            <dt>vector</dt><dd>float32配列をBLOBで保存</dd>
+            <dt>model</dt><dd>生成に使った埋め込みモデル名（将来のモデル変更に備える）</dd>
+            <dt>created_at</dt><dd>生成日時</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>tags / entry_tags</h4>
+          <p class="desc">自由タグと多対多の紐付け</p>
+          <dl>
+            <dt>tags.id / name / color</dt><dd>タグ定義</dd>
+            <dt>entry_tags</dt><dd>entry_id, tag_id</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>study_items</h4>
+          <p class="desc">学習対象として登録されたexpression + SRS状態</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>expression_id</dt><dd>FK → expressions</dd>
+            <dt>interval_days</dt><dd>次回出題までの日数</dd>
+            <dt>ease_factor</dt><dd>難易度係数（SM-2）</dd>
+            <dt>repetitions</dt><dd>連続正解数</dd>
+            <dt>due_date</dt><dd>次回出題日</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>study_logs</h4>
+          <p class="desc">出題のたびの解答履歴</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>study_item_id</dt><dd>FK → study_items</dd>
+            <dt>result</dt><dd><code>correct/incorrect/skip</code></dd>
+            <dt>quiz_type</dt><dd><code>ja_to_en/en_to_ja</code></dd>
+            <dt>answered_at</dt><dd>解答日時</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2><span class="idx">08</span>API設計</h2>
+      <p class="lede">RESTful。AI提案は <code>ai-suggest</code> でプレビューのみ返し、採用時に初めてDBへ書き込む2段階設計にする（無駄な保存を防ぐ）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>概要</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>日本語フレーズを新規登録</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/entries</code></td><td>一覧取得（検索・タグ絞り込み対応）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/entries/{id}</code></td><td>詳細取得（expressions・例文を含む）</td></tr>
+            <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/entries/{id}</code></td><td>編集</td></tr>
+            <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/entries/{id}</code></td><td>削除</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/ai-suggest</code></td><td>AIに英語表現候補を生成依頼（DB未保存のプレビュー）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/expressions</code></td><td>選んだ表現（AI提案 or 手動）をDBに採用保存</td></tr>
+            <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/expressions/{id}</code></td><td>表現の編集</td></tr>
+            <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/expressions/{id}</code></td><td>表現の削除</td></tr>
+            <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得・作成</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の指定に基づき出題セットを生成</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>解答結果を記録しSRSパラメータを更新</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ai">
+      <h2><span class="idx">09</span>AI連携設計</h2>
+      <h3>フロー</h3>
+      <ol>
+        <li>フロントが日本語テキストを <code>POST /api/entries/{id}/ai-suggest</code> に送信</li>
+        <li>バックエンドの <code>ai_service</code> がシステムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ</li>
+        <li>フォーマル度の異なる複数表現・ニュアンス・使用場面・例文を含む構造化レスポンスを受け取る</li>
+        <li>フロントでプレビュー表示 → ユーザーが採用したいものだけチェック</li>
+        <li>採用分のみ <code>POST /api/entries/{id}/expressions</code> でDB保存</li>
+      </ol>
+      <h3>構造化出力スキーマ（概念例）</h3>
+      <pre>{
+  "expressions": [
+    {
+      "english_text": "He's so annoying.",
+      "formality": "neutral",
+      "nuance": "一般的で角が立ちにくい言い方",
+      "example_sentence": "Honestly, he's so annoying when he does that.",
+      "example_translation": "正直、彼がそれをやるとマジでむかつく"
+    },
+    {
+      "english_text": "He's getting on my nerves.",
+      "formality": "casual",
+      "nuance": "苛立ちが蓄積している感じのニュアンス",
+      "example_sentence": "That guy is really getting on my nerves lately.",
+      "example_translation": "あいつ最近マジでむかつくんだよね"
+    }
+  ]
+}</pre>
+      <h3>設計上の方針</h3>
+      <ul>
+        <li>APIキーは必ずバックエンドの環境変数で保持し、フロントには一切渡さない</li>
+        <li>日常利用は低コストモデル（<code>claude-haiku-4-5</code>）を既定にし、設定でモデルを切替可能にする</li>
+        <li>すべてのAI呼び出しをログ（プロンプト要約・使用モデル・概算トークン数）し、コストの肥大化を監視する</li>
+        <li>テスト時はAI呼び出しを必ずモック化し、実APIには課金が発生する呼び出しを含めない</li>
+      </ul>
+
+      <h3>類似フレーズ検出・重複チェック</h3>
+      <p>同じ類似度スコアを、閾値を変えて「類似表示」と「重複警告」の両方に使い回す。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>類似度</th><th>扱い</th><th>タイミング・挙動</th></tr></thead>
+          <tbody>
+            <tr><td>0.92以上</td><td>重複とみなす</td><td>登録時に警告し、新規entry作成ではなく既存entryへの表現追加（統合）を提案</td></tr>
+            <tr><td>0.75〜0.92</td><td>類似フレーズとして参照</td><td>詳細画面・テスト解答画面に「類似フレーズ」として別entryのまま一覧表示</td></tr>
+            <tr><td>0.75未満</td><td>無関係</td><td>表示しない</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol>
+        <li>entry登録時、<code>japanese_text</code>をローカル埋め込みモデルでベクトル化し <code>entry_embeddings</code> に保存</li>
+        <li>保存前に、既存の全entryベクトルとのコサイン類似度を計算（数千件規模ならDB内ループで十分、専用ベクトルDBは不要）</li>
+        <li>最大類似度が0.92以上なら登録確認ダイアログで重複候補を提示し、「別entryとして登録」「既存entryに表現を追加」を選ばせる</li>
+        <li>詳細画面・テスト解答画面では、0.75〜0.92の範囲のentryを「類似フレーズ」として都度計算し表示する</li>
+      </ol>
+    </section>
+
+    <section id="ui">
+      <h2><span class="idx">10</span>画面構成・UI方針</h2>
+      <p class="lede">グローバルナビゲーションは<strong>一覧／学習／統計／設定</strong>の4タブ＋どこからでも押せる「＋新規登録」に固定する。詳細・統計・学習結果のどこから辿っても、最終的にはentryの実体である<strong>詳細画面</strong>に収束させ、画面が孤立しない構造にする。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>画面</th><th>役割</th></tr></thead>
+          <tbody>
+            <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧、検索・タグ絞り込み・並び替え、新規登録導線。0件時は登録を促す空状態を表示</td></tr>
+            <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 複数採用。類似度0.92以上の既存entryがあれば重複確認モーダルへ分岐</td></tr>
+            <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる</td></tr>
+            <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除、類似フレーズ（0.75〜0.92の別entry）への導線</td></tr>
+            <tr><td>学習ホーム</td><td>本日のdue件数・学習目標の進捗、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲選択、「学習を始める」の起点</td></tr>
+            <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・類似フレーズがその場で表示され、次の問題へ進む</td></tr>
+            <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
+            <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化。タップで詳細画面へ</td></tr>
+            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、DBバックアップ導線</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-top:0">画面フロー（一貫性の確認用）</h3>
+        <pre class="mermaid">
+flowchart TD
+  Home["一覧 / ホーム"]
+  New["新規登録"]
+  Dup{"類似度0.92以上の\n既存entryあり?"}
+  DupModal["重複確認モーダル"]
+  Detail["詳細"]
+  StudyHome["学習ホーム\n(習熟度別に範囲選択)"]
+  Quiz["出題〜解答(同一画面)\n4択タップ→その場で正誤表示"]
+  Summary["セッション結果"]
+  Stats["統計"]
+  Settings["設定"]
+
+  Home -- "+新規登録" --> New
+  New --> Dup
+  Dup -- "あり" --> DupModal
+  DupModal -- "別entryとして登録" --> Detail
+  DupModal -- "既存entryに追加" --> Detail
+  Dup -- "なし" --> Detail
+  Home -- "カードタップ" --> Detail
+  Detail -- "類似フレーズタップ" --> Detail
+  Detail -- "表現を追加" --> New
+  Home -- "学習タブ" --> StudyHome
+  StudyHome -- "学習を始める" --> Quiz
+  Quiz -- "次の問題(画面遷移なし)" --> Quiz
+  Quiz -- "全問終了" --> Summary
+  Summary -- "誤答を復習" --> Quiz
+  Summary -- "戻る" --> Home
+  Home -- "統計タブ" --> Stats
+  Stats -- "苦手expression" --> Detail
+  Home -- "設定タブ" --> Settings
+        </pre>
+      </div>
+
+      <p class="note" style="margin-top:14px"><b>MVPで意図的に含めないもの:</b> プッシュ通知によるリマインドは、ローカルで手動起動するWebアプリという性質上スコープ外とする（ブラウザで開いたときに学習ホームのdue件数を見て気づける設計で代替）。</p>
+      <p>UIは一覧性と検索性を優先するシンプルな情報設計とし、装飾よりも「登録のしやすさ」「出題テンポの良さ」を重視する。</p>
+    </section>
+
+    <section id="study">
+      <h2><span class="idx">11</span>学習（テスト）機能ロジック</h2>
+      <p class="lede">市販の暗記アプリ（mikan等）を参考に、習熟度でステータス分けして出題範囲を選べるようにしつつ、間隔反復は簡易版SM-2アルゴリズム（エビングハウスの忘却曲線に沿った間隔伸長）で実装する。</p>
+
+      <h3>習熟度ステータス（表示用・導出値）</h3>
+      <p>study_itemsの<code>repetitions</code>と<code>interval_days</code>から都度算出する。DBに別カラムは持たない（状態の二重管理を避けるため）。これにより「未学習だけテストする」「苦手だけテストする」といったmikan的な範囲選択が可能になる。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ステータス</th><th>条件</th><th>意味</th></tr></thead>
+          <tbody>
+            <tr><td>未学習</td><td><code>repetitions = 0</code></td><td>登録後、一度も解答していない</td></tr>
+            <tr><td>苦手</td><td><code>repetitions ≥ 1</code> かつ <code>interval_days &lt; 3</code></td><td>直近で不正解、または間隔がまだ短い</td></tr>
+            <tr><td>うろ覚え</td><td><code>3 ≤ interval_days &lt; 7</code></td><td>数日は空けられたがまだ不安定</td></tr>
+            <tr><td>ほぼ覚えた</td><td><code>7 ≤ interval_days &lt; 21</code></td><td>1〜3週間空けても正答できている</td></tr>
+            <tr><td>覚えた</td><td><code>interval_days ≥ 21</code></td><td>長期間空けても定着している</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>学習ホーム画面では、この5区分＋「すべて」でフィルタして出題範囲を選べるようにする（mikanの「Rank」「復習ステージ」に相当）。同一ステータス内は学習履歴が古い項目から優先出題する。</p>
+
+      <h3>間隔反復（SM-2簡易版）のパラメータ</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>項目</th><th>値・計算式</th></tr></thead>
+          <tbody>
+            <tr><td>ease_factor初期値</td><td>2.5（下限1.3）</td></tr>
+            <tr><td>1回目正解</td><td>interval_days = 1</td></tr>
+            <tr><td>2回目正解</td><td>interval_days = 3</td></tr>
+            <tr><td>3回目以降の正解</td><td>interval_days = 前回interval_days × ease_factor（四捨五入）</td></tr>
+            <tr><td>不正解</td><td>repetitions = 0、interval_days = 1 にリセット（＝「苦手」に落ちて最優先で再出題）</td></tr>
+            <tr><td>ease_factor更新</td><td>SM-2式 <code>EF' = EF + (0.1 - (5-q)×(0.08+(5-q)×0.02))</code>。qは下表のとおり解答結果と反応速度から決める</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>解答内容</th><th>q（評価値）</th></tr></thead>
+          <tbody>
+            <tr><td>不正解</td><td>2</td></tr>
+            <tr><td>正解・反応時間が遅い（しきい値超）</td><td>3</td></tr>
+            <tr><td>正解・平均的な速さ</td><td>4</td></tr>
+            <tr><td>正解・速答</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">1→3→7→14→30日…という間隔の伸び方自体がエビングハウスの忘却曲線に基づく一般的な復習スケジュールの近似であり、「7日間出てこなかったものが再度出題される」という挙動はこの<code>due_date</code>判定（<code>interval_days</code>経過後に自動的にdueになる）でそのまま実現できる。</p>
+
+      <ul>
+        <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎたstudy_itemsを優先し、新規（未学習）項目を一定割合で織り交ぜる</li>
+        <li><strong>出題形式</strong>: 既定は4択（選択式）、将来的に入力式・リスニングも追加</li>
+        <li><strong>出題中の画面遷移</strong>: 出題と解答フィードバックは同一画面内で完結させる（詳細は<a href="#ui">10節</a>）。画面遷移が起きるのは全問終了後のセッション結果のみ</li>
+        <li><strong>統計</strong>: study_logsの集計から習得率・苦手表現を算出</li>
+      </ul>
+    </section>
+
+    <section id="testing">
+      <h2><span class="idx">12</span>テスト戦略・品質基準</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">バックエンド</h3>
+          <ul style="padding-left:1.1em; margin-bottom:0">
+            <li>pytest + pytest-asyncio + httpx(TestClient)</li>
+            <li>モデル・SRSロジックの単体テスト</li>
+            <li>API層の結合テスト</li>
+            <li>AI呼び出しは必ずモック化（実API無課金）</li>
+            <li>カバレッジ目標: コアロジック・API層80%以上</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">フロントエンド</h3>
+          <ul style="padding-left:1.1em; margin-bottom:0">
+            <li>Vitest + React Testing Library</li>
+            <li>フォームバリデーション・主要コンポーネントの単体テスト</li>
+            <li>登録→AI提案→採用→学習の統合テスト</li>
+            <li>将来: Playwrightで主要シナリオのE2E 1〜2本</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">CI（GitHub Actions）で push / PR ごとに lint・型チェック・テストを必須実行し、落ちた状態でmainにマージしない運用とする。</p>
+
+      <h3>テスト駆動開発（TDD）を基本サイクルにする</h3>
+      <p>AIがコードを書く場面が多いため、人間があとから差分を読んで検証できることを最優先する。実装とテストが同時に揃っている状態を標準にするため、振る舞いを持つコードはすべて<strong>Red（失敗するテストを書く）→ Green（最小実装で通す）→ Refactor</strong>のサイクルで進める。</p>
+      <ul>
+        <li><strong>対象</strong>: API、SRS間隔計算、類似度・重複判定の閾値ロジック、フロントのhooksやバリデーションなど、振る舞いを持つコードすべて</li>
+        <li><strong>対象外</strong>: 型定義・ルーティング登録など、テストする振る舞いが存在しないもの（ここまでTDD化すると形骸化するため除外を明示する）</li>
+        <li><strong>単位</strong>: 1タスク＝1つの小さな振る舞い。大きな機能は「出題APIのdue_date抽出」「正答時のease_factor更新」のように分解してから着手する</li>
+      </ul>
+    </section>
+
+    <section id="tooling">
+      <h2><span class="idx">13</span>開発環境・ツールチェーン</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>項目</th><th>ツール</th></tr></thead>
+          <tbody>
+            <tr><td>Lint / Format（backend）</td><td>ruff</td></tr>
+            <tr><td>型チェック（backend）</td><td>mypy</td></tr>
+            <tr><td>Lint / Format（frontend）</td><td>ESLint + Prettier</td></tr>
+            <tr><td>型チェック（frontend）</td><td>TypeScript strict モード</td></tr>
+            <tr><td>CI</td><td>GitHub Actions（lint + typecheck + test）</td></tr>
+            <tr><td>ローカル起動</td><td>Docker Compose（backend / frontend / dbボリューム）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="phases">
+      <h2><span class="idx">14</span>開発フェーズ計画</h2>
+      <p class="lede">個人開発で挫折しないよう、小さく動くものを積み上げる方針（MVP → 段階拡張）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>内容</th><th>完了の目安</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>リポジトリ・Docker・CI雛形構築</td><td>ローカルでbackend/frontendが起動する</td></tr>
+            <tr><td>1</td><td>entries CRUD（AIなし・手動登録のみ）+ 最小一覧UI</td><td>手動で単語帳として使い始められる</td></tr>
+            <tr><td>2</td><td>AI連携（ai-suggest・採用保存フロー・類似/重複チェック）</td><td>日本語入力からAI提案→重複確認→保存が通しで動く</td></tr>
+            <tr><td>3</td><td>タグ・検索・編集UI強化</td><td>件数が増えても管理しやすい</td></tr>
+            <tr><td>4</td><td>学習機能（SRS・テストモード・セッション結果・統計・設定）</td><td>毎日の復習ルーティンとして使える</td></tr>
+            <tr><td>5</td><td>発展（音声、マルチユーザー化検討など）</td><td>必要に応じて着手</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>日々の開発運用</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">コミット粒度</h3>
+          <ul style="padding-left:1.1em; margin-bottom:0">
+            <li>1コミット＝1機能、または数十行単位に収める。複数機能をまとめた一括コミットは禁止</li>
+            <li>可能な範囲で「テスト追加」→「実装追加」を分けてコミット（例: <code>test: add SRS interval cases</code> → <code>feat: implement SRS interval calc</code>）</li>
+            <li>関係ない修正に気づいても同じコミットに混ぜず、別コミットに分離する</li>
+            <li>コミットメッセージは「このコミットで何が保証されたか」が一目でわかる書き方にする（Conventional Commits: <code>feat:</code> <code>fix:</code> <code>test:</code> <code>refactor:</code>）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">運用の型</h3>
+          <ul style="padding-left:1.1em; margin-bottom:0">
+            <li><code>main</code> + 短命の<code>feat/xxx</code>ブランチ、小さい単位でこまめにマージ</li>
+            <li>一人開発でもPRを立て、差分を見返してからマージする一呼吸を型として作る</li>
+            <li>CI（lint・typecheck・test）通過をマージの必須条件にする</li>
+            <li>タスク管理はGitHub Issues + Todo/Doing/Doneのシンプルなカンバンで十分</li>
+            <li>各Phase完了時に実際に自分で使ってみるドッグフーディングを行う</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="dirs">
+      <h2><span class="idx">15</span>ディレクトリ構成</h2>
+      <pre>english_app/
+├─ backend/
+│  ├─ app/
+│  │  ├─ api/            # ルーター（entries, expressions, study, tags）
+│  │  ├─ models/          # SQLAlchemyモデル
+│  │  ├─ schemas/         # Pydanticスキーマ
+│  │  ├─ services/
+│  │  │  ├─ ai_service.py # Claude API連携・プロンプト組み立て
+│  │  │  └─ srs_service.py# SM-2ロジック
+│  │  └─ core/            # 設定・DBセッション
+│  ├─ alembic/             # マイグレーション
+│  ├─ tests/
+│  └─ pyproject.toml
+├─ frontend/
+│  ├─ src/
+│  │  ├─ components/
+│  │  ├─ pages/
+│  │  ├─ api/              # APIクライアント
+│  │  ├─ hooks/
+│  │  └─ types/
+│  ├─ tests/
+│  └─ package.json
+├─ docs/
+│  └─ design.md            # 本設計書
+├─ docker-compose.yml
+└─ .github/workflows/ci.yml</pre>
+    </section>
+
+    <section id="security">
+      <h2><span class="idx">16</span>セキュリティ・運用方針</h2>
+      <ul>
+        <li>Claude APIキーは <code>.env</code> で管理し、<code>.gitignore</code> に必ず含める</li>
+        <li>ローカル利用前提のためHTTPS必須化は見送るが、CORSはlocalhost限定で構成</li>
+        <li>SQLiteのDBファイルはgit管理対象外とし、定期的な手動バックアップ（コピー）を推奨</li>
+        <li>将来の外部公開を見据え、設定ファイルで環境変数（開発/本番）を切り替えられる構成にしておく</li>
+      </ul>
+      <p class="note warn"><b>注意:</b> 個人情報を含む文章の入力は避ける。AI APIへ送信されるテキストは外部サービスに渡る前提で扱う。</p>
+    </section>
+
+    <section id="adr">
+      <h2><span class="idx">17</span>意思決定ログ（ADR要約）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>決定事項</th><th>理由</th><th>検討した代替案</th></tr></thead>
+          <tbody>
+            <tr><td>フロント/バック分離構成</td><td>AI連携ロジックをサーバー側に閉じ込め、APIキーを守るため</td><td>Next.jsのフルスタック構成</td></tr>
+            <tr><td>DBはSQLite</td><td>個人ローカル利用にはファイル1つの可搬性が最適</td><td>PostgreSQL（将来の移行先として温存）</td></tr>
+            <tr><td>AIはAnthropic Claude API</td><td>構造化出力の扱いやすさと日本語ニュアンス理解の精度</td><td>OpenAI API</td></tr>
+            <tr><td>認証なし（MVP）</td><td>単一ユーザー・ローカル利用のため不要な複雑さを避ける</td><td>JWT認証を最初から導入</td></tr>
+            <tr><td>2段階AI保存（提案→採用）</td><td>不要な提案をDBに残さずコストと乱雑さを抑えるため</td><td>生成と同時に全件自動保存</td></tr>
+            <tr><td>埋め込みはローカルモデルで生成</td><td>類似フレーズ・重複検出を登録のたびに行っても追加API課金を発生させないため</td><td>Voyage/OpenAIなどのAPI埋め込み</td></tr>
+            <tr><td>TDD＋小さいコミット単位を標準化</td><td>AIが書いたコードを人間が差分単位で検証できるようにするため。一括提出では間違いに気付けない</td><td>実装後にまとめてテストを書く／機能単位での大きなコミット</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2><span class="idx">18</span>今後の拡張ロードマップ</h2>
+      <ul>
+        <li>TTSによる発音確認・リスニング問題の追加</li>
+        <li>マルチユーザー化（認証導入、user_id分離の本格活用）</li>
+        <li>クラウドデプロイ（PostgreSQL移行、HTTPS対応）</li>
+        <li>自作単語帳のエクスポート／インポート・共有機能</li>
+        <li>学習統計の高度化（忘却曲線の可視化など）</li>
+      </ul>
+    </section>
+
+    <footer>英単語＆フレーズ帳 設計書 — Draft v1 / 2026-10-01</footer>
+  </main>
+</div>
