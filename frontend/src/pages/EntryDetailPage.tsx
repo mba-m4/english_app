@@ -67,6 +67,24 @@ export function EntryDetailPage() {
               ))}
             </ul>
           )}
+
+          {entry.data.similar_entries.length > 0 && (
+            <section aria-label="類似フレーズ" className="space-y-2">
+              <h3 className="text-sm font-medium text-stone-700">類似フレーズ</h3>
+              <ul className="flex flex-wrap gap-2">
+                {entry.data.similar_entries.map((s) => (
+                  <li key={s.entry_id}>
+                    <Link
+                      to={`/entries/${s.entry_id}`}
+                      className="inline-block rounded-full border border-stone-300 bg-white px-3 py-1 text-sm hover:border-emerald-600 hover:text-emerald-800"
+                    >
+                      {s.japanese_text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </article>
       )}
     </div>
