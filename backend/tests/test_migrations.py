@@ -1,0 +1,26 @@
+from pathlib import Path
+
+import pytest
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
+from sqlalchemy import create_engine
+
+from alembic import command
+from alembic.config import Config
+from app.core.db import Base
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+def test_upgrade_head_matches_models(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_url = f"sqlite:///{tmp_path / 'migrate.db'}"
+    monkeypatch.setattr("app.core.config.settings.database_url", db_url)
+
+    command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
+
+    engine = create_engine(db_url)
+    with engine.connect() as conn:
+        diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
+    engine.dispose()
+
+    assert diff == []
