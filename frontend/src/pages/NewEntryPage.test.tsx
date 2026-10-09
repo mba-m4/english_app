@@ -1,10 +1,10 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { suggestExpressions } from '../api/ai'
 import { ApiError } from '../api/client'
-import { createEntry } from '../api/entries'
+import { addExpressions, createEntry, findDuplicates } from '../api/entries'
 import { renderWithQuery } from '../test/render'
 import type { SuggestResponse } from '../types/ai'
 import type { EntryDetail } from '../types/entry'
@@ -46,9 +46,21 @@ function setup() {
   return userEvent.setup()
 }
 
+beforeEach(() => {
+  vi.mocked(findDuplicates).mockResolvedValue([])
+})
+
 afterEach(() => {
   vi.resetAllMocks()
 })
+
+const duplicate = { entry_id: 5, japanese_text: '疲れた', similarity: 0.95 }
+
+async function submitManual(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText('日本語'), '疲れたー')
+  await user.type(screen.getByLabelText('自分で書いた英語（任意）'), "I'm beat.")
+  await user.click(screen.getByRole('button', { name: '登録する' }))
+}
 
 describe('NewEntryPage', () => {
   it('requires japanese text before asking the AI', async () => {
@@ -163,5 +175,74 @@ describe('NewEntryPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('リクエストの形式が正しくありません')
     expect(screen.getByLabelText('日本語')).toHaveValue('疲れた')
+  })
+
+  it('asks before saving when a near-duplicate exists, and can merge into it', async () => {
+    vi.mocked(findDuplicates).mockResolvedValue([duplicate])
+    vi.mocked(addExpressions).mockResolvedValue({ id: 5 } as EntryDetail)
+    const user = setup()
+
+    await submitManual(user)
+
+    const dialog = await screen.findByRole('dialog', { name: '似た登録があります' })
+    expect(findDuplicates).toHaveBeenCalledWith('疲れたー')
+    expect(createEntry).not.toHaveBeenCalled()
+
+    await user.click(within(dialog).getByRole('button', { name: '「疲れた」に追加' }))
+
+    await waitFor(() =>
+      expect(addExpressions).toHaveBeenCalledWith(5, [
+        { english_text: "I'm beat.", formality: 'casual', source: 'manual' },
+      ]),
+    )
+    expect(await screen.findByText('detail page')).toBeInTheDocument()
+  })
+
+  it('can register separately despite a near-duplicate', async () => {
+    vi.mocked(findDuplicates).mockResolvedValue([duplicate])
+    vi.mocked(createEntry).mockResolvedValue({ id: 9 } as EntryDetail)
+    const user = setup()
+
+    await submitManual(user)
+    const dialog = await screen.findByRole('dialog', { name: '似た登録があります' })
+    await user.click(within(dialog).getByRole('button', { name: '別の登録として保存' }))
+
+    await waitFor(() =>
+      expect(createEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ japanese_text: '疲れたー' }),
+      ),
+    )
+    expect(addExpressions).not.toHaveBeenCalled()
+  })
+
+  it('can cancel the duplicate dialog without saving', async () => {
+    vi.mocked(findDuplicates).mockResolvedValue([duplicate])
+    const user = setup()
+
+    await submitManual(user)
+    const dialog = await screen.findByRole('dialog', { name: '似た登録があります' })
+    await user.click(within(dialog).getByRole('button', { name: 'キャンセル' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(createEntry).not.toHaveBeenCalled()
+    expect(addExpressions).not.toHaveBeenCalled()
+  })
+
+  it('points out duplicates returned with the AI suggestion', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue({
+      ...suggestion,
+      duplicate_candidates: [duplicate],
+    })
+    const user = setup()
+
+    await user.type(screen.getByLabelText('日本語'), '疲れたー')
+    await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent('すでに似た登録があります')
+    expect(within(notice).getByRole('link', { name: '疲れた' })).toHaveAttribute(
+      'href',
+      '/entries/5',
+    )
   })
 })
