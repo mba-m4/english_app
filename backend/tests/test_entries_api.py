@@ -189,3 +189,10 @@ def test_delete_missing_entry_returns_entry_not_found(client: TestClient) -> Non
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
+
+
+def test_entry_timestamps_are_serialized_as_utc(client: TestClient) -> None:
+    body = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    for field in ("created_at", "updated_at"):
+        assert body[field].endswith("Z"), body[field]
