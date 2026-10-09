@@ -1,7 +1,7 @@
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Entry, ExampleSentence, Expression
+from app.models import Entry, EntryEmbedding, ExampleSentence, Expression
 
 
 def _make_entry() -> Entry:
@@ -47,3 +47,15 @@ def test_deleting_entry_cascades_at_db_level(db_session: Session) -> None:
 
     assert db_session.scalar(select(func.count()).select_from(Expression)) == 0
     assert db_session.scalar(select(func.count()).select_from(ExampleSentence)) == 0
+
+
+def test_deleting_entry_cascades_to_its_embedding(db_session: Session) -> None:
+    entry = _make_entry()
+    entry.embedding = EntryEmbedding(vector=b"\x00" * 8, model="test-model")
+    db_session.add(entry)
+    db_session.commit()
+
+    db_session.execute(delete(Entry))
+    db_session.commit()
+
+    assert db_session.scalar(select(func.count()).select_from(EntryEmbedding)) == 0
