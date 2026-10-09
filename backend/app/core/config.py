@@ -8,6 +8,12 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./dev.db"
     anthropic_api_key: str = ""
     ai_model: str = "claude-haiku-4-5"
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_cache_dir: str = ".cache/fastembed"
+    # Calibrated on Japanese samples with the model above (spelling variants >= 0.92,
+    # related phrases ~0.53-0.83, unrelated <= 0.47).
+    duplicate_threshold: float = 0.90
+    similar_threshold: float = 0.55
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 
