@@ -51,3 +51,19 @@ def test_create_entry_without_expressions_is_allowed(client: TestClient) -> None
     body = response.json()
     assert body["note"] is None
     assert body["expressions"] == []
+
+
+def test_get_entry_returns_detail(client: TestClient) -> None:
+    created = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    response = client.get(f"/api/entries/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_get_missing_entry_returns_entry_not_found(client: TestClient) -> None:
+    response = client.get("/api/entries/999")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
