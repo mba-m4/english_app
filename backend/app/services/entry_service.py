@@ -1,9 +1,10 @@
 from fastapi import status
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
-from app.schemas.entry import EntryCreate
+from app.schemas.entry import EntryCreate, EntryList, EntrySummary
 
 
 def create_entry(db: Session, data: EntryCreate) -> Entry:
@@ -49,3 +50,45 @@ def get_entry(db: Session, entry_id: int) -> Entry:
     if entry is None:
         raise EntryNotFoundError(entry_id)
     return entry
+
+
+def _escape_like(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def list_entries(db: Session, query: str | None, page: int, page_size: int) -> EntryList:
+    conditions = []
+    if query:
+        pattern = f"%{_escape_like(query)}%"
+        conditions.append(
+            or_(
+                Entry.japanese_text.ilike(pattern, escape="\\"),
+                Entry.expressions.any(Expression.english_text.ilike(pattern, escape="\\")),
+            )
+        )
+
+    total = db.scalar(select(func.count()).select_from(Entry).where(*conditions)) or 0
+
+    expression_count = (
+        select(func.count(Expression.id))
+        .where(Expression.entry_id == Entry.id)
+        .correlate(Entry)
+        .scalar_subquery()
+    )
+    rows = db.execute(
+        select(Entry.id, Entry.type, Entry.japanese_text, expression_count)
+        .where(*conditions)
+        .order_by(Entry.id.desc())
+        .limit(page_size)
+        .offset((page - 1) * page_size)
+    ).all()
+
+    return EntryList(
+        items=[
+            EntrySummary(id=id_, type=type_, japanese_text=text, expression_count=count)
+            for id_, type_, text, count in rows
+        ],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )

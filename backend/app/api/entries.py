@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models import Entry
-from app.schemas.entry import EntryCreate, EntryDetail
+from app.schemas.entry import EntryCreate, EntryDetail, EntryList
 from app.services import entry_service
 
 router = APIRouter(prefix="/api/entries", tags=["entries"])
@@ -16,6 +16,16 @@ DbSession = Annotated[Session, Depends(get_db)]
 @router.post("", response_model=EntryDetail, status_code=status.HTTP_201_CREATED)
 def create_entry(data: EntryCreate, db: DbSession) -> Entry:
     return entry_service.create_entry(db, data)
+
+
+@router.get("", response_model=EntryList)
+def list_entries(
+    db: DbSession,
+    query: Annotated[str | None, Query(max_length=200)] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> EntryList:
+    return entry_service.list_entries(db, query, page, page_size)
 
 
 @router.get("/{entry_id}", response_model=EntryDetail)

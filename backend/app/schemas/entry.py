@@ -58,3 +58,17 @@ class EntryDetail(BaseModel):
     expressions: list[ExpressionRead]
     created_at: datetime
     updated_at: datetime
+
+
+class EntrySummary(BaseModel):
+    id: int
+    type: EntryType
+    japanese_text: str
+    expression_count: int
+
+
+class EntryList(BaseModel):
+    items: list[EntrySummary]
+    total: int
+    page: int
+    page_size: int
