@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from './client'
-import { createEntry, deleteEntry, listEntries } from './entries'
+import { createEntry, deleteEntry, getEntry, listEntries } from './entries'
 
 const fetchMock = vi.fn()
 
@@ -42,6 +42,16 @@ describe('entries api', () => {
 
     const [url] = fetchMock.mock.calls[0]
     expect(new URL(url).searchParams.has('query')).toBe(false)
+  })
+
+  it('getEntry fetches a single entry by id', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { id: 42 }))
+
+    const result = await getEntry(42)
+
+    expect(result).toEqual({ id: 42 })
+    const [url] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/entries/42')
   })
 
   it('createEntry POSTs JSON', async () => {
