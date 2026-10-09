@@ -171,3 +171,21 @@ def test_patch_missing_entry_returns_entry_not_found(client: TestClient) -> None
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
+
+
+def test_delete_entry_returns_204_and_removes_it(client: TestClient) -> None:
+    created = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    response = client.delete(f"/api/entries/{created['id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get(f"/api/entries/{created['id']}").status_code == 404
+    assert client.get("/api/entries").json()["total"] == 0
+
+
+def test_delete_missing_entry_returns_entry_not_found(client: TestClient) -> None:
+    response = client.delete("/api/entries/999")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
