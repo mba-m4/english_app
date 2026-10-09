@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-import app.models  # noqa: F401  (registers models on Base.metadata)
+from app import models  # noqa: F401  (registers models on Base.metadata)
 from app.core.db import Base, enable_sqlite_foreign_keys, get_db
 from app.main import app
 
