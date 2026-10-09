@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import entries
+from app.api import ai, entries
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 
@@ -14,6 +14,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(entries.router)
+app.include_router(ai.router)
 
 
 @app.get("/health")
