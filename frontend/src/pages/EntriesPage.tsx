@@ -1,9 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { createEntry, deleteEntry, listEntries } from '../api/entries'
-import { EntryForm } from '../components/EntryForm'
+import { deleteEntry, listEntries } from '../api/entries'
 import { EntryList } from '../components/EntryList'
-import type { EntryCreate, EntrySummary } from '../types/entry'
+import type { EntrySummary } from '../types/entry'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
@@ -20,10 +19,6 @@ export function EntriesPage() {
   })
 
   const invalidateEntries = () => queryClient.invalidateQueries({ queryKey: ['entries'] })
-  const create = useMutation({
-    mutationFn: (data: EntryCreate) => createEntry(data),
-    onSuccess: invalidateEntries,
-  })
   const remove = useMutation({
     mutationFn: (id: number) => deleteEntry(id),
     onSuccess: invalidateEntries,
@@ -36,17 +31,11 @@ export function EntriesPage() {
     }
   }
 
-  const mutationError = create.error ?? remove.error
-
   return (
     <div className="space-y-6">
-      <section aria-label="新規登録">
-        <EntryForm onSubmit={create.mutateAsync} />
-      </section>
-
-      {mutationError && (
+      {remove.error && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-          {errorMessage(mutationError)}
+          {errorMessage(remove.error)}
         </p>
       )}
 

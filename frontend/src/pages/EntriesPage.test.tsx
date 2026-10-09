@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
-import { createEntry, deleteEntry, listEntries } from '../api/entries'
+import { deleteEntry, listEntries } from '../api/entries'
 import { renderWithQuery } from '../test/render'
 import type { EntryList } from '../types/entry'
 import { EntriesPage } from './EntriesPage'
@@ -45,37 +45,6 @@ describe('EntriesPage', () => {
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'むかつ' })),
     )
-  })
-
-  it('creates an entry and refreshes the list', async () => {
-    vi.mocked(createEntry).mockResolvedValue({} as never)
-    const user = userEvent.setup()
-    renderWithQuery(<EntriesPage />)
-    await screen.findByText('疲れた')
-    vi.mocked(listEntries).mockResolvedValue(
-      page([{ id: 2, type: 'phrase', japanese_text: 'むかつく', expression_count: 0 }]),
-    )
-
-    await user.type(screen.getByLabelText('日本語'), 'むかつく')
-    await user.click(screen.getByRole('button', { name: '登録する' }))
-
-    expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({ japanese_text: 'むかつく' }))
-    expect(await screen.findByRole('button', { name: '「むかつく」を削除' })).toBeInTheDocument()
-  })
-
-  it('shows the API error and keeps the input when creating fails', async () => {
-    vi.mocked(createEntry).mockRejectedValue(
-      new ApiError(422, 'VALIDATION_ERROR', 'リクエストの形式が正しくありません'),
-    )
-    const user = userEvent.setup()
-    renderWithQuery(<EntriesPage />)
-    await screen.findByText('疲れた')
-
-    await user.type(screen.getByLabelText('日本語'), 'むかつく')
-    await user.click(screen.getByRole('button', { name: '登録する' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('リクエストの形式が正しくありません')
-    expect(screen.getByLabelText('日本語')).toHaveValue('むかつく')
   })
 
   it('deletes an entry after confirmation', async () => {
