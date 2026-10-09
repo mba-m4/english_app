@@ -36,3 +36,8 @@ def get_entry(entry_id: int, db: DbSession) -> Entry:
 @router.patch("/{entry_id}", response_model=EntryDetail)
 def update_entry(entry_id: int, data: EntryUpdate, db: DbSession) -> Entry:
     return entry_service.update_entry(db, entry_id, data)
+
+
+@router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_entry(entry_id: int, db: DbSession) -> None:
+    entry_service.delete_entry(db, entry_id)

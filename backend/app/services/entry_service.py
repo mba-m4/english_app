@@ -101,3 +101,8 @@ def update_entry(db: Session, entry_id: int, data: EntryUpdate) -> Entry:
     db.commit()
     db.refresh(entry)
     return entry
+
+
+def delete_entry(db: Session, entry_id: int) -> None:
+    db.delete(get_entry(db, entry_id))
+    db.commit()
