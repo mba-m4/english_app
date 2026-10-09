@@ -61,3 +61,14 @@ def test_entry_detail_lists_similar_entries_excluding_itself(
     assert body["similar_entries"] == [
         {"entry_id": entries["もうヘトヘト"], "japanese_text": "もうヘトヘト", "similarity": 0.7}
     ]
+
+
+def test_duplicates_require_lexical_overlap_too(client: TestClient, embedder: FakeEmbedder) -> None:
+    # The embedding model rates some unrelated hiragana phrases as near-identical.
+    embedder.vectors.update({"おなかすいた": [1.0, 0.0], "イライラする": unit_at(0.95)})
+    body = {"type": "phrase", "japanese_text": "おなかすいた", "expressions": EXPRESSIONS}
+    client.post("/api/entries", json=body)
+
+    response = client.post("/api/entries/duplicates", json={"japanese_text": "イライラする"})
+
+    assert response.json() == {"duplicate_candidates": []}
