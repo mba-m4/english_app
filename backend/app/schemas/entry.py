@@ -1,12 +1,23 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, PlainSerializer, StringConstraints, model_validator
 
 EntryType = Literal["word", "phrase"]
 Formality = Literal["casual", "neutral", "formal", "slang"]
 Source = Literal["ai", "manual"]
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+def _to_utc_iso(value: datetime) -> str:
+    # SQLite's CURRENT_TIMESTAMP is UTC but comes back naive; mark it so browsers don't
+    # misread it as local time.
+    if value.tzinfo is not None:
+        value = value.astimezone(UTC).replace(tzinfo=None)
+    return value.isoformat() + "Z"
+
+
+UtcDateTime = Annotated[datetime, PlainSerializer(_to_utc_iso, return_type=str)]
 
 
 class ExampleSentenceCreate(BaseModel):
@@ -56,8 +67,8 @@ class EntryDetail(BaseModel):
     japanese_text: str
     note: str | None
     expressions: list[ExpressionRead]
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
 
 class EntrySummary(BaseModel):
