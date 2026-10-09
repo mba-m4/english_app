@@ -5,9 +5,10 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
 from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate
+from app.services.embedding_service import Embedder, embed_entries
 
 
-def create_entry(db: Session, data: EntryCreate) -> Entry:
+def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
     entry = Entry(
         type=data.type,
         japanese_text=data.japanese_text,
@@ -30,6 +31,7 @@ def create_entry(db: Session, data: EntryCreate) -> Entry:
         ],
     )
     db.add(entry)
+    embed_entries(db, embedder, [entry])
     db.commit()
     db.refresh(entry)
     return entry
@@ -94,10 +96,13 @@ def list_entries(db: Session, query: str | None, page: int, page_size: int) -> E
     )
 
 
-def update_entry(db: Session, entry_id: int, data: EntryUpdate) -> Entry:
+def update_entry(db: Session, entry_id: int, data: EntryUpdate, embedder: Embedder) -> Entry:
     entry = get_entry(db, entry_id)
-    for field, value in data.model_dump(exclude_unset=True).items():
+    changes = data.model_dump(exclude_unset=True)
+    for field, value in changes.items():
         setattr(entry, field, value)
+    if "japanese_text" in changes:
+        embed_entries(db, embedder, [entry])
     db.commit()
     db.refresh(entry)
     return entry

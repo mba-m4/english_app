@@ -7,15 +7,17 @@ from app.core.db import get_db
 from app.models import Entry
 from app.schemas.entry import EntryCreate, EntryDetail, EntryList, EntryUpdate
 from app.services import entry_service
+from app.services.embedding_service import Embedder, get_embedder
 
 router = APIRouter(prefix="/api/entries", tags=["entries"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 
 
 @router.post("", response_model=EntryDetail, status_code=status.HTTP_201_CREATED)
-def create_entry(data: EntryCreate, db: DbSession) -> Entry:
-    return entry_service.create_entry(db, data)
+def create_entry(data: EntryCreate, db: DbSession, embedder: EmbedderDep) -> Entry:
+    return entry_service.create_entry(db, data, embedder)
 
 
 @router.get("", response_model=EntryList)
@@ -34,8 +36,8 @@ def get_entry(entry_id: int, db: DbSession) -> Entry:
 
 
 @router.patch("/{entry_id}", response_model=EntryDetail)
-def update_entry(entry_id: int, data: EntryUpdate, db: DbSession) -> Entry:
-    return entry_service.update_entry(db, entry_id, data)
+def update_entry(entry_id: int, data: EntryUpdate, db: DbSession, embedder: EmbedderDep) -> Entry:
+    return entry_service.update_entry(db, entry_id, data, embedder)
 
 
 @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
