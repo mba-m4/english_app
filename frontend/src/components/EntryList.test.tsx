@@ -1,0 +1,40 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { EntrySummary } from '../types/entry'
+import { EntryList } from './EntryList'
+
+const entries: EntrySummary[] = [
+  { id: 2, type: 'phrase', japanese_text: 'あいつマジむかつく', expression_count: 2 },
+  { id: 1, type: 'word', japanese_text: '疲れた', expression_count: 0 },
+]
+
+describe('EntryList', () => {
+  it('renders each entry with its type and expression count', () => {
+    render(<EntryList entries={entries} onDelete={vi.fn()} />)
+
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(within(items[0]).getByText('あいつマジむかつく')).toBeInTheDocument()
+    expect(within(items[0]).getByText('フレーズ')).toBeInTheDocument()
+    expect(within(items[0]).getByText('表現 2件')).toBeInTheDocument()
+    expect(within(items[1]).getByText('単語')).toBeInTheDocument()
+    expect(within(items[1]).getByText('表現 0件')).toBeInTheDocument()
+  })
+
+  it('shows an empty state when there are no entries', () => {
+    render(<EntryList entries={[]} onDelete={vi.fn()} />)
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.getByText(/まだ登録がありません/)).toBeInTheDocument()
+  })
+
+  it('calls onDelete with the entry id', async () => {
+    const onDelete = vi.fn()
+    render(<EntryList entries={entries} onDelete={onDelete} />)
+
+    await userEvent.click(screen.getByRole('button', { name: '「疲れた」を削除' }))
+
+    expect(onDelete).toHaveBeenCalledWith(1)
+  })
+})
