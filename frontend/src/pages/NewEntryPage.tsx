@@ -5,10 +5,11 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { suggestExpressions } from '../api/ai'
-import { createEntry } from '../api/entries'
+import { addExpressions, createEntry, findDuplicates } from '../api/entries'
+import { DuplicateDialog } from '../components/DuplicateDialog'
 import { SuggestionList } from '../components/SuggestionList'
 import type { SuggestedExpression } from '../types/ai'
-import type { EntryCreate, ExpressionCreate } from '../types/entry'
+import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry'
 
 const schema = z.object({
   type: z.enum(['word', 'phrase']),
@@ -48,6 +49,7 @@ export function NewEntryPage() {
   const queryClient = useQueryClient()
   const [selected, setSelected] = useState<number[]>([])
   const [missingExpression, setMissingExpression] = useState(false)
+  const [pending, setPending] = useState<{ entry: EntryCreate; duplicates: SimilarEntry[] }>()
 
   const {
     register,
@@ -61,12 +63,20 @@ export function NewEntryPage() {
     mutationFn: (text: string) => suggestExpressions(text),
     onSuccess: () => setSelected([]),
   })
+  const openSaved = (entryId: number) => {
+    queryClient.invalidateQueries({ queryKey: ['entries'] })
+    queryClient.invalidateQueries({ queryKey: ['entry', entryId] })
+    navigate(`/entries/${entryId}`)
+  }
+  const checkDuplicates = useMutation({ mutationFn: (text: string) => findDuplicates(text) })
   const create = useMutation({
     mutationFn: (data: EntryCreate) => createEntry(data),
-    onSuccess: (entry) => {
-      queryClient.invalidateQueries({ queryKey: ['entries'] })
-      navigate(`/entries/${entry.id}`)
-    },
+    onSuccess: (entry) => openSaved(entry.id),
+  })
+  const merge = useMutation({
+    mutationFn: ({ entryId, expressions }: { entryId: number; expressions: ExpressionCreate[] }) =>
+      addExpressions(entryId, expressions),
+    onSuccess: (entry) => openSaved(entry.id),
   })
 
   const handleSuggest = async () => {
@@ -80,7 +90,7 @@ export function NewEntryPage() {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
     )
 
-  const submit = handleSubmit((values) => {
+  const submit = handleSubmit(async (values) => {
     const suggestions = suggest.data?.expressions ?? []
     const adopted = [...selected].sort((a, b) => a - b).map((i) => fromSuggestion(suggestions[i]))
     const manual: ExpressionCreate[] = values.english_text
@@ -89,15 +99,26 @@ export function NewEntryPage() {
     const expressions = [...adopted, ...manual]
     setMissingExpression(expressions.length === 0)
     if (expressions.length === 0) return
-    create.mutate({
+    const entry: EntryCreate = {
       type: values.type,
       japanese_text: values.japanese_text,
       note: values.note || null,
       expressions,
-    })
+    }
+    let duplicates: SimilarEntry[]
+    try {
+      duplicates = await checkDuplicates.mutateAsync(values.japanese_text)
+    } catch {
+      return // shown via checkDuplicates.error
+    }
+    if (duplicates.length > 0) {
+      setPending({ entry, duplicates })
+    } else {
+      create.mutate(entry)
+    }
   })
 
-  const error = suggest.error ?? create.error
+  const error = suggest.error ?? checkDuplicates.error ?? create.error ?? merge.error
 
   return (
     <div className="space-y-4">
@@ -159,6 +180,20 @@ export function NewEntryPage() {
           </p>
         )}
 
+        {suggest.data && suggest.data.duplicate_candidates.length > 0 && (
+          <div role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            すでに似た登録があります:{' '}
+            {suggest.data.duplicate_candidates.map((c, i) => (
+              <span key={c.entry_id}>
+                {i > 0 && '、'}
+                <Link to={`/entries/${c.entry_id}`} className="underline">
+                  {c.japanese_text}
+                </Link>
+              </span>
+            ))}
+          </div>
+        )}
+
         {suggest.data && (
           <section aria-label="AIの提案" className="space-y-2">
             <h3 className="text-sm font-medium text-stone-700">
@@ -198,12 +233,28 @@ export function NewEntryPage() {
 
         <button
           type="submit"
-          disabled={create.isPending}
+          disabled={checkDuplicates.isPending || create.isPending}
           className="rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
         >
           登録する
         </button>
       </form>
+
+      {pending && (
+        <DuplicateDialog
+          candidates={pending.duplicates}
+          busy={create.isPending || merge.isPending}
+          onMerge={(entryId) => {
+            merge.mutate({ entryId, expressions: pending.entry.expressions ?? [] })
+            setPending(undefined)
+          }}
+          onCreateSeparately={() => {
+            create.mutate(pending.entry)
+            setPending(undefined)
+          }}
+          onCancel={() => setPending(undefined)}
+        />
+      )}
     </div>
   )
 }
