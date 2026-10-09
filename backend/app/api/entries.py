@@ -16,3 +16,8 @@ DbSession = Annotated[Session, Depends(get_db)]
 @router.post("", response_model=EntryDetail, status_code=status.HTTP_201_CREATED)
 def create_entry(data: EntryCreate, db: DbSession) -> Entry:
     return entry_service.create_entry(db, data)
+
+
+@router.get("/{entry_id}", response_model=EntryDetail)
+def get_entry(entry_id: int, db: DbSession) -> Entry:
+    return entry_service.get_entry(db, entry_id)
