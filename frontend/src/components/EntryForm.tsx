@@ -48,7 +48,11 @@ export function EntryForm({ onSubmit }: EntryFormProps) {
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: DEFAULT_VALUES })
 
   const submit = handleSubmit(async (values) => {
-    await onSubmit(toEntryCreate(values))
+    try {
+      await onSubmit(toEntryCreate(values))
+    } catch {
+      return // keep the input so the user can retry; the parent displays the error
+    }
     reset(DEFAULT_VALUES)
   })
 

@@ -66,4 +66,16 @@ describe('EntryForm', () => {
 
     await waitFor(() => expect(screen.getByLabelText('日本語')).toHaveValue(''))
   })
+
+  it('keeps the input when submit fails', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new Error('boom'))
+    const user = userEvent.setup()
+    render(<EntryForm onSubmit={onSubmit} />)
+
+    await user.type(screen.getByLabelText('日本語'), 'むかつく')
+    await user.click(screen.getByRole('button', { name: '登録する' }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(screen.getByLabelText('日本語')).toHaveValue('むかつく')
+  })
 })
