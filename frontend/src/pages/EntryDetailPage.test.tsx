@@ -1,0 +1,107 @@
+import { screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Route, Routes } from 'react-router'
+import { ApiError } from '../api/client'
+import { getEntry } from '../api/entries'
+import { renderWithQuery } from '../test/render'
+import type { EntryDetail } from '../types/entry'
+import { EntryDetailPage } from './EntryDetailPage'
+
+vi.mock('../api/entries')
+
+const entry: EntryDetail = {
+  id: 42,
+  type: 'phrase',
+  japanese_text: 'あいつマジむかつくんだよねー',
+  note: '友達との会話で使う',
+  expressions: [
+    {
+      id: 101,
+      english_text: "He's getting on my nerves.",
+      formality: 'casual',
+      nuance: '苛立ちが蓄積している感じ',
+      source: 'ai',
+      example_sentences: [
+        {
+          id: 501,
+          english_sentence: 'That guy is really getting on my nerves lately.',
+          japanese_translation: 'あいつ最近マジでむかつくんだよね',
+        },
+      ],
+    },
+    {
+      id: 102,
+      english_text: "He's so annoying.",
+      formality: 'neutral',
+      nuance: null,
+      source: 'manual',
+      example_sentences: [],
+    },
+  ],
+  created_at: '2026-10-03T09:00:00Z',
+  updated_at: '2026-10-03T09:00:00Z',
+}
+
+function renderAt(route: string) {
+  renderWithQuery(
+    <Routes>
+      <Route path="/entries/:id" element={<EntryDetailPage />} />
+    </Routes>,
+    { route },
+  )
+}
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+describe('EntryDetailPage', () => {
+  it('shows the entry with all expressions and example sentences', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+
+    renderAt('/entries/42')
+
+    expect(
+      await screen.findByRole('heading', { name: 'あいつマジむかつくんだよねー' }),
+    ).toBeInTheDocument()
+    expect(getEntry).toHaveBeenCalledWith(42)
+    expect(screen.getByText('友達との会話で使う')).toBeInTheDocument()
+
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    const first = within(items[0])
+    expect(first.getByText("He's getting on my nerves.")).toBeInTheDocument()
+    expect(first.getByText('casual')).toBeInTheDocument()
+    expect(first.getByText('AI')).toBeInTheDocument()
+    expect(first.getByText('苛立ちが蓄積している感じ')).toBeInTheDocument()
+    expect(first.getByText('That guy is really getting on my nerves lately.')).toBeInTheDocument()
+    expect(first.getByText('あいつ最近マジでむかつくんだよね')).toBeInTheDocument()
+    expect(within(items[1]).getByText('手動')).toBeInTheDocument()
+  })
+
+  it('shows a hint when the entry has no expressions yet', async () => {
+    vi.mocked(getEntry).mockResolvedValue({ ...entry, expressions: [] })
+
+    renderAt('/entries/42')
+
+    expect(await screen.findByText(/英語表現はまだありません/)).toBeInTheDocument()
+  })
+
+  it('links back to the list', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+
+    renderAt('/entries/42')
+
+    expect(await screen.findByRole('link', { name: '← 一覧へ戻る' })).toHaveAttribute('href', '/')
+  })
+
+  it('shows not-found message for a missing entry', async () => {
+    vi.mocked(getEntry).mockRejectedValue(
+      new ApiError(404, 'ENTRY_NOT_FOUND', '指定されたentryが見つかりません'),
+    )
+
+    renderAt('/entries/999')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('指定されたentryが見つかりません')
+  })
+})
