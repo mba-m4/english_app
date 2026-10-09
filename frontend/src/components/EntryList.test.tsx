@@ -1,8 +1,12 @@
-import { render, screen, within } from '@testing-library/react'
+import { render as rtlRender, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactElement } from 'react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import type { EntrySummary } from '../types/entry'
 import { EntryList } from './EntryList'
+
+const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 const entries: EntrySummary[] = [
   { id: 2, type: 'phrase', japanese_text: 'あいつマジむかつく', expression_count: 2 },
@@ -20,6 +24,15 @@ describe('EntryList', () => {
     expect(within(items[0]).getByText('表現 2件')).toBeInTheDocument()
     expect(within(items[1]).getByText('単語')).toBeInTheDocument()
     expect(within(items[1]).getByText('表現 0件')).toBeInTheDocument()
+  })
+
+  it('links each entry to its detail page', () => {
+    render(<EntryList entries={entries} onDelete={vi.fn()} />)
+
+    expect(screen.getByRole('link', { name: 'あいつマジむかつく' })).toHaveAttribute(
+      'href',
+      '/entries/2',
+    )
   })
 
   it('shows an empty state when there are no entries', () => {
