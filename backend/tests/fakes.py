@@ -1,5 +1,8 @@
+import hashlib
 from types import SimpleNamespace
 from typing import Any
+
+import numpy as np
 
 SUGGESTED_EXPRESSIONS: list[dict[str, str]] = [
     {
@@ -43,3 +46,32 @@ class FakeAnthropic:
         if isinstance(self._result, Exception):
             raise self._result
         return self._result
+
+
+class FakeEmbedder:
+    """Deterministic embedder: known texts get fixed vectors, others a hash-seeded random one."""
+
+    model_name = "fake-embedder"
+    dim = 64
+
+    def __init__(self, vectors: dict[str, list[float]] | None = None) -> None:
+        self.vectors = vectors or {}
+        self.calls: list[list[str]] = []
+
+    def embed(self, texts: list[str]) -> list[np.ndarray]:
+        self.calls.append(list(texts))
+        return [self._vector(t) for t in texts]
+
+    def _vector(self, text: str) -> np.ndarray:
+        if text in self.vectors:
+            v = np.zeros(self.dim, dtype=np.float32)
+            given = np.asarray(self.vectors[text], dtype=np.float32)
+            v[: len(given)] = given
+            return v
+        seed = int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "big")
+        return np.random.default_rng(seed).standard_normal(self.dim).astype(np.float32)
+
+
+def unit_at(cos: float) -> list[float]:
+    """2-D vector whose cosine similarity with [1, 0] is `cos`."""
+    return [cos, float(np.sqrt(1 - cos * cos))]
