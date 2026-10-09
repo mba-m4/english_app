@@ -124,6 +124,21 @@ describe('NewEntryPage', () => {
     )
   })
 
+  it('requires at least one English expression before saving', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
+    const user = setup()
+
+    await user.type(screen.getByLabelText('日本語'), '疲れた')
+    await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
+    await screen.findByRole('checkbox', { name: "He's so annoying." })
+    await user.click(screen.getByRole('button', { name: '登録する' }))
+
+    expect(
+      await screen.findByText('AIの候補を1つ以上選ぶか、英語を入力してください'),
+    ).toBeInTheDocument()
+    expect(createEntry).not.toHaveBeenCalled()
+  })
+
   it('shows the error when the AI request fails', async () => {
     vi.mocked(suggestExpressions).mockRejectedValue(
       new ApiError(502, 'AI_PROVIDER_ERROR', 'AIの呼び出しに失敗しました'),
@@ -143,6 +158,7 @@ describe('NewEntryPage', () => {
     const user = setup()
 
     await user.type(screen.getByLabelText('日本語'), '疲れた')
+    await user.type(screen.getByLabelText('自分で書いた英語（任意）'), "I'm beat.")
     await user.click(screen.getByRole('button', { name: '登録する' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('リクエストの形式が正しくありません')
