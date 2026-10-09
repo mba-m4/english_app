@@ -9,6 +9,8 @@ from sqlalchemy.pool import StaticPool
 from app import models  # noqa: F401  (registers models on Base.metadata)
 from app.core.db import Base, enable_sqlite_foreign_keys, get_db
 from app.main import app
+from app.services.embedding_service import get_embedder
+from tests.fakes import FakeEmbedder
 
 
 @pytest.fixture
@@ -29,8 +31,14 @@ def db_session() -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client(db_session: Session) -> Generator[TestClient, None, None]:
+def embedder() -> FakeEmbedder:
+    return FakeEmbedder()
+
+
+@pytest.fixture
+def client(db_session: Session, embedder: FakeEmbedder) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = lambda: db_session
+    app.dependency_overrides[get_embedder] = lambda: embedder
     try:
         yield TestClient(app)
     finally:
