@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from './client'
-import { createEntry, deleteEntry, getEntry, listEntries } from './entries'
+import {
+  addExpressions,
+  createEntry,
+  deleteEntry,
+  findDuplicates,
+  getEntry,
+  listEntries,
+} from './entries'
 
 const fetchMock = vi.fn()
 
@@ -64,6 +71,31 @@ describe('entries api', () => {
     expect(init.method).toBe('POST')
     expect(new Headers(init.headers).get('Content-Type')).toBe('application/json')
     expect(JSON.parse(init.body)).toEqual({ type: 'word', japanese_text: 'むかつく' })
+  })
+
+  it('findDuplicates POSTs the japanese text and unwraps the candidates', async () => {
+    const candidates = [{ entry_id: 5, japanese_text: '疲れた', similarity: 0.95 }]
+    fetchMock.mockResolvedValue(jsonResponse(200, { duplicate_candidates: candidates }))
+
+    await expect(findDuplicates('疲れたー')).resolves.toEqual(candidates)
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/entries/duplicates')
+    expect(JSON.parse(init.body)).toEqual({ japanese_text: '疲れたー' })
+  })
+
+  it('addExpressions POSTs expressions to the entry', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(201, { id: 5 }))
+    const expressions = [
+      { english_text: "I'm beat.", formality: 'slang' as const, source: 'manual' as const },
+    ]
+
+    await addExpressions(5, expressions)
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/entries/5/expressions')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ expressions })
   })
 
   it('deleteEntry handles 204 No Content', async () => {

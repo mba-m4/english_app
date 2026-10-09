@@ -1,4 +1,4 @@
-import type { Formality } from './entry'
+import type { Formality, SimilarEntry } from './entry'
 
 export interface SuggestedExpression {
   english_text: string
@@ -8,15 +8,9 @@ export interface SuggestedExpression {
   example_translation: string
 }
 
-export interface DuplicateCandidate {
-  entry_id: number
-  japanese_text: string
-  similarity: number
-}
-
 export interface SuggestResponse {
   expressions: SuggestedExpression[]
-  duplicate_candidates: DuplicateCandidate[]
+  duplicate_candidates: SimilarEntry[]
   model: string
   usage: { input_tokens: number; output_tokens: number }
 }

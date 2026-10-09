@@ -17,12 +17,19 @@ export interface Expression {
   example_sentences: ExampleSentence[]
 }
 
+export interface SimilarEntry {
+  entry_id: number
+  japanese_text: string
+  similarity: number
+}
+
 export interface EntryDetail {
   id: number
   type: EntryType
   japanese_text: string
   note: string | null
   expressions: Expression[]
+  similar_entries: SimilarEntry[]
   created_at: string
   updated_at: string
 }
