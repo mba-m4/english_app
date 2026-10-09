@@ -2,10 +2,11 @@ from fastapi import status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
 from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate
-from app.services.embedding_service import Embedder, embed_entries
+from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
 
 
 def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
@@ -111,3 +112,18 @@ def update_entry(db: Session, entry_id: int, data: EntryUpdate, embedder: Embedd
 def delete_entry(db: Session, entry_id: int) -> None:
     db.delete(get_entry(db, entry_id))
     db.commit()
+
+
+def find_duplicates(db: Session, embedder: Embedder, japanese_text: str) -> list[SimilarEntry]:
+    return find_similar(db, embedder, japanese_text, min_similarity=settings.duplicate_threshold)
+
+
+def find_related(db: Session, embedder: Embedder, entry: Entry) -> list[SimilarEntry]:
+    # Near-duplicates the user chose to keep as separate entries are listed too.
+    return find_similar(
+        db,
+        embedder,
+        entry.japanese_text,
+        min_similarity=settings.similar_threshold,
+        exclude_entry_id=entry.id,
+    )

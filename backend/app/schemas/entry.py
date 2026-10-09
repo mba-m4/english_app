@@ -66,6 +66,22 @@ class ExpressionRead(BaseModel):
     example_sentences: list[ExampleSentenceRead]
 
 
+class SimilarEntryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    entry_id: int
+    japanese_text: str
+    similarity: float
+
+
+class JapaneseTextRequest(BaseModel):
+    japanese_text: Annotated[NonEmptyStr, StringConstraints(max_length=500)]
+
+
+class DuplicatesResponse(BaseModel):
+    duplicate_candidates: list[SimilarEntryRead]
+
+
 class EntryDetail(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -74,6 +90,7 @@ class EntryDetail(BaseModel):
     japanese_text: str
     note: str | None
     expressions: list[ExpressionRead]
+    similar_entries: list[SimilarEntryRead] = []
     created_at: UtcDateTime
     updated_at: UtcDateTime
 

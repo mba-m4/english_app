@@ -3,8 +3,11 @@ from typing import Annotated
 import anthropic
 from fastapi import APIRouter, Depends
 
+from app.api.entries import DbSession, EmbedderDep
 from app.core.config import settings
-from app.schemas.ai import SuggestRequest, SuggestResponse
+from app.schemas.ai import SuggestResponse
+from app.schemas.entry import JapaneseTextRequest, SimilarEntryRead
+from app.services import entry_service
 from app.services.ai_service import AiProviderError, suggest_expressions
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
@@ -18,9 +21,14 @@ def get_anthropic_client() -> anthropic.Anthropic:
 
 @router.post("/suggest", response_model=SuggestResponse)
 def suggest(
-    data: SuggestRequest,
+    data: JapaneseTextRequest,
     client: Annotated[anthropic.Anthropic, Depends(get_anthropic_client)],
+    db: DbSession,
+    embedder: EmbedderDep,
 ) -> SuggestResponse:
+    duplicates = entry_service.find_duplicates(db, embedder, data.japanese_text)
     suggestion = suggest_expressions(client, data.japanese_text, model=settings.ai_model)
-    # duplicate detection via local embeddings is added in a later step
-    return SuggestResponse(**suggestion.model_dump(), duplicate_candidates=[])
+    return SuggestResponse(
+        **suggestion.model_dump(),
+        duplicate_candidates=[SimilarEntryRead.model_validate(d) for d in duplicates],
+    )

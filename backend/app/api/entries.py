@@ -5,7 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models import Entry
-from app.schemas.entry import EntryCreate, EntryDetail, EntryList, EntryUpdate
+from app.schemas.entry import (
+    DuplicatesResponse,
+    EntryCreate,
+    EntryDetail,
+    EntryList,
+    EntryUpdate,
+    JapaneseTextRequest,
+    SimilarEntryRead,
+)
 from app.services import entry_service
 from app.services.embedding_service import Embedder, get_embedder
 
@@ -30,9 +38,23 @@ def list_entries(
     return entry_service.list_entries(db, query, page, page_size)
 
 
+@router.post("/duplicates", response_model=DuplicatesResponse)
+def find_duplicates(
+    data: JapaneseTextRequest, db: DbSession, embedder: EmbedderDep
+) -> DuplicatesResponse:
+    candidates = entry_service.find_duplicates(db, embedder, data.japanese_text)
+    return DuplicatesResponse(
+        duplicate_candidates=[SimilarEntryRead.model_validate(c) for c in candidates]
+    )
+
+
 @router.get("/{entry_id}", response_model=EntryDetail)
-def get_entry(entry_id: int, db: DbSession) -> Entry:
-    return entry_service.get_entry(db, entry_id)
+def get_entry(entry_id: int, db: DbSession, embedder: EmbedderDep) -> EntryDetail:
+    entry = entry_service.get_entry(db, entry_id)
+    similar = entry_service.find_related(db, embedder, entry)
+    return EntryDetail.model_validate(entry).model_copy(
+        update={"similar_entries": [SimilarEntryRead.model_validate(s) for s in similar]}
+    )
 
 
 @router.patch("/{entry_id}", response_model=EntryDetail)

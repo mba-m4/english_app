@@ -1,8 +1,6 @@
-from typing import Annotated
+from pydantic import BaseModel, Field
 
-from pydantic import BaseModel, Field, StringConstraints
-
-from app.schemas.entry import Formality, NonEmptyStr
+from app.schemas.entry import Formality, NonEmptyStr, SimilarEntryRead
 
 
 class SuggestedExpression(BaseModel):
@@ -24,15 +22,5 @@ class AiSuggestion(BaseModel):
     usage: AiUsage
 
 
-class SuggestRequest(BaseModel):
-    japanese_text: Annotated[NonEmptyStr, StringConstraints(max_length=500)]
-
-
-class DuplicateCandidate(BaseModel):
-    entry_id: int
-    japanese_text: str
-    similarity: float
-
-
 class SuggestResponse(AiSuggestion):
-    duplicate_candidates: list[DuplicateCandidate]
+    duplicate_candidates: list[SimilarEntryRead]
