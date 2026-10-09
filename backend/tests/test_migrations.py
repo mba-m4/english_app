@@ -2,11 +2,11 @@ from pathlib import Path
 
 import pytest
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine
 
 from alembic import command
-from alembic.config import Config
 from app.core.db import Base
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]

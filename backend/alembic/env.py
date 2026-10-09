@@ -2,12 +2,10 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
 
+import app.models  # noqa: F401  (registers models on Base.metadata for autogenerate)
 from alembic import context
 from app.core.config import settings
 from app.core.db import Base
-
-# import model modules here so they register on Base.metadata before
-# autogenerate inspects it (none yet — Phase 1 adds them)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -66,7 +64,7 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection, target_metadata=target_metadata, render_as_batch=True
         )
 
         with context.begin_transaction():
