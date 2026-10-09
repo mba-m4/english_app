@@ -134,3 +134,40 @@ def test_list_entries_rejects_out_of_range_page_size(client: TestClient) -> None
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_patch_entry_updates_only_given_fields(client: TestClient) -> None:
+    created = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    response = client.patch(f"/api/entries/{created['id']}", json={"japanese_text": "ムカつく"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["japanese_text"] == "ムカつく"
+    assert body["note"] == created["note"]
+    assert body["type"] == created["type"]
+    assert body["expressions"] == created["expressions"]
+    assert client.get(f"/api/entries/{created['id']}").json()["japanese_text"] == "ムカつく"
+
+
+def test_patch_entry_can_clear_note(client: TestClient) -> None:
+    created = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    body = client.patch(f"/api/entries/{created['id']}", json={"note": None}).json()
+
+    assert body["note"] is None
+
+
+def test_patch_entry_rejects_null_or_blank_required_fields(client: TestClient) -> None:
+    created = client.post("/api/entries", json=ENTRY_PAYLOAD).json()
+
+    for payload in ({"japanese_text": " "}, {"japanese_text": None}, {"type": None}):
+        response = client.patch(f"/api/entries/{created['id']}", json=payload)
+        assert response.status_code == 422, payload
+
+
+def test_patch_missing_entry_returns_entry_not_found(client: TestClient) -> None:
+    response = client.patch("/api/entries/999", json={"note": "x"})
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
