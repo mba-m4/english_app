@@ -1,7 +1,14 @@
 from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, PlainSerializer, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StringConstraints,
+    model_validator,
+)
 
 EntryType = Literal["word", "phrase"]
 Formality = Literal["casual", "neutral", "formal", "slang"]
@@ -37,7 +44,7 @@ class EntryCreate(BaseModel):
     type: EntryType
     japanese_text: NonEmptyStr
     note: str | None = None
-    expressions: list[ExpressionCreate] = []
+    expressions: list[ExpressionCreate] = Field(min_length=1)
 
 
 class ExampleSentenceRead(BaseModel):
