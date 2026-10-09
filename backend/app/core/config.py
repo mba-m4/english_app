@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     # Calibrated on Japanese samples with the model above (spelling variants >= 0.92,
     # related phrases ~0.53-0.83, unrelated <= 0.47).
     duplicate_threshold: float = 0.90
+    duplicate_min_char_overlap: float = 0.3
     similar_threshold: float = 0.55
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

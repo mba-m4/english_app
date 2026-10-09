@@ -7,6 +7,7 @@ from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
 from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate, ExpressionCreate
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
+from app.services.text_similarity import bigram_dice
 
 
 def _build_expression(data: ExpressionCreate) -> Expression:
@@ -116,7 +117,17 @@ def delete_entry(db: Session, entry_id: int) -> None:
 
 
 def find_duplicates(db: Session, embedder: Embedder, japanese_text: str) -> list[SimilarEntry]:
-    return find_similar(db, embedder, japanese_text, min_similarity=settings.duplicate_threshold)
+    # The embedding model alone confuses some unrelated hiragana-only phrases
+    # (e.g. おなかすいた vs イライラする scores ~0.94), so near-duplicates must also
+    # share characters. Spelling variants (疲れた/疲れたー, イライラ/いらいら) do.
+    candidates = find_similar(
+        db, embedder, japanese_text, min_similarity=settings.duplicate_threshold
+    )
+    return [
+        c
+        for c in candidates
+        if bigram_dice(c.japanese_text, japanese_text) >= settings.duplicate_min_char_overlap
+    ]
 
 
 def find_related(db: Session, embedder: Embedder, entry: Entry) -> list[SimilarEntry]:
