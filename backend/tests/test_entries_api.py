@@ -67,3 +67,70 @@ def test_get_missing_entry_returns_entry_not_found(client: TestClient) -> None:
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "ENTRY_NOT_FOUND"
+
+
+def _create(client: TestClient, japanese_text: str, english: list[str] | None = None) -> int:
+    payload = {
+        "type": "phrase",
+        "japanese_text": japanese_text,
+        "expressions": [
+            {"english_text": text, "formality": "neutral", "source": "manual"}
+            for text in english or []
+        ],
+    }
+    entry_id: int = client.post("/api/entries", json=payload).json()["id"]
+    return entry_id
+
+
+def test_list_entries_returns_newest_first_with_expression_count(client: TestClient) -> None:
+    first = _create(client, "疲れた", ["I'm tired."])
+    second = _create(client, "マジむかつく", ["He's so annoying.", "He's getting on my nerves."])
+
+    response = client.get("/api/entries")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "items": [
+            {
+                "id": second,
+                "type": "phrase",
+                "japanese_text": "マジむかつく",
+                "expression_count": 2,
+            },
+            {"id": first, "type": "phrase", "japanese_text": "疲れた", "expression_count": 1},
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20,
+    }
+
+
+def test_list_entries_paginates(client: TestClient) -> None:
+    ids = [_create(client, f"フレーズ{i}") for i in range(3)]
+
+    body = client.get("/api/entries", params={"page": 2, "page_size": 2}).json()
+
+    assert [item["id"] for item in body["items"]] == [ids[0]]
+    assert body["total"] == 3
+    assert body["page"] == 2
+    assert body["page_size"] == 2
+
+
+def test_list_entries_query_matches_japanese_or_english_text(client: TestClient) -> None:
+    by_japanese = _create(client, "あいつマジむかつく")
+    by_english = _create(client, "イライラする", ["It really annoys me."])
+    _create(client, "疲れた", ["I'm tired."])
+
+    body = client.get("/api/entries", params={"query": "むかつ"}).json()
+    assert [item["id"] for item in body["items"]] == [by_japanese]
+
+    body = client.get("/api/entries", params={"query": "ANNOY"}).json()
+    assert [item["id"] for item in body["items"]] == [by_english]
+    assert body["total"] == 1
+
+
+def test_list_entries_rejects_out_of_range_page_size(client: TestClient) -> None:
+    response = client.get("/api/entries", params={"page_size": 101})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
