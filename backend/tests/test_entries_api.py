@@ -44,13 +44,22 @@ def test_create_entry_returns_201_with_nested_expressions(client: TestClient) ->
     assert example["japanese_translation"] == "あいつ最近マジでむかつくんだよね"
 
 
-def test_create_entry_without_expressions_is_allowed(client: TestClient) -> None:
-    response = client.post("/api/entries", json={"type": "word", "japanese_text": "むかつく"})
+def test_create_entry_requires_at_least_one_expression(client: TestClient) -> None:
+    for payload in (
+        {"type": "word", "japanese_text": "むかつく"},
+        {"type": "word", "japanese_text": "むかつく", "expressions": []},
+    ):
+        response = client.post("/api/entries", json=payload)
 
-    assert response.status_code == 201
-    body = response.json()
-    assert body["note"] is None
-    assert body["expressions"] == []
+        assert response.status_code == 422, payload
+        fields = {tuple(e["loc"]) for e in response.json()["error"]["details"]["errors"]}
+        assert ("body", "expressions") in fields
+
+
+def test_create_entry_note_defaults_to_null(client: TestClient) -> None:
+    payload = {k: v for k, v in ENTRY_PAYLOAD.items() if k != "note"}
+
+    assert client.post("/api/entries", json=payload).json()["note"] is None
 
 
 def test_get_entry_returns_detail(client: TestClient) -> None:
@@ -75,7 +84,7 @@ def _create(client: TestClient, japanese_text: str, english: list[str] | None = 
         "japanese_text": japanese_text,
         "expressions": [
             {"english_text": text, "formality": "neutral", "source": "manual"}
-            for text in english or []
+            for text in english or ["Placeholder."]
         ],
     }
     entry_id: int = client.post("/api/entries", json=payload).json()["id"]
