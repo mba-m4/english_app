@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { EntrySummary, EntryType } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
@@ -26,7 +27,12 @@ export function EntryList({ entries, onDelete }: EntryListProps) {
           <span className="shrink-0 rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
             {TYPE_LABELS[entry.type]}
           </span>
-          <span className="min-w-0 flex-1 break-words">{entry.japanese_text}</span>
+          <Link
+            to={`/entries/${entry.id}`}
+            className="min-w-0 flex-1 break-words hover:text-emerald-800 hover:underline"
+          >
+            {entry.japanese_text}
+          </Link>
           <span className="shrink-0 text-sm text-stone-500">表現 {entry.expression_count}件</span>
           <button
             type="button"

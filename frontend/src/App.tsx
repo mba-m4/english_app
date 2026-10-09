@@ -1,4 +1,6 @@
+import { Route, Routes } from 'react-router'
 import { EntriesPage } from './pages/EntriesPage'
+import { EntryDetailPage } from './pages/EntryDetailPage'
 
 function App() {
   return (
@@ -9,7 +11,10 @@ function App() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <EntriesPage />
+        <Routes>
+          <Route path="/" element={<EntriesPage />} />
+          <Route path="/entries/:id" element={<EntryDetailPage />} />
+        </Routes>
       </main>
     </div>
   )
