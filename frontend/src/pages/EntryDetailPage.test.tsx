@@ -88,6 +88,30 @@ describe('EntryDetailPage', () => {
     expect(await screen.findByText(/英語表現はまだありません/)).toBeInTheDocument()
   })
 
+  it('links to similar entries', async () => {
+    vi.mocked(getEntry).mockResolvedValue({
+      ...entry,
+      similar_entries: [{ entry_id: 58, japanese_text: 'イライラする', similarity: 0.81 }],
+    })
+
+    renderAt('/entries/42')
+
+    const section = await screen.findByRole('region', { name: '類似フレーズ' })
+    expect(within(section).getByRole('link', { name: 'イライラする' })).toHaveAttribute(
+      'href',
+      '/entries/58',
+    )
+  })
+
+  it('omits the similar section when there are none', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+
+    renderAt('/entries/42')
+
+    await screen.findByRole('heading', { name: 'あいつマジむかつくんだよねー' })
+    expect(screen.queryByRole('region', { name: '類似フレーズ' })).not.toBeInTheDocument()
+  })
+
   it('links back to the list', async () => {
     vi.mocked(getEntry).mockResolvedValue(entry)
 
