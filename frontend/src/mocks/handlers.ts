@@ -1,12 +1,16 @@
 import { delay, http, HttpResponse } from 'msw'
+import { findDuplicates } from '../api/entries'
 import type { SuggestResponse } from '../types/ai'
+import type { SimilarEntry } from '../types/entry'
 
 // Dev-only fake for the AI endpoint so the suggest flow works without an API key.
-// Everything else passes through to the real backend.
+// Everything else passes through to the real backend, including the duplicate
+// lookup this handler uses so duplicate warnings still reflect real data.
 export const handlers = [
   http.post('*/api/ai/suggest', async ({ request }) => {
     const { japanese_text: text } = (await request.json()) as { japanese_text: string }
     await delay(600)
+    const duplicates: SimilarEntry[] = await findDuplicates(text).catch(() => [])
 
     const body: SuggestResponse = {
       expressions: [
@@ -32,7 +36,7 @@ export const handlers = [
           example_translation: 'あいつ時々ほんとムカつく',
         },
       ],
-      duplicate_candidates: [],
+      duplicate_candidates: duplicates,
       model: 'mock',
       usage: { input_tokens: 0, output_tokens: 0 },
     }
