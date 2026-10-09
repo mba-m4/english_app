@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Entry, ExampleSentence, Expression
@@ -42,7 +42,7 @@ def test_deleting_entry_cascades_at_db_level(db_session: Session) -> None:
     db_session.commit()
 
     # bypass ORM cascade to prove the DB-level ON DELETE CASCADE works
-    db_session.execute(Entry.__table__.delete())
+    db_session.execute(delete(Entry))
     db_session.commit()
 
     assert db_session.scalar(select(func.count()).select_from(Expression)) == 0
