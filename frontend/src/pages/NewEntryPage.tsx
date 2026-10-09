@@ -47,6 +47,7 @@ export function NewEntryPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [selected, setSelected] = useState<number[]>([])
+  const [missingExpression, setMissingExpression] = useState(false)
 
   const {
     register,
@@ -85,11 +86,14 @@ export function NewEntryPage() {
     const manual: ExpressionCreate[] = values.english_text
       ? [{ english_text: values.english_text, formality: values.formality, source: 'manual' }]
       : []
+    const expressions = [...adopted, ...manual]
+    setMissingExpression(expressions.length === 0)
+    if (expressions.length === 0) return
     create.mutate({
       type: values.type,
       japanese_text: values.japanese_text,
       note: values.note || null,
-      expressions: [...adopted, ...manual],
+      expressions,
     })
   })
 
@@ -187,6 +191,10 @@ export function NewEntryPage() {
             </select>
           </div>
         </div>
+
+        {missingExpression && (
+          <p className="text-sm text-red-700">AIの候補を1つ以上選ぶか、英語を入力してください</p>
+        )}
 
         <button
           type="submit"
