@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getEntry, listEntries } from './api/entries'
@@ -30,5 +31,24 @@ describe('App', () => {
     renderWithQuery(<App />, { route: '/entries/42' })
 
     expect(await screen.findByRole('heading', { name: '疲れた' })).toBeInTheDocument()
+  })
+
+  it('links to the new entry page from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+
+    await user.click(screen.getByRole('link', { name: '＋新規登録' }))
+
+    expect(await screen.findByRole('heading', { name: '新規登録' })).toBeInTheDocument()
+  })
+
+  it('does not show the registration form on the list page', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+
+    renderWithQuery(<App />)
+
+    await screen.findByText(/まだ登録がありません/)
+    expect(screen.queryByLabelText('日本語')).not.toBeInTheDocument()
   })
 })
