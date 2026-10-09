@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models import Entry
-from app.schemas.entry import EntryCreate, EntryDetail, EntryList
+from app.schemas.entry import EntryCreate, EntryDetail, EntryList, EntryUpdate
 from app.services import entry_service
 
 router = APIRouter(prefix="/api/entries", tags=["entries"])
@@ -31,3 +31,8 @@ def list_entries(
 @router.get("/{entry_id}", response_model=EntryDetail)
 def get_entry(entry_id: int, db: DbSession) -> Entry:
     return entry_service.get_entry(db, entry_id)
+
+
+@router.patch("/{entry_id}", response_model=EntryDetail)
+def update_entry(entry_id: int, data: EntryUpdate, db: DbSession) -> Entry:
+    return entry_service.update_entry(db, entry_id, data)

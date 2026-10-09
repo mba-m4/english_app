@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
-from app.schemas.entry import EntryCreate, EntryList, EntrySummary
+from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate
 
 
 def create_entry(db: Session, data: EntryCreate) -> Entry:
@@ -92,3 +92,12 @@ def list_entries(db: Session, query: str | None, page: int, page_size: int) -> E
         page=page,
         page_size=page_size,
     )
+
+
+def update_entry(db: Session, entry_id: int, data: EntryUpdate) -> Entry:
+    entry = get_entry(db, entry_id)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(entry, field, value)
+    db.commit()
+    db.refresh(entry)
+    return entry

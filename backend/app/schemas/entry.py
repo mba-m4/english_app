@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 EntryType = Literal["word", "phrase"]
 Formality = Literal["casual", "neutral", "formal", "slang"]
@@ -72,3 +72,18 @@ class EntryList(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class EntryUpdate(BaseModel):
+    """Partial update: omitted fields are untouched; only `note` may be set to null."""
+
+    type: EntryType | None = None
+    japanese_text: NonEmptyStr | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _reject_null_required_fields(self) -> Self:
+        for field in ("type", "japanese_text"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
