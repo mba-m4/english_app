@@ -18,3 +18,7 @@ export function createEntry(data: EntryCreate): Promise<EntryDetail> {
 export function deleteEntry(id: number): Promise<void> {
   return request(buildUrl(`/api/entries/${id}`), { method: 'DELETE' })
 }
+
+export function getEntry(id: number): Promise<EntryDetail> {
+  return request(buildUrl(`/api/entries/${id}`))
+}
