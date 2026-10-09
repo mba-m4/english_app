@@ -5,8 +5,24 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression
-from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate
+from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate, ExpressionCreate
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
+
+
+def _build_expression(data: ExpressionCreate) -> Expression:
+    return Expression(
+        english_text=data.english_text,
+        formality=data.formality,
+        nuance=data.nuance,
+        source=data.source,
+        example_sentences=[
+            ExampleSentence(
+                english_sentence=s.english_sentence,
+                japanese_translation=s.japanese_translation,
+            )
+            for s in data.example_sentences
+        ],
+    )
 
 
 def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
@@ -14,22 +30,7 @@ def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
         type=data.type,
         japanese_text=data.japanese_text,
         note=data.note,
-        expressions=[
-            Expression(
-                english_text=e.english_text,
-                formality=e.formality,
-                nuance=e.nuance,
-                source=e.source,
-                example_sentences=[
-                    ExampleSentence(
-                        english_sentence=s.english_sentence,
-                        japanese_translation=s.japanese_translation,
-                    )
-                    for s in e.example_sentences
-                ],
-            )
-            for e in data.expressions
-        ],
+        expressions=[_build_expression(e) for e in data.expressions],
     )
     db.add(entry)
     embed_entries(db, embedder, [entry])
@@ -127,3 +128,11 @@ def find_related(db: Session, embedder: Embedder, entry: Entry) -> list[SimilarE
         min_similarity=settings.similar_threshold,
         exclude_entry_id=entry.id,
     )
+
+
+def add_expressions(db: Session, entry_id: int, expressions: list[ExpressionCreate]) -> Entry:
+    entry = get_entry(db, entry_id)
+    entry.expressions.extend(_build_expression(e) for e in expressions)
+    db.commit()
+    db.refresh(entry)
+    return entry

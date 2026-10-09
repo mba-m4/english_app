@@ -11,6 +11,7 @@ from app.schemas.entry import (
     EntryDetail,
     EntryList,
     EntryUpdate,
+    ExpressionsAdd,
     JapaneseTextRequest,
     SimilarEntryRead,
 )
@@ -65,3 +66,10 @@ def update_entry(entry_id: int, data: EntryUpdate, db: DbSession, embedder: Embe
 @router.delete("/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_entry(entry_id: int, db: DbSession) -> None:
     entry_service.delete_entry(db, entry_id)
+
+
+@router.post(
+    "/{entry_id}/expressions", response_model=EntryDetail, status_code=status.HTTP_201_CREATED
+)
+def add_expressions(entry_id: int, data: ExpressionsAdd, db: DbSession) -> Entry:
+    return entry_service.add_expressions(db, entry_id, data.expressions)

@@ -47,6 +47,10 @@ class EntryCreate(BaseModel):
     expressions: list[ExpressionCreate] = Field(min_length=1)
 
 
+class ExpressionsAdd(BaseModel):
+    expressions: list[ExpressionCreate] = Field(min_length=1)
+
+
 class ExampleSentenceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
