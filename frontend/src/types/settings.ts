@@ -1,11 +1,11 @@
 export type AiModel = 'claude-haiku-4-5' | 'claude-sonnet-5-5'
 
-export type AiModelOption = {
+export interface AiModelOption {
   id: AiModel
   label: string
 }
 
-export type AppSettings = {
+export interface AppSettings {
   ai_model: AiModel
   daily_goal: number
   available_models: AiModelOption[]
