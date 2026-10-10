@@ -7,6 +7,7 @@ import {
   findDuplicates,
   getEntry,
   listEntries,
+  updateEntry,
 } from './entries'
 
 const fetchMock = vi.fn()
@@ -96,6 +97,20 @@ describe('entries api', () => {
     expect(new URL(url).pathname).toBe('/api/entries/5/expressions')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({ expressions })
+  })
+
+  it('updateEntry PATCHes only the given fields', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { id: 42, japanese_text: 'ムカつく' }))
+
+    await expect(updateEntry(42, { japanese_text: 'ムカつく', note: null })).resolves.toEqual({
+      id: 42,
+      japanese_text: 'ムカつく',
+    })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/entries/42')
+    expect(init.method).toBe('PATCH')
+    expect(JSON.parse(init.body)).toEqual({ japanese_text: 'ムカつく', note: null })
   })
 
   it('deleteEntry handles 204 No Content', async () => {
