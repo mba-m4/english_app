@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ai, entries, expressions
+from app.api import ai, entries, expressions, tags
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 
@@ -15,6 +15,7 @@ app.add_middleware(
 )
 app.include_router(entries.router)
 app.include_router(expressions.router)
+app.include_router(tags.router)
 app.include_router(ai.router)
 
 
