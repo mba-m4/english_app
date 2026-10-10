@@ -3,12 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { ApiError } from '../api/client'
-import { getEntry, updateEntry } from '../api/entries'
+import { suggestExpressions } from '../api/ai'
+import { addExpressions, getEntry, updateEntry } from '../api/entries'
 import { deleteExpression, updateExpression } from '../api/expressions'
 import { renderWithQuery } from '../test/render'
+import type { SuggestResponse } from '../types/ai'
 import type { EntryDetail } from '../types/entry'
 import { EntryDetailPage } from './EntryDetailPage'
 
+vi.mock('../api/ai')
 vi.mock('../api/entries')
 vi.mock('../api/expressions')
 
@@ -291,5 +294,93 @@ describe('EntryDetailPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('リクエストの形式が正しくありません')
     expect(screen.getByLabelText('日本語')).toBeInTheDocument()
+  })
+
+  const moreSuggestions: SuggestResponse = {
+    expressions: [
+      {
+        english_text: "He's so annoying.",
+        formality: 'neutral',
+        nuance: '既にある表現',
+        example_sentence: "He's so annoying.",
+        example_translation: 'マジむかつく',
+      },
+      {
+        english_text: 'He drives me up the wall.',
+        formality: 'casual',
+        nuance: 'イライラさせられる',
+        example_sentence: 'He really drives me up the wall.',
+        example_translation: 'あいつにはほんとイライラさせられる',
+      },
+    ],
+    duplicate_candidates: [],
+    model: 'claude-haiku-4-5',
+    usage: { input_tokens: 1, output_tokens: 1 },
+  }
+
+  it('adds AI-suggested expressions it does not already have', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(suggestExpressions).mockResolvedValue(moreSuggestions)
+    vi.mocked(addExpressions).mockResolvedValue(entry)
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: 'AIに別の言い方を提案してもらう' }))
+
+    expect(suggestExpressions).toHaveBeenCalledWith('あいつマジむかつくんだよねー')
+    const section = await screen.findByRole('region', { name: 'AIの追加提案' })
+    expect(within(section).getByText('He drives me up the wall.')).toBeInTheDocument()
+    expect(within(section).queryByText("He's so annoying.")).not.toBeInTheDocument()
+
+    await user.click(within(section).getByRole('button', { name: '提案をすべて追加' }))
+
+    await waitFor(() =>
+      expect(addExpressions).toHaveBeenCalledWith(42, [
+        {
+          english_text: 'He drives me up the wall.',
+          formality: 'casual',
+          nuance: 'イライラさせられる',
+          source: 'ai',
+          example_sentences: [
+            {
+              english_sentence: 'He really drives me up the wall.',
+              japanese_translation: 'あいつにはほんとイライラさせられる',
+            },
+          ],
+        },
+      ]),
+    )
+    await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'AIの追加提案' })).not.toBeInTheDocument(),
+    )
+  })
+
+  it('says so when the AI has nothing new to add', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(suggestExpressions).mockResolvedValue({
+      ...moreSuggestions,
+      expressions: [moreSuggestions.expressions[0]],
+    })
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: 'AIに別の言い方を提案してもらう' }))
+
+    expect(await screen.findByText('新しい表現は見つかりませんでした')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /を追加/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the error when the AI request fails', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(suggestExpressions).mockRejectedValue(
+      new ApiError(502, 'AI_PROVIDER_ERROR', 'AIの呼び出しに失敗しました'),
+    )
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: 'AIに別の言い方を提案してもらう' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('AIの呼び出しに失敗しました')
   })
 })
