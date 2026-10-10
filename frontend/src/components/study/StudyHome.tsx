@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
+import { STATUS_LABELS } from './labels'
+
+const SESSION_SIZE = 20
+
+interface StudyHomeProps {
+  overview: StudyOverview
+  starting: boolean
+  onStart: (request: SessionRequest) => void
+}
+
+export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
+  const [status, setStatus] = useState<MasteryStatus | 'all'>('all')
+  const [quizType, setQuizType] = useState<QuizType>('ja_to_en')
+
+  const ranges: { value: MasteryStatus | 'all'; label: string; count: number }[] = [
+    { value: 'all', label: 'すべて', count: overview.total },
+    ...(Object.keys(STATUS_LABELS) as MasteryStatus[]).map((s) => ({
+      value: s,
+      label: STATUS_LABELS[s],
+      count: overview.status_counts[s],
+    })),
+  ]
+
+  return (
+    <div className="space-y-5">
+      <p className="text-lg font-semibold">今日の復習 {overview.due_count}件</p>
+
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium">出題範囲</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {ranges.map((r) => (
+            <label
+              key={r.value}
+              className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 has-checked:border-emerald-700 has-checked:bg-emerald-50"
+            >
+              <span className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="status"
+                  value={r.value}
+                  checked={status === r.value}
+                  onChange={() => setStatus(r.value)}
+                  className="accent-emerald-700"
+                />
+                {r.label}
+              </span>
+              <span className="text-sm text-stone-500 tabular-nums">{r.count}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-wrap gap-4 text-sm">
+        <legend className="mb-1 text-sm font-medium">出題形式</legend>
+        {(
+          [
+            ['ja_to_en', '日本語 → 英語'],
+            ['en_to_ja', '英語 → 日本語'],
+          ] as const
+        ).map(([value, label]) => (
+          <label key={value} className="flex items-center gap-1">
+            <input
+              type="radio"
+              name="quiz_type"
+              value={value}
+              checked={quizType === value}
+              onChange={() => setQuizType(value)}
+              className="accent-emerald-700"
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+
+      <button
+        type="button"
+        disabled={starting}
+        onClick={() => onStart({ status, limit: SESSION_SIZE, quiz_type: quizType })}
+        className="rounded-md bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+      >
+        学習を始める
+      </button>
+    </div>
+  )
+}

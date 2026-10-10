@@ -1,0 +1,75 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { getStudyOverview, startStudySession } from '../api/study'
+import { QuizRunner, type AnsweredItem } from '../components/study/QuizRunner'
+import { SessionSummary } from '../components/study/SessionSummary'
+import { StudyHome } from '../components/study/StudyHome'
+import type { QuizItem, SessionRequest } from '../types/study'
+
+type Phase =
+  | { name: 'home' }
+  | { name: 'quiz'; items: QuizItem[] }
+  | { name: 'summary'; answers: AnsweredItem[] }
+
+export function StudyPage() {
+  const queryClient = useQueryClient()
+  const [phase, setPhase] = useState<Phase>({ name: 'home' })
+  const overview = useQuery({ queryKey: ['study-overview'], queryFn: getStudyOverview })
+  const start = useMutation({
+    mutationFn: (request: SessionRequest) => startStudySession(request),
+    onSuccess: (items) => {
+      if (items.length > 0) setPhase({ name: 'quiz', items })
+    },
+  })
+
+  const finish = (answers: AnsweredItem[]) => {
+    queryClient.invalidateQueries({ queryKey: ['study-overview'] })
+    setPhase({ name: 'summary', answers })
+  }
+  const backHome = () => {
+    start.reset()
+    setPhase({ name: 'home' })
+  }
+
+  const error = overview.error ?? start.error
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-semibold">学習</h2>
+
+      {error && (
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {error.message}
+        </p>
+      )}
+
+      {phase.name === 'quiz' ? (
+        <QuizRunner items={phase.items} onFinish={finish} />
+      ) : phase.name === 'summary' ? (
+        <SessionSummary answers={phase.answers} onBack={backHome} />
+      ) : !overview.data ? (
+        !overview.isError && <p className="text-stone-500">読み込み中…</p>
+      ) : overview.data.total === 0 ? (
+        <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
+          まだ学習できるフレーズがありません。
+          <Link to="/new" className="text-emerald-800 underline">
+            新規登録
+          </Link>
+          から追加しましょう。
+        </p>
+      ) : (
+        <>
+          <StudyHome
+            overview={overview.data}
+            starting={start.isPending}
+            onStart={(request) => start.mutate(request)}
+          />
+          {start.data && start.data.length === 0 && (
+            <p className="text-sm text-stone-600">この範囲に出題できる項目がありません</p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
