@@ -1,0 +1,27 @@
+import type {
+  QuizItem,
+  ReviewRequest,
+  ReviewResponse,
+  SessionRequest,
+  StudyOverview,
+} from '../types/study'
+import { buildUrl, request } from './client'
+
+export function getStudyOverview(): Promise<StudyOverview> {
+  return request(buildUrl('/api/study/overview'))
+}
+
+export async function startStudySession(data: SessionRequest): Promise<QuizItem[]> {
+  const body = await request<{ items: QuizItem[] }>(buildUrl('/api/study/session'), {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+  return body.items
+}
+
+export function reviewStudyItem(studyItemId: number, data: ReviewRequest): Promise<ReviewResponse> {
+  return request(buildUrl(`/api/study/${studyItemId}/review`), {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}

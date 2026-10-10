@@ -1,0 +1,40 @@
+export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
+export type QuizType = 'ja_to_en' | 'en_to_ja'
+export type ReviewResult = 'correct' | 'incorrect' | 'skip'
+
+export interface StudyOverview {
+  total: number
+  due_count: number
+  status_counts: Record<MasteryStatus, number>
+}
+
+export interface SessionRequest {
+  status?: MasteryStatus | 'all'
+  limit?: number
+  quiz_type?: QuizType
+}
+
+export interface QuizItem {
+  study_item_id: number
+  expression_id: number
+  entry_id: number
+  quiz_type: QuizType
+  status: MasteryStatus
+  prompt: string
+  choices: string[]
+}
+
+export interface ReviewRequest {
+  quiz_type: QuizType
+  selected_answer: string | null
+  response_time_ms?: number
+}
+
+export interface ReviewResponse {
+  study_item_id: number
+  result: ReviewResult
+  correct_answer: string
+  interval_days: number
+  due_date: string
+  status: MasteryStatus
+}
