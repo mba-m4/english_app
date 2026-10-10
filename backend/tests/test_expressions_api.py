@@ -58,3 +58,54 @@ def test_delete_missing_expression_returns_expression_not_found(client: TestClie
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "EXPRESSION_NOT_FOUND"
+
+
+def test_patch_expression_updates_only_given_fields(client: TestClient) -> None:
+    entry = _create(client, "I'm tired.")
+    original = entry["expressions"][0]
+
+    response = client.patch(
+        f"/api/expressions/{original['id']}",
+        json={"english_text": "I'm exhausted.", "nuance": "疲れ切っている"},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["english_text"] == "I'm exhausted."
+    assert body["nuance"] == "疲れ切っている"
+    assert body["formality"] == original["formality"]
+    assert body["source"] == original["source"]
+    assert body["example_sentences"] == original["example_sentences"]
+    detail = client.get(f"/api/entries/{entry['id']}").json()
+    assert detail["expressions"][0]["english_text"] == "I'm exhausted."
+
+
+def test_patch_expression_can_clear_nuance(client: TestClient) -> None:
+    entry = _create(client, "I'm tired.")
+    expression_id = entry["expressions"][0]["id"]
+    client.patch(f"/api/expressions/{expression_id}", json={"nuance": "x"})
+
+    body = client.patch(f"/api/expressions/{expression_id}", json={"nuance": None}).json()
+
+    assert body["nuance"] is None
+
+
+def test_patch_expression_rejects_null_or_blank_required_fields(client: TestClient) -> None:
+    entry = _create(client, "I'm tired.")
+    expression_id = entry["expressions"][0]["id"]
+
+    for payload in (
+        {"english_text": " "},
+        {"english_text": None},
+        {"formality": None},
+        {"formality": "rude"},
+    ):
+        response = client.patch(f"/api/expressions/{expression_id}", json=payload)
+        assert response.status_code == 422, payload
+
+
+def test_patch_missing_expression_returns_expression_not_found(client: TestClient) -> None:
+    response = client.patch("/api/expressions/999", json={"nuance": "x"})
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "EXPRESSION_NOT_FOUND"
