@@ -77,3 +77,25 @@ def test_list_entries_includes_tags(client: TestClient) -> None:
     item = client.get("/api/entries").json()["items"][0]
 
     assert [t["name"] for t in item["tags"]] == ["感情"]
+
+
+def test_list_entries_filters_by_tag(client: TestClient) -> None:
+    feeling, work = _tag(client, "感情"), _tag(client, "職場")
+    client.post("/api/entries", json=_entry("むかつく", tag_ids=[feeling]))
+    client.post("/api/entries", json=_entry("会議だるい", tag_ids=[feeling, work]))
+    client.post("/api/entries", json=_entry("疲れた"))
+
+    body = client.get("/api/entries", params={"tag_id": work}).json()
+
+    assert body["total"] == 1
+    assert [i["japanese_text"] for i in body["items"]] == ["会議だるい"]
+
+
+def test_list_entries_combines_tag_filter_with_search(client: TestClient) -> None:
+    feeling = _tag(client, "感情")
+    client.post("/api/entries", json=_entry("むかつく", tag_ids=[feeling]))
+    client.post("/api/entries", json=_entry("イライラする", tag_ids=[feeling]))
+
+    body = client.get("/api/entries", params={"tag_id": feeling, "query": "イライラ"}).json()
+
+    assert [i["japanese_text"] for i in body["items"]] == ["イライラする"]
