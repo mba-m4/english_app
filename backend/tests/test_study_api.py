@@ -164,3 +164,73 @@ def test_session_filters_by_status_and_respects_limit(
 def test_session_rejects_unknown_status_and_bad_limit(client: TestClient) -> None:
     for payload in ({"status": "lost"}, {"limit": 0}, {"limit": 101}, {"quiz_type": "x"}):
         assert client.post("/api/study/session", json=payload).status_code == 422, payload
+
+
+def _first_item(client: TestClient, db: Session) -> StudyItem:
+    client.get("/api/study/overview")
+    return db.scalars(select(StudyItem).order_by(StudyItem.id)).first()  # type: ignore[return-value]
+
+
+def test_review_correct_answer_advances_schedule_and_logs(
+    client: TestClient, db_session: Session
+) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+
+    response = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "ja_to_en", "selected_answer": "I'm tired.", "response_time_ms": 2000},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "study_item_id": item.id,
+        "result": "correct",
+        "correct_answer": "I'm tired.",
+        "interval_days": 1,
+        "due_date": "2026-10-11",
+        "status": "weak",
+    }
+    db_session.refresh(item)
+    assert (item.repetitions, item.interval_days) == (1, 1)
+    assert item.ease_factor == pytest.approx(2.6)
+    assert item.last_reviewed_at is not None
+    assert [(log.result, log.response_time_ms) for log in item.logs] == [("correct", 2000)]
+
+
+def test_review_wrong_answer_resets_and_reports_the_correct_one(
+    client: TestClient, db_session: Session
+) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+    item.repetitions, item.interval_days = 4, 20
+    db_session.commit()
+
+    body = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "en_to_ja", "selected_answer": "眠い"},
+    ).json()
+
+    assert body["result"] == "incorrect"
+    assert body["correct_answer"] == "疲れた"
+    assert (body["interval_days"], body["status"]) == (1, "weak")
+
+
+def test_review_without_answer_counts_as_skip(client: TestClient, db_session: Session) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+
+    body = client.post(
+        f"/api/study/{item.id}/review", json={"quiz_type": "ja_to_en", "selected_answer": None}
+    ).json()
+
+    assert body["result"] == "skip"
+    db_session.refresh(item)
+    assert item.logs[0].result == "skip"
+
+
+def test_review_missing_item_returns_study_item_not_found(client: TestClient) -> None:
+    response = client.post("/api/study/999/review", json={"quiz_type": "ja_to_en"})
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "STUDY_ITEM_NOT_FOUND"
