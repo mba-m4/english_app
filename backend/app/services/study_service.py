@@ -23,6 +23,7 @@ from app.schemas.study import (
     StudyStats,
     WeakExpression,
 )
+from app.services import settings_service
 from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
 
 
@@ -50,7 +51,16 @@ def get_overview(db: Session, today: date) -> StudyOverview:
     for item in items:
         counts[status_of(item)] += 1
     due = sum(1 for i in items if status_of(i) != "new" and i.due_date <= today)
-    return StudyOverview(total=len(items), due_count=due, status_counts=counts)
+    reviews_today = sum(
+        1 for item in items for log in item.logs if _local_date(log.answered_at) == today
+    )
+    return StudyOverview(
+        total=len(items),
+        due_count=due,
+        status_counts=counts,
+        reviews_today=reviews_today,
+        daily_goal=settings_service.get_settings(db).daily_goal,
+    )
 
 
 MAX_DISTRACTORS = 3

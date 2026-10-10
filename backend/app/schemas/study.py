@@ -13,6 +13,8 @@ class StudyOverview(BaseModel):
     total: int
     due_count: int
     status_counts: dict[MasteryStatus, int]
+    reviews_today: int
+    daily_goal: int
 
 
 class SessionRequest(BaseModel):
