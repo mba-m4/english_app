@@ -23,9 +23,36 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
     })),
   ]
 
+  const { reviews_today, daily_goal } = overview
+  const progress = Math.min(reviews_today, daily_goal)
+
   return (
     <div className="space-y-5">
       <p className="text-lg font-semibold">今日の復習 {overview.due_count}件</p>
+
+      <div className="space-y-1">
+        <p className="flex items-center justify-between text-sm">
+          <span className="tabular-nums">
+            今日の目標 {reviews_today} / {daily_goal}問
+          </span>
+          {reviews_today >= daily_goal && (
+            <span className="font-medium text-emerald-800">目標達成！</span>
+          )}
+        </p>
+        <div
+          role="progressbar"
+          aria-label="今日の目標"
+          aria-valuemin={0}
+          aria-valuemax={daily_goal}
+          aria-valuenow={progress}
+          className="h-2 overflow-hidden rounded-full bg-stone-200"
+        >
+          <div
+            className="h-full rounded-full bg-emerald-600"
+            style={{ width: `${(progress / daily_goal) * 100}%` }}
+          />
+        </div>
+      </div>
 
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-medium">出題範囲</legend>

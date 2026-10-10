@@ -6,6 +6,8 @@ export interface StudyOverview {
   total: number
   due_count: number
   status_counts: Record<MasteryStatus, number>
+  reviews_today: number
+  daily_goal: number
 }
 
 export interface SessionRequest {
