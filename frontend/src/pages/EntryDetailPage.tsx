@@ -1,10 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { getEntry } from '../api/entries'
+import { getEntry, updateEntry } from '../api/entries'
 import { deleteExpression, updateExpression } from '../api/expressions'
+import { EntryEditForm } from '../components/EntryEditForm'
 import { ExpressionEditForm } from '../components/ExpressionEditForm'
-import type { EntryType, Expression, ExpressionSource, ExpressionUpdate } from '../types/entry'
+import type {
+  EntryType,
+  EntryUpdate,
+  Expression,
+  ExpressionSource,
+  ExpressionUpdate,
+} from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
 const SOURCE_LABELS: Record<ExpressionSource, string> = { ai: 'AI', manual: '手動' }
@@ -14,6 +21,7 @@ export function EntryDetailPage() {
   const queryClient = useQueryClient()
   const entry = useQuery({ queryKey: ['entry', id], queryFn: () => getEntry(id) })
   const [editingId, setEditingId] = useState<number>()
+  const [editingEntry, setEditingEntry] = useState(false)
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['entry', id] })
     queryClient.invalidateQueries({ queryKey: ['entries'] })
@@ -21,6 +29,13 @@ export function EntryDetailPage() {
   const removeExpression = useMutation({
     mutationFn: (expressionId: number) => deleteExpression(expressionId),
     onSuccess: refresh,
+  })
+  const editEntry = useMutation({
+    mutationFn: (data: EntryUpdate) => updateEntry(id, data),
+    onSuccess: () => {
+      setEditingEntry(false)
+      refresh()
+    },
   })
   const editExpression = useMutation({
     mutationFn: ({ expressionId, data }: { expressionId: number; data: ExpressionUpdate }) =>
@@ -37,7 +52,7 @@ export function EntryDetailPage() {
     }
   }
   const canDeleteExpressions = (entry.data?.expressions.length ?? 0) > 1
-  const actionError = removeExpression.error ?? editExpression.error
+  const actionError = editEntry.error ?? removeExpression.error ?? editExpression.error
 
   return (
     <div className="space-y-4">
@@ -59,13 +74,35 @@ export function EntryDetailPage() {
         <p className="text-stone-500">読み込み中…</p>
       ) : (
         <article className="space-y-4">
-          <header className="space-y-1">
-            <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
-              {TYPE_LABELS[entry.data.type]}
-            </span>
-            <h2 className="text-xl font-semibold break-words">{entry.data.japanese_text}</h2>
-            {entry.data.note && <p className="text-sm text-stone-600">{entry.data.note}</p>}
-          </header>
+          {editingEntry ? (
+            <EntryEditForm
+              entry={entry.data}
+              busy={editEntry.isPending}
+              onSave={(data) => editEntry.mutate(data)}
+              onCancel={() => setEditingEntry(false)}
+            />
+          ) : (
+            <header className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
+                  {TYPE_LABELS[entry.data.type]}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    editEntry.reset()
+                    setEditingEntry(true)
+                  }}
+                  aria-label="フレーズを編集"
+                  className="ml-auto rounded px-2 py-1 text-sm text-stone-500 hover:bg-emerald-50 hover:text-emerald-800"
+                >
+                  編集
+                </button>
+              </div>
+              <h2 className="text-xl font-semibold break-words">{entry.data.japanese_text}</h2>
+              {entry.data.note && <p className="text-sm text-stone-600">{entry.data.note}</p>}
+            </header>
+          )}
 
           {entry.data.expressions.length === 0 ? (
             <p className="rounded-lg border border-dashed border-stone-300 p-6 text-center text-stone-500">
