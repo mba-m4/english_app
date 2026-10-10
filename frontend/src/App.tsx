@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { NewEntryPage } from './pages/NewEntryPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
 
@@ -20,6 +21,9 @@ function App() {
             <Link to="/stats" className="text-sm font-medium text-emerald-800 hover:underline">
               統計
             </Link>
+            <Link to="/settings" className="text-sm font-medium text-emerald-800 hover:underline">
+              設定
+            </Link>
             <Link
               to="/new"
               className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800"
@@ -36,6 +40,7 @@ function App() {
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/stats" element={<StatsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>
     </div>
