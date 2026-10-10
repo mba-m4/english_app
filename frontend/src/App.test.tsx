@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getEntry, listEntries } from './api/entries'
+import { getSettings } from './api/settings'
 import { getStudyOverview } from './api/study'
 import { renderWithQuery } from './test/render'
 
 vi.mock('./api/entries')
 vi.mock('./api/study')
+vi.mock('./api/settings')
 
 describe('App', () => {
   it('renders the app heading and the entries page', async () => {
@@ -69,5 +71,20 @@ describe('App', () => {
     await user.click(screen.getByRole('link', { name: '学習' }))
 
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+  })
+
+  it('links to the settings page from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(getSettings).mockResolvedValue({
+      ai_model: 'claude-haiku-4-5',
+      daily_goal: 20,
+      available_models: [],
+    })
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+
+    await user.click(screen.getByRole('link', { name: '設定' }))
+
+    expect(await screen.findByRole('heading', { name: '設定' })).toBeInTheDocument()
   })
 })
