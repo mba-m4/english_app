@@ -8,7 +8,7 @@ import { suggestExpressions } from '../api/ai'
 import { addExpressions, createEntry, findDuplicates } from '../api/entries'
 import { DuplicateDialog } from '../components/DuplicateDialog'
 import { SuggestionList } from '../components/SuggestionList'
-import type { SuggestedExpression } from '../types/ai'
+import { fromSuggestion } from '../lib/suggestions'
 import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry'
 
 const schema = z.object({
@@ -27,18 +27,6 @@ const DEFAULT_VALUES: FormValues = {
   note: '',
   english_text: '',
   formality: 'casual',
-}
-
-function fromSuggestion(s: SuggestedExpression): ExpressionCreate {
-  return {
-    english_text: s.english_text,
-    formality: s.formality,
-    nuance: s.nuance,
-    source: 'ai',
-    example_sentences: [
-      { english_sentence: s.example_sentence, japanese_translation: s.example_translation },
-    ],
-  }
 }
 
 const inputClass =
