@@ -1,0 +1,83 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { backupUrl, getSettings, updateSettings } from '../api/settings'
+import { renderWithQuery } from '../test/render'
+import type { AppSettings } from '../types/settings'
+import { SettingsPage } from './SettingsPage'
+
+vi.mock('../api/settings')
+
+const SETTINGS: AppSettings = {
+  ai_model: 'claude-haiku-4-5',
+  daily_goal: 20,
+  available_models: [
+    { id: 'claude-haiku-4-5', label: 'Haiku（速い・低コスト）' },
+    { id: 'claude-sonnet-5-5', label: 'Sonnet（高品質・高コスト）' },
+  ],
+}
+
+beforeEach(() => {
+  vi.mocked(getSettings).mockResolvedValue(SETTINGS)
+  vi.mocked(backupUrl).mockReturnValue('http://localhost:8000/api/settings/backup')
+})
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+describe('SettingsPage', () => {
+  it('shows the current model and daily goal', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    expect(await screen.findByRole('radio', { name: /Haiku/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Sonnet/ })).not.toBeChecked()
+    expect(screen.getByLabelText('1日の学習目標（問）')).toHaveValue(20)
+  })
+
+  it('saves the changed model and goal', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({
+      ...SETTINGS,
+      ai_model: 'claude-sonnet-5-5',
+      daily_goal: 30,
+    })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    await user.click(await screen.findByRole('radio', { name: /Sonnet/ }))
+    const goal = screen.getByLabelText('1日の学習目標（問）')
+    await user.clear(goal)
+    await user.type(goal, '30')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith({
+        ai_model: 'claude-sonnet-5-5',
+        daily_goal: 30,
+      }),
+    )
+    expect(await screen.findByText('保存しました')).toBeInTheDocument()
+  })
+
+  it('rejects a goal below 1 without saving', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const goal = await screen.findByLabelText('1日の学習目標（問）')
+    await user.clear(goal)
+    await user.type(goal, '0')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    expect(await screen.findByText('1〜1000の整数を入力してください')).toBeInTheDocument()
+    expect(updateSettings).not.toHaveBeenCalled()
+  })
+
+  it('links to the database backup download', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    expect(await screen.findByRole('link', { name: 'バックアップをダウンロード' })).toHaveAttribute(
+      'href',
+      'http://localhost:8000/api/settings/backup',
+    )
+  })
+})
