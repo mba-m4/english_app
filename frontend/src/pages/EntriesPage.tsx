@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { deleteEntry, listEntries } from '../api/entries'
+import { listTags } from '../api/tags'
 import { EntryList } from '../components/EntryList'
 import type { EntrySummary } from '../types/entry'
 
@@ -11,12 +12,14 @@ function errorMessage(error: unknown): string {
 export function EntriesPage() {
   const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
+  const [tagId, setTagId] = useState<number>()
 
   const entries = useQuery({
-    queryKey: ['entries', { query }],
-    queryFn: () => listEntries({ query }),
+    queryKey: ['entries', { query, tagId }],
+    queryFn: () => listEntries({ query, tagId }),
     placeholderData: keepPreviousData,
   })
+  const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
 
   const invalidateEntries = () => queryClient.invalidateQueries({ queryKey: ['entries'] })
   const remove = useMutation({
@@ -49,6 +52,21 @@ export function EntriesPage() {
             onChange={(e) => setQuery(e.target.value)}
             className="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2"
           />
+          {tags.data && tags.data.length > 0 && (
+            <select
+              aria-label="タグで絞り込み"
+              value={tagId ?? ''}
+              onChange={(e) => setTagId(e.target.value ? Number(e.target.value) : undefined)}
+              className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-2 text-sm"
+            >
+              <option value="">すべてのタグ</option>
+              {tags.data.map((tag) => (
+                <option key={tag.id} value={tag.id}>
+                  {tag.name}
+                </option>
+              ))}
+            </select>
+          )}
           {entries.data && (
             <span className="shrink-0 text-sm text-stone-500">{entries.data.total}件</span>
           )}

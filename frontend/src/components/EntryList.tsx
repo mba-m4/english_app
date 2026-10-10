@@ -27,12 +27,26 @@ export function EntryList({ entries, onDelete }: EntryListProps) {
           <span className="shrink-0 rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
             {TYPE_LABELS[entry.type]}
           </span>
-          <Link
-            to={`/entries/${entry.id}`}
-            className="min-w-0 flex-1 break-words hover:text-emerald-800 hover:underline"
-          >
-            {entry.japanese_text}
-          </Link>
+          <div className="min-w-0 flex-1 space-y-1">
+            <Link
+              to={`/entries/${entry.id}`}
+              className="block break-words hover:text-emerald-800 hover:underline"
+            >
+              {entry.japanese_text}
+            </Link>
+            {entry.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {entry.tags.map((tag) => (
+                  <span
+                    key={tag.id}
+                    className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600"
+                  >
+                    {tag.name}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
           <span className="shrink-0 text-sm text-stone-500">表現 {entry.expression_count}件</span>
           <button
             type="button"
