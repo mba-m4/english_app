@@ -4,6 +4,7 @@ import type {
   ReviewResponse,
   SessionRequest,
   StudyOverview,
+  StudyStats,
 } from '../types/study'
 import { buildUrl, request } from './client'
 
@@ -24,4 +25,8 @@ export function reviewStudyItem(studyItemId: number, data: ReviewRequest): Promi
     method: 'POST',
     body: JSON.stringify(data),
   })
+}
+
+export function getStudyStats(): Promise<StudyStats> {
+  return request(buildUrl('/api/study/stats'))
 }

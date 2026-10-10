@@ -38,3 +38,20 @@ export interface ReviewResponse {
   due_date: string
   status: MasteryStatus
 }
+
+export interface WeakExpression {
+  study_item_id: number
+  entry_id: number
+  english_text: string
+  japanese_text: string
+  miss_count: number
+}
+
+export interface StudyStats {
+  total_reviews: number
+  reviews_today: number
+  accuracy: number | null
+  streak_days: number
+  mastered_ratio: number
+  weak_expressions: WeakExpression[]
+}
