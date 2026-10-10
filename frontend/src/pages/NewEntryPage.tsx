@@ -47,7 +47,6 @@ const inputClass =
 export function NewEntryPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [selected, setSelected] = useState<number[]>([])
   const [missingExpression, setMissingExpression] = useState(false)
   const [pending, setPending] = useState<{ entry: EntryCreate; duplicates: SimilarEntry[] }>()
 
@@ -61,7 +60,6 @@ export function NewEntryPage() {
 
   const suggest = useMutation({
     mutationFn: (text: string) => suggestExpressions(text),
-    onSuccess: () => setSelected([]),
   })
   const openSaved = (entryId: number) => {
     queryClient.invalidateQueries({ queryKey: ['entries'] })
@@ -85,14 +83,8 @@ export function NewEntryPage() {
     }
   }
 
-  const toggle = (index: number) =>
-    setSelected((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
-    )
-
   const submit = handleSubmit(async (values) => {
-    const suggestions = suggest.data?.expressions ?? []
-    const adopted = [...selected].sort((a, b) => a - b).map((i) => fromSuggestion(suggestions[i]))
+    const adopted = (suggest.data?.expressions ?? []).map(fromSuggestion)
     const manual: ExpressionCreate[] = values.english_text
       ? [{ english_text: values.english_text, formality: values.formality, source: 'manual' }]
       : []
@@ -196,14 +188,8 @@ export function NewEntryPage() {
 
         {suggest.data && (
           <section aria-label="AIの提案" className="space-y-2">
-            <h3 className="text-sm font-medium text-stone-700">
-              採用したい表現にチェックしてください
-            </h3>
-            <SuggestionList
-              suggestions={suggest.data.expressions}
-              selected={selected}
-              onToggle={toggle}
-            />
+            <h3 className="text-sm font-medium text-stone-700">以下の表現がすべて登録されます</h3>
+            <SuggestionList suggestions={suggest.data.expressions} />
           </section>
         )}
 
@@ -228,7 +214,7 @@ export function NewEntryPage() {
         </div>
 
         {missingExpression && (
-          <p className="text-sm text-red-700">AIの候補を1つ以上選ぶか、英語を入力してください</p>
+          <p className="text-sm text-red-700">AIに提案してもらうか、英語を入力してください</p>
         )}
 
         <button
