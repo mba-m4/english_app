@@ -126,6 +126,18 @@ export function EntryDetailPage() {
               </div>
               <h2 className="text-xl font-semibold break-words">{entry.data.japanese_text}</h2>
               {entry.data.note && <p className="text-sm text-stone-600">{entry.data.note}</p>}
+              {entry.data.tags.length > 0 && (
+                <ul aria-label="タグ" className="flex flex-wrap gap-1.5">
+                  {entry.data.tags.map((tag) => (
+                    <li
+                      key={tag.id}
+                      className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-700"
+                    >
+                      {tag.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </header>
           )}
 

@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { EntryDetail, EntryUpdate } from '../types/entry'
+import { TagPicker } from './TagPicker'
 
 const schema = z.object({
   type: z.enum(['word', 'phrase']),
@@ -12,7 +14,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 interface EntryEditFormProps {
-  entry: Pick<EntryDetail, 'type' | 'japanese_text' | 'note'>
+  entry: Pick<EntryDetail, 'type' | 'japanese_text' | 'note' | 'tags'>
   busy?: boolean
   onSave: (data: EntryUpdate) => void
   onCancel: () => void
@@ -22,6 +24,7 @@ const inputClass =
   'w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none'
 
 export function EntryEditForm({ entry, busy = false, onSave, onCancel }: EntryEditFormProps) {
+  const [tagIds, setTagIds] = useState(() => entry.tags.map((t) => t.id))
   const {
     register,
     handleSubmit,
@@ -36,7 +39,12 @@ export function EntryEditForm({ entry, busy = false, onSave, onCancel }: EntryEd
   })
 
   const submit = handleSubmit((values) =>
-    onSave({ type: values.type, japanese_text: values.japanese_text, note: values.note || null }),
+    onSave({
+      type: values.type,
+      japanese_text: values.japanese_text,
+      note: values.note || null,
+      tag_ids: tagIds,
+    }),
   )
 
   return (
@@ -72,6 +80,10 @@ export function EntryEditForm({ entry, busy = false, onSave, onCancel }: EntryEd
         </label>
         <input id="edit-note" className={inputClass} {...register('note')} />
       </div>
+      <fieldset>
+        <legend className="mb-1 text-sm font-medium">タグ</legend>
+        <TagPicker value={tagIds} onChange={setTagIds} />
+      </fieldset>
       <div className="flex gap-2">
         <button
           type="submit"

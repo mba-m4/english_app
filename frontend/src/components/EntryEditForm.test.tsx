@@ -3,18 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
+import type { EntryDetail } from '../types/entry'
 import { EntryEditForm } from './EntryEditForm'
 
 vi.mock('../api/tags')
 
 const feeling = { id: 3, name: '感情', color: '#2F6E58' }
 const slang = { id: 7, name: '口語', color: '#2F6E58' }
-const entry = {
+const entry: Pick<EntryDetail, 'type' | 'japanese_text' | 'note' | 'tags'> = {
   type: 'phrase',
   japanese_text: 'あいつマジむかつく',
   note: '友達との会話で使う',
   tags: [feeling],
-} as const
+}
 
 function setup() {
   const onSave = vi.fn()
