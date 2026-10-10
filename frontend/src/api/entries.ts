@@ -2,6 +2,7 @@ import type {
   EntryCreate,
   EntryDetail,
   EntryList,
+  EntryUpdate,
   ExpressionCreate,
   SimilarEntry,
 } from '../types/entry'
@@ -19,6 +20,10 @@ export function listEntries({ query, page, pageSize }: ListEntriesParams = {}): 
 
 export function createEntry(data: EntryCreate): Promise<EntryDetail> {
   return request(buildUrl('/api/entries'), { method: 'POST', body: JSON.stringify(data) })
+}
+
+export function updateEntry(id: number, data: EntryUpdate): Promise<EntryDetail> {
+  return request(buildUrl(`/api/entries/${id}`), { method: 'PATCH', body: JSON.stringify(data) })
 }
 
 export function deleteEntry(id: number): Promise<void> {

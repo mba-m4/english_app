@@ -62,6 +62,12 @@ export interface ExpressionCreate {
   example_sentences?: Omit<ExampleSentence, 'id'>[]
 }
 
+export interface EntryUpdate {
+  type?: EntryType
+  japanese_text?: string
+  note?: string | null
+}
+
 export interface EntryCreate {
   type: EntryType
   japanese_text: string
