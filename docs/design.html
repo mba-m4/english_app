@@ -322,14 +322,14 @@
 
     <section id="overview">
       <h2><span class="idx">01</span>概要・コンセプト</h2>
-      <p class="lede">既存の英単語アプリは「教科書的に正しい」表現しか扱わない。このアプリは逆に、自分がよく使う口語・感情表現・スラング寄りの日本語を起点に、AIが複数の英語表現（フォーマル度・ニュアンス違い）を提案し、採用したものだけが自分専用の辞書に育つ、という体験を作る。</p>
+      <p class="lede">既存の英単語アプリは「教科書的に正しい」表現しか扱わない。このアプリは逆に、自分がよく使う口語・感情表現・スラング寄りの日本語を起点に、AIが複数の英語表現（フォーマル度・ニュアンス違い）を提案し、それがまるごと自分専用の辞書に育つ、という体験を作る。</p>
       <div class="card">
         <h3 style="margin-top:0">コア体験フロー</h3>
         <ol>
           <li>日本語の一言・セリフを自由入力する（例: 「あいつマジむかつくんだよねー」）</li>
           <li>AIが英語表現の候補を複数提示する（カジュアル／フォーマル／スラング、それぞれニュアンス解説・例文つき）</li>
-          <li>気に入った表現だけを選んで「採用」し、自分の単語帳DBに保存する</li>
-          <li>採用した単語・フレーズは、後から単語テスト／フレーズテストの出題対象になる</li>
+          <li>提案された表現はすべて自分の単語帳DBに保存される（不要なものは後から詳細画面で削除する）</li>
+          <li>保存した単語・フレーズは、後から単語テスト／フレーズテストの出題対象になる</li>
         </ol>
       </div>
     </section>
@@ -358,7 +358,7 @@
             <tr><td>日本語フレーズ登録</td><td>自由入力でセリフ・単語を登録。メモ・タグ付与</td><td><span class="chip mvp">MVP</span></td></tr>
             <tr><td>一覧・検索</td><td>登録済み項目の一覧表示、キーワード・タグ検索</td><td><span class="chip mvp">MVP</span></td></tr>
             <tr><td>AI表現提案</td><td>日本語入力からAIが複数英語表現・ニュアンス・例文を生成</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>表現の採用・保存</td><td>AI提案から選んだもの／自分で書いたものをDBに保存</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>表現の保存</td><td>AI提案のすべて＋自分で書いたもの（任意）をDBに保存</td><td><span class="chip mvp">MVP</span></td></tr>
             <tr><td>単語・フレーズ編集／削除</td><td>登録後の修正、不要分の削除</td><td><span class="chip mvp">MVP</span></td></tr>
             <tr><td>タグ・カテゴリ分類</td><td>感情・シーン別などの自由タグ付け</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>類似フレーズ表示</td><td>埋め込みベクトルの類似度で、意味が近い別entryを詳細・テスト画面に提示。日付を跨いだ「よく使う言い回し」に気づける</td><td><span class="chip ext">拡張</span></td></tr>
@@ -402,7 +402,7 @@
             <tr><td>DB</td><td>SQLite（ファイルDB）</td><td>個人ローカル利用に最適。バックアップ＝ファイルコピーで完結</td></tr>
             <tr><td>AI API</td><td>Anthropic Claude API</td><td>構造化出力（Tool Use）が扱いやすく、日本語ニュアンス理解の精度が高い</td></tr>
             <tr><td>AIモデル運用</td><td>既定 <code>claude-haiku-4-5</code>、高精度時 <code>claude-sonnet-5</code></td><td>日常利用は低コスト・低レイテンシ優先、難しい表現のみ上位モデルに切替可能な設計</td></tr>
-            <tr><td>埋め込みモデル</td><td>ローカル多言語モデル（例: <code>multilingual-e5-small</code>）</td><td>類似フレーズ判定・重複検出を、都度のAPI課金なしで実行するため</td></tr>
+            <tr><td>埋め込みモデル</td><td>ローカル多言語モデル（fastembed + <code>paraphrase-multilingual-MiniLM-L12-v2</code>。当初案の<code>multilingual-e5-small</code>はfastembed非対応のため変更）</td><td>類似フレーズ判定・重複検出を、都度のAPI課金なしで実行するため</td></tr>
             <tr><td>パッケージ管理</td><td>frontend: pnpm / backend: uv</td><td>高速・再現性の高い依存関係解決</td></tr>
             <tr><td>コンテナ</td><td>Docker Compose</td><td>ローカル起動を1コマンド化、将来のクラウド移行も見据える</td></tr>
           </tbody>
@@ -602,7 +602,8 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
           <thead><tr><th>Method</th><th>Path</th><th>概要</th></tr></thead>
           <tbody>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/ai/suggest</code></td><td>日本語テキストから表現候補と重複候補を生成（entry非依存、DB未保存のプレビュー）</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>新規entryを作成（採用した表現をまとめて同時保存）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>新規entryを作成（AI提案の全表現＋手書き表現をまとめて同時保存）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/duplicates</code></td><td>日本語テキストの重複候補だけを返す（保存直前のチェック用。AIを呼ばないので手書きのみの登録でも使える）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/entries</code></td><td>一覧取得（検索・タグ絞り込み対応）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/entries/{id}</code></td><td>詳細取得（expressions・例文・類似entryを含む）</td></tr>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/entries/{id}</code></td><td>編集</td></tr>
@@ -652,7 +653,7 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
       </div>
       <div class="card">
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/entries</h4>
-        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request（手動登録・AI採用後の確定、どちらもこの形）</p>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request（手動登録・AI提案後の確定、どちらもこの形）</p>
         <pre>{
   "type": "phrase",
   "japanese_text": "あいつマジむかつくんだよねー",
@@ -791,11 +792,12 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
         <li>フロントが日本語テキストだけを <code>POST /api/ai/suggest</code> に送信（この時点ではDBに何も作らない）</li>
         <li><code>ai_service</code>が(a)ローカル埋め込みモデルでベクトル化し既存entryとの重複候補を算出、(b)システムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ、の2つを行う</li>
         <li>重複候補と、フォーマル度の異なる複数の表現候補（ニュアンス・使用場面・例文つき）を1つのレスポンスにまとめて返す</li>
-        <li>フロントが重複候補と表現候補を同時に提示。ユーザーは「別entryとして新規登録」か「既存entryに追加」を選び、採用したい表現にチェック</li>
-        <li>新規登録なら<code>POST /api/entries</code>、既存entryへの統合なら<code>POST /api/entries/{existing_id}/expressions</code>で、選んだ分だけ初めてDBに保存する</li>
+        <li>フロントが表現候補を一覧表示し（選択操作はなし）、重複候補があれば注意書きでリンクする</li>
+        <li>「登録する」を押すと<code>POST /api/entries/duplicates</code>で改めて重複を確認し、候補があればダイアログで「既存entryに追加」「別entryとして保存」「キャンセル」を選ばせる</li>
+        <li>新規登録なら<code>POST /api/entries</code>、既存entryへの統合なら<code>POST /api/entries/{existing_id}/expressions</code>で、提案された表現すべて（＋手書き分）を初めてDBに保存する</li>
       </ol>
       <h3>Tool Use スキーマ（実装用）</h3>
-      <p>Claude APIの<code>tools</code>にこの定義を渡し、<code>tool_choice</code>で強制的にこのツールを使わせることで、自由文ではなく構造化データのみを返させる。</p>
+      <p>Claude APIの<code>tools</code>にこの定義を<code>strict</code>モードで渡し、システムプロンプトでこのツールを使うよう指示することで、自由文ではなく構造化データのみを返させる。</p>
       <pre>{
   "name": "propose_expressions",
   "description": "日本語の口語フレーズに対して、ニュアンスの異なる英語表現を複数提案する",
@@ -822,7 +824,7 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
     "required": ["expressions"]
   }
 }</pre>
-      <p>呼び出し時は <code>tool_choice: {"type": "tool", "name": "propose_expressions"}</code> を指定し、<code>tool_use</code>ブロックの<code>input</code>をそのままパースする。システムプロンプトの概要:</p>
+      <p><code>tool_choice</code>は既定の<code>auto</code>のままにする（当初は<code>{"type": "tool", ...}</code>で強制する案だったが、新しいモデルでは強制指定が400エラーになるため変更）。<code>tool_use</code>ブロックの<code>input</code>をそのままパースし、ツールが呼ばれなかった場合はAIエラーとして扱う。システムプロンプトの概要:</p>
       <pre>あなたは日本語の口語表現を自然な英語表現に変換する翻訳アシスタントです。
 入力は教科書的ではない日常会話・感情表現であることが多いです。
 以下を満たす2〜5個の英語表現を propose_expressions ツールで提案してください。
@@ -844,18 +846,19 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
         <table>
           <thead><tr><th>類似度</th><th>扱い</th><th>タイミング・挙動</th></tr></thead>
           <tbody>
-            <tr><td>0.92以上</td><td>重複とみなす</td><td>登録時に警告し、新規entry作成ではなく既存entryへの表現追加（統合）を提案</td></tr>
-            <tr><td>0.75〜0.92</td><td>類似フレーズとして参照</td><td>詳細画面・テスト解答画面に「類似フレーズ」として別entryのまま一覧表示</td></tr>
-            <tr><td>0.75未満</td><td>無関係</td><td>表示しない</td></tr>
+            <tr><td>0.90以上 かつ 文字の重なり0.3以上</td><td>重複とみなす</td><td>登録時に警告し、新規entry作成ではなく既存entryへの表現追加（統合）を提案</td></tr>
+            <tr><td>0.55以上</td><td>類似フレーズとして参照</td><td>詳細画面・テスト解答画面に「類似フレーズ」として別entryのまま一覧表示（重複判定されたが別entryとして残したものも含む）</td></tr>
+            <tr><td>0.55未満</td><td>無関係</td><td>表示しない</td></tr>
           </tbody>
         </table>
       </div>
+      <p>閾値は当初0.92／0.75としていたが、使用中のモデルで日本語サンプルを測り直して0.90／0.55に調整した。「文字の重なり」はかなを統一した上での2文字単位の一致率（Dice係数）。埋め込みモデルが短いひらがなフレーズを取り違える（例: おなかすいた ↔ イライラする が約0.94）ため、重複判定にだけこの条件を加えている。類似フレーズ表示には加えていないので無関係なものが出ることがあり、「腹減った ↔ おなかすいた」のような言い換えを残したまま改善する方法は検討中。</p>
       <ol>
         <li><code>POST /api/ai/suggest</code>の中で、入力された<code>japanese_text</code>をローカル埋め込みモデルでその場でベクトル化する（まだDBには保存しない）</li>
         <li>既存の全entryの<code>entry_embeddings</code>とのコサイン類似度を計算（数千件規模ならDB内ループで十分、専用ベクトルDBは不要）</li>
-        <li>最大類似度が0.92以上なら<code>duplicate_candidates</code>としてレスポンスに含め、フロントが登録確認ダイアログで「別entryとして登録」「既存entryに表現を追加」を選ばせる</li>
+        <li>重複の条件を満たすentryがあれば<code>duplicate_candidates</code>としてレスポンスに含め、フロントが登録確認ダイアログで「別entryとして登録」「既存entryに表現を追加」を選ばせる</li>
         <li><code>POST /api/entries</code>で新規entryが確定した時点で初めて埋め込みベクトルを<code>entry_embeddings</code>に保存する</li>
-        <li>詳細画面・テスト解答画面では、0.75〜0.92の範囲のentryを「類似フレーズ」として都度計算し表示する</li>
+        <li>詳細画面・テスト解答画面では、類似度0.55以上のentryを「類似フレーズ」として都度計算し表示する</li>
       </ol>
     </section>
 
@@ -868,9 +871,9 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
           <thead><tr><th>画面</th><th>役割</th></tr></thead>
           <tbody>
             <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧、検索・タグ絞り込み・並び替え、新規登録導線。0件時は登録を促す空状態を表示</td></tr>
-            <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 複数採用。類似度0.92以上の既存entryがあれば重複確認モーダルへ分岐</td></tr>
+            <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 登録（提案はすべて保存）。重複の条件を満たす既存entryがあれば重複確認モーダルへ分岐</td></tr>
             <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる</td></tr>
-            <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除、類似フレーズ（0.75〜0.92の別entry）への導線</td></tr>
+            <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
             <tr><td>学習ホーム</td><td>本日のdue件数・学習目標の進捗、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲選択、「学習を始める」の起点</td></tr>
             <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・類似フレーズがその場で表示され、次の問題へ進む</td></tr>
             <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
@@ -886,7 +889,7 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
 flowchart TD
   Home["一覧 / ホーム"]
   New["新規登録"]
-  Dup{"類似度0.92以上の\n既存entryあり?"}
+  Dup{"重複の条件を満たす\n既存entryあり?"}
   DupModal["重複確認モーダル"]
   Detail["詳細"]
   StudyHome["学習ホーム\n(習熟度別に範囲選択)"]
@@ -993,7 +996,7 @@ flowchart TD
           <ul style="padding-left:1.1em; margin-bottom:0">
             <li>Vitest + React Testing Library</li>
             <li>フォームバリデーション・主要コンポーネントの単体テスト</li>
-            <li>登録→AI提案→採用→学習の統合テスト</li>
+            <li>登録→AI提案→保存→学習の統合テスト</li>
             <li>将来: Playwrightで主要シナリオのE2E 1〜2本</li>
           </ul>
         </div>
@@ -1035,7 +1038,7 @@ flowchart TD
           <tbody>
             <tr><td>0</td><td>リポジトリ・Docker・CI雛形構築</td><td>ローカルでbackend/frontendが起動する</td></tr>
             <tr><td>1</td><td>entries CRUD（AIなし・手動登録のみ）+ 最小一覧UI</td><td>手動で単語帳として使い始められる</td></tr>
-            <tr><td>2</td><td>AI連携（ai-suggest・採用保存フロー・類似/重複チェック）</td><td>日本語入力からAI提案→重複確認→保存が通しで動く</td></tr>
+            <tr><td>2</td><td>AI連携（ai-suggest・保存フロー・類似/重複チェック）</td><td>日本語入力からAI提案→重複確認→保存が通しで動く</td></tr>
             <tr><td>3</td><td>タグ・検索・編集UI強化</td><td>件数が増えても管理しやすい</td></tr>
             <tr><td>4</td><td>学習機能（SRS・テストモード・セッション結果・統計・設定）</td><td>毎日の復習ルーティンとして使える</td></tr>
             <tr><td>5</td><td>発展（音声、マルチユーザー化検討など）</td><td>必要に応じて着手</td></tr>
@@ -1118,7 +1121,7 @@ flowchart TD
             <tr><td>DBはSQLite</td><td>個人ローカル利用にはファイル1つの可搬性が最適</td><td>PostgreSQL（将来の移行先として温存）</td></tr>
             <tr><td>AIはAnthropic Claude API</td><td>構造化出力の扱いやすさと日本語ニュアンス理解の精度</td><td>OpenAI API</td></tr>
             <tr><td>認証なし（MVP）</td><td>単一ユーザー・ローカル利用のため不要な複雑さを避ける</td><td>JWT認証を最初から導入</td></tr>
-            <tr><td>2段階AI保存（提案→採用）</td><td>不要な提案をDBに残さずコストと乱雑さを抑えるため</td><td>生成と同時に全件自動保存</td></tr>
+            <tr><td>2段階AI保存（提案プレビュー→登録時に全件保存）</td><td>重複と判定されて統合を選んだときに空のentryを残さないため。提案から選ぶ方式は当初案だったが、利用者の意図は「提案はすべて登録」だったため2026-10-10に変更し、不要な表現は後から削除する</td><td>生成と同時にDBへ保存／提案から選んだものだけ保存</td></tr>
             <tr><td>埋め込みはローカルモデルで生成</td><td>類似フレーズ・重複検出を登録のたびに行っても追加API課金を発生させないため</td><td>Voyage/OpenAIなどのAPI埋め込み</td></tr>
             <tr><td>TDD＋小さいコミット単位を標準化</td><td>AIが書いたコードを人間が差分単位で検証できるようにするため。一括提出では間違いに気付けない</td><td>実装後にまとめてテストを書く／機能単位での大きなコミット</td></tr>
           </tbody>
