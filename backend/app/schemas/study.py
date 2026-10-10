@@ -1,9 +1,33 @@
-from pydantic import BaseModel
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
 
 from app.services.srs import MasteryStatus
+
+QuizType = Literal["ja_to_en", "en_to_ja"]
 
 
 class StudyOverview(BaseModel):
     total: int
     due_count: int
     status_counts: dict[MasteryStatus, int]
+
+
+class SessionRequest(BaseModel):
+    status: MasteryStatus | Literal["all"] = "all"
+    limit: Annotated[int, Field(ge=1, le=100)] = 20
+    quiz_type: QuizType = "ja_to_en"
+
+
+class QuizItem(BaseModel):
+    study_item_id: int
+    expression_id: int
+    entry_id: int
+    quiz_type: QuizType
+    status: MasteryStatus
+    prompt: str
+    choices: list[str]
+
+
+class SessionResponse(BaseModel):
+    items: list[QuizItem]
