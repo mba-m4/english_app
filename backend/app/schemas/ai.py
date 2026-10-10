@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
-from app.schemas.entry import Formality, NonEmptyStr, SimilarEntryRead
+from app.schemas.common import NonEmptyStr
+from app.schemas.entry import Formality, SimilarEntryRead
 
 
 class SuggestedExpression(BaseModel):

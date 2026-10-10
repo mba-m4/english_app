@@ -10,10 +10,12 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.common import NonEmptyStr
+from app.schemas.tag import TagRead
+
 EntryType = Literal["word", "phrase"]
 Formality = Literal["casual", "neutral", "formal", "slang"]
 Source = Literal["ai", "manual"]
-NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 def _to_utc_iso(value: datetime) -> str:
@@ -44,6 +46,7 @@ class EntryCreate(BaseModel):
     type: EntryType
     japanese_text: NonEmptyStr
     note: str | None = None
+    tag_ids: list[int] = []
     expressions: list[ExpressionCreate] = Field(min_length=1)
 
 
@@ -108,6 +111,7 @@ class EntryDetail(BaseModel):
     type: EntryType
     japanese_text: str
     note: str | None
+    tags: list[TagRead]
     expressions: list[ExpressionRead]
     similar_entries: list[SimilarEntryRead] = []
     created_at: UtcDateTime
@@ -119,6 +123,7 @@ class EntrySummary(BaseModel):
     type: EntryType
     japanese_text: str
     expression_count: int
+    tags: list[TagRead]
 
 
 class EntryList(BaseModel):
@@ -129,15 +134,19 @@ class EntryList(BaseModel):
 
 
 class EntryUpdate(BaseModel):
-    """Partial update: omitted fields are untouched; only `note` may be set to null."""
+    """Partial update: omitted fields are untouched; only `note` may be set to null.
+
+    `tag_ids`, when given, replaces the entry's whole tag set.
+    """
 
     type: EntryType | None = None
     japanese_text: NonEmptyStr | None = None
     note: str | None = None
+    tag_ids: list[int] | None = None
 
     @model_validator(mode="after")
     def _reject_null_required_fields(self) -> Self:
-        for field in ("type", "japanese_text"):
+        for field in ("type", "japanese_text", "tag_ids"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self

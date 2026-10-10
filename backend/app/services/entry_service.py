@@ -4,9 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import Entry, ExampleSentence, Expression
+from app.models import Entry, ExampleSentence, Expression, Tag, entry_tags
 from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate, ExpressionCreate
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
+from app.services.tag_service import resolve_tags
 from app.services.text_similarity import bigram_dice
 
 
@@ -31,6 +32,7 @@ def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
         type=data.type,
         japanese_text=data.japanese_text,
         note=data.note,
+        tags=resolve_tags(db, data.tag_ids),
         expressions=[_build_expression(e) for e in data.expressions],
     )
     db.add(entry)
@@ -88,9 +90,27 @@ def list_entries(db: Session, query: str | None, page: int, page_size: int) -> E
         .offset((page - 1) * page_size)
     ).all()
 
+    tags_by_entry: dict[int, list[Tag]] = {id_: [] for id_, *_ in rows}
+    for entry_id, tag in db.execute(
+        select(entry_tags.c.entry_id, Tag)
+        .join(Tag, Tag.id == entry_tags.c.tag_id)
+        .where(entry_tags.c.entry_id.in_(tags_by_entry))
+        .order_by(Tag.name)
+    ).all():
+        tags_by_entry[entry_id].append(tag)
+
     return EntryList(
         items=[
-            EntrySummary(id=id_, type=type_, japanese_text=text, expression_count=count)
+            EntrySummary.model_validate(
+                {
+                    "id": id_,
+                    "type": type_,
+                    "japanese_text": text,
+                    "expression_count": count,
+                    "tags": tags_by_entry[id_],
+                },
+                from_attributes=True,
+            )
             for id_, type_, text, count in rows
         ],
         total=total,
@@ -102,6 +122,8 @@ def list_entries(db: Session, query: str | None, page: int, page_size: int) -> E
 def update_entry(db: Session, entry_id: int, data: EntryUpdate, embedder: Embedder) -> Entry:
     entry = get_entry(db, entry_id)
     changes = data.model_dump(exclude_unset=True)
+    if "tag_ids" in changes:
+        entry.tags = resolve_tags(db, changes.pop("tag_ids"))
     for field, value in changes.items():
         setattr(entry, field, value)
     if "japanese_text" in changes:

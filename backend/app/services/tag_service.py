@@ -17,6 +17,26 @@ class TagAlreadyExistsError(AppError):
         )
 
 
+class TagNotFoundError(AppError):
+    def __init__(self, tag_ids: list[int]) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND,
+            "TAG_NOT_FOUND",
+            "指定されたタグが見つかりません",
+            {"tag_ids": tag_ids},
+        )
+
+
+def resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
+    unique_ids = list(dict.fromkeys(tag_ids))
+    tags = list(db.scalars(select(Tag).where(Tag.id.in_(unique_ids))))
+    found = {t.id for t in tags}
+    missing = [i for i in unique_ids if i not in found]
+    if missing:
+        raise TagNotFoundError(missing)
+    return tags
+
+
 def list_tags(db: Session) -> list[Tag]:
     return list(db.scalars(select(Tag).order_by(Tag.name)))
 
