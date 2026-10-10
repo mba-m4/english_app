@@ -1,11 +1,14 @@
 import random
-from datetime import UTC, date, datetime
+from collections import Counter
+from datetime import UTC, date, datetime, timedelta
 from typing import get_args
+from zoneinfo import ZoneInfo
 
 from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Expression, StudyItem, StudyLog
 from app.schemas.study import (
@@ -17,6 +20,8 @@ from app.schemas.study import (
     SessionRequest,
     SessionResponse,
     StudyOverview,
+    StudyStats,
+    WeakExpression,
 )
 from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
 
@@ -157,4 +162,50 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         interval_days=item.interval_days,
         due_date=item.due_date,
         status=status_of(item),
+    )
+
+
+WEAK_EXPRESSION_LIMIT = 5
+
+
+def _local_date(utc_naive: datetime) -> date:
+    return utc_naive.replace(tzinfo=UTC).astimezone(ZoneInfo(settings.timezone)).date()
+
+
+def _streak(days: set[date], today: date) -> int:
+    # A streak survives until the end of today, so start from yesterday if today is empty.
+    day = today if today in days else today - timedelta(days=1)
+    streak = 0
+    while day in days:
+        streak += 1
+        day -= timedelta(days=1)
+    return streak
+
+
+def get_stats(db: Session, today: date) -> StudyStats:
+    items = ensure_study_items(db, today)
+    logs = [log for item in items for log in item.logs]
+    days = [_local_date(log.answered_at) for log in logs]
+    correct = sum(1 for log in logs if log.result == "correct")
+    misses = Counter(log.study_item_id for log in logs if log.result != "correct")
+    by_id = {item.id: item for item in items}
+    ranked = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:WEAK_EXPRESSION_LIMIT]
+    return StudyStats(
+        total_reviews=len(logs),
+        reviews_today=days.count(today),
+        accuracy=correct / len(logs) if logs else None,
+        streak_days=_streak(set(days), today),
+        mastered_ratio=(
+            sum(1 for i in items if status_of(i) == "mastered") / len(items) if items else 0.0
+        ),
+        weak_expressions=[
+            WeakExpression(
+                study_item_id=item_id,
+                entry_id=by_id[item_id].expression.entry_id,
+                english_text=by_id[item_id].expression.english_text,
+                japanese_text=by_id[item_id].expression.entry.japanese_text,
+                miss_count=count,
+            )
+            for item_id, count in ranked
+        ],
     )

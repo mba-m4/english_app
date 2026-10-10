@@ -48,3 +48,20 @@ class ReviewResponse(BaseModel):
     interval_days: int
     due_date: date
     status: MasteryStatus
+
+
+class WeakExpression(BaseModel):
+    study_item_id: int
+    entry_id: int
+    english_text: str
+    japanese_text: str
+    miss_count: int
+
+
+class StudyStats(BaseModel):
+    total_reviews: int
+    reviews_today: int
+    accuracy: float | None
+    streak_days: int
+    mastered_ratio: float
+    weak_expressions: list[WeakExpression]

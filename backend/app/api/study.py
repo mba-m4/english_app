@@ -12,6 +12,7 @@ from app.schemas.study import (
     SessionRequest,
     SessionResponse,
     StudyOverview,
+    StudyStats,
 )
 from app.services import study_service
 
@@ -24,6 +25,11 @@ Today = Annotated[date, Depends(get_today)]
 @router.get("/overview", response_model=StudyOverview)
 def get_overview(db: DbSession, today: Today) -> StudyOverview:
     return study_service.get_overview(db, today)
+
+
+@router.get("/stats", response_model=StudyStats)
+def get_stats(db: DbSession, today: Today) -> StudyStats:
+    return study_service.get_stats(db, today)
 
 
 @router.post("/session", response_model=SessionResponse)
