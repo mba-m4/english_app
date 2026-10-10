@@ -9,7 +9,13 @@ import { EntryList } from './EntryList'
 const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 const entries: EntrySummary[] = [
-  { id: 2, type: 'phrase', japanese_text: 'あいつマジむかつく', expression_count: 2, tags: [] },
+  {
+    id: 2,
+    type: 'phrase',
+    japanese_text: 'あいつマジむかつく',
+    expression_count: 2,
+    tags: [{ id: 3, name: '感情', color: '#2F6E58' }],
+  },
   { id: 1, type: 'word', japanese_text: '疲れた', expression_count: 0, tags: [] },
 ]
 
@@ -24,6 +30,13 @@ describe('EntryList', () => {
     expect(within(items[0]).getByText('表現 2件')).toBeInTheDocument()
     expect(within(items[1]).getByText('単語')).toBeInTheDocument()
     expect(within(items[1]).getByText('表現 0件')).toBeInTheDocument()
+  })
+
+  it('shows the tags of each entry', () => {
+    render(<EntryList entries={entries} onDelete={vi.fn()} />)
+
+    const items = screen.getAllByRole('listitem')
+    expect(within(items[0]).getByText('感情')).toBeInTheDocument()
   })
 
   it('links each entry to its detail page', () => {

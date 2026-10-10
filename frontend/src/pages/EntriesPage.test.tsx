@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import { deleteEntry, listEntries } from '../api/entries'
+import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { EntryList } from '../types/entry'
 import { EntriesPage } from './EntriesPage'
 
 vi.mock('../api/entries')
+vi.mock('../api/tags')
 
 const page = (items: EntryList['items']): EntryList => ({
   items,
@@ -20,6 +22,7 @@ beforeEach(() => {
   vi.mocked(listEntries).mockResolvedValue(
     page([{ id: 1, type: 'word', japanese_text: '疲れた', expression_count: 1, tags: [] }]),
   )
+  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58' }])
 })
 
 afterEach(() => {
@@ -33,6 +36,24 @@ describe('EntriesPage', () => {
 
     expect(await screen.findByText('疲れた')).toBeInTheDocument()
     expect(screen.getByText('1件')).toBeInTheDocument()
+  })
+
+  it('filters by tag', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+
+    await user.selectOptions(await screen.findByLabelText('タグで絞り込み'), '感情')
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: 3 })),
+    )
+
+    await user.selectOptions(screen.getByLabelText('タグで絞り込み'), 'すべてのタグ')
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: undefined })),
+    )
   })
 
   it('searches by keyword', async () => {
