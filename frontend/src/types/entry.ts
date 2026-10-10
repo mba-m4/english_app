@@ -17,6 +17,12 @@ export interface Expression {
   example_sentences: ExampleSentence[]
 }
 
+export interface ExpressionUpdate {
+  english_text?: string
+  formality?: Formality
+  nuance?: string | null
+}
+
 export interface SimilarEntry {
   entry_id: number
   japanese_text: string
