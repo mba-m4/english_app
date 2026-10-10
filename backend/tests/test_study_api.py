@@ -1,5 +1,5 @@
 from collections.abc import Generator
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 import pytest
@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import get_today
 from app.main import app
-from app.models import StudyItem
+from app.models import StudyItem, StudyLog
 
 TODAY = date(2026, 10, 10)
 
@@ -46,6 +46,8 @@ def test_overview_creates_study_items_for_every_expression(
         "total": 3,
         "due_count": 0,
         "status_counts": {"new": 3, "weak": 0, "learning": 0, "almost": 0, "mastered": 0},
+        "reviews_today": 0,
+        "daily_goal": 20,
     }
     items = db_session.scalars(select(StudyItem)).all()
     assert len(items) == 3
@@ -72,6 +74,35 @@ def test_overview_counts_reviewed_items_due_today_or_earlier(
         "almost": 1,
         "mastered": 0,
     }
+
+
+def test_overview_reports_progress_toward_the_daily_goal(
+    client: TestClient, db_session: Session
+) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    client.patch("/api/settings", json={"daily_goal": 5})
+    client.get("/api/study/overview")
+    item = db_session.scalars(select(StudyItem)).one()
+    # answered_at is naive UTC; "today" is 2026-10-10 in Asia/Tokyo.
+    for answered_at in (
+        datetime(2026, 10, 9, 14, 0),  # 23:00 JST on the 9th
+        datetime(2026, 10, 9, 16, 0),  # 01:00 JST on the 10th
+        datetime(2026, 10, 10, 1, 0),
+    ):
+        db_session.add(
+            StudyLog(
+                study_item_id=item.id,
+                result="correct",
+                quiz_type="ja_to_en",
+                answered_at=answered_at,
+            )
+        )
+    db_session.commit()
+
+    body = client.get("/api/study/overview").json()
+
+    assert body["reviews_today"] == 2
+    assert body["daily_goal"] == 5
 
 
 def _seed(client: TestClient) -> None:
