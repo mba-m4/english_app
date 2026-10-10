@@ -25,6 +25,7 @@ export function StudyPage() {
 
   const finish = (answers: AnsweredItem[]) => {
     queryClient.invalidateQueries({ queryKey: ['study-overview'] })
+    queryClient.invalidateQueries({ queryKey: ['study-stats'] })
     setPhase({ name: 'summary', answers })
   }
   const backHome = () => {
