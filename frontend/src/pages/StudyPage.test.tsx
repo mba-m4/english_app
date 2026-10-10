@@ -12,6 +12,8 @@ const overview: StudyOverview = {
   total: 5,
   due_count: 2,
   status_counts: { new: 1, weak: 2, learning: 1, almost: 1, mastered: 0 },
+  reviews_today: 7,
+  daily_goal: 20,
 }
 
 const quiz: QuizItem[] = [
@@ -69,6 +71,28 @@ describe('StudyPage', () => {
     const weak = screen.getByRole('radio', { name: /苦手/ })
     expect(weak.closest('label')).toHaveTextContent('2')
     expect(screen.getByRole('radio', { name: /すべて/ })).toBeChecked()
+  })
+
+  it('shows progress toward the daily goal', async () => {
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByText('今日の目標 7 / 20問')).toBeInTheDocument()
+    const bar = screen.getByRole('progressbar', { name: '今日の目標' })
+    expect(bar).toHaveAttribute('aria-valuenow', '7')
+    expect(bar).toHaveAttribute('aria-valuemax', '20')
+    expect(screen.queryByText('目標達成！')).not.toBeInTheDocument()
+  })
+
+  it('celebrates once the daily goal is reached', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, reviews_today: 25 })
+
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByText('目標達成！')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '今日の目標' })).toHaveAttribute(
+      'aria-valuenow',
+      '20',
+    )
   })
 
   it('starts a session with the chosen range and direction', async () => {
@@ -186,6 +210,8 @@ describe('StudyPage', () => {
       total: 0,
       due_count: 0,
       status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
+      reviews_today: 0,
+      daily_goal: 20,
     })
 
     renderWithQuery(<StudyPage />)
