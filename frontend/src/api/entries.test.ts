@@ -43,6 +43,14 @@ describe('entries api', () => {
     expect(parsed.searchParams.get('page')).toBe('2')
   })
 
+  it('listEntries sends tag_id when filtering by tag', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { items: [], total: 0, page: 1, page_size: 20 }))
+
+    await listEntries({ tagId: 3 })
+
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('tag_id')).toBe('3')
+  })
+
   it('listEntries omits an empty query', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { items: [], total: 0, page: 1, page_size: 20 }))
 
