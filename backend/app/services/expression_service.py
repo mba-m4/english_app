@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import Expression
+from app.schemas.entry import ExpressionUpdate
 
 
 class ExpressionNotFoundError(AppError):
@@ -29,6 +30,15 @@ def get_expression(db: Session, expression_id: int) -> Expression:
     expression = db.get(Expression, expression_id)
     if expression is None:
         raise ExpressionNotFoundError(expression_id)
+    return expression
+
+
+def update_expression(db: Session, expression_id: int, data: ExpressionUpdate) -> Expression:
+    expression = get_expression(db, expression_id)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(expression, field, value)
+    db.commit()
+    db.refresh(expression)
     return expression
 
 

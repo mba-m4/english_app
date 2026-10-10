@@ -47,6 +47,21 @@ class EntryCreate(BaseModel):
     expressions: list[ExpressionCreate] = Field(min_length=1)
 
 
+class ExpressionUpdate(BaseModel):
+    """Partial update: omitted fields are untouched; only `nuance` may be set to null."""
+
+    english_text: NonEmptyStr | None = None
+    formality: Formality | None = None
+    nuance: str | None = None
+
+    @model_validator(mode="after")
+    def _reject_null_required_fields(self) -> Self:
+        for field in ("english_text", "formality"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
+
 class ExpressionsAdd(BaseModel):
     expressions: list[ExpressionCreate] = Field(min_length=1)
 
