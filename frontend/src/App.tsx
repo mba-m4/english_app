@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { NewEntryPage } from './pages/NewEntryPage'
+import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
 
 function App() {
@@ -15,6 +16,9 @@ function App() {
           <nav className="flex items-center gap-3">
             <Link to="/study" className="text-sm font-medium text-emerald-800 hover:underline">
               学習
+            </Link>
+            <Link to="/stats" className="text-sm font-medium text-emerald-800 hover:underline">
+              統計
             </Link>
             <Link
               to="/new"
@@ -31,6 +35,7 @@ function App() {
           <Route path="/new" element={<NewEntryPage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
+          <Route path="/stats" element={<StatsPage />} />
         </Routes>
       </main>
     </div>
