@@ -12,10 +12,16 @@ export interface ListEntriesParams {
   query?: string
   page?: number
   pageSize?: number
+  tagId?: number
 }
 
-export function listEntries({ query, page, pageSize }: ListEntriesParams = {}): Promise<EntryList> {
-  return request(buildUrl('/api/entries', { query, page, page_size: pageSize }))
+export function listEntries({
+  query,
+  page,
+  pageSize,
+  tagId,
+}: ListEntriesParams = {}): Promise<EntryList> {
+  return request(buildUrl('/api/entries', { query, page, page_size: pageSize, tag_id: tagId }))
 }
 
 export function createEntry(data: EntryCreate): Promise<EntryDetail> {

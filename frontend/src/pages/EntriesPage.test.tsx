@@ -18,7 +18,7 @@ const page = (items: EntryList['items']): EntryList => ({
 
 beforeEach(() => {
   vi.mocked(listEntries).mockResolvedValue(
-    page([{ id: 1, type: 'word', japanese_text: '疲れた', expression_count: 1 }]),
+    page([{ id: 1, type: 'word', japanese_text: '疲れた', expression_count: 1, tags: [] }]),
   )
 })
 

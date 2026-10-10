@@ -23,6 +23,12 @@ export interface ExpressionUpdate {
   nuance?: string | null
 }
 
+export interface Tag {
+  id: number
+  name: string
+  color: string
+}
+
 export interface SimilarEntry {
   entry_id: number
   japanese_text: string
@@ -34,6 +40,7 @@ export interface EntryDetail {
   type: EntryType
   japanese_text: string
   note: string | null
+  tags: Tag[]
   expressions: Expression[]
   similar_entries: SimilarEntry[]
   created_at: string
@@ -45,6 +52,7 @@ export interface EntrySummary {
   type: EntryType
   japanese_text: string
   expression_count: number
+  tags: Tag[]
 }
 
 export interface EntryList {
@@ -66,11 +74,13 @@ export interface EntryUpdate {
   type?: EntryType
   japanese_text?: string
   note?: string | null
+  tag_ids?: number[]
 }
 
 export interface EntryCreate {
   type: EntryType
   japanese_text: string
   note?: string | null
+  tag_ids?: number[]
   expressions?: ExpressionCreate[]
 }

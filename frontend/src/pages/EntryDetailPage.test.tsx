@@ -20,6 +20,7 @@ const entry: EntryDetail = {
   type: 'phrase',
   japanese_text: 'あいつマジむかつくんだよねー',
   note: '友達との会話で使う',
+  tags: [],
   expressions: [
     {
       id: 101,

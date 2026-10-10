@@ -23,6 +23,7 @@ describe('App', () => {
       type: 'word',
       japanese_text: '疲れた',
       note: null,
+      tags: [],
       expressions: [],
       similar_entries: [],
       created_at: '2026-10-03T09:00:00Z',

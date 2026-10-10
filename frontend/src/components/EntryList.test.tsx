@@ -9,8 +9,8 @@ import { EntryList } from './EntryList'
 const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)
 
 const entries: EntrySummary[] = [
-  { id: 2, type: 'phrase', japanese_text: 'あいつマジむかつく', expression_count: 2 },
-  { id: 1, type: 'word', japanese_text: '疲れた', expression_count: 0 },
+  { id: 2, type: 'phrase', japanese_text: 'あいつマジむかつく', expression_count: 2, tags: [] },
+  { id: 1, type: 'word', japanese_text: '疲れた', expression_count: 0, tags: [] },
 ]
 
 describe('EntryList', () => {
