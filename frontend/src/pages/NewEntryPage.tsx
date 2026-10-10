@@ -8,6 +8,7 @@ import { suggestExpressions } from '../api/ai'
 import { addExpressions, createEntry, findDuplicates } from '../api/entries'
 import { DuplicateDialog } from '../components/DuplicateDialog'
 import { SuggestionList } from '../components/SuggestionList'
+import { TagPicker } from '../components/TagPicker'
 import { fromSuggestion } from '../lib/suggestions'
 import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry'
 
@@ -36,6 +37,7 @@ export function NewEntryPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [missingExpression, setMissingExpression] = useState(false)
+  const [tagIds, setTagIds] = useState<number[]>([])
   const [pending, setPending] = useState<{ entry: EntryCreate; duplicates: SimilarEntry[] }>()
 
   const {
@@ -83,6 +85,7 @@ export function NewEntryPage() {
       type: values.type,
       japanese_text: values.japanese_text,
       note: values.note || null,
+      tag_ids: tagIds,
       expressions,
     }
     let duplicates: SimilarEntry[]
@@ -143,6 +146,11 @@ export function NewEntryPage() {
             </label>
             <input id="note" className={inputClass} {...register('note')} />
           </div>
+
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium">タグ</legend>
+            <TagPicker value={tagIds} onChange={setTagIds} />
+          </fieldset>
 
           <button
             type="button"
