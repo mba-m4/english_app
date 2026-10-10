@@ -1,20 +1,42 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { getEntry } from '../api/entries'
-import type { EntryType, ExpressionSource } from '../types/entry'
+import { deleteExpression } from '../api/expressions'
+import type { EntryType, Expression, ExpressionSource } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
 const SOURCE_LABELS: Record<ExpressionSource, string> = { ai: 'AI', manual: '手動' }
 
 export function EntryDetailPage() {
   const id = Number(useParams().id)
+  const queryClient = useQueryClient()
   const entry = useQuery({ queryKey: ['entry', id], queryFn: () => getEntry(id) })
+  const removeExpression = useMutation({
+    mutationFn: (expressionId: number) => deleteExpression(expressionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['entry', id] })
+      queryClient.invalidateQueries({ queryKey: ['entries'] })
+    },
+  })
+
+  const handleDeleteExpression = (expression: Expression) => {
+    if (window.confirm(`「${expression.english_text}」を削除しますか？`)) {
+      removeExpression.mutate(expression.id)
+    }
+  }
+  const canDeleteExpressions = (entry.data?.expressions.length ?? 0) > 1
 
   return (
     <div className="space-y-4">
       <Link to="/" className="text-sm text-emerald-800 hover:underline">
         ← 一覧へ戻る
       </Link>
+
+      {removeExpression.error && (
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {removeExpression.error.message}
+        </p>
+      )}
 
       {entry.isError ? (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -53,6 +75,17 @@ export function EntryDetailPage() {
                     <span className="text-xs text-stone-500">
                       {SOURCE_LABELS[expression.source]}
                     </span>
+                    {canDeleteExpressions && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExpression(expression)}
+                        disabled={removeExpression.isPending}
+                        aria-label={`「${expression.english_text}」を削除`}
+                        className="ml-auto shrink-0 rounded px-2 py-1 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                      >
+                        削除
+                      </button>
+                    )}
                   </div>
                   {expression.nuance && (
                     <p className="text-sm text-stone-700">{expression.nuance}</p>
