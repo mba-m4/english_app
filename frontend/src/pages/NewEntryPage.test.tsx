@@ -72,7 +72,7 @@ describe('NewEntryPage', () => {
     expect(suggestExpressions).not.toHaveBeenCalled()
   })
 
-  it('shows AI suggestions unselected by default', async () => {
+  it('shows AI suggestions as a plain list without checkboxes', async () => {
     vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
     const user = setup()
 
@@ -80,18 +80,18 @@ describe('NewEntryPage', () => {
     await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
 
     expect(suggestExpressions).toHaveBeenCalledWith('あいつマジむかつく')
-    const checkbox = await screen.findByRole('checkbox', { name: "He's getting on my nerves." })
-    expect(checkbox).not.toBeChecked()
+    expect(await screen.findByText("He's getting on my nerves.")).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
-  it('saves only the selected suggestions and opens the detail page', async () => {
+  it('saves every AI suggestion and opens the detail page', async () => {
     vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
     vi.mocked(createEntry).mockResolvedValue({ id: 42 } as EntryDetail)
     const user = setup()
 
     await user.type(screen.getByLabelText('日本語'), 'あいつマジむかつく')
     await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
-    await user.click(await screen.findByRole('checkbox', { name: "He's so annoying." }))
+    await screen.findByText("He's so annoying.")
     await user.click(screen.getByRole('button', { name: '登録する' }))
 
     await waitFor(() =>
@@ -100,6 +100,18 @@ describe('NewEntryPage', () => {
         japanese_text: 'あいつマジむかつく',
         note: null,
         expressions: [
+          {
+            english_text: "He's getting on my nerves.",
+            formality: 'casual',
+            nuance: '苛立ちが蓄積している感じ',
+            source: 'ai',
+            example_sentences: [
+              {
+                english_sentence: 'That guy is really getting on my nerves lately.',
+                japanese_translation: 'あいつ最近マジでむかつくんだよね',
+              },
+            ],
+          },
           {
             english_text: "He's so annoying.",
             formality: 'neutral',
@@ -136,17 +148,14 @@ describe('NewEntryPage', () => {
     )
   })
 
-  it('requires at least one English expression before saving', async () => {
-    vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
+  it('requires AI suggestions or a manual expression before saving', async () => {
     const user = setup()
 
     await user.type(screen.getByLabelText('日本語'), '疲れた')
-    await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
-    await screen.findByRole('checkbox', { name: "He's so annoying." })
     await user.click(screen.getByRole('button', { name: '登録する' }))
 
     expect(
-      await screen.findByText('AIの候補を1つ以上選ぶか、英語を入力してください'),
+      await screen.findByText('AIに提案してもらうか、英語を入力してください'),
     ).toBeInTheDocument()
     expect(createEntry).not.toHaveBeenCalled()
   })

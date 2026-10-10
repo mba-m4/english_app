@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { SuggestedExpression } from '../types/ai'
 import { SuggestionList } from './SuggestionList'
 
@@ -23,7 +22,7 @@ const suggestions: SuggestedExpression[] = [
 
 describe('SuggestionList', () => {
   it('renders each suggestion with formality, nuance and example', () => {
-    render(<SuggestionList suggestions={suggestions} selected={[]} onToggle={vi.fn()} />)
+    render(<SuggestionList suggestions={suggestions} />)
 
     const [first] = screen.getAllByRole('listitem')
     const item = within(first)
@@ -33,15 +32,10 @@ describe('SuggestionList', () => {
     expect(item.getByText('あいつ最近マジでむかつくんだよね')).toBeInTheDocument()
   })
 
-  it('reflects selection and reports toggles by index', async () => {
-    const onToggle = vi.fn()
-    render(<SuggestionList suggestions={suggestions} selected={[1]} onToggle={onToggle} />)
+  it('lists every suggestion without selection controls', () => {
+    render(<SuggestionList suggestions={suggestions} />)
 
-    expect(screen.getByRole('checkbox', { name: "He's getting on my nerves." })).not.toBeChecked()
-    expect(screen.getByRole('checkbox', { name: "He's so annoying." })).toBeChecked()
-
-    await userEvent.click(screen.getByRole('checkbox', { name: "He's getting on my nerves." }))
-
-    expect(onToggle).toHaveBeenCalledWith(0)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })
