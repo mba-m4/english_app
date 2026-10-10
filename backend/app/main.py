@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import ai, entries, expressions, study, tags
+from app.api import settings as settings_api
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 
@@ -17,6 +18,7 @@ app.include_router(entries.router)
 app.include_router(expressions.router)
 app.include_router(tags.router)
 app.include_router(study.router)
+app.include_router(settings_api.router)
 app.include_router(ai.router)
 
 
