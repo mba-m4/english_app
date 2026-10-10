@@ -512,6 +512,15 @@
             <dt>answered_at</dt><dd>解答日時</dd>
           </dl>
         </div>
+        <div class="index-card">
+          <h4>app_settings</h4>
+          <p class="desc">画面から変える設定（1行だけ。初回読み込み時に既定値で作る）</p>
+          <dl>
+            <dt>id</dt><dd>PK（常に1）</dd>
+            <dt>ai_model</dt><dd>AI提案に使うモデル（既定 <code>claude-haiku-4-5</code>）</dd>
+            <dt>daily_goal</dt><dd>1日の学習目標（問、既定20）</dd>
+          </dl>
+        </div>
       </div>
 
       <h3>DDL（SQLite／初回Alembicマイグレーションの土台）</h3>
@@ -586,7 +595,12 @@ CREATE TABLE study_logs (
   response_time_ms INTEGER,
   answered_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
+CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);
+CREATE TABLE app_settings (
+  id INTEGER PRIMARY KEY,
+  ai_model TEXT NOT NULL,
+  daily_goal INTEGER NOT NULL
+);</pre>
       <ul>
         <li><strong>ON DELETE CASCADE</strong>をFKに徹底する。entryを消せば紐づくexpressions・example_sentences・entry_embeddings・entry_tagsも連動して消える</li>
         <li><strong>study_items.expression_id</strong>は<code>UNIQUE</code>にし、1つのexpressionに対してSRS状態は1つだけに制約する</li>
@@ -612,9 +626,12 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/expressions/{id}</code></td><td>表現の編集</td></tr>
             <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/expressions/{id}</code></td><td>表現の削除</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得・作成</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標）。未作成のstudy_itemはここで作られる</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の指定に基づき出題セットを生成</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>解答結果を記録しSRSパラメータを更新</td></tr>
-            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>選んだ答えを送ると<strong>サーバー側で採点</strong>し、解答を記録してSRSパラメータを更新</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得（総解答数・今日の解答数・正答率・連続学習日数・覚えた割合・よく間違える表現上位5件）</td></tr>
+            <tr><td><span class="pill get">GET</span> / <span class="pill patch">PATCH</span></td><td><code>/api/settings</code></td><td>設定（AIモデル・1日の学習目標）の取得・部分更新。選べるモデル一覧も返す</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/settings/backup</code></td><td>SQLiteのDBファイルをダウンロード（オンラインバックアップAPIで書き込み中でも整合したコピーを作る）</td></tr>
           </tbody>
         </table>
       </div>
@@ -726,39 +743,41 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
       <div class="card">
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/session</h4>
         <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
-        <pre>{ "status_filter": "weak", "limit": 20, "new_item_ratio": 0.2 }</pre>
+        <pre>{ "status": "weak", "limit": 20, "quiz_type": "ja_to_en" }</pre>
         <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200</p>
         <pre>{
-  "session_id": "b3f1c2e4",
   "items": [
     {
       "study_item_id": 901,
       "expression_id": 101,
+      "entry_id": 42,
       "quiz_type": "ja_to_en",
+      "status": "weak",
       "prompt": "あいつマジむかつくんだよねー",
       "choices": ["He's getting on my nerves.", "He's so kind.", "I'm so tired.", "That's hilarious."]
     }
   ]
 }</pre>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">当初案の<code>session_id</code>と<code>new_item_ratio</code>は使っていない。セッションはフロント側の状態だけで完結し、サーバーは解答ごとにstudy_itemを更新すれば足りるため。誤答の選択肢は<strong>別entryの表現</strong>から選ぶ（同じentryの別表現も正解になりうるので混ぜない）。entryが少ないと選択肢は4つ未満になる。</p>
       </div>
       <div class="card">
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/901/review</h4>
         <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
         <pre>{
-  "session_id": "b3f1c2e4",
+  "quiz_type": "ja_to_en",
   "selected_answer": "He's getting on my nerves.",
-  "result": "correct",
   "response_time_ms": 2400
 }</pre>
-        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（インライン表示用に次回間隔と類似フレーズを返す）</p>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（インライン表示用に正解と次回間隔を返す）</p>
         <pre>{
   "study_item_id": 901,
   "result": "correct",
-  "new_interval_days": 3,
-  "new_ease_factor": 2.6,
-  "due_date": "2026-10-06",
-  "similar_expressions": [{ "expression_id": 205, "english_text": "He's really getting to me.", "entry_id": 58 }]
+  "correct_answer": "He's getting on my nerves.",
+  "interval_days": 3,
+  "due_date": "2026-10-13",
+  "status": "learning"
 }</pre>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。</p>
       </div>
 
       <h3>エラーレスポンスの統一フォーマット</h3>
@@ -778,8 +797,10 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
             <tr><td><code>ENTRY_NOT_FOUND</code></td><td>404</td><td>指定idのentryが存在しない</td></tr>
             <tr><td><code>EXPRESSION_NOT_FOUND</code></td><td>404</td><td>指定idのexpressionが存在しない</td></tr>
             <tr><td><code>TAG_NOT_FOUND</code></td><td>404</td><td>指定idのtagが存在しない</td></tr>
+            <tr><td><code>STUDY_ITEM_NOT_FOUND</code></td><td>404</td><td>指定idのstudy_itemが存在しない</td></tr>
             <tr><td><code>LAST_EXPRESSION</code></td><td>409</td><td>entryに残る最後のexpressionを削除しようとした（entryは常に1件以上の表現を持つ。不要ならentryごと削除する）</td></tr>
             <tr><td><code>TAG_ALREADY_EXISTS</code></td><td>409</td><td>同名のtagがすでにある（<code>details.tag_id</code>に既存tagのid）</td></tr>
+            <tr><td><code>BACKUP_UNSUPPORTED</code></td><td>501</td><td>SQLite以外のDBでバックアップをダウンロードしようとした</td></tr>
             <tr><td><code>AI_PROVIDER_ERROR</code></td><td>502</td><td>Claude API呼び出しの失敗・タイムアウト</td></tr>
             <tr><td><code>INTERNAL_ERROR</code></td><td>500</td><td>想定外の内部エラー</td></tr>
           </tbody>
@@ -837,7 +858,7 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
       <h3>設計上の方針</h3>
       <ul>
         <li>APIキーは必ずバックエンドの環境変数で保持し、フロントには一切渡さない</li>
-        <li>日常利用は低コストモデル（<code>claude-haiku-4-5</code>）を既定にし、設定でモデルを切替可能にする</li>
+        <li>日常利用は低コストモデル（<code>claude-haiku-4-5</code>）を既定にし、設定画面で<code>claude-sonnet-5-5</code>に切替可能にする（選択は<code>app_settings.ai_model</code>に保存し、AI提案のたびに読む）</li>
         <li>すべてのAI呼び出しをログ（プロンプト要約・使用モデル・概算トークン数）し、コストの肥大化を監視する</li>
         <li>テスト時はAI呼び出しを必ずモック化し、実APIには課金が発生する呼び出しを含めない</li>
       </ul>
@@ -877,10 +898,10 @@ CREATE INDEX idx_study_logs_study_item_id ON study_logs(study_item_id);</pre>
             <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる</td></tr>
             <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
             <tr><td>学習ホーム</td><td>本日のdue件数・学習目標の進捗、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲選択、「学習を始める」の起点</td></tr>
-            <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・類似フレーズがその場で表示され、次の問題へ進む</td></tr>
+            <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる</td></tr>
             <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
             <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化。タップで詳細画面へ</td></tr>
-            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、DBバックアップ導線</td></tr>
+            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）</td></tr>
           </tbody>
         </table>
       </div>
@@ -935,15 +956,15 @@ flowchart TD
         <table>
           <thead><tr><th>ステータス</th><th>条件</th><th>意味</th></tr></thead>
           <tbody>
-            <tr><td>未学習</td><td><code>repetitions = 0</code></td><td>登録後、一度も解答していない</td></tr>
-            <tr><td>苦手</td><td><code>repetitions ≥ 1</code> かつ <code>interval_days &lt; 3</code></td><td>直近で不正解、または間隔がまだ短い</td></tr>
+            <tr><td>未学習</td><td><code>repetitions = 0</code> かつ <code>interval_days = 0</code></td><td>登録後、一度も解答していない</td></tr>
+            <tr><td>苦手</td><td>未学習以外で <code>interval_days &lt; 3</code></td><td>直近で不正解（repetitionsが0に戻るが未学習には戻らない）、または間隔がまだ短い</td></tr>
             <tr><td>うろ覚え</td><td><code>3 ≤ interval_days &lt; 7</code></td><td>数日は空けられたがまだ不安定</td></tr>
             <tr><td>ほぼ覚えた</td><td><code>7 ≤ interval_days &lt; 21</code></td><td>1〜3週間空けても正答できている</td></tr>
             <tr><td>覚えた</td><td><code>interval_days ≥ 21</code></td><td>長期間空けても定着している</td></tr>
           </tbody>
         </table>
       </div>
-      <p>学習ホーム画面では、この5区分＋「すべて」でフィルタして出題範囲を選べるようにする（mikanの「Rank」「復習ステージ」に相当）。同一ステータス内は学習履歴が古い項目から優先出題する。</p>
+      <p>学習ホーム画面では、この5区分＋「すべて」でフィルタして出題範囲を選べるようにする（mikanの「Rank」「復習ステージ」に相当）。同一ステータス内は学習履歴が古い項目から優先出題する。「今日」は<code>Asia/Tokyo</code>の日付で判定し、due_dateや連続学習日数は日本時間の0時で切り替わる。</p>
 
       <h3>間隔反復（SM-2簡易版）のパラメータ</h3>
       <div class="table-wrap">
@@ -963,20 +984,21 @@ flowchart TD
         <table>
           <thead><tr><th>解答内容</th><th>q（評価値）</th></tr></thead>
           <tbody>
-            <tr><td>不正解</td><td>2</td></tr>
-            <tr><td>正解・反応時間が遅い（しきい値超）</td><td>3</td></tr>
-            <tr><td>正解・平均的な速さ</td><td>4</td></tr>
-            <tr><td>正解・速答</td><td>5</td></tr>
+            <tr><td>不正解・わからない</td><td>2</td></tr>
+            <tr><td>正解・10秒超</td><td>3</td></tr>
+            <tr><td>正解・3秒超〜10秒</td><td>4</td></tr>
+            <tr><td>正解・3秒以内</td><td>5</td></tr>
           </tbody>
         </table>
       </div>
       <p class="note">1→3→7→14→30日…という間隔の伸び方自体がエビングハウスの忘却曲線に基づく一般的な復習スケジュールの近似であり、「7日間出てこなかったものが再度出題される」という挙動はこの<code>due_date</code>判定（<code>interval_days</code>経過後に自動的にdueになる）でそのまま実現できる。</p>
 
       <ul>
-        <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎたstudy_itemsを優先し、新規（未学習）項目を一定割合で織り交ぜる</li>
+        <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎた復習 → 未学習 → まだdueでない復習の順に並べて上限件数まで出題する（当初案の「未学習を一定割合で混ぜる」は件数が少ない個人利用では効果が薄いため単純な優先順にした）</li>
         <li><strong>出題形式</strong>: 既定は4択（選択式）、将来的に入力式・リスニングも追加</li>
         <li><strong>出題中の画面遷移</strong>: 出題と解答フィードバックは同一画面内で完結させる（詳細は<a href="#ui">10節</a>）。画面遷移が起きるのは全問終了後のセッション結果のみ</li>
-        <li><strong>統計</strong>: study_logsの集計から習得率・苦手表現を算出</li>
+        <li><strong>統計</strong>: study_logsの集計から正答率・連続学習日数（今日まだ解いていなくても今日中は途切れない）・覚えた割合・よく間違える表現を算出</li>
+        <li><strong>学習目標</strong>: 設定の<code>daily_goal</code>に対し、今日の解答数（日本時間）を学習ホームに進捗バーで表示する</li>
       </ul>
     </section>
 
