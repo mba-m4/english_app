@@ -1,0 +1,196 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
+import { renderWithQuery } from '../test/render'
+import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
+import { StudyPage } from './StudyPage'
+
+vi.mock('../api/study')
+
+const overview: StudyOverview = {
+  total: 5,
+  due_count: 2,
+  status_counts: { new: 1, weak: 2, learning: 1, almost: 1, mastered: 0 },
+}
+
+const quiz: QuizItem[] = [
+  {
+    study_item_id: 1,
+    expression_id: 11,
+    entry_id: 101,
+    quiz_type: 'ja_to_en',
+    status: 'weak',
+    prompt: '疲れた',
+    choices: ["I'm starving.", "I'm tired.", "He's so annoying.", 'This is awesome.'],
+  },
+  {
+    study_item_id: 2,
+    expression_id: 12,
+    entry_id: 102,
+    quiz_type: 'ja_to_en',
+    status: 'new',
+    prompt: 'むかつく',
+    choices: ["He's so annoying.", "I'm tired.", "I'm sleepy.", 'This is awesome.'],
+  },
+]
+
+function reviewed(overrides: Partial<ReviewResponse>): ReviewResponse {
+  return {
+    study_item_id: 1,
+    result: 'correct',
+    correct_answer: "I'm tired.",
+    interval_days: 3,
+    due_date: '2026-10-13',
+    status: 'learning',
+    ...overrides,
+  }
+}
+
+async function start(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: '学習を始める' }))
+  await screen.findByText('疲れた')
+}
+
+beforeEach(() => {
+  vi.mocked(getStudyOverview).mockResolvedValue(overview)
+  vi.mocked(startStudySession).mockResolvedValue(quiz)
+})
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+describe('StudyPage', () => {
+  it('shows due reviews and counts per mastery level', async () => {
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByText('今日の復習 2件')).toBeInTheDocument()
+    const weak = screen.getByRole('radio', { name: /苦手/ })
+    expect(weak.closest('label')).toHaveTextContent('2')
+    expect(screen.getByRole('radio', { name: /すべて/ })).toBeChecked()
+  })
+
+  it('starts a session with the chosen range and direction', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('radio', { name: /苦手/ }))
+    await user.click(screen.getByRole('radio', { name: '英語 → 日本語' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+
+    await waitFor(() =>
+      expect(startStudySession).toHaveBeenCalledWith({
+        status: 'weak',
+        limit: 20,
+        quiz_type: 'en_to_ja',
+      }),
+    )
+  })
+
+  it('grades an answer in place and moves to the next question', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+
+    expect(reviewStudyItem).toHaveBeenCalledWith(1, {
+      quiz_type: 'ja_to_en',
+      selected_answer: "I'm tired.",
+      response_time_ms: expect.any(Number),
+    })
+    const feedback = await screen.findByRole('status')
+    expect(feedback).toHaveTextContent('正解')
+    expect(feedback).toHaveTextContent('次は3日後')
+    expect(screen.getByRole('button', { name: "I'm starving." })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: '次へ' }))
+
+    expect(await screen.findByText('むかつく')).toBeInTheDocument()
+    expect(screen.getByText('2 / 2')).toBeInTheDocument()
+  })
+
+  it('shows the correct answer after a wrong one', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(
+      reviewed({ result: 'incorrect', interval_days: 1, status: 'weak' }),
+    )
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm starving." }))
+
+    const feedback = await screen.findByRole('status')
+    expect(feedback).toHaveTextContent('不正解')
+    expect(feedback).toHaveTextContent("正解: I'm tired.")
+  })
+
+  it('sends no answer when the learner does not know', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'skip', interval_days: 1 }))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: 'わからない' }))
+
+    await waitFor(() =>
+      expect(reviewStudyItem).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ selected_answer: null }),
+      ),
+    )
+  })
+
+  it('summarises the session and lists the misses', async () => {
+    vi.mocked(reviewStudyItem)
+      .mockResolvedValueOnce(reviewed({}))
+      .mockResolvedValueOnce(
+        reviewed({ study_item_id: 2, result: 'incorrect', correct_answer: "He's so annoying." }),
+      )
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+    await user.click(await screen.findByRole('button', { name: "I'm sleepy." }))
+    await user.click(await screen.findByRole('button', { name: '結果を見る' }))
+
+    expect(await screen.findByText('2問中 1問正解')).toBeInTheDocument()
+    const misses = screen.getByRole('list', { name: '間違えた問題' })
+    expect(within(misses).getByRole('link', { name: /むかつく/ })).toHaveAttribute(
+      'href',
+      '/entries/102',
+    )
+    expect(within(misses).getByText("He's so annoying.")).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '学習ホームに戻る' }))
+    expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+  })
+
+  it('says so when nothing matches the chosen range', async () => {
+    vi.mocked(startStudySession).mockResolvedValue([])
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('button', { name: '学習を始める' }))
+
+    expect(await screen.findByText('この範囲に出題できる項目がありません')).toBeInTheDocument()
+  })
+
+  it('asks to register phrases first when there is nothing to study', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({
+      total: 0,
+      due_count: 0,
+      status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
+    })
+
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByText(/まだ学習できるフレーズがありません/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '学習を始める' })).not.toBeInTheDocument()
+  })
+})
