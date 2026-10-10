@@ -63,8 +63,12 @@ def _escape_like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def list_entries(db: Session, query: str | None, page: int, page_size: int) -> EntryList:
+def list_entries(
+    db: Session, query: str | None, page: int, page_size: int, tag_id: int | None = None
+) -> EntryList:
     conditions = []
+    if tag_id is not None:
+        conditions.append(Entry.tags.any(Tag.id == tag_id))
     if query:
         pattern = f"%{_escape_like(query)}%"
         conditions.append(

@@ -35,8 +35,9 @@ def list_entries(
     query: Annotated[str | None, Query(max_length=200)] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    tag_id: int | None = None,
 ) -> EntryList:
-    return entry_service.list_entries(db, query, page, page_size)
+    return entry_service.list_entries(db, query, page, page_size, tag_id)
 
 
 @router.post("/duplicates", response_model=DuplicatesResponse)
