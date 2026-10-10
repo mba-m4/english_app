@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getStudyOverview, reviewStudyItem, startStudySession } from './study'
+import { getStudyOverview, getStudyStats, reviewStudyItem, startStudySession } from './study'
 
 const fetchMock = vi.fn()
 
@@ -56,5 +56,13 @@ describe('study api', () => {
       selected_answer: "I'm tired.",
       response_time_ms: 2400,
     })
+  })
+
+  it('getStudyStats GETs the stats', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ total_reviews: 0 }))
+
+    await expect(getStudyStats()).resolves.toEqual({ total_reviews: 0 })
+
+    expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/study/stats')
   })
 })
