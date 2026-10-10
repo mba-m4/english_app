@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getEntry, listEntries } from './api/entries'
+import { getStudyOverview } from './api/study'
 import { renderWithQuery } from './test/render'
 
 vi.mock('./api/entries')
+vi.mock('./api/study')
 
 describe('App', () => {
   it('renders the app heading and the entries page', async () => {
@@ -52,5 +54,20 @@ describe('App', () => {
 
     await screen.findByText(/まだ登録がありません/)
     expect(screen.queryByLabelText('日本語')).not.toBeInTheDocument()
+  })
+
+  it('links to the study page from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(getStudyOverview).mockResolvedValue({
+      total: 1,
+      due_count: 0,
+      status_counts: { new: 1, weak: 0, learning: 0, almost: 0, mastered: 0 },
+    })
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+
+    await user.click(screen.getByRole('link', { name: '学習' }))
+
+    expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 })
