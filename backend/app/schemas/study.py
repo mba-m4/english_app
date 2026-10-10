@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
@@ -5,6 +6,7 @@ from pydantic import BaseModel, Field
 from app.services.srs import MasteryStatus
 
 QuizType = Literal["ja_to_en", "en_to_ja"]
+ReviewResult = Literal["correct", "incorrect", "skip"]
 
 
 class StudyOverview(BaseModel):
@@ -31,3 +33,18 @@ class QuizItem(BaseModel):
 
 class SessionResponse(BaseModel):
     items: list[QuizItem]
+
+
+class ReviewRequest(BaseModel):
+    quiz_type: QuizType
+    selected_answer: str | None = None
+    response_time_ms: Annotated[int, Field(ge=0)] | None = None
+
+
+class ReviewResponse(BaseModel):
+    study_item_id: int
+    result: ReviewResult
+    correct_answer: str
+    interval_days: int
+    due_date: date
+    status: MasteryStatus

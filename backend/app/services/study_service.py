@@ -1,13 +1,24 @@
 import random
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import get_args
 
+from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Expression, StudyItem
-from app.schemas.study import QuizItem, QuizType, SessionRequest, SessionResponse, StudyOverview
-from app.services.srs import MasteryStatus, mastery_status
+from app.core.errors import AppError
+from app.models import Expression, StudyItem, StudyLog
+from app.schemas.study import (
+    QuizItem,
+    QuizType,
+    ReviewRequest,
+    ReviewResponse,
+    ReviewResult,
+    SessionRequest,
+    SessionResponse,
+    StudyOverview,
+)
+from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
 
 
 def ensure_study_items(db: Session, today: date) -> list[StudyItem]:
@@ -97,4 +108,53 @@ def build_session(db: Session, request: SessionRequest, today: date) -> SessionR
     candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(
         items=[_quiz_item(i, request.quiz_type, items) for i in candidates[: request.limit]]
+    )
+
+
+class StudyItemNotFoundError(AppError):
+    def __init__(self, study_item_id: int) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND,
+            "STUDY_ITEM_NOT_FOUND",
+            "指定された学習項目が見つかりません",
+            {"study_item_id": study_item_id},
+        )
+
+
+def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) -> ReviewResponse:
+    item = db.get(StudyItem, study_item_id)
+    if item is None:
+        raise StudyItemNotFoundError(study_item_id)
+    answer = answer_of(item, data.quiz_type)
+    result: ReviewResult
+    if data.selected_answer is None:
+        result = "skip"
+    elif data.selected_answer == answer:
+        result = "correct"
+    else:
+        result = "incorrect"
+
+    state, due = apply_review(
+        SrsState(item.interval_days, item.ease_factor, item.repetitions),
+        quality_from(result, data.response_time_ms),
+        today,
+    )
+    item.interval_days, item.ease_factor, item.repetitions = (
+        state.interval_days,
+        state.ease_factor,
+        state.repetitions,
+    )
+    item.due_date = due
+    item.last_reviewed_at = datetime.now(UTC).replace(tzinfo=None)
+    item.logs.append(
+        StudyLog(result=result, quiz_type=data.quiz_type, response_time_ms=data.response_time_ms)
+    )
+    db.commit()
+    return ReviewResponse(
+        study_item_id=item.id,
+        result=result,
+        correct_answer=answer,
+        interval_days=item.interval_days,
+        due_date=item.due_date,
+        status=status_of(item),
     )
