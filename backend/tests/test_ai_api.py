@@ -45,3 +45,14 @@ def test_suggest_without_api_key_returns_provider_error(
 
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "AI_PROVIDER_ERROR"
+
+
+def test_suggest_uses_the_model_chosen_in_settings(
+    client: TestClient, fake_ai: FakeAnthropic
+) -> None:
+    client.patch("/api/settings", json={"ai_model": "claude-sonnet-5-5"})
+
+    body = client.post("/api/ai/suggest", json={"japanese_text": "疲れた"}).json()
+
+    assert fake_ai.calls[0]["model"] == "claude-sonnet-5-5"
+    assert body["model"] == "claude-sonnet-5-5"
