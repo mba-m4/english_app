@@ -1,3 +1,8 @@
+import re
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 
@@ -38,3 +43,28 @@ def test_patch_settings_rejects_unknown_model_and_bad_goal(client: TestClient) -
     ):
         response = client.patch("/api/settings", json=payload)
         assert response.status_code == 422, payload
+
+
+def test_backup_downloads_a_sqlite_copy_of_the_database(client: TestClient, tmp_path: Path) -> None:
+    client.post(
+        "/api/entries",
+        json={
+            "type": "phrase",
+            "japanese_text": "疲れた",
+            "expressions": [{"english_text": "I'm tired.", "formality": "casual", "source": "ai"}],
+        },
+    )
+
+    response = client.get("/api/settings/backup")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/vnd.sqlite3"
+    assert re.fullmatch(
+        r'attachment; filename="english_app-\d{8}-\d{6}\.db"',
+        response.headers["content-disposition"],
+    )
+    backup = tmp_path / "backup.db"
+    backup.write_bytes(response.content)
+    with closing(sqlite3.connect(backup)) as conn:
+        rows = conn.execute("SELECT japanese_text FROM entries").fetchall()
+    assert rows == [("疲れた",)]
