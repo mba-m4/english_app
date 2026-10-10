@@ -1,13 +1,16 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { ApiError } from '../api/client'
 import { getEntry } from '../api/entries'
+import { deleteExpression } from '../api/expressions'
 import { renderWithQuery } from '../test/render'
 import type { EntryDetail } from '../types/entry'
 import { EntryDetailPage } from './EntryDetailPage'
 
 vi.mock('../api/entries')
+vi.mock('../api/expressions')
 
 const entry: EntryDetail = {
   id: 42,
@@ -54,6 +57,7 @@ function renderAt(route: string) {
 
 afterEach(() => {
   vi.resetAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('EntryDetailPage', () => {
@@ -128,5 +132,61 @@ describe('EntryDetailPage', () => {
     renderAt('/entries/999')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('指定されたentryが見つかりません')
+  })
+
+  it('deletes an expression after confirmation and reloads the entry', async () => {
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    )
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(deleteExpression).mockResolvedValue()
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を削除" }))
+
+    await waitFor(() => expect(deleteExpression).toHaveBeenCalledWith(102))
+    await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
+  })
+
+  it('does not delete when confirmation is cancelled', async () => {
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => false),
+    )
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を削除" }))
+
+    expect(deleteExpression).not.toHaveBeenCalled()
+  })
+
+  it('offers no delete button for the only expression', async () => {
+    vi.mocked(getEntry).mockResolvedValue({ ...entry, expressions: [entry.expressions[0]] })
+
+    renderAt('/entries/42')
+
+    await screen.findByText("He's getting on my nerves.")
+    expect(screen.queryByRole('button', { name: /を削除/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the error when deleting fails', async () => {
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    )
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(deleteExpression).mockRejectedValue(
+      new ApiError(409, 'LAST_EXPRESSION', '最後の表現は削除できません'),
+    )
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を削除" }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('最後の表現は削除できません')
   })
 })
