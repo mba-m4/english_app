@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { ApiError } from '../api/client'
 import { getEntry } from '../api/entries'
-import { deleteExpression } from '../api/expressions'
+import { deleteExpression, updateExpression } from '../api/expressions'
 import { renderWithQuery } from '../test/render'
 import type { EntryDetail } from '../types/entry'
 import { EntryDetailPage } from './EntryDetailPage'
@@ -188,5 +188,55 @@ describe('EntryDetailPage', () => {
     await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を削除" }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('最後の表現は削除できません')
+  })
+
+  it('edits an expression in place and reloads the entry', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(updateExpression).mockResolvedValue(entry.expressions[1])
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を編集" }))
+    const english = screen.getByLabelText('英語')
+    await user.clear(english)
+    await user.type(english, "He's such a pain.")
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateExpression).toHaveBeenCalledWith(102, {
+        english_text: "He's such a pain.",
+        formality: 'neutral',
+        nuance: null,
+      }),
+    )
+    await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByLabelText('英語')).not.toBeInTheDocument())
+  })
+
+  it('closes the edit form on cancel without saving', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を編集" }))
+    await user.click(screen.getByRole('button', { name: 'キャンセル' }))
+
+    expect(screen.queryByLabelText('英語')).not.toBeInTheDocument()
+    expect(updateExpression).not.toHaveBeenCalled()
+  })
+
+  it('keeps the form open and shows the error when saving fails', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(updateExpression).mockRejectedValue(
+      new ApiError(422, 'VALIDATION_ERROR', 'リクエストの形式が正しくありません'),
+    )
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: "「He's so annoying.」を編集" }))
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('リクエストの形式が正しくありません')
+    expect(screen.getByLabelText('英語')).toBeInTheDocument()
   })
 })
