@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { suggestExpressions } from '../api/ai'
 import { ApiError } from '../api/client'
 import { addExpressions, createEntry, findDuplicates } from '../api/entries'
+import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { SuggestResponse } from '../types/ai'
 import type { EntryDetail } from '../types/entry'
@@ -12,6 +13,7 @@ import { NewEntryPage } from './NewEntryPage'
 
 vi.mock('../api/ai')
 vi.mock('../api/entries')
+vi.mock('../api/tags')
 
 const suggestion: SuggestResponse = {
   expressions: [
@@ -48,6 +50,7 @@ function setup() {
 
 beforeEach(() => {
   vi.mocked(findDuplicates).mockResolvedValue([])
+  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58' }])
 })
 
 afterEach(() => {
@@ -99,6 +102,7 @@ describe('NewEntryPage', () => {
         type: 'phrase',
         japanese_text: 'あいつマジむかつく',
         note: null,
+        tag_ids: [],
         expressions: [
           {
             english_text: "He's getting on my nerves.",
@@ -128,6 +132,18 @@ describe('NewEntryPage', () => {
       }),
     )
     expect(await screen.findByText('detail page')).toBeInTheDocument()
+  })
+
+  it('saves the selected tags with the entry', async () => {
+    vi.mocked(createEntry).mockResolvedValue({ id: 1 } as EntryDetail)
+    const user = setup()
+
+    await user.click(await screen.findByRole('button', { name: '感情' }))
+    await submitManual(user)
+
+    await waitFor(() =>
+      expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({ tag_ids: [3] })),
+    )
   })
 
   it('adds a manually written expression alongside AI ones', async () => {
