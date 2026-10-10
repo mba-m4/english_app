@@ -1,11 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { ApiError } from '../api/client'
 import { suggestExpressions } from '../api/ai'
 import { addExpressions, getEntry, updateEntry } from '../api/entries'
 import { deleteExpression, updateExpression } from '../api/expressions'
+import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { SuggestResponse } from '../types/ai'
 import type { EntryDetail } from '../types/entry'
@@ -14,6 +15,7 @@ import { EntryDetailPage } from './EntryDetailPage'
 vi.mock('../api/ai')
 vi.mock('../api/entries')
 vi.mock('../api/expressions')
+vi.mock('../api/tags')
 
 const entry: EntryDetail = {
   id: 42,
@@ -59,6 +61,10 @@ function renderAt(route: string) {
   )
 }
 
+beforeEach(() => {
+  vi.mocked(listTags).mockResolvedValue([])
+})
+
 afterEach(() => {
   vi.resetAllMocks()
   vi.unstubAllGlobals()
@@ -94,6 +100,18 @@ describe('EntryDetailPage', () => {
     renderAt('/entries/42')
 
     expect(await screen.findByText(/英語表現はまだありません/)).toBeInTheDocument()
+  })
+
+  it('shows the entry tags', async () => {
+    vi.mocked(getEntry).mockResolvedValue({
+      ...entry,
+      tags: [{ id: 3, name: '感情', color: '#2F6E58' }],
+    })
+
+    renderAt('/entries/42')
+
+    const tags = await screen.findByRole('list', { name: 'タグ' })
+    expect(within(tags).getByText('感情')).toBeInTheDocument()
   })
 
   it('links to similar entries', async () => {
@@ -261,6 +279,7 @@ describe('EntryDetailPage', () => {
         type: 'phrase',
         japanese_text: 'あいつムカつく',
         note: '友達との会話で使う',
+        tag_ids: [],
       }),
     )
     await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))

@@ -1,20 +1,35 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { listTags } from '../api/tags'
+import { renderWithQuery } from '../test/render'
 import { EntryEditForm } from './EntryEditForm'
 
+vi.mock('../api/tags')
+
+const feeling = { id: 3, name: '感情', color: '#2F6E58' }
+const slang = { id: 7, name: '口語', color: '#2F6E58' }
 const entry = {
   type: 'phrase',
   japanese_text: 'あいつマジむかつく',
   note: '友達との会話で使う',
+  tags: [feeling],
 } as const
 
 function setup() {
   const onSave = vi.fn()
   const onCancel = vi.fn()
-  render(<EntryEditForm entry={entry} onSave={onSave} onCancel={onCancel} />)
+  renderWithQuery(<EntryEditForm entry={entry} onSave={onSave} onCancel={onCancel} />)
   return { user: userEvent.setup(), onSave, onCancel }
 }
+
+beforeEach(() => {
+  vi.mocked(listTags).mockResolvedValue([feeling, slang])
+})
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
 
 describe('EntryEditForm', () => {
   it('starts with the current values', () => {
@@ -34,7 +49,22 @@ describe('EntryEditForm', () => {
     await user.clear(screen.getByLabelText('メモ'))
     await user.click(screen.getByRole('button', { name: '保存' }))
 
-    expect(onSave).toHaveBeenCalledWith({ type: 'word', japanese_text: 'ムカつく', note: null })
+    expect(onSave).toHaveBeenCalledWith({
+      type: 'word',
+      japanese_text: 'ムカつく',
+      note: null,
+      tag_ids: [3],
+    })
+  })
+
+  it('saves the changed tag selection', async () => {
+    const { user, onSave } = setup()
+
+    await user.click(await screen.findByRole('button', { name: '感情' }))
+    await user.click(screen.getByRole('button', { name: '口語' }))
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ tag_ids: [7] }))
   })
 
   it('requires the Japanese text', async () => {
