@@ -1,20 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { getEntry, updateEntry } from '../api/entries'
+import { suggestExpressions } from '../api/ai'
+import { addExpressions, getEntry, updateEntry } from '../api/entries'
 import { deleteExpression, updateExpression } from '../api/expressions'
 import { EntryEditForm } from '../components/EntryEditForm'
 import { ExpressionEditForm } from '../components/ExpressionEditForm'
+import { SuggestionList } from '../components/SuggestionList'
+import { fromSuggestion } from '../lib/suggestions'
 import type {
   EntryType,
   EntryUpdate,
   Expression,
+  ExpressionCreate,
   ExpressionSource,
   ExpressionUpdate,
 } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
 const SOURCE_LABELS: Record<ExpressionSource, string> = { ai: 'AI', manual: '手動' }
+
+const normalize = (text: string) => text.trim().toLowerCase()
 
 export function EntryDetailPage() {
   const id = Number(useParams().id)
@@ -52,7 +58,26 @@ export function EntryDetailPage() {
     }
   }
   const canDeleteExpressions = (entry.data?.expressions.length ?? 0) > 1
-  const actionError = editEntry.error ?? removeExpression.error ?? editExpression.error
+  const suggest = useMutation({ mutationFn: (text: string) => suggestExpressions(text) })
+  const addSuggested = useMutation({
+    mutationFn: (expressions: ExpressionCreate[]) => addExpressions(id, expressions),
+    onSuccess: () => {
+      suggest.reset()
+      refresh()
+    },
+  })
+  // The AI may repeat expressions the entry already has; only offer the new ones.
+  const existing = new Set(entry.data?.expressions.map((e) => normalize(e.english_text)))
+  const newSuggestions = (suggest.data?.expressions ?? []).filter(
+    (s) => !existing.has(normalize(s.english_text)),
+  )
+
+  const actionError =
+    editEntry.error ??
+    removeExpression.error ??
+    editExpression.error ??
+    suggest.error ??
+    addSuggested.error
 
   return (
     <div className="space-y-4">
@@ -175,6 +200,44 @@ export function EntryDetailPage() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {suggest.data ? (
+            <section aria-label="AIの追加提案" className="space-y-2">
+              {newSuggestions.length === 0 ? (
+                <p className="text-sm text-stone-600">新しい表現は見つかりませんでした</p>
+              ) : (
+                <SuggestionList suggestions={newSuggestions} />
+              )}
+              <div className="flex gap-2">
+                {newSuggestions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => addSuggested.mutate(newSuggestions.map(fromSuggestion))}
+                    disabled={addSuggested.isPending}
+                    className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                  >
+                    提案をすべて追加
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => suggest.reset()}
+                  className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100"
+                >
+                  閉じる
+                </button>
+              </div>
+            </section>
+          ) : (
+            <button
+              type="button"
+              onClick={() => suggest.mutate(entry.data.japanese_text)}
+              disabled={suggest.isPending}
+              className="rounded-md border border-emerald-700 px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
+            >
+              {suggest.isPending ? '提案を生成中…' : 'AIに別の言い方を提案してもらう'}
+            </button>
           )}
 
           {entry.data.similar_entries.length > 0 && (
