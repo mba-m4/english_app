@@ -7,13 +7,16 @@ const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレ
 interface EntryListProps {
   entries: EntrySummary[]
   onDelete: (id: number) => void
+  filtered?: boolean
 }
 
-export function EntryList({ entries, onDelete }: EntryListProps) {
+export function EntryList({ entries, onDelete, filtered = false }: EntryListProps) {
   if (entries.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
-        まだ登録がありません。よく使う日本語を登録してみましょう。
+        {filtered
+          ? '条件に合う登録がありません。'
+          : 'まだ登録がありません。よく使う日本語を登録してみましょう。'}
       </p>
     )
   }

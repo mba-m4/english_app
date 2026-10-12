@@ -114,7 +114,11 @@ export function EntriesPage() {
             一覧を取得できませんでした: {errorMessage(entries.error)}
           </p>
         ) : entries.data ? (
-          <EntryList entries={entries.data.items} onDelete={handleDelete} />
+          <EntryList
+            entries={entries.data.items}
+            onDelete={handleDelete}
+            filtered={Boolean(query || tagId || added || type)}
+          />
         ) : (
           <p className="text-stone-500">読み込み中…</p>
         )}
