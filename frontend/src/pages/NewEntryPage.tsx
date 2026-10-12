@@ -224,6 +224,7 @@ export function NewEntryPage() {
 
       {pending && (
         <DuplicateDialog
+          japaneseText={pending.entry.japanese_text}
           candidates={pending.duplicates}
           busy={create.isPending || merge.isPending}
           onMerge={(entryId) => {
