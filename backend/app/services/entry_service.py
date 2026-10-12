@@ -8,7 +8,7 @@ from app.models import Entry, ExampleSentence, Expression, Tag, entry_tags
 from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate, ExpressionCreate
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
 from app.services.tag_service import resolve_tags
-from app.services.text_similarity import bigram_dice
+from app.services.text_similarity import bigram_dice, same_text_key
 
 
 def _build_expression(data: ExpressionCreate) -> Expression:
@@ -27,7 +27,25 @@ def _build_expression(data: ExpressionCreate) -> Expression:
     )
 
 
+class EntryAlreadyExistsError(AppError):
+    def __init__(self, entry_id: int) -> None:
+        super().__init__(
+            status.HTTP_409_CONFLICT,
+            "ENTRY_ALREADY_EXISTS",
+            "同じ日本語のフレーズがすでに登録されています",
+            {"entry_id": entry_id},
+        )
+
+
+def _ensure_text_is_new(db: Session, japanese_text: str, exclude_entry_id: int | None) -> None:
+    key = same_text_key(japanese_text)
+    for entry_id, text in db.execute(select(Entry.id, Entry.japanese_text)):
+        if entry_id != exclude_entry_id and same_text_key(text) == key:
+            raise EntryAlreadyExistsError(entry_id)
+
+
 def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
+    _ensure_text_is_new(db, data.japanese_text, exclude_entry_id=None)
     entry = Entry(
         type=data.type,
         japanese_text=data.japanese_text,
@@ -126,6 +144,8 @@ def list_entries(
 def update_entry(db: Session, entry_id: int, data: EntryUpdate, embedder: Embedder) -> Entry:
     entry = get_entry(db, entry_id)
     changes = data.model_dump(exclude_unset=True)
+    if "japanese_text" in changes:
+        _ensure_text_is_new(db, changes["japanese_text"], exclude_entry_id=entry.id)
     if "tag_ids" in changes:
         entry.tags = resolve_tags(db, changes.pop("tag_ids"))
     for field, value in changes.items():

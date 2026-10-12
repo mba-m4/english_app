@@ -1,8 +1,9 @@
+from typing import Any
+
 from fastapi.testclient import TestClient
-from httpx import Response
 
 
-def _create(client: TestClient, japanese_text: str) -> Response:
+def _create(client: TestClient, japanese_text: str) -> Any:
     return client.post(
         "/api/entries",
         json={

@@ -23,3 +23,8 @@ def bigram_dice(a: str, b: str) -> float:
     """Dice coefficient over character bigrams of the kana-normalized texts (0..1)."""
     x, y = _bigrams(normalize_kana(a)), _bigrams(normalize_kana(b))
     return 2 * len(x & y) / (len(x) + len(y))
+
+
+def same_text_key(text: str) -> str:
+    """Key under which two texts count as the same phrase: NFKC with all whitespace removed."""
+    return "".join(unicodedata.normalize("NFKC", text).split())
