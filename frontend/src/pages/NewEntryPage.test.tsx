@@ -240,6 +240,21 @@ describe('NewEntryPage', () => {
     expect(addExpressions).not.toHaveBeenCalled()
   })
 
+  it('only offers merging when the exact same phrase already exists', async () => {
+    vi.mocked(findDuplicates).mockResolvedValue([
+      { ...duplicate, japanese_text: '疲れた ー', similarity: 1 },
+    ])
+    const user = setup()
+
+    await submitManual(user)
+
+    const dialog = await screen.findByRole('dialog', { name: '同じフレーズが登録済みです' })
+    expect(within(dialog).getByRole('button', { name: '「疲れた ー」に追加' })).toBeInTheDocument()
+    expect(
+      within(dialog).queryByRole('button', { name: '別の登録として保存' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('can cancel the duplicate dialog without saving', async () => {
     vi.mocked(findDuplicates).mockResolvedValue([duplicate])
     const user = setup()
