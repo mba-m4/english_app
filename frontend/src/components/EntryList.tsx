@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { formatJapanDate } from '../lib/date'
 import type { EntrySummary, EntryType } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
@@ -47,7 +48,10 @@ export function EntryList({ entries, onDelete }: EntryListProps) {
               </div>
             )}
           </div>
-          <span className="shrink-0 text-sm text-stone-500">表現 {entry.expression_count}件</span>
+          <div className="shrink-0 text-right text-sm text-stone-500">
+            <div>表現 {entry.expression_count}件</div>
+            <div className="text-xs">{formatJapanDate(entry.created_at)} 追加</div>
+          </div>
           <button
             type="button"
             onClick={() => onDelete(entry.id)}
