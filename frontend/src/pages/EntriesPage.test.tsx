@@ -65,6 +65,36 @@ describe('EntriesPage', () => {
     )
   })
 
+  it('lists newest first with no date or type filter by default', async () => {
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+
+    expect(listEntries).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sort: 'newest', added: undefined, type: undefined }),
+    )
+  })
+
+  it('sorts and filters by added date and type', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+
+    await user.selectOptions(screen.getByLabelText('並び順'), '古い順')
+    await user.selectOptions(screen.getByLabelText('追加日'), '今日')
+    await user.selectOptions(screen.getByLabelText('種類'), '単語')
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sort: 'oldest', added: 'today', type: 'word' }),
+      ),
+    )
+
+    await user.selectOptions(screen.getByLabelText('追加日'), '7日以内')
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ added: 'week' })),
+    )
+  })
+
   it('searches by keyword', async () => {
     const user = userEvent.setup()
     renderWithQuery(<EntriesPage />)
