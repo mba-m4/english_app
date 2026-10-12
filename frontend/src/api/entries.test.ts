@@ -43,6 +43,17 @@ describe('entries api', () => {
     expect(parsed.searchParams.get('page')).toBe('2')
   })
 
+  it('listEntries sends sort, added and type filters', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { items: [], total: 0, page: 1, page_size: 20 }))
+
+    await listEntries({ sort: 'oldest', added: 'today', type: 'word' })
+
+    const params = new URL(fetchMock.mock.calls[0][0]).searchParams
+    expect(params.get('sort')).toBe('oldest')
+    expect(params.get('added')).toBe('today')
+    expect(params.get('type')).toBe('word')
+  })
+
   it('listEntries sends tag_id when filtering by tag', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { items: [], total: 0, page: 1, page_size: 20 }))
 
