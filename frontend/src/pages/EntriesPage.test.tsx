@@ -95,6 +95,18 @@ describe('EntriesPage', () => {
     )
   })
 
+  it('says nothing matches instead of nothing registered when filtered', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+    vi.mocked(listEntries).mockResolvedValue(page([]))
+
+    await user.selectOptions(screen.getByLabelText('追加日'), '今日')
+
+    expect(await screen.findByText('条件に合う登録がありません。')).toBeInTheDocument()
+    expect(screen.queryByText(/まだ登録がありません/)).not.toBeInTheDocument()
+  })
+
   it('searches by keyword', async () => {
     const user = userEvent.setup()
     renderWithQuery(<EntriesPage />)
