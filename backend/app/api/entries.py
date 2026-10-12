@@ -1,15 +1,20 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.clock import get_today
 from app.core.db import get_db
 from app.models import Entry
 from app.schemas.entry import (
+    AddedWithin,
     DuplicatesResponse,
     EntryCreate,
     EntryDetail,
     EntryList,
+    EntrySort,
+    EntryType,
     EntryUpdate,
     ExpressionsAdd,
     JapaneseTextRequest,
@@ -22,6 +27,7 @@ router = APIRouter(prefix="/api/entries", tags=["entries"])
 
 DbSession = Annotated[Session, Depends(get_db)]
 EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
+Today = Annotated[date, Depends(get_today)]
 
 
 @router.post("", response_model=EntryDetail, status_code=status.HTTP_201_CREATED)
@@ -32,12 +38,18 @@ def create_entry(data: EntryCreate, db: DbSession, embedder: EmbedderDep) -> Ent
 @router.get("", response_model=EntryList)
 def list_entries(
     db: DbSession,
+    today: Today,
     query: Annotated[str | None, Query(max_length=200)] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
     tag_id: int | None = None,
+    sort: EntrySort = "newest",
+    added: AddedWithin | None = None,
+    type: EntryType | None = None,
 ) -> EntryList:
-    return entry_service.list_entries(db, query, page, page_size, tag_id)
+    return entry_service.list_entries(
+        db, query, page, page_size, tag_id, today=today, sort=sort, added=added, entry_type=type
+    )
 
 
 @router.post("/duplicates", response_model=DuplicatesResponse)

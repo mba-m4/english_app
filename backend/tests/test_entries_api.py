@@ -98,7 +98,10 @@ def test_list_entries_returns_newest_first_with_expression_count(client: TestCli
     response = client.get("/api/entries")
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    for item in body["items"]:
+        assert item.pop("created_at").endswith("Z")
+    assert body == {
         "items": [
             {
                 "id": second,

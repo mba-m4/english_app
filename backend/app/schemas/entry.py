@@ -124,6 +124,11 @@ class EntrySummary(BaseModel):
     japanese_text: str
     expression_count: int
     tags: list[TagRead]
+    created_at: UtcDateTime
+
+
+EntrySort = Literal["newest", "oldest"]
+AddedWithin = Literal["today", "week"]
 
 
 class EntryList(BaseModel):

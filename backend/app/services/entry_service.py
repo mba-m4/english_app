@@ -1,11 +1,23 @@
+from datetime import date, timedelta
+
 from fastapi import status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.clock import local_midnight_utc
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression, Tag, entry_tags
-from app.schemas.entry import EntryCreate, EntryList, EntrySummary, EntryUpdate, ExpressionCreate
+from app.schemas.entry import (
+    AddedWithin,
+    EntryCreate,
+    EntryList,
+    EntrySort,
+    EntrySummary,
+    EntryType,
+    EntryUpdate,
+    ExpressionCreate,
+)
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
 from app.services.tag_service import resolve_tags
 from app.services.text_similarity import bigram_dice, same_text_key
@@ -81,10 +93,27 @@ def _escape_like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+WEEK_DAYS = 7
+
+
 def list_entries(
-    db: Session, query: str | None, page: int, page_size: int, tag_id: int | None = None
+    db: Session,
+    query: str | None,
+    page: int,
+    page_size: int,
+    tag_id: int | None = None,
+    *,
+    today: date,
+    sort: EntrySort = "newest",
+    added: AddedWithin | None = None,
+    entry_type: EntryType | None = None,
 ) -> EntryList:
     conditions = []
+    if entry_type is not None:
+        conditions.append(Entry.type == entry_type)
+    if added is not None:
+        first_day = today if added == "today" else today - timedelta(days=WEEK_DAYS - 1)
+        conditions.append(Entry.created_at >= local_midnight_utc(first_day))
     if tag_id is not None:
         conditions.append(Entry.tags.any(Tag.id == tag_id))
     if query:
@@ -105,9 +134,15 @@ def list_entries(
         .scalar_subquery()
     )
     rows = db.execute(
-        select(Entry.id, Entry.type, Entry.japanese_text, expression_count)
+        select(Entry.id, Entry.type, Entry.japanese_text, expression_count, Entry.created_at)
         .where(*conditions)
-        .order_by(Entry.id.desc())
+        .order_by(
+            *(
+                (Entry.created_at.desc(), Entry.id.desc())
+                if sort == "newest"
+                else (Entry.created_at, Entry.id)
+            )
+        )
         .limit(page_size)
         .offset((page - 1) * page_size)
     ).all()
@@ -130,10 +165,11 @@ def list_entries(
                     "japanese_text": text,
                     "expression_count": count,
                     "tags": tags_by_entry[id_],
+                    "created_at": created_at,
                 },
                 from_attributes=True,
             )
-            for id_, type_, text, count in rows
+            for id_, type_, text, count, created_at in rows
         ],
         total=total,
         page=page,
