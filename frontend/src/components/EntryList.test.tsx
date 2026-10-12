@@ -40,6 +40,14 @@ describe('EntryList', () => {
     expect(within(items[1]).getByText('表現 0件')).toBeInTheDocument()
   })
 
+  it('shows the date each entry was added in Japan time', () => {
+    render(<EntryList entries={entries} onDelete={vi.fn()} />)
+
+    const items = screen.getAllByRole('listitem')
+    expect(within(items[0]).getByText('2026/10/12 追加')).toBeInTheDocument()
+    expect(within(items[1]).getByText('2026/1/1 追加')).toBeInTheDocument()
+  })
+
   it('shows the tags of each entry', () => {
     render(<EntryList entries={entries} onDelete={vi.fn()} />)
 
