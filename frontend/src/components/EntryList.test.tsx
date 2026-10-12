@@ -15,8 +15,16 @@ const entries: EntrySummary[] = [
     japanese_text: 'あいつマジむかつく',
     expression_count: 2,
     tags: [{ id: 3, name: '感情', color: '#2F6E58' }],
+    created_at: '2026-10-11T15:30:00Z',
   },
-  { id: 1, type: 'word', japanese_text: '疲れた', expression_count: 0, tags: [] },
+  {
+    id: 1,
+    type: 'word',
+    japanese_text: '疲れた',
+    expression_count: 0,
+    tags: [],
+    created_at: '2025-12-31T16:00:00Z',
+  },
 ]
 
 describe('EntryList', () => {

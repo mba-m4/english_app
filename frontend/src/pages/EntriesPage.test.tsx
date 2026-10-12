@@ -20,7 +20,16 @@ const page = (items: EntryList['items']): EntryList => ({
 
 beforeEach(() => {
   vi.mocked(listEntries).mockResolvedValue(
-    page([{ id: 1, type: 'word', japanese_text: '疲れた', expression_count: 1, tags: [] }]),
+    page([
+      {
+        id: 1,
+        type: 'word',
+        japanese_text: '疲れた',
+        expression_count: 1,
+        tags: [],
+        created_at: '2026-10-11T15:30:00Z',
+      },
+    ]),
   )
   vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58' }])
 })

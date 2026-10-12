@@ -1,7 +1,10 @@
 import type {
+  AddedWithin,
   EntryCreate,
   EntryDetail,
   EntryList,
+  EntrySort,
+  EntryType,
   EntryUpdate,
   ExpressionCreate,
   SimilarEntry,
@@ -13,6 +16,9 @@ export interface ListEntriesParams {
   page?: number
   pageSize?: number
   tagId?: number
+  sort?: EntrySort
+  added?: AddedWithin
+  type?: EntryType
 }
 
 export function listEntries({
@@ -20,8 +26,21 @@ export function listEntries({
   page,
   pageSize,
   tagId,
+  sort,
+  added,
+  type,
 }: ListEntriesParams = {}): Promise<EntryList> {
-  return request(buildUrl('/api/entries', { query, page, page_size: pageSize, tag_id: tagId }))
+  return request(
+    buildUrl('/api/entries', {
+      query,
+      page,
+      page_size: pageSize,
+      tag_id: tagId,
+      sort,
+      added,
+      type,
+    }),
+  )
 }
 
 export function createEntry(data: EntryCreate): Promise<EntryDetail> {

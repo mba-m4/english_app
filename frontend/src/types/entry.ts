@@ -53,7 +53,11 @@ export interface EntrySummary {
   japanese_text: string
   expression_count: number
   tags: Tag[]
+  created_at: string
 }
+
+export type EntrySort = 'newest' | 'oldest'
+export type AddedWithin = 'today' | 'week'
 
 export interface EntryList {
   items: EntrySummary[]
