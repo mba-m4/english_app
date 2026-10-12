@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { deleteEntry, listEntries } from '../api/entries'
 import { listTags } from '../api/tags'
 import { EntryList } from '../components/EntryList'
-import type { EntrySummary } from '../types/entry'
+import type { AddedWithin, EntrySort, EntrySummary, EntryType } from '../types/entry'
+
+const selectClass = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
@@ -13,10 +15,13 @@ export function EntriesPage() {
   const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
   const [tagId, setTagId] = useState<number>()
+  const [sort, setSort] = useState<EntrySort>('newest')
+  const [added, setAdded] = useState<AddedWithin>()
+  const [type, setType] = useState<EntryType>()
 
   const entries = useQuery({
-    queryKey: ['entries', { query, tagId }],
-    queryFn: () => listEntries({ query, tagId }),
+    queryKey: ['entries', { query, tagId, sort, added, type }],
+    queryFn: () => listEntries({ query, tagId, sort, added, type }),
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
@@ -52,12 +57,47 @@ export function EntriesPage() {
             onChange={(e) => setQuery(e.target.value)}
             className="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2"
           />
+          {entries.data && (
+            <span className="shrink-0 text-sm text-stone-500">{entries.data.total}件</span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="並び順"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as EntrySort)}
+            className={selectClass}
+          >
+            <option value="newest">新しい順</option>
+            <option value="oldest">古い順</option>
+          </select>
+          <select
+            aria-label="追加日"
+            value={added ?? ''}
+            onChange={(e) => setAdded((e.target.value || undefined) as AddedWithin | undefined)}
+            className={selectClass}
+          >
+            <option value="">いつでも</option>
+            <option value="today">今日</option>
+            <option value="week">7日以内</option>
+          </select>
+          <select
+            aria-label="種類"
+            value={type ?? ''}
+            onChange={(e) => setType((e.target.value || undefined) as EntryType | undefined)}
+            className={selectClass}
+          >
+            <option value="">単語・フレーズ</option>
+            <option value="phrase">フレーズ</option>
+            <option value="word">単語</option>
+          </select>
           {tags.data && tags.data.length > 0 && (
             <select
               aria-label="タグで絞り込み"
               value={tagId ?? ''}
               onChange={(e) => setTagId(e.target.value ? Number(e.target.value) : undefined)}
-              className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-2 text-sm"
+              className={selectClass}
             >
               <option value="">すべてのタグ</option>
               {tags.data.map((tag) => (
@@ -66,9 +106,6 @@ export function EntriesPage() {
                 </option>
               ))}
             </select>
-          )}
-          {entries.data && (
-            <span className="shrink-0 text-sm text-stone-500">{entries.data.total}件</span>
           )}
         </div>
 
