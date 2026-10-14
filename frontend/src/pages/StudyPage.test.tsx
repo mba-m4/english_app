@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
@@ -14,6 +14,7 @@ const overview: StudyOverview = {
   status_counts: { new: 1, weak: 2, learning: 1, almost: 1, mastered: 0 },
   reviews_today: 7,
   daily_goal: 20,
+  time_limit_seconds: null,
 }
 
 const quiz: QuizItem[] = [
@@ -60,6 +61,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.resetAllMocks()
 })
 
@@ -137,6 +139,71 @@ describe('StudyPage', () => {
     expect(screen.getByText('2 / 2')).toBeInTheDocument()
   })
 
+  it('shows no timer when the time limit is unlimited', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    expect(screen.queryByRole('progressbar', { name: '残り時間' })).not.toBeInTheDocument()
+  })
+
+  it('counts down and gives up the question when time runs out', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, time_limit_seconds: 3 })
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'skip', interval_days: 1 }))
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    const timer = screen.getByRole('progressbar', { name: '残り時間' })
+    expect(timer).toHaveAttribute('aria-valuenow', '3')
+    expect(screen.getByText('残り 3秒')).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.getByText('残り 2秒')).toBeInTheDocument()
+    expect(reviewStudyItem).not.toHaveBeenCalled()
+
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    expect(reviewStudyItem).toHaveBeenCalledWith(1, {
+      quiz_type: 'ja_to_en',
+      selected_answer: null,
+      response_time_ms: expect.any(Number),
+    })
+    expect(await screen.findByRole('status')).toHaveTextContent('時間切れ')
+  })
+
+  it('stops the timer once the question is answered', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, time_limit_seconds: 3 })
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await screen.findByRole('status')
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+
+    expect(reviewStudyItem).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('progressbar', { name: '残り時間' })).not.toBeInTheDocument()
+  })
+
+  it('restarts the timer for the next question', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, time_limit_seconds: 5 })
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+
+    await screen.findByText('むかつく')
+    expect(screen.getByText('残り 5秒')).toBeInTheDocument()
+  })
+
   it('shows the correct answer after a wrong one', async () => {
     vi.mocked(reviewStudyItem).mockResolvedValue(
       reviewed({ result: 'incorrect', interval_days: 1, status: 'weak' }),
@@ -212,6 +279,7 @@ describe('StudyPage', () => {
       status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
       reviews_today: 0,
       daily_goal: 20,
+      time_limit_seconds: null,
     })
 
     renderWithQuery(<StudyPage />)
