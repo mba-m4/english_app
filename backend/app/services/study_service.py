@@ -54,12 +54,14 @@ def get_overview(db: Session, today: date) -> StudyOverview:
     reviews_today = sum(
         1 for item in items for log in item.logs if _local_date(log.answered_at) == today
     )
+    app_settings = settings_service.get_settings(db)
     return StudyOverview(
         total=len(items),
         due_count=due,
         status_counts=counts,
         reviews_today=reviews_today,
-        daily_goal=settings_service.get_settings(db).daily_goal,
+        daily_goal=app_settings.daily_goal,
+        time_limit_seconds=app_settings.time_limit_seconds,
     )
 
 

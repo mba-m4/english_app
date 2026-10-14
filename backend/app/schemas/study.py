@@ -15,6 +15,7 @@ class StudyOverview(BaseModel):
     status_counts: dict[MasteryStatus, int]
     reviews_today: int
     daily_goal: int
+    time_limit_seconds: int | None
 
 
 class SessionRequest(BaseModel):
