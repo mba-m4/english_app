@@ -66,6 +66,7 @@ describe('App', () => {
       status_counts: { new: 1, weak: 0, learning: 0, almost: 0, mastered: 0 },
       reviews_today: 0,
       daily_goal: 20,
+      time_limit_seconds: null,
     })
     const user = userEvent.setup()
     renderWithQuery(<App />)

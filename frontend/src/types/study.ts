@@ -8,6 +8,7 @@ export interface StudyOverview {
   status_counts: Record<MasteryStatus, number>
   reviews_today: number
   daily_goal: number
+  time_limit_seconds: number | null
 }
 
 export interface SessionRequest {

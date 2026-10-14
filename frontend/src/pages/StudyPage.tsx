@@ -46,7 +46,11 @@ export function StudyPage() {
       )}
 
       {phase.name === 'quiz' ? (
-        <QuizRunner items={phase.items} onFinish={finish} />
+        <QuizRunner
+          items={phase.items}
+          timeLimitSeconds={overview.data?.time_limit_seconds ?? null}
+          onFinish={finish}
+        />
       ) : phase.name === 'summary' ? (
         <SessionSummary answers={phase.answers} onBack={backHome} />
       ) : !overview.data ? (

@@ -10,13 +10,17 @@ export interface AnsweredItem {
 
 interface QuizRunnerProps {
   items: QuizItem[]
+  /** Seconds per question; null means unlimited. */
+  timeLimitSeconds: number | null
   onFinish: (answers: AnsweredItem[]) => void
 }
 
-export function QuizRunner({ items, onFinish }: QuizRunnerProps) {
+export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProps) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<AnsweredItem[]>([])
   const [selected, setSelected] = useState<string | null>()
+  const [remaining, setRemaining] = useState(timeLimitSeconds ?? 0)
+  const [timedOut, setTimedOut] = useState(false)
   const shownAt = useRef(0)
   const item = items[index]
   const current = answers[index]
@@ -41,6 +45,23 @@ export function QuizRunner({ items, onFinish }: QuizRunnerProps) {
     review.mutate(choice)
   }
 
+  const waiting = !current && !review.isPending
+  const { mutate } = review
+  useEffect(() => {
+    if (!timeLimitSeconds || !waiting) return
+    const timer = setInterval(() => {
+      const left = timeLimitSeconds - Math.floor((Date.now() - shownAt.current) / 1000)
+      setRemaining(Math.max(left, 0))
+      if (left <= 0) {
+        clearInterval(timer)
+        setTimedOut(true)
+        setSelected(null)
+        mutate(null)
+      }
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [timeLimitSeconds, waiting, index, mutate])
+
   const isLast = index === items.length - 1
   const next = () => {
     if (isLast) {
@@ -48,6 +69,8 @@ export function QuizRunner({ items, onFinish }: QuizRunnerProps) {
     } else {
       setIndex(index + 1)
       setSelected(undefined)
+      setRemaining(timeLimitSeconds ?? 0)
+      setTimedOut(false)
       review.reset()
     }
   }
@@ -67,6 +90,27 @@ export function QuizRunner({ items, onFinish }: QuizRunnerProps) {
         {index + 1} / {items.length}
       </p>
       <p className="text-xl font-semibold break-words">{item.prompt}</p>
+
+      {timeLimitSeconds !== null && !current && (
+        <div className="space-y-1">
+          <div
+            role="progressbar"
+            aria-label="残り時間"
+            aria-valuemin={0}
+            aria-valuemax={timeLimitSeconds}
+            aria-valuenow={remaining}
+            className="h-1.5 overflow-hidden rounded-full bg-stone-200"
+          >
+            <div
+              className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
+                remaining <= 1 ? 'bg-red-500' : 'bg-emerald-600'
+              }`}
+              style={{ width: `${(remaining / timeLimitSeconds) * 100}%` }}
+            />
+          </div>
+          <p className="text-right text-xs text-stone-500 tabular-nums">残り {remaining}秒</p>
+        </div>
+      )}
 
       <ul className="space-y-2">
         {item.choices.map((choice) => (
@@ -102,9 +146,11 @@ export function QuizRunner({ items, onFinish }: QuizRunnerProps) {
             <p className="font-medium">
               {current.review.result === 'correct'
                 ? '正解！'
-                : current.review.result === 'skip'
-                  ? 'わからなかった'
-                  : '不正解'}
+                : timedOut
+                  ? '時間切れ'
+                  : current.review.result === 'skip'
+                    ? 'わからなかった'
+                    : '不正解'}
             </p>
             {current.review.result !== 'correct' && (
               <p className="break-words">正解: {current.review.correct_answer}</p>
