@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTag, listTags } from './tags'
+import { createTag, deleteTag, listTags, updateTag } from './tags'
 
 const fetchMock = vi.fn()
 
@@ -39,5 +39,26 @@ describe('tags api', () => {
     expect(new URL(url).pathname).toBe('/api/tags')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({ name: '口語' })
+  })
+
+  it('updateTag PATCHes the given fields', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { id: 3, name: '職場', color: '#2F6E58' }))
+
+    await updateTag(3, { name: '職場' })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/tags/3')
+    expect(init.method).toBe('PATCH')
+    expect(JSON.parse(init.body)).toEqual({ name: '職場' })
+  })
+
+  it('deleteTag DELETEs the tag', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await deleteTag(3)
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/tags/3')
+    expect(init.method).toBe('DELETE')
   })
 })
