@@ -29,6 +29,14 @@ describe('study api', () => {
     expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/study/overview')
   })
 
+  it('getStudyOverview sends tag_id when limited to a tag', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}))
+
+    await getStudyOverview(3)
+
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('tag_id')).toBe('3')
+  })
+
   it('startStudySession POSTs the filter', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ items: [] }))
 
