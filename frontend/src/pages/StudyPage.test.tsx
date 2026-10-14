@@ -142,6 +142,25 @@ describe('StudyPage', () => {
     )
   })
 
+  it('keeps the tag select when the chosen tag has nothing to study', async () => {
+    vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '仕事', color: '#2F6E58' }])
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await screen.findByText('今日の復習 2件')
+
+    vi.mocked(getStudyOverview).mockResolvedValue({
+      ...overview,
+      total: 0,
+      due_count: 0,
+      status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
+    })
+    await user.selectOptions(await screen.findByLabelText('タグ'), '仕事')
+
+    expect(await screen.findByText('今日の復習 0件')).toBeInTheDocument()
+    expect(screen.getByLabelText('タグ')).toHaveDisplayValue('仕事')
+    expect(screen.queryByText(/まだ学習できるフレーズがありません/)).not.toBeInTheDocument()
+  })
+
   it('hides the tag select when there are no tags', async () => {
     renderWithQuery(<StudyPage />)
     await screen.findByText('今日の復習 2件')
