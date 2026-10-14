@@ -5,6 +5,7 @@ import { NewEntryPage } from './pages/NewEntryPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
+import { TagsPage } from './pages/TagsPage'
 
 function App() {
   return (
@@ -15,6 +16,9 @@ function App() {
             <Link to="/">英単語＆フレーズ帳</Link>
           </h1>
           <nav className="flex items-center gap-3">
+            <Link to="/tags" className="text-sm font-medium text-emerald-800 hover:underline">
+              タグ
+            </Link>
             <Link to="/study" className="text-sm font-medium text-emerald-800 hover:underline">
               学習
             </Link>
@@ -39,6 +43,7 @@ function App() {
           <Route path="/new" element={<NewEntryPage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
+          <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
