@@ -2,11 +2,13 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
+import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
 import { StudyPage } from './StudyPage'
 
 vi.mock('../api/study')
+vi.mock('../api/tags')
 
 const overview: StudyOverview = {
   total: 5,
@@ -58,6 +60,7 @@ async function start(user: ReturnType<typeof userEvent.setup>) {
 beforeEach(() => {
   vi.mocked(getStudyOverview).mockResolvedValue(overview)
   vi.mocked(startStudySession).mockResolvedValue(quiz)
+  vi.mocked(listTags).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -110,8 +113,40 @@ describe('StudyPage', () => {
         status: 'weak',
         limit: 20,
         quiz_type: 'en_to_ja',
+        tag_id: undefined,
       }),
     )
+  })
+
+  it('limits the counts and the session to the chosen tag', async () => {
+    vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '仕事', color: '#2F6E58' }])
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await screen.findByText('今日の復習 2件')
+    expect(getStudyOverview).toHaveBeenLastCalledWith(undefined)
+
+    vi.mocked(getStudyOverview).mockResolvedValue({
+      ...overview,
+      total: 1,
+      due_count: 0,
+      status_counts: { new: 1, weak: 0, learning: 0, almost: 0, mastered: 0 },
+    })
+    await user.selectOptions(await screen.findByLabelText('タグ'), '仕事')
+
+    expect(await screen.findByText('今日の復習 0件')).toBeInTheDocument()
+    expect(getStudyOverview).toHaveBeenLastCalledWith(3)
+
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+    await waitFor(() =>
+      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ tag_id: 3 })),
+    )
+  })
+
+  it('hides the tag select when there are no tags', async () => {
+    renderWithQuery(<StudyPage />)
+    await screen.findByText('今日の復習 2件')
+
+    expect(screen.queryByLabelText('タグ')).not.toBeInTheDocument()
   })
 
   it('grades an answer in place and moves to the next question', async () => {
