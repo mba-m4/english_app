@@ -22,6 +22,7 @@ class SessionRequest(BaseModel):
     status: MasteryStatus | Literal["all"] = "all"
     limit: Annotated[int, Field(ge=1, le=100)] = 20
     quiz_type: QuizType = "ja_to_en"
+    tag_id: int | None = None
 
 
 class QuizItem(BaseModel):

@@ -25,6 +25,7 @@ from app.schemas.study import (
 )
 from app.services import settings_service
 from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
+from app.services.tag_service import resolve_tags
 
 
 def ensure_study_items(db: Session, today: date) -> list[StudyItem]:
@@ -45,14 +46,23 @@ def status_of(item: StudyItem) -> MasteryStatus:
     return mastery_status(item.repetitions, item.interval_days)
 
 
-def get_overview(db: Session, today: date) -> StudyOverview:
-    items = ensure_study_items(db, today)
+def _with_tag(db: Session, items: list[StudyItem], tag_id: int | None) -> list[StudyItem]:
+    if tag_id is None:
+        return items
+    resolve_tags(db, [tag_id])
+    return [i for i in items if any(t.id == tag_id for t in i.expression.entry.tags)]
+
+
+def get_overview(db: Session, today: date, tag_id: int | None = None) -> StudyOverview:
+    all_items = ensure_study_items(db, today)
+    items = _with_tag(db, all_items, tag_id)
     counts = dict.fromkeys(get_args(MasteryStatus), 0)
     for item in items:
         counts[status_of(item)] += 1
     due = sum(1 for i in items if status_of(i) != "new" and i.due_date <= today)
+    # The daily goal counts every review, whatever the tag.
     reviews_today = sum(
-        1 for item in items for log in item.logs if _local_date(log.answered_at) == today
+        1 for item in all_items for log in item.logs if _local_date(log.answered_at) == today
     )
     app_settings = settings_service.get_settings(db)
     return StudyOverview(
@@ -121,7 +131,9 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem])
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
     items = ensure_study_items(db, today)
-    candidates = [i for i in items if request.status in ("all", status_of(i))]
+    candidates = [
+        i for i in _with_tag(db, items, request.tag_id) if request.status in ("all", status_of(i))
+    ]
     candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(
         items=[_quiz_item(i, request.quiz_type, items) for i in candidates[: request.limit]]

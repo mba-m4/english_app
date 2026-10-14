@@ -23,8 +23,8 @@ Today = Annotated[date, Depends(get_today)]
 
 
 @router.get("/overview", response_model=StudyOverview)
-def get_overview(db: DbSession, today: Today) -> StudyOverview:
-    return study_service.get_overview(db, today)
+def get_overview(db: DbSession, today: Today, tag_id: int | None = None) -> StudyOverview:
+    return study_service.get_overview(db, today, tag_id)
 
 
 @router.get("/stats", response_model=StudyStats)
