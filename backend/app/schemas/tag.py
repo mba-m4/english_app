@@ -1,6 +1,6 @@
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from app.schemas.common import NonEmptyStr
 
@@ -18,3 +18,21 @@ class TagRead(BaseModel):
     id: int
     name: str
     color: str
+
+
+class TagWithCount(TagRead):
+    entry_count: int
+
+
+class TagUpdate(BaseModel):
+    """Partial update: omitted fields are untouched; null is not allowed."""
+
+    name: NonEmptyStr | None = None
+    color: HexColor | None = None
+
+    @model_validator(mode="after")
+    def _reject_nulls(self) -> Self:
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
