@@ -80,6 +80,7 @@ describe('App', () => {
     vi.mocked(getSettings).mockResolvedValue({
       ai_model: 'claude-haiku-4-5',
       daily_goal: 20,
+      time_limit_seconds: null,
       available_models: [],
     })
     const user = userEvent.setup()

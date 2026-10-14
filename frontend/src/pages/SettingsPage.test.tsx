@@ -11,6 +11,7 @@ vi.mock('../api/settings')
 const SETTINGS: AppSettings = {
   ai_model: 'claude-haiku-4-5',
   daily_goal: 20,
+  time_limit_seconds: null,
   available_models: [
     { id: 'claude-haiku-4-5', label: 'Haiku（速い・低コスト）' },
     { id: 'claude-sonnet-5-5', label: 'Sonnet（高品質・高コスト）' },
@@ -54,9 +55,53 @@ describe('SettingsPage', () => {
       expect(updateSettings).toHaveBeenCalledWith({
         ai_model: 'claude-sonnet-5-5',
         daily_goal: 30,
+        time_limit_seconds: null,
       }),
     )
     expect(await screen.findByText('保存しました')).toBeInTheDocument()
+  })
+
+  it('shows and saves the per-question time limit', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, time_limit_seconds: 5 })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const limit = await screen.findByLabelText('1問の制限時間')
+    expect(limit).toHaveDisplayValue('無制限')
+    expect(Array.from((limit as HTMLSelectElement).options).map((o) => o.textContent)).toEqual([
+      '3秒',
+      '5秒',
+      '7秒',
+      '10秒',
+      '無制限',
+    ])
+
+    await user.selectOptions(limit, '5秒')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ time_limit_seconds: 5 }),
+      ),
+    )
+  })
+
+  it('saves unlimited as null', async () => {
+    vi.mocked(getSettings).mockResolvedValue({ ...SETTINGS, time_limit_seconds: 7 })
+    vi.mocked(updateSettings).mockResolvedValue(SETTINGS)
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const limit = await screen.findByLabelText('1問の制限時間')
+    expect(limit).toHaveDisplayValue('7秒')
+    await user.selectOptions(limit, '無制限')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ time_limit_seconds: null }),
+      ),
+    )
   })
 
   it('rejects a goal below 1 without saving', async () => {
