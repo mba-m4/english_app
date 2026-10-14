@@ -5,11 +5,13 @@ import App from './App'
 import { getEntry, listEntries } from './api/entries'
 import { getSettings } from './api/settings'
 import { getStudyOverview } from './api/study'
+import { listTags } from './api/tags'
 import { renderWithQuery } from './test/render'
 
 vi.mock('./api/entries')
 vi.mock('./api/study')
 vi.mock('./api/settings')
+vi.mock('./api/tags')
 
 describe('App', () => {
   it('renders the app heading and the entries page', async () => {
@@ -90,5 +92,16 @@ describe('App', () => {
     await user.click(screen.getByRole('link', { name: '設定' }))
 
     expect(await screen.findByRole('heading', { name: '設定' })).toBeInTheDocument()
+  })
+
+  it('links to the tags page from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(listTags).mockResolvedValue([])
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+
+    await user.click(screen.getByRole('link', { name: 'タグ' }))
+
+    expect(await screen.findByRole('heading', { name: 'タグ' })).toBeInTheDocument()
   })
 })
