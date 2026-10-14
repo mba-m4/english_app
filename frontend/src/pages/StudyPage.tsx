@@ -62,7 +62,7 @@ export function StudyPage() {
         <SessionSummary answers={phase.answers} onBack={backHome} />
       ) : !overview.data ? (
         !overview.isError && <p className="text-stone-500">読み込み中…</p>
-      ) : overview.data.total === 0 ? (
+      ) : overview.data.total === 0 && tagId === undefined ? (
         <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
           まだ学習できるフレーズがありません。
           <Link to="/new" className="text-emerald-800 underline">
