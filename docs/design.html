@@ -627,7 +627,8 @@ CREATE TABLE app_settings (
             <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/expressions</code></td><td>既存entryに表現を追加保存（重複統合フロー、詳細画面の「AIに別の言い方を提案してもらう」の両方で使用。詳細画面では既にある英語表現と同じ提案は除いてから追加する）</td></tr>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/expressions/{id}</code></td><td>表現の編集</td></tr>
             <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/expressions/{id}</code></td><td>表現の削除</td></tr>
-            <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得・作成</td></tr>
+            <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得（各タグの<code>entry_count</code>つき）・作成</td></tr>
+            <tr><td><span class="pill patch">PATCH</span> / <span class="pill delete">DELETE</span></td><td><code>/api/tags/{id}</code></td><td>タグの名前・色の変更（同名があれば409）、削除（付いていたentryは残り、タグだけ外れる）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標・1問の制限時間）。<code>tag_id</code>で件数をタグ内に絞れる（今日の解答数は常に全体）。未作成のstudy_itemはここで作られる</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）、任意の<code>tag_id</code>の指定に基づき出題セットを生成（タグで絞っても誤答の選択肢は全entryから選ぶ）</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>選んだ答えを送ると<strong>サーバー側で採点</strong>し、解答を記録してSRSパラメータを更新</td></tr>
@@ -903,6 +904,7 @@ CREATE TABLE app_settings (
             <tr><td>学習ホーム</td><td>本日のdue件数・学習目標の進捗、タグでの絞り込み、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲選択、「学習を始める」の起点</td></tr>
             <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」（「わからない」と同じ扱い）になる</td></tr>
             <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
+            <tr><td>タグ</td><td>タグの一覧（件数つき）・追加・名前変更・削除。タグを押すとそのタグで絞り込んだ一覧（<code>/?tag_id=</code>）へ</td></tr>
             <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化。タップで詳細画面へ</td></tr>
             <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）</td></tr>
           </tbody>
