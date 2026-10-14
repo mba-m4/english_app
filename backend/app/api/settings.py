@@ -17,14 +17,13 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 @router.get("", response_model=SettingsRead)
 def get_settings(db: DbSession) -> SettingsRead:
-    row = settings_service.get_settings(db)
-    return SettingsRead(ai_model=row.ai_model, daily_goal=row.daily_goal)  # type: ignore[arg-type]
+    return SettingsRead.model_validate(settings_service.get_settings(db), from_attributes=True)
 
 
 @router.patch("", response_model=SettingsRead)
 def update_settings(data: SettingsUpdate, db: DbSession) -> SettingsRead:
     row = settings_service.update_settings(db, data)
-    return SettingsRead(ai_model=row.ai_model, daily_goal=row.daily_goal)  # type: ignore[arg-type]
+    return SettingsRead.model_validate(row, from_attributes=True)
 
 
 @router.get("/backup", response_class=Response)

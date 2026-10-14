@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, model_validator
 
 AiModel = Literal["claude-haiku-4-5", "claude-sonnet-5-5"]
 DailyGoal = Annotated[int, Field(ge=1, le=1000)]
+TimeLimit = Literal[3, 5, 7, 10]
 
 
 class AiModelOption(BaseModel):
@@ -20,18 +21,20 @@ AI_MODEL_OPTIONS = [
 class SettingsRead(BaseModel):
     ai_model: AiModel
     daily_goal: int
+    time_limit_seconds: TimeLimit | None
     available_models: list[AiModelOption] = AI_MODEL_OPTIONS
 
 
 class SettingsUpdate(BaseModel):
-    """Partial update: omitted fields are untouched; null is not allowed."""
+    """Partial update: omitted fields are untouched; only time_limit_seconds may be null."""
 
     ai_model: AiModel | None = None
     daily_goal: DailyGoal | None = None
+    time_limit_seconds: TimeLimit | None = None
 
     @model_validator(mode="after")
     def _reject_nulls(self) -> Self:
-        for field in self.model_fields_set:
+        for field in self.model_fields_set - {"time_limit_seconds"}:
             if getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self

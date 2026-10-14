@@ -15,3 +15,5 @@ class AppSettings(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     ai_model: Mapped[str] = mapped_column(String, default=lambda: settings.ai_model)
     daily_goal: Mapped[int] = mapped_column(default=DEFAULT_DAILY_GOAL)
+    # Seconds per quiz question; NULL means no limit.
+    time_limit_seconds: Mapped[int | None]
