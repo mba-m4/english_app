@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { backupUrl, getSettings, updateSettings } from '../api/settings'
-import type { AppSettings, SettingsUpdate } from '../types/settings'
+import type { AppSettings, SettingsUpdate, TimeLimit } from '../types/settings'
+
+const TIME_LIMITS: TimeLimit[] = [3, 5, 7, 10]
 
 const schema = z.object({
   ai_model: z.enum(['claude-haiku-4-5', 'claude-sonnet-5-5']),
@@ -12,6 +14,9 @@ const schema = z.object({
     .int('1〜1000の整数を入力してください')
     .min(1, '1〜1000の整数を入力してください')
     .max(1000, '1〜1000の整数を入力してください'),
+  time_limit_seconds: z
+    .enum(['3', '5', '7', '10', ''])
+    .transform((v) => (v ? (Number(v) as TimeLimit) : null)),
 })
 
 type FormInput = z.input<typeof schema>
@@ -66,7 +71,12 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
     formState: { errors },
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { ai_model: settings.ai_model, daily_goal: String(settings.daily_goal) },
+    defaultValues: {
+      ai_model: settings.ai_model,
+      daily_goal: String(settings.daily_goal),
+      time_limit_seconds:
+        settings.time_limit_seconds === null ? '' : `${settings.time_limit_seconds}`,
+    },
   })
 
   return (
@@ -103,6 +113,27 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
         {errors.daily_goal && (
           <p className="mt-1 text-sm text-red-700">{errors.daily_goal.message}</p>
         )}
+      </div>
+
+      <div>
+        <label htmlFor="time_limit_seconds" className="mb-1 block font-medium">
+          1問の制限時間
+        </label>
+        <select
+          id="time_limit_seconds"
+          className="rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none"
+          {...register('time_limit_seconds')}
+        >
+          {TIME_LIMITS.map((s) => (
+            <option key={s} value={s}>
+              {s}秒
+            </option>
+          ))}
+          <option value="">無制限</option>
+        </select>
+        <p className="mt-1 text-sm text-stone-500">
+          時間切れは「わからない」と同じ扱いになります。
+        </p>
       </div>
 
       <div className="flex items-center gap-3">
