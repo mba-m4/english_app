@@ -68,3 +68,22 @@ def test_backup_downloads_a_sqlite_copy_of_the_database(client: TestClient, tmp_
     with closing(sqlite3.connect(backup)) as conn:
         rows = conn.execute("SELECT japanese_text FROM entries").fetchall()
     assert rows == [("疲れた",)]
+
+
+def test_time_limit_defaults_to_unlimited_and_accepts_the_offered_choices(
+    client: TestClient,
+) -> None:
+    assert client.get("/api/settings").json()["time_limit_seconds"] is None
+
+    for seconds in (3, 5, 7, 10, None):
+        response = client.patch("/api/settings", json={"time_limit_seconds": seconds})
+        assert response.status_code == 200, seconds
+        assert response.json()["time_limit_seconds"] == seconds
+
+    assert client.get("/api/settings").json()["time_limit_seconds"] is None
+
+
+def test_time_limit_rejects_other_values(client: TestClient) -> None:
+    for seconds in (0, 4, 30):
+        response = client.patch("/api/settings", json={"time_limit_seconds": seconds})
+        assert response.status_code == 422, seconds
