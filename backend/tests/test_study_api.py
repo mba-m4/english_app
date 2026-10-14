@@ -272,3 +272,42 @@ def test_review_missing_item_returns_study_item_not_found(client: TestClient) ->
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "STUDY_ITEM_NOT_FOUND"
+
+
+def _tag(client: TestClient, name: str, *entry_ids: int) -> int:
+    tag_id: int = client.post("/api/tags", json={"name": name}).json()["id"]
+    for entry_id in entry_ids:
+        client.patch(f"/api/entries/{entry_id}", json={"tag_ids": [tag_id]})
+    return tag_id
+
+
+def test_session_can_be_limited_to_one_tag(client: TestClient) -> None:
+    tired = _entry(client, "疲れた", "I'm tired.", "I'm beat.")
+    _entry(client, "むかつく", "He's so annoying.")
+    sleepy = _entry(client, "眠い", "I'm sleepy.")
+    feelings = _tag(client, "体調", tired["id"], sleepy["id"])
+
+    items = client.post("/api/study/session", json={"tag_id": feelings}).json()["items"]
+
+    assert sorted(i["prompt"] for i in items) == ["疲れた", "疲れた", "眠い"]
+    # Wrong choices may still come from entries outside the tag.
+    choices = {c for i in items for c in i["choices"]}
+    assert "He's so annoying." in choices
+
+
+def test_overview_can_be_limited_to_one_tag(client: TestClient) -> None:
+    tired = _entry(client, "疲れた", "I'm tired.", "I'm beat.")
+    _entry(client, "むかつく", "He's so annoying.")
+    tag_id = _tag(client, "体調", tired["id"])
+
+    body = client.get("/api/study/overview", params={"tag_id": tag_id}).json()
+
+    assert body["total"] == 2
+    assert body["status_counts"]["new"] == 2
+
+
+def test_session_with_unknown_tag_returns_tag_not_found(client: TestClient) -> None:
+    response = client.post("/api/study/session", json={"tag_id": 999})
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "TAG_NOT_FOUND"
