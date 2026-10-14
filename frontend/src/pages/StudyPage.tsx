@@ -15,7 +15,7 @@ type Phase =
 export function StudyPage() {
   const queryClient = useQueryClient()
   const [phase, setPhase] = useState<Phase>({ name: 'home' })
-  const overview = useQuery({ queryKey: ['study-overview'], queryFn: getStudyOverview })
+  const overview = useQuery({ queryKey: ['study-overview'], queryFn: () => getStudyOverview() })
   const start = useMutation({
     mutationFn: (request: SessionRequest) => startStudySession(request),
     onSuccess: (items) => {

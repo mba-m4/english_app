@@ -15,6 +15,7 @@ export interface SessionRequest {
   status?: MasteryStatus | 'all'
   limit?: number
   quiz_type?: QuizType
+  tag_id?: number
 }
 
 export interface QuizItem {

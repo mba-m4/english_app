@@ -8,8 +8,8 @@ import type {
 } from '../types/study'
 import { buildUrl, request } from './client'
 
-export function getStudyOverview(): Promise<StudyOverview> {
-  return request(buildUrl('/api/study/overview'))
+export function getStudyOverview(tagId?: number): Promise<StudyOverview> {
+  return request(buildUrl('/api/study/overview', { tag_id: tagId }))
 }
 
 export async function startStudySession(data: SessionRequest): Promise<QuizItem[]> {
