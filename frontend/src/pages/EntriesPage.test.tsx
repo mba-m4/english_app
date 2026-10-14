@@ -107,6 +107,15 @@ describe('EntriesPage', () => {
     expect(screen.queryByText(/まだ登録がありません/)).not.toBeInTheDocument()
   })
 
+  it('starts filtered by the tag given in the URL', async () => {
+    renderWithQuery(<EntriesPage />, { route: '/?tag_id=3' })
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: 3 })),
+    )
+    expect(await screen.findByLabelText('タグで絞り込み')).toHaveDisplayValue('感情')
+  })
+
   it('searches by keyword', async () => {
     const user = userEvent.setup()
     renderWithQuery(<EntriesPage />)
