@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { deleteEntry, listEntries } from '../api/entries'
 import { listTags } from '../api/tags'
 import { EntryList } from '../components/EntryList'
@@ -14,7 +15,17 @@ function errorMessage(error: unknown): string {
 export function EntriesPage() {
   const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
-  const [tagId, setTagId] = useState<number>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tagId = Number(searchParams.get('tag_id')) || undefined
+  const setTagId = (id: number | undefined) =>
+    setSearchParams(
+      (params) => {
+        if (id === undefined) params.delete('tag_id')
+        else params.set('tag_id', String(id))
+        return params
+      },
+      { replace: true },
+    )
   const [sort, setSort] = useState<EntrySort>('newest')
   const [added, setAdded] = useState<AddedWithin>()
   const [type, setType] = useState<EntryType>()
