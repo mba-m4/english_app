@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Tag } from '../../types/entry'
 import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
 import { STATUS_LABELS } from './labels'
 
@@ -6,11 +7,21 @@ const SESSION_SIZE = 20
 
 interface StudyHomeProps {
   overview: StudyOverview
+  tags: Tag[]
+  tagId: number | undefined
+  onTagChange: (tagId: number | undefined) => void
   starting: boolean
   onStart: (request: SessionRequest) => void
 }
 
-export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
+export function StudyHome({
+  overview,
+  tags,
+  tagId,
+  onTagChange,
+  starting,
+  onStart,
+}: StudyHomeProps) {
   const [status, setStatus] = useState<MasteryStatus | 'all'>('all')
   const [quizType, setQuizType] = useState<QuizType>('ja_to_en')
 
@@ -53,6 +64,27 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
           />
         </div>
       </div>
+
+      {tags.length > 0 && (
+        <div className="flex items-center gap-2">
+          <label htmlFor="study-tag" className="text-sm font-medium">
+            タグ
+          </label>
+          <select
+            id="study-tag"
+            value={tagId ?? ''}
+            onChange={(e) => onTagChange(e.target.value ? Number(e.target.value) : undefined)}
+            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm"
+          >
+            <option value="">すべてのタグ</option>
+            {tags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {tag.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-medium">出題範囲</legend>
