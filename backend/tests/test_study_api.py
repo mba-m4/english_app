@@ -48,6 +48,7 @@ def test_overview_creates_study_items_for_every_expression(
         "status_counts": {"new": 3, "weak": 0, "learning": 0, "almost": 0, "mastered": 0},
         "reviews_today": 0,
         "daily_goal": 20,
+        "time_limit_seconds": None,
     }
     items = db_session.scalars(select(StudyItem)).all()
     assert len(items) == 3
@@ -103,6 +104,12 @@ def test_overview_reports_progress_toward_the_daily_goal(
 
     assert body["reviews_today"] == 2
     assert body["daily_goal"] == 5
+
+
+def test_overview_reports_the_time_limit_setting(client: TestClient) -> None:
+    client.patch("/api/settings", json={"time_limit_seconds": 7})
+
+    assert client.get("/api/study/overview").json()["time_limit_seconds"] == 7
 
 
 def _seed(client: TestClient) -> None:
