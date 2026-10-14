@@ -1,10 +1,18 @@
-import type { Tag } from '../types/entry'
+import type { Tag, TagUpdate, TagWithCount } from '../types/entry'
 import { buildUrl, request } from './client'
 
-export function listTags(): Promise<Tag[]> {
+export function listTags(): Promise<TagWithCount[]> {
   return request(buildUrl('/api/tags'))
 }
 
 export function createTag(name: string): Promise<Tag> {
   return request(buildUrl('/api/tags'), { method: 'POST', body: JSON.stringify({ name }) })
+}
+
+export function updateTag(id: number, data: TagUpdate): Promise<Tag> {
+  return request(buildUrl(`/api/tags/${id}`), { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+export function deleteTag(id: number): Promise<void> {
+  return request(buildUrl(`/api/tags/${id}`), { method: 'DELETE' })
 }

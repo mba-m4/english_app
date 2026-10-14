@@ -119,7 +119,9 @@ describe('StudyPage', () => {
   })
 
   it('limits the counts and the session to the chosen tag', async () => {
-    vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '仕事', color: '#2F6E58' }])
+    vi.mocked(listTags).mockResolvedValue([
+      { id: 3, name: '仕事', color: '#2F6E58', entry_count: 1 },
+    ])
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
     await screen.findByText('今日の復習 2件')
@@ -143,7 +145,9 @@ describe('StudyPage', () => {
   })
 
   it('keeps the tag select when the chosen tag has nothing to study', async () => {
-    vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '仕事', color: '#2F6E58' }])
+    vi.mocked(listTags).mockResolvedValue([
+      { id: 3, name: '仕事', color: '#2F6E58', entry_count: 1 },
+    ])
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
     await screen.findByText('今日の復習 2件')

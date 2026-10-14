@@ -19,7 +19,7 @@ function setup(value: number[] = []) {
 }
 
 beforeEach(() => {
-  vi.mocked(listTags).mockResolvedValue(tags)
+  vi.mocked(listTags).mockResolvedValue(tags.map((t) => ({ ...t, entry_count: 0 })))
 })
 
 afterEach(() => {

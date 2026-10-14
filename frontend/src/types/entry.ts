@@ -29,6 +29,12 @@ export interface Tag {
   color: string
 }
 
+export interface TagWithCount extends Tag {
+  entry_count: number
+}
+
+export type TagUpdate = Partial<Pick<Tag, 'name' | 'color'>>
+
 export interface SimilarEntry {
   entry_id: number
   japanese_text: string

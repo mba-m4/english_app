@@ -31,7 +31,7 @@ beforeEach(() => {
       },
     ]),
   )
-  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58' }])
+  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58', entry_count: 1 }])
 })
 
 afterEach(() => {

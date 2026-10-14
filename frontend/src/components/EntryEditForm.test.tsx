@@ -25,7 +25,7 @@ function setup() {
 }
 
 beforeEach(() => {
-  vi.mocked(listTags).mockResolvedValue([feeling, slang])
+  vi.mocked(listTags).mockResolvedValue([feeling, slang].map((t) => ({ ...t, entry_count: 0 })))
 })
 
 afterEach(() => {
