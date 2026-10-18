@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { backupUrl, getSettings, updateSettings } from '../api/settings'
+import { WordbookSection } from '../components/WordbookSection'
 import type { AppSettings, SettingsUpdate, TimeLimit } from '../types/settings'
 
 const TIME_LIMITS: TimeLimit[] = [3, 5, 7, 10]
@@ -52,6 +53,7 @@ export function SettingsPage() {
           バックアップをダウンロード
         </a>
       </section>
+      <WordbookSection />
     </div>
   )
 }

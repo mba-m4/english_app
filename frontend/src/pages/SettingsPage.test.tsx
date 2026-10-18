@@ -125,4 +125,11 @@ describe('SettingsPage', () => {
       'http://localhost:8000/api/settings/backup',
     )
   })
+
+  it('offers the word book export and import', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    expect(await screen.findByRole('link', { name: '単語帳をエクスポート' })).toBeInTheDocument()
+    expect(screen.getByLabelText('単語帳ファイルを読み込む')).toBeInTheDocument()
+  })
 })
