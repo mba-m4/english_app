@@ -20,7 +20,12 @@ from app.schemas.entry import (
 )
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
 from app.services.tag_service import resolve_tags
-from app.services.text_similarity import bigram_dice, is_kana_only, same_text_key
+from app.services.text_similarity import (
+    bigram_dice,
+    is_kana_heavy,
+    is_kana_only,
+    same_text_key,
+)
 
 
 def _build_expression(data: ExpressionCreate) -> Expression:
@@ -221,15 +226,21 @@ def find_related(db: Session, embedder: Embedder, entry: Entry) -> list[SimilarE
         min_similarity=settings.similar_threshold,
         exclude_entry_id=entry.id,
     )
-    return [c for c in candidates if _plausibly_related(entry.japanese_text, c.japanese_text)]
+    return [c for c in candidates if _plausibly_related(entry.japanese_text, c)]
 
 
-def _plausibly_related(a: str, b: str) -> bool:
+def _plausibly_related(text: str, candidate: SimilarEntry) -> bool:
     # The embedding model scores short kana-only phrases alike whatever they mean,
     # also against kanji phrases, so for those only shared characters are trusted.
-    if not (is_kana_only(a) or is_kana_only(b)):
-        return True
-    return bigram_dice(a, b) >= settings.similar_kana_min_char_overlap
+    # Phrases with just a kanji or two drift together less, but still up to ~0.85
+    # (嬉しい/帰りたい), while real paraphrases score higher (腹へった/お腹すいた ~0.99).
+    other = candidate.japanese_text
+    shares_characters = bigram_dice(text, other) >= settings.similar_kana_min_char_overlap
+    if is_kana_only(text) or is_kana_only(other):
+        return shares_characters
+    if is_kana_heavy(text) or is_kana_heavy(other):
+        return shares_characters or candidate.similarity >= settings.similar_kana_heavy_threshold
+    return True
 
 
 def add_expressions(db: Session, entry_id: int, expressions: list[ExpressionCreate]) -> Entry:

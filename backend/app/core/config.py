@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     duplicate_min_char_overlap: float = 0.3
     similar_threshold: float = 0.55
     similar_kana_min_char_overlap: float = 0.2
+    similar_kana_heavy_threshold: float = 0.9
     # "Today" for study scheduling, so due dates roll over at local midnight.
     timezone: str = "Asia/Tokyo"
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

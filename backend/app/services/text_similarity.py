@@ -15,10 +15,24 @@ def normalize_kana(text: str) -> str:
     return text.translate(_IGNORED)
 
 
+def _letters(text: str) -> list[str]:
+    return [c for c in normalize_kana(text) if unicodedata.category(c)[0] in "LN"]
+
+
+def _is_kanji(c: str) -> bool:
+    return "\u4e00" <= c <= "\u9fff"
+
+
 def is_kana_only(text: str) -> bool:
     """True when the text has kana and nothing else but punctuation and spaces."""
-    letters = [c for c in normalize_kana(text) if unicodedata.category(c)[0] in "LN"]
+    letters = _letters(text)
     return bool(letters) and all("ぁ" <= c <= "ゖ" for c in letters)
+
+
+def is_kana_heavy(text: str) -> bool:
+    """True when fewer than half of the text's letters are kanji (kana-only included)."""
+    letters = _letters(text)
+    return 2 * sum(map(_is_kanji, letters)) < len(letters)
 
 
 def _bigrams(text: str) -> set[str]:
