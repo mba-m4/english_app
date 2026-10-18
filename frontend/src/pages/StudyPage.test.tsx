@@ -347,6 +347,24 @@ describe('StudyPage', () => {
   })
 })
 
+describe('StudyPage read aloud', () => {
+  it('offers to read the English answer aloud after answering', async () => {
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'incorrect' }))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    expect(screen.queryByRole('button', { name: /を読み上げ/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: "I'm starving." }))
+
+    expect(
+      await screen.findByRole('button', { name: "「I'm tired.」を読み上げ" }),
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('StudyPage typing quiz', () => {
   const typingQuiz: QuizItem[] = [
     { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },

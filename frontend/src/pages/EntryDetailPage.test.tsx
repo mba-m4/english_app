@@ -160,6 +160,21 @@ describe('EntryDetailPage', () => {
     expect(addExpressions).not.toHaveBeenCalled()
   })
 
+  it('offers to read expressions and examples aloud when the browser can speak', async () => {
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    renderAt('/entries/42')
+
+    expect(
+      await screen.findByRole('button', { name: "「He's getting on my nerves.」を読み上げ" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: '「That guy is really getting on my nerves lately.」を読み上げ',
+      }),
+    ).toBeInTheDocument()
+  })
+
   it('shows a hint when the entry has no expressions yet', async () => {
     vi.mocked(getEntry).mockResolvedValue({ ...entry, expressions: [] })
 
