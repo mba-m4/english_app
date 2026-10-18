@@ -79,4 +79,30 @@ describe('EntryList', () => {
 
     expect(onDelete).toHaveBeenCalledWith(1)
   })
+
+  it('shows no checkboxes unless selection is enabled', () => {
+    render(<EntryList entries={entries} onDelete={vi.fn()} />)
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('shows a checkbox per entry in selection mode and reports toggles', async () => {
+    const onToggleSelect = vi.fn()
+    render(
+      <EntryList
+        entries={entries}
+        onDelete={vi.fn()}
+        selectedIds={new Set([2])}
+        onToggleSelect={onToggleSelect}
+      />,
+    )
+
+    expect(screen.getByRole('checkbox', { name: '「あいつマジむかつく」を選択' })).toBeChecked()
+    const tired = screen.getByRole('checkbox', { name: '「疲れた」を選択' })
+    expect(tired).not.toBeChecked()
+
+    await userEvent.click(tired)
+
+    expect(onToggleSelect).toHaveBeenCalledWith(1)
+  })
 })
