@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTag, deleteTag, listTags, updateTag } from './tags'
+import {
+  addTagToEntries,
+  createTag,
+  deleteTag,
+  listTags,
+  removeTagFromEntries,
+  updateTag,
+} from './tags'
 
 const fetchMock = vi.fn()
 
@@ -60,5 +67,30 @@ describe('tags api', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(new URL(url).pathname).toBe('/api/tags/3')
     expect(init.method).toBe('DELETE')
+  })
+
+  it('addTagToEntries POSTs the entry ids and returns the counted tag', async () => {
+    const tag = { id: 3, name: '仕事', color: '#2F6E58', entry_count: 2 }
+    fetchMock.mockResolvedValue(jsonResponse(200, tag))
+
+    await expect(addTagToEntries(3, [1, 2])).resolves.toEqual(tag)
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/tags/3/entries')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ entry_ids: [1, 2] })
+  })
+
+  it('removeTagFromEntries POSTs the entry ids to the remove endpoint', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, { id: 3, name: '仕事', color: '#2F6E58', entry_count: 0 }),
+    )
+
+    await removeTagFromEntries(3, [1, 2])
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/tags/3/entries/remove')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ entry_ids: [1, 2] })
   })
 })

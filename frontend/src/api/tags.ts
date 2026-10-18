@@ -16,3 +16,17 @@ export function updateTag(id: number, data: TagUpdate): Promise<Tag> {
 export function deleteTag(id: number): Promise<void> {
   return request(buildUrl(`/api/tags/${id}`), { method: 'DELETE' })
 }
+
+export function addTagToEntries(id: number, entryIds: number[]): Promise<TagWithCount> {
+  return request(buildUrl(`/api/tags/${id}/entries`), {
+    method: 'POST',
+    body: JSON.stringify({ entry_ids: entryIds }),
+  })
+}
+
+export function removeTagFromEntries(id: number, entryIds: number[]): Promise<TagWithCount> {
+  return request(buildUrl(`/api/tags/${id}/entries/remove`), {
+    method: 'POST',
+    body: JSON.stringify({ entry_ids: entryIds }),
+  })
+}
