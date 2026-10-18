@@ -36,7 +36,7 @@ export function ExampleSentenceForm({
   })
 
   return (
-    <form onSubmit={handleSubmit(onSave)} noValidate className="space-y-2">
+    <form onSubmit={handleSubmit((values) => onSave(values))} noValidate className="space-y-2">
       <div>
         <label htmlFor={`${idPrefix}-english`} className="mb-1 block text-sm font-medium">
           例文（英語）
