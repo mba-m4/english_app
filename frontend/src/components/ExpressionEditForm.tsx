@@ -12,7 +12,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 interface ExpressionEditFormProps {
-  expression: Expression
+  /** Omit to add a new expression. */
+  expression?: Expression
   busy?: boolean
   onSave: (data: ExpressionUpdate) => void
   onCancel: () => void
@@ -34,12 +35,12 @@ export function ExpressionEditForm({
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      english_text: expression.english_text,
-      formality: expression.formality,
-      nuance: expression.nuance ?? '',
+      english_text: expression?.english_text ?? '',
+      formality: expression?.formality ?? 'casual',
+      nuance: expression?.nuance ?? '',
     },
   })
-  const prefix = `expression-${expression.id}`
+  const prefix = expression ? `expression-${expression.id}` : 'new-expression'
 
   const submit = handleSubmit((values) =>
     onSave({
