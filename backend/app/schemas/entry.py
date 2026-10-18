@@ -65,6 +65,20 @@ class ExpressionUpdate(BaseModel):
         return self
 
 
+class ExampleSentenceUpdate(BaseModel):
+    """Partial update: omitted fields are untouched; null is not allowed."""
+
+    english_sentence: NonEmptyStr | None = None
+    japanese_translation: NonEmptyStr | None = None
+
+    @model_validator(mode="after")
+    def _reject_nulls(self) -> Self:
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
+
 class ExpressionsAdd(BaseModel):
     expressions: list[ExpressionCreate] = Field(min_length=1)
 
