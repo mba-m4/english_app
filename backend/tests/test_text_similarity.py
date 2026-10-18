@@ -1,6 +1,11 @@
 import pytest
 
-from app.services.text_similarity import bigram_dice, is_kana_only, normalize_kana
+from app.services.text_similarity import (
+    bigram_dice,
+    is_kana_heavy,
+    is_kana_only,
+    normalize_kana,
+)
 
 
 def test_normalize_kana_unifies_katakana_width_and_long_vowels() -> None:
@@ -49,3 +54,15 @@ def test_kana_only_texts(text: str) -> None:
 @pytest.mark.parametrize("text", ["疲れた", "ちょっと待って", "OKです", "", "ー！"])
 def test_texts_with_other_characters_or_no_kana_are_not_kana_only(text: str) -> None:
     assert not is_kana_only(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["疲れた", "面倒くさい", "ちょっと待って", "電車が遅れてる", "ねむい"]
+)
+def test_kana_heavy_texts_have_fewer_kanji_than_other_letters(text: str) -> None:
+    assert is_kana_heavy(text)
+
+
+@pytest.mark.parametrize("text", ["眠い", "電車遅延", "明日雨らしい", "今日は雨", "", "！"])
+def test_texts_at_least_half_kanji_are_not_kana_heavy(text: str) -> None:
+    assert not is_kana_heavy(text)

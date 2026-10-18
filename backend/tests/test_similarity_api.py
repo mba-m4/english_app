@@ -20,12 +20,12 @@ def entries(client: TestClient, embedder: FakeEmbedder) -> dict[str, int]:
         {
             "疲れた": [1.0, 0.0],
             "疲れたー": unit_at(0.95),
-            "疲労困憊": unit_at(0.70),
+            "もう疲れた": unit_at(0.70),
             "明日雨らしい": unit_at(0.20),
         }
     )
     ids = {}
-    for text in ("疲れた", "疲労困憊", "明日雨らしい"):
+    for text in ("疲れた", "もう疲れた", "明日雨らしい"):
         body = {"type": "phrase", "japanese_text": text, "expressions": EXPRESSIONS}
         ids[text] = client.post("/api/entries", json=body).json()["id"]
     return ids
@@ -59,7 +59,7 @@ def test_entry_detail_lists_similar_entries_excluding_itself(
     body = client.get(f"/api/entries/{entries['疲れた']}").json()
 
     assert body["similar_entries"] == [
-        {"entry_id": entries["疲労困憊"], "japanese_text": "疲労困憊", "similarity": 0.7}
+        {"entry_id": entries["もう疲れた"], "japanese_text": "もう疲れた", "similarity": 0.7}
     ]
 
 
@@ -111,3 +111,36 @@ def test_similar_entries_keep_kana_spelling_of_a_kanji_phrase(
     similar = client.get(f"/api/entries/{ids['まって']}").json()["similar_entries"]
 
     assert [s["japanese_text"] for s in similar] == ["ちょっと待って"]
+
+
+def test_kana_heavy_phrases_without_shared_characters_need_a_high_similarity(
+    client: TestClient, embedder: FakeEmbedder
+) -> None:
+    # Short phrases with only a kanji or two drift together too
+    # (嬉しい/帰りたい ~0.81), but true paraphrases still score high
+    # (腹へった/お腹すいた ~0.99).
+    embedder.vectors.update(
+        {"嬉しい": [1.0, 0.0], "お腹すいた": unit_at(0.95), "帰りたい": unit_at(0.85)}
+    )
+    ids = {}
+    for text in ("嬉しい", "お腹すいた", "帰りたい"):
+        body = {"type": "phrase", "japanese_text": text, "expressions": EXPRESSIONS}
+        ids[text] = client.post("/api/entries", json=body).json()["id"]
+
+    similar = client.get(f"/api/entries/{ids['嬉しい']}").json()["similar_entries"]
+
+    assert [s["japanese_text"] for s in similar] == ["お腹すいた"]
+
+
+def test_phrases_mostly_in_kanji_use_the_plain_threshold(
+    client: TestClient, embedder: FakeEmbedder
+) -> None:
+    embedder.vectors.update({"明日雨らしい": [1.0, 0.0], "今日は雨": unit_at(0.60)})
+    ids = {}
+    for text in ("明日雨らしい", "今日は雨"):
+        body = {"type": "phrase", "japanese_text": text, "expressions": EXPRESSIONS}
+        ids[text] = client.post("/api/entries", json=body).json()["id"]
+
+    similar = client.get(f"/api/entries/{ids['明日雨らしい']}").json()["similar_entries"]
+
+    assert [s["japanese_text"] for s in similar] == ["今日は雨"]
