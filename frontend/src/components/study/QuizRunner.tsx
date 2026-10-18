@@ -21,9 +21,11 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
   const [selected, setSelected] = useState<string | null>()
   const [remaining, setRemaining] = useState(timeLimitSeconds ?? 0)
   const [timedOut, setTimedOut] = useState(false)
+  const [typed, setTyped] = useState('')
   const shownAt = useRef(0)
   const item = items[index]
   const current = answers[index]
+  const typing = item.quiz_type === 'ja_to_en_input'
 
   useEffect(() => {
     shownAt.current = Date.now()
@@ -71,6 +73,7 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
       setSelected(undefined)
       setRemaining(timeLimitSeconds ?? 0)
       setTimedOut(false)
+      setTyped('')
       review.reset()
     }
   }
@@ -110,6 +113,38 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
           </div>
           <p className="text-right text-xs text-stone-500 tabular-nums">残り {remaining}秒</p>
         </div>
+      )}
+
+      {typing && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (typed.trim()) answer(typed.trim())
+          }}
+          className="flex gap-2"
+        >
+          <input
+            key={index}
+            aria-label="英語で答える"
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={typed}
+            readOnly={Boolean(current) || review.isPending}
+            onChange={(e) => setTyped(e.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-4 py-3 focus:border-emerald-600 focus:outline-none"
+          />
+          {!current && (
+            <button
+              type="submit"
+              disabled={review.isPending}
+              className="shrink-0 rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              答える
+            </button>
+          )}
+        </form>
       )}
 
       <ul className="space-y-2">
@@ -152,6 +187,9 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
                     ? 'わからなかった'
                     : '不正解'}
             </p>
+            {typing && current.review.result === 'incorrect' && (
+              <p className="break-words">あなたの答え: {selected}</p>
+            )}
             {current.review.result !== 'correct' && (
               <p className="break-words">正解: {current.review.correct_answer}</p>
             )}

@@ -117,6 +117,7 @@ export function StudyHome({
           [
             ['ja_to_en', '日本語 → 英語'],
             ['en_to_ja', '英語 → 日本語'],
+            ['ja_to_en_input', '日本語 → 英語（入力）'],
           ] as const
         ).map(([value, label]) => (
           <label key={value} className="flex items-center gap-1">
