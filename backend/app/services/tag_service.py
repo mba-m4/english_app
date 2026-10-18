@@ -1,10 +1,12 @@
+from typing import Any
+
 from fastapi import status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import Tag, entry_tags
-from app.schemas.tag import TagCreate, TagUpdate, TagWithCount
+from app.models import Entry, Tag, entry_tags
+from app.schemas.tag import TagCreate, TagEntriesChange, TagUpdate, TagWithCount
 
 
 class TagAlreadyExistsError(AppError):
@@ -27,6 +29,16 @@ class TagNotFoundError(AppError):
         )
 
 
+class EntriesNotFoundError(AppError):
+    def __init__(self, entry_ids: list[int]) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND,
+            "ENTRY_NOT_FOUND",
+            "指定されたentryが見つかりません",
+            {"entry_ids": entry_ids},
+        )
+
+
 def resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
     unique_ids = list(dict.fromkeys(tag_ids))
     tags = list(db.scalars(select(Tag).where(Tag.id.in_(unique_ids))))
@@ -37,19 +49,23 @@ def resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
     return tags
 
 
-def list_tags(db: Session) -> list[TagWithCount]:
-    entry_count = (
+def _entry_count_of(tag_column: Any) -> Any:
+    return (
         select(func.count())
         .select_from(entry_tags)
-        .where(entry_tags.c.tag_id == Tag.id)
-        .correlate(Tag)
+        .where(entry_tags.c.tag_id == tag_column)
         .scalar_subquery()
     )
+
+
+def _with_count(tag: Tag, count: int) -> TagWithCount:
+    return TagWithCount(id=tag.id, name=tag.name, color=tag.color, entry_count=count)
+
+
+def list_tags(db: Session) -> list[TagWithCount]:
+    entry_count = _entry_count_of(Tag.id).correlate(Tag)
     rows = db.execute(select(Tag, entry_count).order_by(Tag.name)).all()
-    return [
-        TagWithCount(id=tag.id, name=tag.name, color=tag.color, entry_count=count)
-        for tag, count in rows
-    ]
+    return [_with_count(tag, count) for tag, count in rows]
 
 
 def get_tag(db: Session, tag_id: int) -> Tag:
@@ -90,3 +106,36 @@ def delete_tag(db: Session, tag_id: int) -> None:
     # entry_tags rows go with it (ON DELETE CASCADE); the entries stay.
     db.delete(get_tag(db, tag_id))
     db.commit()
+
+
+def _resolve_entries(db: Session, entry_ids: list[int]) -> list[Entry]:
+    unique_ids = list(dict.fromkeys(entry_ids))
+    entries = list(db.scalars(select(Entry).where(Entry.id.in_(unique_ids))))
+    found = {e.id for e in entries}
+    missing = [i for i in unique_ids if i not in found]
+    if missing:
+        raise EntriesNotFoundError(missing)
+    return entries
+
+
+def _counted(db: Session, tag: Tag) -> TagWithCount:
+    count = db.scalar(select(_entry_count_of(tag.id))) or 0
+    return _with_count(tag, count)
+
+
+def add_tag_to_entries(db: Session, tag_id: int, data: TagEntriesChange) -> TagWithCount:
+    tag = get_tag(db, tag_id)
+    for entry in _resolve_entries(db, data.entry_ids):
+        if tag not in entry.tags:
+            entry.tags.append(tag)
+    db.commit()
+    return _counted(db, tag)
+
+
+def remove_tag_from_entries(db: Session, tag_id: int, data: TagEntriesChange) -> TagWithCount:
+    tag = get_tag(db, tag_id)
+    for entry in _resolve_entries(db, data.entry_ids):
+        if tag in entry.tags:
+            entry.tags.remove(tag)
+    db.commit()
+    return _counted(db, tag)

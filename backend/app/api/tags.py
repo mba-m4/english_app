@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models import Tag
-from app.schemas.tag import TagCreate, TagRead, TagUpdate, TagWithCount
+from app.schemas.tag import TagCreate, TagEntriesChange, TagRead, TagUpdate, TagWithCount
 from app.services import tag_service
 
 router = APIRouter(prefix="/api/tags", tags=["tags"])
@@ -31,3 +31,13 @@ def update_tag(tag_id: int, data: TagUpdate, db: DbSession) -> Tag:
 @router.delete("/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_tag(tag_id: int, db: DbSession) -> None:
     tag_service.delete_tag(db, tag_id)
+
+
+@router.post("/{tag_id}/entries", response_model=TagWithCount)
+def add_tag_to_entries(tag_id: int, data: TagEntriesChange, db: DbSession) -> TagWithCount:
+    return tag_service.add_tag_to_entries(db, tag_id, data)
+
+
+@router.post("/{tag_id}/entries/remove", response_model=TagWithCount)
+def remove_tag_from_entries(tag_id: int, data: TagEntriesChange, db: DbSession) -> TagWithCount:
+    return tag_service.remove_tag_from_entries(db, tag_id, data)

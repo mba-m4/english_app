@@ -84,5 +84,6 @@ def test_bulk_tagging_requires_at_least_one_entry(client: TestClient) -> None:
     work = _tag(client, "仕事")
 
     for path in ("entries", "entries/remove"):
-        for payload in ({"entry_ids": []}, {}):
+        payloads: list[dict[str, list[int]]] = [{"entry_ids": []}, {}]
+        for payload in payloads:
             assert client.post(f"/api/tags/{work}/{path}", json=payload).status_code == 422
