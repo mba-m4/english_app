@@ -28,7 +28,7 @@ from app.services.text_similarity import (
 )
 
 
-def _build_expression(data: ExpressionCreate) -> Expression:
+def build_expression(data: ExpressionCreate) -> Expression:
     return Expression(
         english_text=data.english_text,
         formality=data.formality,
@@ -68,7 +68,7 @@ def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
         japanese_text=data.japanese_text,
         note=data.note,
         tags=resolve_tags(db, data.tag_ids),
-        expressions=[_build_expression(e) for e in data.expressions],
+        expressions=[build_expression(e) for e in data.expressions],
     )
     db.add(entry)
     embed_entries(db, embedder, [entry])
@@ -245,7 +245,7 @@ def _plausibly_related(text: str, candidate: SimilarEntry) -> bool:
 
 def add_expressions(db: Session, entry_id: int, expressions: list[ExpressionCreate]) -> Entry:
     entry = get_entry(db, entry_id)
-    entry.expressions.extend(_build_expression(e) for e in expressions)
+    entry.expressions.extend(build_expression(e) for e in expressions)
     db.commit()
     db.refresh(entry)
     return entry
