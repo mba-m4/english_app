@@ -5,6 +5,7 @@ import { suggestExpressions } from '../api/ai'
 import { addExpressions, getEntry, updateEntry } from '../api/entries'
 import { deleteExpression, updateExpression } from '../api/expressions'
 import { EntryEditForm } from '../components/EntryEditForm'
+import { ExampleSentenceList } from '../components/ExampleSentenceList'
 import { ExpressionEditForm } from '../components/ExpressionEditForm'
 import { SuggestionList } from '../components/SuggestionList'
 import { fromSuggestion } from '../lib/suggestions'
@@ -203,12 +204,7 @@ export function EntryDetailPage() {
                       )}
                     </>
                   )}
-                  {expression.example_sentences.map((example) => (
-                    <div key={example.id} className="border-l-2 border-emerald-200 pl-3 text-sm">
-                      <p>{example.english_sentence}</p>
-                      <p className="text-stone-500">{example.japanese_translation}</p>
-                    </div>
-                  ))}
+                  <ExampleSentenceList expression={expression} onChanged={refresh} />
                 </li>
               ))}
             </ul>

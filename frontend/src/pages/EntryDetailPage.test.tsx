@@ -5,6 +5,7 @@ import { Route, Routes } from 'react-router'
 import { ApiError } from '../api/client'
 import { suggestExpressions } from '../api/ai'
 import { addExpressions, getEntry, updateEntry } from '../api/entries'
+import { addExample } from '../api/examples'
 import { deleteExpression, updateExpression } from '../api/expressions'
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
@@ -14,6 +15,7 @@ import { EntryDetailPage } from './EntryDetailPage'
 
 vi.mock('../api/ai')
 vi.mock('../api/entries')
+vi.mock('../api/examples')
 vi.mock('../api/expressions')
 vi.mock('../api/tags')
 
@@ -92,6 +94,32 @@ describe('EntryDetailPage', () => {
     expect(first.getByText('That guy is really getting on my nerves lately.')).toBeInTheDocument()
     expect(first.getByText('あいつ最近マジでむかつくんだよね')).toBeInTheDocument()
     expect(within(items[1]).getByText('手動')).toBeInTheDocument()
+  })
+
+  it('adds an example sentence and refetches the entry', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(addExample).mockResolvedValue({
+      id: 502,
+      english_sentence: "He's so annoying, honestly.",
+      japanese_translation: '正直うざい',
+    })
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(
+      await screen.findByRole('button', { name: "「He's so annoying.」に例文を追加" }),
+    )
+    await user.type(screen.getByLabelText('例文（英語）'), "He's so annoying, honestly.")
+    await user.type(screen.getByLabelText('例文の訳'), '正直うざい')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(addExample).toHaveBeenCalledWith(102, {
+        english_sentence: "He's so annoying, honestly.",
+        japanese_translation: '正直うざい',
+      }),
+    )
+    await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
   })
 
   it('shows a hint when the entry has no expressions yet', async () => {
@@ -192,7 +220,9 @@ describe('EntryDetailPage', () => {
     renderAt('/entries/42')
 
     await screen.findByText("He's getting on my nerves.")
-    expect(screen.queryByRole('button', { name: /を削除/ })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: "「He's getting on my nerves.」を削除" }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows the error when deleting fails', async () => {
@@ -388,7 +418,7 @@ describe('EntryDetailPage', () => {
     await user.click(await screen.findByRole('button', { name: 'AIに別の言い方を提案してもらう' }))
 
     expect(await screen.findByText('新しい表現は見つかりませんでした')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /を追加/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '提案をすべて追加' })).not.toBeInTheDocument()
   })
 
   it('shows the error when the AI request fails', async () => {
