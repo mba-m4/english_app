@@ -311,3 +311,58 @@ def test_session_with_unknown_tag_returns_tag_not_found(client: TestClient) -> N
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "TAG_NOT_FOUND"
+
+
+def test_session_typing_quiz_asks_for_the_english_without_choices(client: TestClient) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    _entry(client, "むかつく", "He's so annoying.")
+
+    response = client.post("/api/study/session", json={"limit": 50, "quiz_type": "ja_to_en_input"})
+
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert {i["prompt"] for i in items} == {"疲れた", "むかつく"}
+    assert all(i["quiz_type"] == "ja_to_en_input" and i["choices"] == [] for i in items)
+
+
+def test_review_typed_answer_is_graded_leniently(client: TestClient, db_session: Session) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+
+    body = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "ja_to_en_input", "selected_answer": " i’m TIRED "},
+    ).json()
+
+    assert body["result"] == "correct"
+    assert body["correct_answer"] == "I'm tired."
+    db_session.refresh(item)
+    assert item.logs[0].quiz_type == "ja_to_en_input"
+
+
+def test_review_typed_answer_accepts_another_expression_of_the_same_entry(
+    client: TestClient, db_session: Session
+) -> None:
+    _entry(client, "疲れた", "I'm tired.", "I'm beat.")
+    item = _first_item(client, db_session)
+
+    body = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "ja_to_en_input", "selected_answer": "I'm beat"},
+    ).json()
+
+    assert body["result"] == "correct"
+    assert body["correct_answer"] == item.expression.english_text
+
+
+def test_review_wrong_typed_answer_is_incorrect(client: TestClient, db_session: Session) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+
+    body = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "ja_to_en_input", "selected_answer": "I'm sleepy."},
+    ).json()
+
+    assert body["result"] == "incorrect"
+    assert body["correct_answer"] == "I'm tired."
