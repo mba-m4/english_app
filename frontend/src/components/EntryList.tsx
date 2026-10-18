@@ -8,9 +8,17 @@ interface EntryListProps {
   entries: EntrySummary[]
   onDelete: (id: number) => void
   filtered?: boolean
+  selectedIds?: ReadonlySet<number>
+  onToggleSelect?: (id: number) => void
 }
 
-export function EntryList({ entries, onDelete, filtered = false }: EntryListProps) {
+export function EntryList({
+  entries,
+  onDelete,
+  filtered = false,
+  selectedIds,
+  onToggleSelect,
+}: EntryListProps) {
   if (entries.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
@@ -28,6 +36,15 @@ export function EntryList({ entries, onDelete, filtered = false }: EntryListProp
           key={entry.id}
           className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white px-4 py-3"
         >
+          {selectedIds && onToggleSelect && (
+            <input
+              type="checkbox"
+              aria-label={`「${entry.japanese_text}」を選択`}
+              checked={selectedIds.has(entry.id)}
+              onChange={() => onToggleSelect(entry.id)}
+              className="size-4 shrink-0 accent-emerald-700"
+            />
+          )}
           <span className="shrink-0 rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
             {TYPE_LABELS[entry.type]}
           </span>
