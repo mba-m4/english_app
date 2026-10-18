@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse } from '../../types/study'
+import { speak } from '../../lib/speech'
 import { SpeakButton } from '../SpeakButton'
 
 export interface AnsweredItem {
@@ -11,12 +12,19 @@ export interface AnsweredItem {
 
 interface QuizRunnerProps {
   items: QuizItem[]
+  /** Play the English prompt instead of showing it until the question is answered. */
+  listening?: boolean
   /** Seconds per question; null means unlimited. */
   timeLimitSeconds: number | null
   onFinish: (answers: AnsweredItem[]) => void
 }
 
-export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProps) {
+export function QuizRunner({
+  items,
+  listening = false,
+  timeLimitSeconds,
+  onFinish,
+}: QuizRunnerProps) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<AnsweredItem[]>([])
   const [selected, setSelected] = useState<string | null>()
@@ -31,6 +39,10 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
   useEffect(() => {
     shownAt.current = Date.now()
   }, [index])
+
+  useEffect(() => {
+    if (listening) speak(items[index].prompt)
+  }, [listening, items, index])
 
   const review = useMutation({
     mutationFn: (answer: string | null) =>
@@ -93,7 +105,20 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
       <p className="text-sm text-stone-500 tabular-nums">
         {index + 1} / {items.length}
       </p>
-      <p className="text-xl font-semibold break-words">{item.prompt}</p>
+      {listening && !current ? (
+        <div className="flex items-center gap-3">
+          <p className="text-stone-600">音声を聞いて、意味を選んでください</p>
+          <button
+            type="button"
+            onClick={() => speak(item.prompt)}
+            className="rounded-md border border-emerald-700 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
+          >
+            もう一度聞く
+          </button>
+        </div>
+      ) : (
+        <p className="text-xl font-semibold break-words">{item.prompt}</p>
+      )}
 
       {timeLimitSeconds !== null && !current && (
         <div className="space-y-1">

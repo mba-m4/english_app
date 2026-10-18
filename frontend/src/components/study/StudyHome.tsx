@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Tag } from '../../types/entry'
 import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
+import { canSpeak } from '../../lib/speech'
 import { STATUS_LABELS } from './labels'
 
 const SESSION_SIZE = 20
@@ -11,7 +12,8 @@ interface StudyHomeProps {
   tagId: number | undefined
   onTagChange: (tagId: number | undefined) => void
   starting: boolean
-  onStart: (request: SessionRequest) => void
+  /** listening: play the English of an en_to_ja quiz instead of showing it. */
+  onStart: (request: SessionRequest, listening: boolean) => void
 }
 
 export function StudyHome({
@@ -23,7 +25,7 @@ export function StudyHome({
   onStart,
 }: StudyHomeProps) {
   const [status, setStatus] = useState<MasteryStatus | 'all'>('all')
-  const [quizType, setQuizType] = useState<QuizType>('ja_to_en')
+  const [quizType, setQuizType] = useState<QuizType | 'listening'>('ja_to_en')
 
   const ranges: { value: MasteryStatus | 'all'; label: string; count: number }[] = [
     { value: 'all', label: 'すべて', count: overview.total },
@@ -118,6 +120,7 @@ export function StudyHome({
             ['ja_to_en', '日本語 → 英語'],
             ['en_to_ja', '英語 → 日本語'],
             ['ja_to_en_input', '日本語 → 英語（入力）'],
+            ...(canSpeak() ? [['listening', '聞き取り（英語音声 → 日本語）'] as const] : []),
           ] as const
         ).map(([value, label]) => (
           <label key={value} className="flex items-center gap-1">
@@ -137,7 +140,16 @@ export function StudyHome({
       <button
         type="button"
         disabled={starting}
-        onClick={() => onStart({ status, limit: SESSION_SIZE, quiz_type: quizType })}
+        onClick={() =>
+          onStart(
+            {
+              status,
+              limit: SESSION_SIZE,
+              quiz_type: quizType === 'listening' ? 'en_to_ja' : quizType,
+            },
+            quizType === 'listening',
+          )
+        }
         className="rounded-md bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
       >
         学習を始める

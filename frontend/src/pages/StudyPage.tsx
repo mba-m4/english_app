@@ -10,7 +10,7 @@ import type { QuizItem, SessionRequest } from '../types/study'
 
 type Phase =
   | { name: 'home' }
-  | { name: 'quiz'; items: QuizItem[] }
+  | { name: 'quiz'; items: QuizItem[]; listening: boolean }
   | { name: 'summary'; answers: AnsweredItem[] }
 
 export function StudyPage() {
@@ -24,9 +24,10 @@ export function StudyPage() {
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
   const start = useMutation({
-    mutationFn: (request: SessionRequest) => startStudySession(request),
-    onSuccess: (items) => {
-      if (items.length > 0) setPhase({ name: 'quiz', items })
+    mutationFn: ({ request }: { request: SessionRequest; listening: boolean }) =>
+      startStudySession(request),
+    onSuccess: (items, { listening }) => {
+      if (items.length > 0) setPhase({ name: 'quiz', items, listening })
     },
   })
 
@@ -55,6 +56,7 @@ export function StudyPage() {
       {phase.name === 'quiz' ? (
         <QuizRunner
           items={phase.items}
+          listening={phase.listening}
           timeLimitSeconds={overview.data?.time_limit_seconds ?? null}
           onFinish={finish}
         />
@@ -81,7 +83,9 @@ export function StudyPage() {
               setTagId(id)
             }}
             starting={start.isPending}
-            onStart={(request) => start.mutate({ ...request, tag_id: tagId })}
+            onStart={(request, listening) =>
+              start.mutate({ request: { ...request, tag_id: tagId }, listening })
+            }
           />
           {start.data && start.data.length === 0 && (
             <p className="text-sm text-stone-600">この範囲に出題できる項目がありません</p>
