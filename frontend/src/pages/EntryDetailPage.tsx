@@ -67,6 +67,22 @@ export function EntryDetailPage() {
       refresh()
     },
   })
+  const [addingManual, setAddingManual] = useState(false)
+  const addManual = useMutation({
+    mutationFn: (data: ExpressionUpdate) =>
+      addExpressions(id, [
+        {
+          english_text: data.english_text ?? '',
+          formality: data.formality ?? 'casual',
+          nuance: data.nuance,
+          source: 'manual',
+        },
+      ]),
+    onSuccess: () => {
+      setAddingManual(false)
+      refresh()
+    },
+  })
   // The AI may repeat expressions the entry already has; only offer the new ones.
   const existing = new Set(entry.data?.expressions.map((e) => normalize(e.english_text)))
   const newSuggestions = (suggest.data?.expressions ?? []).filter(
@@ -78,7 +94,8 @@ export function EntryDetailPage() {
     removeExpression.error ??
     editExpression.error ??
     suggest.error ??
-    addSuggested.error
+    addSuggested.error ??
+    addManual.error
 
   return (
     <div className="space-y-4">
@@ -208,6 +225,30 @@ export function EntryDetailPage() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {addingManual ? (
+            <section
+              aria-label="英語表現の手動追加"
+              className="rounded-lg border border-stone-200 bg-white p-4"
+            >
+              <ExpressionEditForm
+                busy={addManual.isPending}
+                onSave={(data) => addManual.mutate(data)}
+                onCancel={() => setAddingManual(false)}
+              />
+            </section>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                addManual.reset()
+                setAddingManual(true)
+              }}
+              className="mr-2 rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50"
+            >
+              英語表現を手で追加
+            </button>
           )}
 
           {suggest.data ? (
