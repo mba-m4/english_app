@@ -8,6 +8,8 @@ export interface ExampleSentence {
   japanese_translation: string
 }
 
+export type ExampleSentenceInput = Omit<ExampleSentence, 'id'>
+
 export interface Expression {
   id: number
   english_text: string
@@ -77,7 +79,7 @@ export interface ExpressionCreate {
   formality: Formality
   nuance?: string | null
   source: ExpressionSource
-  example_sentences?: Omit<ExampleSentence, 'id'>[]
+  example_sentences?: ExampleSentenceInput[]
 }
 
 export interface EntryUpdate {
