@@ -20,7 +20,7 @@ from app.schemas.entry import (
 )
 from app.services.embedding_service import Embedder, SimilarEntry, embed_entries, find_similar
 from app.services.tag_service import resolve_tags
-from app.services.text_similarity import bigram_dice, same_text_key
+from app.services.text_similarity import bigram_dice, is_kana_only, same_text_key
 
 
 def _build_expression(data: ExpressionCreate) -> Expression:
@@ -214,13 +214,22 @@ def find_duplicates(db: Session, embedder: Embedder, japanese_text: str) -> list
 
 def find_related(db: Session, embedder: Embedder, entry: Entry) -> list[SimilarEntry]:
     # Near-duplicates the user chose to keep as separate entries are listed too.
-    return find_similar(
+    candidates = find_similar(
         db,
         embedder,
         entry.japanese_text,
         min_similarity=settings.similar_threshold,
         exclude_entry_id=entry.id,
     )
+    return [c for c in candidates if _plausibly_related(entry.japanese_text, c.japanese_text)]
+
+
+def _plausibly_related(a: str, b: str) -> bool:
+    # The embedding model scores short kana-only phrases alike whatever they mean,
+    # also against kanji phrases, so for those only shared characters are trusted.
+    if not (is_kana_only(a) or is_kana_only(b)):
+        return True
+    return bigram_dice(a, b) >= settings.similar_kana_min_char_overlap
 
 
 def add_expressions(db: Session, entry_id: int, expressions: list[ExpressionCreate]) -> Entry:

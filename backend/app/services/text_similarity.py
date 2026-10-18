@@ -15,6 +15,12 @@ def normalize_kana(text: str) -> str:
     return text.translate(_IGNORED)
 
 
+def is_kana_only(text: str) -> bool:
+    """True when the text has kana and nothing else but punctuation and spaces."""
+    letters = [c for c in normalize_kana(text) if unicodedata.category(c)[0] in "LN"]
+    return bool(letters) and all("ぁ" <= c <= "ゖ" for c in letters)
+
+
 def _bigrams(text: str) -> set[str]:
     return {text[i : i + 2] for i in range(len(text) - 1)} or {text}
 
