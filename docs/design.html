@@ -363,12 +363,12 @@
             <tr><td>タグ・カテゴリ分類</td><td>感情・シーン別などの自由タグ付け</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>類似フレーズ表示</td><td>埋め込みベクトルの類似度で、意味が近い別entryを詳細・テスト画面に提示。日付を跨いだ「よく使う言い回し」に気づける</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>重複フレーズ検出</td><td>登録時に類似度が極めて高い既存entryがあれば警告し、新規作成ではなく既存entryへの表現追加を提案</td><td><span class="chip ext">拡張</span></td></tr>
-            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の出題</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の4択、日本語→英語の入力式</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>間隔反復（SRS）</td><td>正答率に応じて出題間隔を自動調整</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習セッション結果表示</td><td>出題終了後に正答数・誤答一覧をまとめて表示し、復習導線を出す</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習統計</td><td>習得率、連続学習日数、苦手表現の可視化</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>設定画面</td><td>AIモデル切替（haiku/sonnet）、1日の学習目標設定、DBバックアップ導線</td><td><span class="chip ext">拡張</span></td></tr>
-            <tr><td>発音・リスニング</td><td>TTSでの読み上げ、音声問題</td><td><span class="chip future">将来</span></td></tr>
+            <tr><td>発音・リスニング</td><td>TTSでの読み上げ、音声問題（ブラウザ標準の音声合成で実装済み）</td><td><span class="chip future">将来</span></td></tr>
             <tr><td>マルチユーザー化</td><td>ログイン・ユーザーごとのデータ分離</td><td><span class="chip future">将来</span></td></tr>
             <tr><td>共有機能</td><td>自作単語帳セットの共有・インポート</td><td><span class="chip future">将来</span></td></tr>
           </tbody>
@@ -627,14 +627,19 @@ CREATE TABLE app_settings (
             <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/{id}/expressions</code></td><td>既存entryに表現を追加保存（重複統合フロー、詳細画面の「AIに別の言い方を提案してもらう」の両方で使用。詳細画面では既にある英語表現と同じ提案は除いてから追加する）</td></tr>
             <tr><td><span class="pill patch">PATCH</span></td><td><code>/api/expressions/{id}</code></td><td>表現の編集</td></tr>
             <tr><td><span class="pill delete">DELETE</span></td><td><code>/api/expressions/{id}</code></td><td>表現の削除</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/expressions/{id}/examples</code></td><td>表現に例文を追加</td></tr>
+            <tr><td><span class="pill patch">PATCH</span> / <span class="pill delete">DELETE</span></td><td><code>/api/examples/{id}</code></td><td>例文の部分更新・削除（例文は0件になってもよい）</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得（各タグの<code>entry_count</code>つき）・作成</td></tr>
             <tr><td><span class="pill patch">PATCH</span> / <span class="pill delete">DELETE</span></td><td><code>/api/tags/{id}</code></td><td>タグの名前・色の変更（同名があれば409）、削除（付いていたentryは残り、タグだけ外れる）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/tags/{id}/entries</code><br><code>/api/tags/{id}/entries/remove</code></td><td>一覧で選んだ複数entryにタグをまとめて付ける／外す（<code>entry_ids</code>を送り、更新後の<code>entry_count</code>つきタグを返す。存在しないentryが混じれば何も変えずに404）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標・1問の制限時間）。<code>tag_id</code>で件数をタグ内に絞れる（今日の解答数は常に全体）。未作成のstudy_itemはここで作られる</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）、任意の<code>tag_id</code>の指定に基づき出題セットを生成（タグで絞っても誤答の選択肢は全entryから選ぶ）</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>選んだ答えを送ると<strong>サーバー側で採点</strong>し、解答を記録してSRSパラメータを更新</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得（総解答数・今日の解答数・正答率・連続学習日数・覚えた割合・よく間違える表現上位5件）</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill patch">PATCH</span></td><td><code>/api/settings</code></td><td>設定（AIモデル・1日の学習目標・1問の制限時間）の取得・部分更新。選べるモデル一覧も返す</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/settings/backup</code></td><td>SQLiteのDBファイルをダウンロード（オンラインバックアップAPIで書き込み中でも整合したコピーを作る）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/wordbook/export</code></td><td>単語帳（全entryの日本語・メモ・タグ名・表現・例文）をJSONでダウンロード。idと学習履歴は含めない</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/wordbook/import</code></td><td>単語帳JSONを取り込む。ファイル全体を検証してから1回のコミットで追加し、同じ日本語のentryはスキップ、タグは名前で照合して無ければ作る。<code>{created, skipped}</code>を返す</td></tr>
           </tbody>
         </table>
       </div>
@@ -780,7 +785,7 @@ CREATE TABLE app_settings (
   "due_date": "2026-10-13",
   "status": "learning"
 }</pre>
-        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。</p>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。<code>quiz_type: "ja_to_en_input"</code>（入力式）では選択肢を返さず、入力された英語を大文字小文字・空白・文末記号・クォートの種類を無視して、そのentryの<strong>どの表現と一致しても正解</strong>とする（<code>correct_answer</code>は出題した表現）。</p>
       </div>
 
       <h3>エラーレスポンスの統一フォーマット</h3>
@@ -797,8 +802,9 @@ CREATE TABLE app_settings (
           <thead><tr><th>code</th><th>HTTP</th><th>発生状況</th></tr></thead>
           <tbody>
             <tr><td><code>VALIDATION_ERROR</code></td><td>422</td><td>リクエストボディのスキーマ不正</td></tr>
-            <tr><td><code>ENTRY_NOT_FOUND</code></td><td>404</td><td>指定idのentryが存在しない</td></tr>
+            <tr><td><code>ENTRY_NOT_FOUND</code></td><td>404</td><td>指定idのentryが存在しない（一括タグ付けでは<code>details.entry_ids</code>に見つからないid一覧）</td></tr>
             <tr><td><code>EXPRESSION_NOT_FOUND</code></td><td>404</td><td>指定idのexpressionが存在しない</td></tr>
+            <tr><td><code>EXAMPLE_NOT_FOUND</code></td><td>404</td><td>指定idの例文が存在しない</td></tr>
             <tr><td><code>TAG_NOT_FOUND</code></td><td>404</td><td>指定idのtagが存在しない</td></tr>
             <tr><td><code>STUDY_ITEM_NOT_FOUND</code></td><td>404</td><td>指定idのstudy_itemが存在しない</td></tr>
             <tr><td><code>LAST_EXPRESSION</code></td><td>409</td><td>entryに残る最後のexpressionを削除しようとした（entryは常に1件以上の表現を持つ。不要ならentryごと削除する）</td></tr>
@@ -874,12 +880,15 @@ CREATE TABLE app_settings (
           <thead><tr><th>類似度</th><th>扱い</th><th>タイミング・挙動</th></tr></thead>
           <tbody>
             <tr><td>0.90以上 かつ 文字の重なり0.3以上</td><td>重複とみなす</td><td>登録時に警告し、新規entry作成ではなく既存entryへの表現追加（統合）を提案</td></tr>
-            <tr><td>0.55以上</td><td>類似フレーズとして参照</td><td>詳細画面・テスト解答画面に「類似フレーズ」として別entryのまま一覧表示（重複判定されたが別entryとして残したものも含む）</td></tr>
+            <tr><td>0.55以上（かなだけ・かなが多いフレーズは下記の追加条件あり）</td><td>類似フレーズとして参照</td><td>詳細画面・テスト解答画面に「類似フレーズ」として別entryのまま一覧表示（重複判定されたが別entryとして残したものも含む）</td></tr>
             <tr><td>0.55未満</td><td>無関係</td><td>表示しない</td></tr>
           </tbody>
         </table>
       </div>
-      <p>閾値は当初0.92／0.75としていたが、使用中のモデルで日本語サンプルを測り直して0.90／0.55に調整した。「文字の重なり」はかなを統一した上での2文字単位の一致率（Dice係数）。埋め込みモデルが短いひらがなフレーズを取り違える（例: おなかすいた ↔ イライラする が約0.94）ため、重複判定にだけこの条件を加えている。類似フレーズ表示には加えていないので無関係なものが出ることがあり、「腹減った ↔ おなかすいた」のような言い換えを残したまま改善する方法は検討中。</p>
+      <p>閾値は当初0.92／0.75としていたが、使用中のモデルで日本語サンプルを測り直して0.90／0.55に調整した。「文字の重なり」はかなを統一した上での2文字単位の一致率（Dice係数）。埋め込みモデルが短いひらがなフレーズを取り違える（例: おなかすいた ↔ イライラする が約0.94）ため、重複判定ではこの条件を必ず加える。類似フレーズ表示では、測定の結果（かなだけの短いフレーズ同士はほぼ0.9前後に固まり、漢字のフレーズとの組でも意味と無関係な順位になる。ベクトルを平均で中心化しても改善しきれなかった）から次の追加条件を置いた（2026-10-18）。
+        <br>・どちらかが<strong>かなだけ</strong>：文字の重なり0.2以上が必要（イライラする ↔ いらいらしてる は残り、ねむい ↔ きつい は消える）
+        <br>・どちらかが<strong>かなが多い</strong>（漢字が文字の半分未満）：文字の重なり0.2以上、または類似度0.9以上が必要（腹へった ↔ お腹すいた 0.99 は残り、嬉しい ↔ 帰りたい 0.81 は消える）
+        <br>代わりに「疲れた ↔ 眠い」「へとへと ↔ 疲れた」のような文字の重ならない言い換えは表示されなくなる。</p>
       <ol>
         <li><code>POST /api/ai/suggest</code>の中で、入力された<code>japanese_text</code>をローカル埋め込みモデルでその場でベクトル化する（まだDBには保存しない）</li>
         <li>既存の全entryの<code>entry_embeddings</code>とのコサイン類似度を計算（数千件規模ならDB内ループで十分、専用ベクトルDBは不要）</li>
@@ -897,16 +906,16 @@ CREATE TABLE app_settings (
         <table>
           <thead><tr><th>画面</th><th>役割</th></tr></thead>
           <tbody>
-            <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧（追加日を表示）、検索・タグ／追加日（今日・7日以内）／種類での絞り込み・新しい順／古い順の並び替え、新規登録導線。0件時は登録を促す空状態（絞り込み中は「条件に合う登録がありません」）を表示</td></tr>
+            <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧（追加日を表示）、検索・タグ／追加日（今日・7日以内）／種類での絞り込み・新しい順／古い順の並び替え、新規登録導線。0件時は登録を促す空状態（絞り込み中は「条件に合う登録がありません」）を表示。「まとめてタグ付け」でチェックボックスを出し、選んだentryにタグをまとめて付ける／外す</td></tr>
             <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 登録（提案はすべて保存）。重複の条件を満たす既存entryがあれば重複確認モーダルへ分岐</td></tr>
             <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる。まったく同じ日本語がある場合は「別entryとして登録する」を出さない</td></tr>
-            <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
+            <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除（英語表現の手動追加、AIでの追加提案、例文ごとの追加・編集・削除、🔊読み上げ）、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
             <tr><td>学習ホーム</td><td>本日のdue件数・学習目標の進捗、タグでの絞り込み、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲選択、「学習を始める」の起点</td></tr>
-            <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」（「わからない」と同じ扱い）になる</td></tr>
+            <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。入力式では英語を打ってEnterで答え、不正解なら自分の答えと正解を並べて表示する。聞き取りでは英文を隠して読み上げ、「もう一度聞く」で再生できる。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」（「わからない」と同じ扱い）になる</td></tr>
             <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
             <tr><td>タグ</td><td>タグの一覧（件数つき）・追加・名前変更・削除。タグを押すとそのタグで絞り込んだ一覧（<code>/?tag_id=</code>）へ</td></tr>
             <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化。タップで詳細画面へ</td></tr>
-            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）</td></tr>
+            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）、単語帳JSONのエクスポート・読み込み（追加件数とスキップしたフレーズを表示）</td></tr>
           </tbody>
         </table>
       </div>
@@ -1000,7 +1009,7 @@ flowchart TD
 
       <ul>
         <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎた復習 → 未学習 → まだdueでない復習の順に並べて上限件数まで出題する（当初案の「未学習を一定割合で混ぜる」は件数が少ない個人利用では効果が薄いため単純な優先順にした）</li>
-        <li><strong>出題形式</strong>: 既定は4択（選択式）、将来的に入力式・リスニングも追加</li>
+        <li><strong>出題形式</strong>: 日本語→英語／英語→日本語の4択、日本語→英語の入力式（<code>ja_to_en_input</code>）、聞き取り。聞き取りはサーバー上は英語→日本語の4択と同じで、フロントが英文を表示せずブラウザの音声合成で読み上げる（音声合成が使えないブラウザでは選択肢に出さない）。詳細画面の表現・例文と解答後のフィードバックにも🔊読み上げボタンを置く</li>
         <li><strong>出題中の画面遷移</strong>: 出題と解答フィードバックは同一画面内で完結させる（詳細は<a href="#ui">10節</a>）。画面遷移が起きるのは全問終了後のセッション結果のみ</li>
         <li><strong>統計</strong>: study_logsの集計から正答率・連続学習日数（今日まだ解いていなくても今日中は途切れない）・覚えた割合・よく間違える表現を算出</li>
         <li><strong>学習目標</strong>: 設定の<code>daily_goal</code>に対し、今日の解答数（日本時間）を学習ホームに進捗バーで表示する</li>
@@ -1161,10 +1170,10 @@ flowchart TD
     <section id="roadmap">
       <h2><span class="idx">18</span>今後の拡張ロードマップ</h2>
       <ul>
-        <li>TTSによる発音確認・リスニング問題の追加</li>
+        <li><s>TTSによる発音確認・リスニング問題の追加</s>（2026-10-18 ブラウザ標準の音声合成で実装）</li>
         <li>マルチユーザー化（認証導入、user_id分離の本格活用）</li>
         <li>クラウドデプロイ（PostgreSQL移行、HTTPS対応）</li>
-        <li>自作単語帳のエクスポート／インポート・共有機能</li>
+        <li><s>自作単語帳のエクスポート／インポート</s>（2026-10-18 JSONで実装。共有サービスは未定）</li>
         <li>学習統計の高度化（忘却曲線の可視化など）</li>
       </ul>
     </section>
