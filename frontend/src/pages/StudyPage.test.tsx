@@ -365,6 +365,69 @@ describe('StudyPage read aloud', () => {
   })
 })
 
+describe('StudyPage listening quiz', () => {
+  const listeningQuiz: QuizItem[] = [
+    {
+      ...quiz[0],
+      quiz_type: 'en_to_ja',
+      prompt: "I'm tired.",
+      choices: ['疲れた', 'むかつく', 'おなかすいた', '眠い'],
+    },
+  ]
+
+  class FakeUtterance {
+    lang = ''
+    text: string
+    constructor(text: string) {
+      this.text = text
+    }
+  }
+
+  function stubSpeech() {
+    const speech = { speak: vi.fn(), cancel: vi.fn() }
+    vi.stubGlobal('speechSynthesis', speech)
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
+    return speech
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('is not offered when the browser cannot speak', async () => {
+    renderWithQuery(<StudyPage />)
+
+    await screen.findByRole('button', { name: '学習を始める' })
+    expect(screen.queryByRole('radio', { name: /聞き取り/ })).not.toBeInTheDocument()
+  })
+
+  it('plays the English instead of showing it until answered', async () => {
+    const speech = stubSpeech()
+    vi.mocked(startStudySession).mockResolvedValue(listeningQuiz)
+    vi.mocked(reviewStudyItem).mockResolvedValue(
+      reviewed({ result: 'correct', correct_answer: '疲れた' }),
+    )
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('radio', { name: '聞き取り（英語音声 → 日本語）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+
+    await screen.findByRole('button', { name: '疲れた' })
+    expect(startStudySession).toHaveBeenCalledWith(
+      expect.objectContaining({ quiz_type: 'en_to_ja' }),
+    )
+    expect(screen.queryByText("I'm tired.")).not.toBeInTheDocument()
+    expect((speech.speak.mock.calls[0][0] as FakeUtterance).text).toBe("I'm tired.")
+
+    await user.click(screen.getByRole('button', { name: 'もう一度聞く' }))
+    expect(speech.speak).toHaveBeenCalledTimes(2)
+
+    await user.click(screen.getByRole('button', { name: '疲れた' }))
+    expect(await screen.findByText("I'm tired.")).toBeInTheDocument()
+  })
+})
+
 describe('StudyPage typing quiz', () => {
   const typingQuiz: QuizItem[] = [
     { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },
