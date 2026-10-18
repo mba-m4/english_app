@@ -2,7 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { deleteEntry, listEntries } from '../api/entries'
-import { listTags } from '../api/tags'
+import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
+import { BulkTagBar } from '../components/BulkTagBar'
 import { EntryList } from '../components/EntryList'
 import type { AddedWithin, EntrySort, EntrySummary, EntryType } from '../types/entry'
 
@@ -43,6 +44,39 @@ export function EntriesPage() {
     onSuccess: invalidateEntries,
   })
 
+  const [selectedIds, setSelectedIds] = useState<Set<number>>()
+  const [bulkMessage, setBulkMessage] = useState<string>()
+  const bulkTag = useMutation({
+    mutationFn: ({ tagId, mode }: { tagId: number; mode: 'add' | 'remove' }) => {
+      const ids = [...(selectedIds ?? [])]
+      return mode === 'add' ? addTagToEntries(tagId, ids) : removeTagFromEntries(tagId, ids)
+    },
+    onMutate: () => setBulkMessage(undefined),
+    onSuccess: (tag, { mode }) => {
+      const count = selectedIds?.size ?? 0
+      setBulkMessage(
+        mode === 'add'
+          ? `${count}件に「${tag.name}」を付けました`
+          : `${count}件から「${tag.name}」を外しました`,
+      )
+      setSelectedIds(new Set())
+      void invalidateEntries()
+      void queryClient.invalidateQueries({ queryKey: ['tags'] })
+    },
+  })
+  const toggleSelected = (id: number) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const stopSelecting = () => {
+    setSelectedIds(undefined)
+    setBulkMessage(undefined)
+    bulkTag.reset()
+  }
+
   const handleDelete = (id: number) => {
     const target = entries.data?.items.find((e: EntrySummary) => e.id === id)
     if (window.confirm(`「${target?.japanese_text ?? ''}」を削除しますか？`)) {
@@ -52,6 +86,16 @@ export function EntriesPage() {
 
   return (
     <div className="space-y-6">
+      {bulkTag.error && (
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {errorMessage(bulkTag.error)}
+        </p>
+      )}
+      {bulkMessage && (
+        <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          {bulkMessage}
+        </p>
+      )}
       {remove.error && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
           {errorMessage(remove.error)}
@@ -118,7 +162,28 @@ export function EntriesPage() {
               ))}
             </select>
           )}
+          {!selectedIds && tags.data && tags.data.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50"
+            >
+              まとめてタグ付け
+            </button>
+          )}
         </div>
+
+        {selectedIds && (
+          <BulkTagBar
+            tags={tags.data ?? []}
+            selectedCount={selectedIds.size}
+            pending={bulkTag.isPending}
+            onAdd={(tagId) => bulkTag.mutate({ tagId, mode: 'add' })}
+            onRemove={(tagId) => bulkTag.mutate({ tagId, mode: 'remove' })}
+            onSelectAll={() => setSelectedIds(new Set(entries.data?.items.map((e) => e.id)))}
+            onCancel={stopSelecting}
+          />
+        )}
 
         {entries.isError ? (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -129,6 +194,8 @@ export function EntriesPage() {
             entries={entries.data.items}
             onDelete={handleDelete}
             filtered={Boolean(query || tagId || added || type)}
+            selectedIds={selectedIds}
+            onToggleSelect={selectedIds && toggleSelected}
           />
         ) : (
           <p className="text-stone-500">読み込み中…</p>
