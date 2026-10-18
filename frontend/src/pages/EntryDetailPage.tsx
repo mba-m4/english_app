@@ -7,6 +7,7 @@ import { deleteExpression, updateExpression } from '../api/expressions'
 import { EntryEditForm } from '../components/EntryEditForm'
 import { ExampleSentenceList } from '../components/ExampleSentenceList'
 import { ExpressionEditForm } from '../components/ExpressionEditForm'
+import { SpeakButton } from '../components/SpeakButton'
 import { SuggestionList } from '../components/SuggestionList'
 import { fromSuggestion } from '../lib/suggestions'
 import type {
@@ -185,6 +186,7 @@ export function EntryDetailPage() {
                         <span className="text-lg font-medium break-words">
                           {expression.english_text}
                         </span>
+                        <SpeakButton text={expression.english_text} />
                         <span className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-700">
                           {expression.formality}
                         </span>

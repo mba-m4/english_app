@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { addExample, deleteExample, updateExample } from '../api/examples'
 import type { ExampleSentence, ExampleSentenceInput, Expression } from '../types/entry'
 import { ExampleSentenceForm } from './ExampleSentenceForm'
+import { SpeakButton } from './SpeakButton'
 
 interface ExampleSentenceListProps {
   expression: Expression
@@ -71,6 +72,7 @@ export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceLi
               <p>{example.english_sentence}</p>
               <p className="text-stone-500">{example.japanese_translation}</p>
             </div>
+            <SpeakButton text={example.english_sentence} />
             <button
               type="button"
               onClick={() => open(example.id)}

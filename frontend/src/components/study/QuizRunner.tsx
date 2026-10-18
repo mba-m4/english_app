@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse } from '../../types/study'
+import { SpeakButton } from '../SpeakButton'
 
 export interface AnsweredItem {
   item: QuizItem
@@ -195,13 +196,18 @@ export function QuizRunner({ items, timeLimitSeconds, onFinish }: QuizRunnerProp
             )}
             <p className="text-sm">次は{current.review.interval_days}日後</p>
           </div>
-          <button
-            type="button"
-            onClick={next}
-            className="rounded-md bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800"
-          >
-            {isLast ? '結果を見る' : '次へ'}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={next}
+              className="rounded-md bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800"
+            >
+              {isLast ? '結果を見る' : '次へ'}
+            </button>
+            <SpeakButton
+              text={item.quiz_type === 'en_to_ja' ? item.prompt : current.review.correct_answer}
+            />
+          </div>
         </div>
       ) : (
         <button
