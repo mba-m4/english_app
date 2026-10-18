@@ -1,5 +1,6 @@
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
-export type QuizType = 'ja_to_en' | 'en_to_ja'
+/** ja_to_en_input: the learner types the English instead of picking a choice. */
+export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input'
 export type ReviewResult = 'correct' | 'incorrect' | 'skip'
 
 export interface StudyOverview {

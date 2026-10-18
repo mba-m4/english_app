@@ -346,3 +346,80 @@ describe('StudyPage', () => {
     expect(screen.queryByRole('button', { name: '学習を始める' })).not.toBeInTheDocument()
   })
 })
+
+describe('StudyPage typing quiz', () => {
+  const typingQuiz: QuizItem[] = [
+    { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },
+    { ...quiz[1], quiz_type: 'ja_to_en_input', choices: [] },
+  ]
+
+  async function startTyping(user: ReturnType<typeof userEvent.setup>) {
+    vi.mocked(startStudySession).mockResolvedValue(typingQuiz)
+    renderWithQuery(<StudyPage />)
+    await user.click(await screen.findByRole('radio', { name: '日本語 → 英語（入力）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+    await screen.findByText('疲れた')
+  }
+
+  it('starts a typing session', async () => {
+    const user = userEvent.setup()
+    await startTyping(user)
+
+    expect(startStudySession).toHaveBeenCalledWith(
+      expect.objectContaining({ quiz_type: 'ja_to_en_input' }),
+    )
+    expect(screen.getByRole('textbox', { name: '英語で答える' })).toHaveFocus()
+  })
+
+  it('sends the typed answer and shows the result', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'correct' }))
+    const user = userEvent.setup()
+    await startTyping(user)
+
+    await user.type(screen.getByRole('textbox', { name: '英語で答える' }), "i'm tired{Enter}")
+
+    await waitFor(() =>
+      expect(reviewStudyItem).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ quiz_type: 'ja_to_en_input', selected_answer: "i'm tired" }),
+      ),
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent('正解！')
+    expect(screen.getByRole('textbox', { name: '英語で答える' })).toHaveAttribute('readonly')
+  })
+
+  it('shows the typed answer next to the right one when wrong', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'incorrect' }))
+    const user = userEvent.setup()
+    await startTyping(user)
+
+    await user.type(screen.getByRole('textbox', { name: '英語で答える' }), "I'm sleepy")
+    await user.click(screen.getByRole('button', { name: '答える' }))
+
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent('不正解')
+    expect(status).toHaveTextContent("あなたの答え: I'm sleepy")
+    expect(status).toHaveTextContent("正解: I'm tired.")
+  })
+
+  it('does not send an empty answer', async () => {
+    const user = userEvent.setup()
+    await startTyping(user)
+
+    await user.click(screen.getByRole('button', { name: '答える' }))
+
+    expect(reviewStudyItem).not.toHaveBeenCalled()
+  })
+
+  it('clears the answer box for the next question', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'correct' }))
+    const user = userEvent.setup()
+    await startTyping(user)
+
+    await user.type(screen.getByRole('textbox', { name: '英語で答える' }), "I'm tired{Enter}")
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+
+    expect(await screen.findByText('むかつく')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '英語で答える' })).toHaveValue('')
+  })
+})
