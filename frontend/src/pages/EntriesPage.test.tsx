@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import { deleteEntry, listEntries } from '../api/entries'
-import { listTags } from '../api/tags'
+import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { EntryList } from '../types/entry'
 import { EntriesPage } from './EntriesPage'
@@ -160,5 +160,111 @@ describe('EntriesPage', () => {
     renderWithQuery(<EntriesPage />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('一覧を取得できませんでした')
+  })
+})
+
+describe('EntriesPage bulk tagging', () => {
+  const twoEntries = page([
+    {
+      id: 1,
+      type: 'word',
+      japanese_text: '疲れた',
+      expression_count: 1,
+      tags: [],
+      created_at: '2026-10-11T15:30:00Z',
+    },
+    {
+      id: 2,
+      type: 'phrase',
+      japanese_text: '会議だるい',
+      expression_count: 1,
+      tags: [],
+      created_at: '2026-10-11T15:30:00Z',
+    },
+  ])
+
+  beforeEach(() => {
+    vi.mocked(listEntries).mockResolvedValue(twoEntries)
+  })
+
+  async function startSelecting() {
+    const user = userEvent.setup()
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+    await user.click(screen.getByRole('button', { name: 'まとめてタグ付け' }))
+    return user
+  }
+
+  it('has no checkboxes until bulk tagging starts', async () => {
+    renderWithQuery(<EntriesPage />)
+    await screen.findByText('疲れた')
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('adds the chosen tag to the selected entries', async () => {
+    vi.mocked(addTagToEntries).mockResolvedValue({
+      id: 3,
+      name: '感情',
+      color: '#2F6E58',
+      entry_count: 2,
+    })
+    const user = await startSelecting()
+
+    expect(screen.getByText('0件選択中')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'タグを付ける' })).toBeDisabled()
+
+    await user.click(screen.getByRole('checkbox', { name: '「疲れた」を選択' }))
+    await user.click(screen.getByRole('checkbox', { name: '「会議だるい」を選択' }))
+    await user.selectOptions(screen.getByLabelText('付け外しするタグ'), '感情')
+    await user.click(screen.getByRole('button', { name: 'タグを付ける' }))
+
+    await waitFor(() => expect(addTagToEntries).toHaveBeenCalledWith(3, [1, 2]))
+    expect(await screen.findByRole('status')).toHaveTextContent('2件に「感情」を付けました')
+    expect(screen.getByText('0件選択中')).toBeInTheDocument()
+  })
+
+  it('removes the chosen tag from the selected entries', async () => {
+    vi.mocked(removeTagFromEntries).mockResolvedValue({
+      id: 3,
+      name: '感情',
+      color: '#2F6E58',
+      entry_count: 0,
+    })
+    const user = await startSelecting()
+
+    await user.click(screen.getByRole('checkbox', { name: '「会議だるい」を選択' }))
+    await user.selectOptions(screen.getByLabelText('付け外しするタグ'), '感情')
+    await user.click(screen.getByRole('button', { name: 'タグを外す' }))
+
+    await waitFor(() => expect(removeTagFromEntries).toHaveBeenCalledWith(3, [2]))
+    expect(await screen.findByRole('status')).toHaveTextContent('1件から「感情」を外しました')
+  })
+
+  it('selects every listed entry and deselects them again', async () => {
+    const user = await startSelecting()
+
+    await user.click(screen.getByRole('button', { name: '表示中をすべて選択' }))
+    expect(screen.getByText('2件選択中')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: '「疲れた」を選択' }))
+    expect(screen.getByText('1件選択中')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '選択をやめる' }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'まとめてタグ付け' })).toBeInTheDocument()
+  })
+
+  it('shows an error when bulk tagging fails', async () => {
+    vi.mocked(addTagToEntries).mockRejectedValue(
+      new ApiError(404, 'ENTRY_NOT_FOUND', '指定されたentryが見つかりません'),
+    )
+    const user = await startSelecting()
+
+    await user.click(screen.getByRole('checkbox', { name: '「疲れた」を選択' }))
+    await user.selectOptions(screen.getByLabelText('付け外しするタグ'), '感情')
+    await user.click(screen.getByRole('button', { name: 'タグを付ける' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('指定されたentryが見つかりません')
   })
 })
