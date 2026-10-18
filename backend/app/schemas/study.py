@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field
 
 from app.services.srs import MasteryStatus
 
-QuizType = Literal["ja_to_en", "en_to_ja"]
+# ja_to_en_input: the learner types the English instead of picking a choice.
+QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input"]
 ReviewResult = Literal["correct", "incorrect", "skip"]
 
 

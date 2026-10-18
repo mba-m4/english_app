@@ -24,6 +24,7 @@ from app.schemas.study import (
     WeakExpression,
 )
 from app.services import settings_service
+from app.services.answer_check import answers_match
 from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
 from app.services.tag_service import resolve_tags
 
@@ -93,12 +94,22 @@ def _priority(item: StudyItem, today: date) -> tuple[int, date, int]:
 
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
     expression = item.expression
-    return expression.english_text if quiz_type == "ja_to_en" else expression.entry.japanese_text
+    return expression.entry.japanese_text if quiz_type == "en_to_ja" else expression.english_text
 
 
 def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem]) -> QuizItem:
     entry = item.expression.entry
     answer = answer_of(item, quiz_type)
+    if quiz_type == "ja_to_en_input":
+        return QuizItem(
+            study_item_id=item.id,
+            expression_id=item.expression_id,
+            entry_id=entry.id,
+            quiz_type=quiz_type,
+            status=status_of(item),
+            prompt=entry.japanese_text,
+            choices=[],
+        )
     if quiz_type == "ja_to_en":
         prompt = entry.japanese_text
         # Every expression of the same entry is a valid answer, so none can be a distractor.
@@ -158,6 +169,12 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
     result: ReviewResult
     if data.selected_answer is None:
         result = "skip"
+    elif data.quiz_type == "ja_to_en_input":
+        # Any expression of the entry is a right translation of the prompt.
+        expressions = item.expression.entry.expressions
+        typed = data.selected_answer
+        matched = any(answers_match(typed, e.english_text) for e in expressions)
+        result = "correct" if matched else "incorrect"
     elif data.selected_answer == answer:
         result = "correct"
     else:
