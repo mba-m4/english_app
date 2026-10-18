@@ -69,4 +69,23 @@ describe('ExpressionEditForm', () => {
     expect(onCancel).toHaveBeenCalled()
     expect(onSave).not.toHaveBeenCalled()
   })
+
+  it('starts empty and casual when adding a new expression', async () => {
+    const onSave = vi.fn()
+    render(<ExpressionEditForm onSave={onSave} onCancel={vi.fn()} />)
+    const user = userEvent.setup()
+
+    expect(screen.getByLabelText('英語')).toHaveValue('')
+    expect(screen.getByLabelText('フォーマル度')).toHaveValue('casual')
+    expect(screen.getByLabelText('ニュアンス')).toHaveValue('')
+
+    await user.type(screen.getByLabelText('英語'), "I'm wiped out.")
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    expect(onSave).toHaveBeenCalledWith({
+      english_text: "I'm wiped out.",
+      formality: 'casual',
+      nuance: null,
+    })
+  })
 })
