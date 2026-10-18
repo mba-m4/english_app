@@ -122,6 +122,44 @@ describe('EntryDetailPage', () => {
     await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
   })
 
+  it('adds an expression by hand and refetches the entry', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    vi.mocked(addExpressions).mockResolvedValue(entry)
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: '英語表現を手で追加' }))
+    await user.type(screen.getByLabelText('英語'), 'He bugs me.')
+    await user.selectOptions(screen.getByLabelText('フォーマル度'), 'slang')
+    await user.type(screen.getByLabelText('ニュアンス'), '軽いイラつき')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(addExpressions).toHaveBeenCalledWith(42, [
+        {
+          english_text: 'He bugs me.',
+          formality: 'slang',
+          nuance: '軽いイラつき',
+          source: 'manual',
+        },
+      ]),
+    )
+    await waitFor(() => expect(getEntry).toHaveBeenCalledTimes(2))
+    expect(screen.queryByLabelText('英語')).not.toBeInTheDocument()
+  })
+
+  it('cancels adding an expression by hand', async () => {
+    vi.mocked(getEntry).mockResolvedValue(entry)
+    const user = userEvent.setup()
+    renderAt('/entries/42')
+
+    await user.click(await screen.findByRole('button', { name: '英語表現を手で追加' }))
+    await user.click(screen.getByRole('button', { name: 'キャンセル' }))
+
+    expect(screen.queryByLabelText('英語')).not.toBeInTheDocument()
+    expect(addExpressions).not.toHaveBeenCalled()
+  })
+
   it('shows a hint when the entry has no expressions yet', async () => {
     vi.mocked(getEntry).mockResolvedValue({ ...entry, expressions: [] })
 
