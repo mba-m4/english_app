@@ -1,0 +1,1573 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "type": "phrase",
+      "japanese_text": "疲れた",
+      "tags": [
+        "気持ち",
+        "体調"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'm exhausted.",
+          "formality": "neutral",
+          "nuance": "体力を使い切った強い疲れ。tiredより強い",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm exhausted after that long meeting.",
+              "japanese_translation": "あの長い会議のあとで疲れ切った"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm beat.",
+          "formality": "casual",
+          "nuance": "友達同士のくだけた「もうクタクタ」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm beat. Let's just order pizza.",
+              "japanese_translation": "もうクタクタ。ピザ頼もうよ"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm worn out.",
+          "formality": "neutral",
+          "nuance": "じわじわ消耗した感じ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Taking care of the kids all day wore me out.",
+              "japanese_translation": "一日中子どもの世話で疲れ果てた"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "おなかすいた",
+      "tags": [
+        "食事",
+        "体調"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'm starving.",
+          "formality": "casual",
+          "nuance": "「死ぬほど腹ぺこ」の大げさな言い方。日常でよく使う",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm starving. What's for dinner?",
+              "japanese_translation": "おなかペコペコ。夕飯なに？"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm hungry.",
+          "formality": "neutral",
+          "nuance": "いちばん素直な「おなかがすいた」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm getting hungry. Want to grab lunch?",
+              "japanese_translation": "おなかすいてきた。お昼行かない？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "眠い",
+      "tags": [
+        "体調"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'm sleepy.",
+          "formality": "neutral",
+          "nuance": "まぶたが重い、うとうとする眠さ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm so sleepy I can barely keep my eyes open.",
+              "japanese_translation": "眠すぎて目を開けていられない"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm tired.",
+          "formality": "neutral",
+          "nuance": "眠さと疲れの両方を含む広い言い方",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm tired. I'm going to bed early tonight.",
+              "japanese_translation": "眠いから今夜は早く寝る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "めんどくさい",
+      "tags": [
+        "気持ち",
+        "口ぐせ"
+      ],
+      "expressions": [
+        {
+          "english_text": "What a pain.",
+          "formality": "casual",
+          "nuance": "面倒なことへのぼやき",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I have to redo the whole report? What a pain.",
+              "japanese_translation": "レポート全部やり直し？めんどくさ"
+            }
+          ]
+        },
+        {
+          "english_text": "I can't be bothered.",
+          "formality": "casual",
+          "nuance": "やる気が起きない、手間をかけたくない",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I can't be bothered to cook tonight.",
+              "japanese_translation": "今夜は料理するのめんどくさい"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "あいつマジむかつく",
+      "tags": [
+        "イライラ",
+        "友達との会話"
+      ],
+      "expressions": [
+        {
+          "english_text": "He really gets on my nerves.",
+          "formality": "casual",
+          "nuance": "積み重なったイライラ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "He really gets on my nerves when he interrupts me.",
+              "japanese_translation": "話を遮られるとマジでむかつく"
+            }
+          ]
+        },
+        {
+          "english_text": "He's so annoying.",
+          "formality": "casual",
+          "nuance": "いちばん直接的な「うざい」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "He's so annoying. He never listens.",
+              "japanese_translation": "あいつほんとうざい。全然話聞かない"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "やばい（すごい）",
+      "tags": [
+        "口ぐせ",
+        "感動"
+      ],
+      "expressions": [
+        {
+          "english_text": "That's insane!",
+          "formality": "casual",
+          "nuance": "良い意味の「やばい」。驚き・感動",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "This view is insane!",
+              "japanese_translation": "この景色やばい！"
+            }
+          ]
+        },
+        {
+          "english_text": "That's awesome!",
+          "formality": "casual",
+          "nuance": "素直に「最高」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "You got the tickets? That's awesome!",
+              "japanese_translation": "チケット取れたの？やばい！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "ちょっと待って",
+      "tags": [
+        "会話のつなぎ"
+      ],
+      "expressions": [
+        {
+          "english_text": "Hold on a sec.",
+          "formality": "casual",
+          "nuance": "会話で相手を少し止める",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Hold on a sec, I need to grab my keys.",
+              "japanese_translation": "ちょっと待って、鍵取ってくる"
+            }
+          ]
+        },
+        {
+          "english_text": "Just a moment, please.",
+          "formality": "formal",
+          "nuance": "丁寧に待ってもらう。電話や接客でも",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Just a moment, please. I'll check for you.",
+              "japanese_translation": "少々お待ちください。確認します"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "なるほどね",
+      "tags": [
+        "相づち"
+      ],
+      "expressions": [
+        {
+          "english_text": "That makes sense.",
+          "formality": "neutral",
+          "nuance": "理由に納得したとき",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Oh, that makes sense. Thanks for explaining.",
+              "japanese_translation": "ああ、なるほど。説明ありがとう"
+            }
+          ]
+        },
+        {
+          "english_text": "I see.",
+          "formality": "neutral",
+          "nuance": "相づちの「なるほど」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I see. So the meeting moved to Friday.",
+              "japanese_translation": "なるほど。じゃあ会議は金曜に移ったのね"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "仕事行きたくない",
+      "tags": [
+        "仕事",
+        "ぼやき"
+      ],
+      "expressions": [
+        {
+          "english_text": "I don't feel like going to work.",
+          "formality": "casual",
+          "nuance": "気分が乗らない",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I don't feel like going to work today.",
+              "japanese_translation": "今日は仕事行きたくない"
+            }
+          ]
+        },
+        {
+          "english_text": "I really don't want to go to work.",
+          "formality": "neutral",
+          "nuance": "はっきりした拒否感",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "It's Monday and I really don't want to go to work.",
+              "japanese_translation": "月曜でほんとに仕事行きたくない"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "お疲れさま",
+      "tags": [
+        "仕事",
+        "挨拶"
+      ],
+      "expressions": [
+        {
+          "english_text": "Good job today.",
+          "formality": "neutral",
+          "nuance": "働きをねぎらう。英語では場面ごとに言い換える",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Good job today, everyone.",
+              "japanese_translation": "みなさん今日もお疲れさま"
+            }
+          ]
+        },
+        {
+          "english_text": "Thanks for your hard work.",
+          "formality": "formal",
+          "nuance": "丁寧なねぎらい",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Thanks for your hard work on this project.",
+              "japanese_translation": "このプロジェクトお疲れさまでした"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "よろしくお願いします",
+      "tags": [
+        "仕事",
+        "挨拶",
+        "メール"
+      ],
+      "expressions": [
+        {
+          "english_text": "I look forward to working with you.",
+          "formality": "formal",
+          "nuance": "初対面・仕事の始まりの挨拶",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Nice to meet you. I look forward to working with you.",
+              "japanese_translation": "はじめまして。よろしくお願いします"
+            }
+          ]
+        },
+        {
+          "english_text": "Thanks in advance.",
+          "formality": "neutral",
+          "nuance": "依頼メールの締めの「よろしく」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Could you check this by Friday? Thanks in advance.",
+              "japanese_translation": "金曜までに確認お願いできますか。よろしくお願いします"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "気にしないで",
+      "tags": [
+        "返事",
+        "友達との会話"
+      ],
+      "expressions": [
+        {
+          "english_text": "Don't worry about it.",
+          "formality": "casual",
+          "nuance": "謝られたときの定番",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Oh, don't worry about it. It happens.",
+              "japanese_translation": "気にしないで。よくあることだよ"
+            }
+          ]
+        },
+        {
+          "english_text": "No worries.",
+          "formality": "casual",
+          "nuance": "さらに軽い返し",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "\"Sorry I'm late.\" \"No worries.\"",
+              "japanese_translation": "「遅れてごめん」「気にしないで」"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "それな",
+      "tags": [
+        "相づち",
+        "口ぐせ"
+      ],
+      "expressions": [
+        {
+          "english_text": "Exactly.",
+          "formality": "casual",
+          "nuance": "強い同意",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "\"This weather is the worst.\" \"Exactly.\"",
+              "japanese_translation": "「この天気最悪」「それな」"
+            }
+          ]
+        },
+        {
+          "english_text": "Tell me about it.",
+          "formality": "casual",
+          "nuance": "「ほんとそれ」。共感の決まり文句",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "\"Mondays are rough.\" \"Tell me about it.\"",
+              "japanese_translation": "「月曜きついね」「ほんとそれ」"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "まあいいや",
+      "tags": [
+        "口ぐせ",
+        "ぼやき"
+      ],
+      "expressions": [
+        {
+          "english_text": "Oh well.",
+          "formality": "casual",
+          "nuance": "あきらめ・受け流し",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Missed the train. Oh well, I'll take the next one.",
+              "japanese_translation": "電車逃した。まあいいや、次ので行こう"
+            }
+          ]
+        },
+        {
+          "english_text": "Never mind.",
+          "formality": "casual",
+          "nuance": "言いかけたことを取り消す",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Never mind, it's not important.",
+              "japanese_translation": "まあいいや、大したことじゃない"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "楽しみにしてる",
+      "tags": [
+        "予定",
+        "気持ち"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'm looking forward to it.",
+          "formality": "neutral",
+          "nuance": "定番の「楽しみ」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "See you on Saturday. I'm looking forward to it.",
+              "japanese_translation": "土曜ね。楽しみにしてる"
+            }
+          ]
+        },
+        {
+          "english_text": "I can't wait!",
+          "formality": "casual",
+          "nuance": "待ちきれないほど楽しみ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Our trip is next week. I can't wait!",
+              "japanese_translation": "旅行来週だね。楽しみすぎる！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "今日は無理",
+      "tags": [
+        "予定",
+        "断り方"
+      ],
+      "expressions": [
+        {
+          "english_text": "I can't make it today.",
+          "formality": "neutral",
+          "nuance": "予定に行けない",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Sorry, I can't make it today. How about tomorrow?",
+              "japanese_translation": "ごめん、今日は無理。明日はどう？"
+            }
+          ]
+        },
+        {
+          "english_text": "Today's not going to work.",
+          "formality": "casual",
+          "nuance": "都合が合わないことをやわらかく",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Today's not going to work for me.",
+              "japanese_translation": "今日はちょっと無理そう"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "どうしよう",
+      "tags": [
+        "トラブル",
+        "気持ち"
+      ],
+      "expressions": [
+        {
+          "english_text": "What should I do?",
+          "formality": "neutral",
+          "nuance": "迷い・困惑",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I lost my wallet. What should I do?",
+              "japanese_translation": "財布なくした。どうしよう"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm freaking out.",
+          "formality": "casual",
+          "nuance": "焦ってパニック気味",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "The presentation is in an hour and I'm freaking out.",
+              "japanese_translation": "1時間後にプレゼンでどうしようってなってる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "マジで？",
+      "tags": [
+        "相づち",
+        "驚き"
+      ],
+      "expressions": [
+        {
+          "english_text": "Seriously?",
+          "formality": "casual",
+          "nuance": "驚き・疑い",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "\"I quit my job.\" \"Seriously?\"",
+              "japanese_translation": "「仕事辞めた」「マジで？」"
+            }
+          ]
+        },
+        {
+          "english_text": "No way!",
+          "formality": "casual",
+          "nuance": "信じられない驚き",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "No way! You met him in person?",
+              "japanese_translation": "マジで！本人に会ったの？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "ありがとう、助かった",
+      "tags": [
+        "お礼"
+      ],
+      "expressions": [
+        {
+          "english_text": "Thanks, you saved me.",
+          "formality": "casual",
+          "nuance": "ピンチを救われた",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Thanks for the ride. You saved me.",
+              "japanese_translation": "送ってくれてありがとう、助かった"
+            }
+          ]
+        },
+        {
+          "english_text": "That really helped.",
+          "formality": "neutral",
+          "nuance": "役に立ったことへの感謝",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Thanks for the advice. That really helped.",
+              "japanese_translation": "アドバイスありがとう、本当に助かった"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "ごめん、遅れる",
+      "tags": [
+        "謝罪",
+        "予定",
+        "LINE"
+      ],
+      "expressions": [
+        {
+          "english_text": "Sorry, I'm running late.",
+          "formality": "casual",
+          "nuance": "向かっている途中の遅刻連絡",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Sorry, I'm running late. Be there in ten.",
+              "japanese_translation": "ごめん、遅れる。10分で着く"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm afraid I'll be late.",
+          "formality": "formal",
+          "nuance": "丁寧な遅刻連絡",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm afraid I'll be about fifteen minutes late.",
+              "japanese_translation": "申し訳ありませんが15分ほど遅れます"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "考えとく",
+      "tags": [
+        "断り方",
+        "返事"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'll think about it.",
+          "formality": "neutral",
+          "nuance": "即答を避ける",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Sounds interesting. I'll think about it.",
+              "japanese_translation": "面白そう。考えとく"
+            }
+          ]
+        },
+        {
+          "english_text": "Let me sleep on it.",
+          "formality": "casual",
+          "nuance": "一晩考えたい",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Can I sleep on it and get back to you?",
+              "japanese_translation": "一晩考えて返事してもいい？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "そろそろ帰ろう",
+      "tags": [
+        "予定",
+        "友達との会話"
+      ],
+      "expressions": [
+        {
+          "english_text": "Let's call it a day.",
+          "formality": "casual",
+          "nuance": "作業を切り上げる",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "It's late. Let's call it a day.",
+              "japanese_translation": "遅いし、そろそろ終わりにしよう"
+            }
+          ]
+        },
+        {
+          "english_text": "We should get going.",
+          "formality": "neutral",
+          "nuance": "その場を出る",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "It's getting dark. We should get going.",
+              "japanese_translation": "暗くなってきた。そろそろ帰ろう"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "もう限界",
+      "tags": [
+        "イライラ",
+        "ぼやき"
+      ],
+      "expressions": [
+        {
+          "english_text": "I've had enough.",
+          "formality": "neutral",
+          "nuance": "我慢の限界",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I've had enough of this noise.",
+              "japanese_translation": "この騒音もう限界"
+            }
+          ]
+        },
+        {
+          "english_text": "I can't take it anymore.",
+          "formality": "casual",
+          "nuance": "耐えられない",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I can't take it anymore. I need a break.",
+              "japanese_translation": "もう無理。休みたい"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "いい感じ",
+      "tags": [
+        "ほめ言葉",
+        "口ぐせ"
+      ],
+      "expressions": [
+        {
+          "english_text": "Looks good.",
+          "formality": "casual",
+          "nuance": "見た目・進み具合が良い",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Your new haircut looks good.",
+              "japanese_translation": "新しい髪型いい感じ"
+            }
+          ]
+        },
+        {
+          "english_text": "It's going well.",
+          "formality": "neutral",
+          "nuance": "物事が順調",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "How's the project? It's going well.",
+              "japanese_translation": "プロジェクトどう？いい感じだよ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "雨降りそう",
+      "tags": [
+        "天気"
+      ],
+      "expressions": [
+        {
+          "english_text": "It looks like rain.",
+          "formality": "neutral",
+          "nuance": "空模様から予想",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Take an umbrella. It looks like rain.",
+              "japanese_translation": "傘持っていきな。雨降りそう"
+            }
+          ]
+        },
+        {
+          "english_text": "It's about to rain.",
+          "formality": "casual",
+          "nuance": "今にも降りそう",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "It's about to rain. Let's head inside.",
+              "japanese_translation": "今にも降りそう。中入ろう"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "またね",
+      "tags": [
+        "挨拶",
+        "LINE"
+      ],
+      "expressions": [
+        {
+          "english_text": "See you later.",
+          "formality": "casual",
+          "nuance": "定番の別れ際",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "See you later! Take care.",
+              "japanese_translation": "またね！気をつけて"
+            }
+          ]
+        },
+        {
+          "english_text": "Catch you later.",
+          "formality": "casual",
+          "nuance": "さらにくだけた言い方",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I gotta go. Catch you later.",
+              "japanese_translation": "行かなきゃ。またね"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "お先に失礼します",
+      "tags": [
+        "仕事",
+        "挨拶"
+      ],
+      "expressions": [
+        {
+          "english_text": "I'm heading out.",
+          "formality": "neutral",
+          "nuance": "職場を先に出る",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm heading out. See you tomorrow.",
+              "japanese_translation": "お先に失礼します。また明日"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm off for the day.",
+          "formality": "casual",
+          "nuance": "今日はもう上がる",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm off for the day. Good night!",
+              "japanese_translation": "今日はもう上がります。おやすみ！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "確認します",
+      "tags": [
+        "仕事",
+        "メール"
+      ],
+      "expressions": [
+        {
+          "english_text": "Let me check.",
+          "formality": "neutral",
+          "nuance": "その場で調べる",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Let me check and get back to you.",
+              "japanese_translation": "確認して折り返します"
+            }
+          ]
+        },
+        {
+          "english_text": "I'll look into it.",
+          "formality": "neutral",
+          "nuance": "時間をかけて調べる",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Thanks for reporting the bug. I'll look into it.",
+              "japanese_translation": "バグ報告ありがとう。確認します"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "手伝おうか？",
+      "tags": [
+        "申し出"
+      ],
+      "expressions": [
+        {
+          "english_text": "Do you need a hand?",
+          "formality": "casual",
+          "nuance": "気軽な申し出",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "That box looks heavy. Do you need a hand?",
+              "japanese_translation": "その箱重そう。手伝おうか？"
+            }
+          ]
+        },
+        {
+          "english_text": "Can I help you with that?",
+          "formality": "neutral",
+          "nuance": "丁寧な申し出",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Can I help you with that?",
+              "japanese_translation": "それ手伝いましょうか？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "びっくりした",
+      "tags": [
+        "驚き"
+      ],
+      "expressions": [
+        {
+          "english_text": "You scared me!",
+          "formality": "casual",
+          "nuance": "驚かされた",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Oh, you scared me! I didn't hear you come in.",
+              "japanese_translation": "びっくりした！入ってきたの気づかなかった"
+            }
+          ]
+        },
+        {
+          "english_text": "I was surprised.",
+          "formality": "neutral",
+          "nuance": "意外な出来事への驚き",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I was surprised to see her there.",
+              "japanese_translation": "そこで彼女に会ってびっくりした"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "恥ずかしい",
+      "tags": [
+        "気持ち"
+      ],
+      "expressions": [
+        {
+          "english_text": "That's so embarrassing.",
+          "formality": "casual",
+          "nuance": "人前での恥ずかしさ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I tripped in front of everyone. That's so embarrassing.",
+              "japanese_translation": "みんなの前で転んだ。恥ずかしすぎる"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm embarrassed.",
+          "formality": "neutral",
+          "nuance": "自分が恥ずかしい気持ち",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm embarrassed I forgot your name.",
+              "japanese_translation": "名前を忘れてて恥ずかしい"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "ほっとした",
+      "tags": [
+        "気持ち"
+      ],
+      "expressions": [
+        {
+          "english_text": "What a relief.",
+          "formality": "neutral",
+          "nuance": "安心のひとこと",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "The test was canceled? What a relief.",
+              "japanese_translation": "テスト中止？ほっとした"
+            }
+          ]
+        },
+        {
+          "english_text": "I'm relieved.",
+          "formality": "neutral",
+          "nuance": "安心した状態",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm relieved everyone got home safe.",
+              "japanese_translation": "みんな無事に帰れてほっとした"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "適当でいいよ",
+      "tags": [
+        "返事",
+        "食事"
+      ],
+      "expressions": [
+        {
+          "english_text": "Whatever's fine.",
+          "formality": "casual",
+          "nuance": "こだわりがない",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "\"Where do you want to eat?\" \"Whatever's fine.\"",
+              "japanese_translation": "「どこで食べたい？」「適当でいいよ」"
+            }
+          ]
+        },
+        {
+          "english_text": "Don't overthink it.",
+          "formality": "casual",
+          "nuance": "考えすぎなくていい",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "It's just a casual party. Don't overthink it.",
+              "japanese_translation": "ただの気軽なパーティだから適当でいいよ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "japanese_text": "それはひどい",
+      "tags": [
+        "相づち",
+        "トラブル"
+      ],
+      "expressions": [
+        {
+          "english_text": "That's terrible.",
+          "formality": "neutral",
+          "nuance": "気の毒・ひどい出来事",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Your bike was stolen? That's terrible.",
+              "japanese_translation": "自転車盗まれたの？それはひどい"
+            }
+          ]
+        },
+        {
+          "english_text": "That's so unfair.",
+          "formality": "casual",
+          "nuance": "不公平への怒り",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "They blamed you for it? That's so unfair.",
+              "japanese_translation": "あなたのせいにされたの？ひどい"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "締め切り",
+      "tags": [
+        "仕事"
+      ],
+      "expressions": [
+        {
+          "english_text": "deadline",
+          "formality": "neutral",
+          "nuance": "提出・完了の期限",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "The deadline is next Friday.",
+              "japanese_translation": "締め切りは来週の金曜"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "残業",
+      "tags": [
+        "仕事",
+        "ぼやき"
+      ],
+      "expressions": [
+        {
+          "english_text": "overtime",
+          "formality": "neutral",
+          "nuance": "時間外労働",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I worked two hours of overtime yesterday.",
+              "japanese_translation": "昨日2時間残業した"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "上司",
+      "tags": [
+        "仕事",
+        "人間関係"
+      ],
+      "expressions": [
+        {
+          "english_text": "boss",
+          "formality": "casual",
+          "nuance": "日常会話での上司",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "My boss is on vacation this week.",
+              "japanese_translation": "上司は今週休暇中"
+            }
+          ]
+        },
+        {
+          "english_text": "manager",
+          "formality": "neutral",
+          "nuance": "職場での正式な呼び方",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'll ask my manager.",
+              "japanese_translation": "上司に聞いてみます"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "同僚",
+      "tags": [
+        "仕事",
+        "人間関係"
+      ],
+      "expressions": [
+        {
+          "english_text": "coworker",
+          "formality": "neutral",
+          "nuance": "職場の仲間",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I had lunch with a coworker.",
+              "japanese_translation": "同僚とランチした"
+            }
+          ]
+        },
+        {
+          "english_text": "colleague",
+          "formality": "formal",
+          "nuance": "ややかしこまった言い方",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "She's a colleague from the sales team.",
+              "japanese_translation": "彼女は営業チームの同僚です"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "言い訳",
+      "tags": [
+        "人間関係"
+      ],
+      "expressions": [
+        {
+          "english_text": "excuse",
+          "formality": "neutral",
+          "nuance": "言い逃れ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Stop making excuses.",
+              "japanese_translation": "言い訳はやめて"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "約束",
+      "tags": [
+        "予定",
+        "人間関係"
+      ],
+      "expressions": [
+        {
+          "english_text": "promise",
+          "formality": "neutral",
+          "nuance": "誓い・約束ごと",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I promise I'll be there.",
+              "japanese_translation": "絶対行くって約束する"
+            }
+          ]
+        },
+        {
+          "english_text": "plans",
+          "formality": "casual",
+          "nuance": "人と会う予定",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Sorry, I already have plans tonight.",
+              "japanese_translation": "ごめん、今夜は約束がある"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "節約",
+      "tags": [
+        "お金"
+      ],
+      "expressions": [
+        {
+          "english_text": "saving money",
+          "formality": "neutral",
+          "nuance": "お金を使わないようにすること",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm cooking at home to save money.",
+              "japanese_translation": "節約のために自炊してる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "渋滞",
+      "tags": [
+        "移動"
+      ],
+      "expressions": [
+        {
+          "english_text": "traffic jam",
+          "formality": "neutral",
+          "nuance": "車の渋滞",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "We got stuck in a traffic jam.",
+              "japanese_translation": "渋滞にはまった"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "二日酔い",
+      "tags": [
+        "体調",
+        "飲み会"
+      ],
+      "expressions": [
+        {
+          "english_text": "hangover",
+          "formality": "neutral",
+          "nuance": "飲みすぎの翌日の不調",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I have a terrible hangover.",
+              "japanese_translation": "ひどい二日酔い"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "人見知り",
+      "tags": [
+        "性格",
+        "人間関係"
+      ],
+      "expressions": [
+        {
+          "english_text": "shy",
+          "formality": "neutral",
+          "nuance": "初対面で緊張しやすい",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I'm a bit shy around new people.",
+              "japanese_translation": "初対面の人には少し人見知りする"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "気まずい",
+      "tags": [
+        "人間関係",
+        "気持ち"
+      ],
+      "expressions": [
+        {
+          "english_text": "awkward",
+          "formality": "casual",
+          "nuance": "居心地の悪い空気",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "There was an awkward silence.",
+              "japanese_translation": "気まずい沈黙が流れた"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "懐かしい",
+      "tags": [
+        "気持ち",
+        "思い出"
+      ],
+      "expressions": [
+        {
+          "english_text": "nostalgic",
+          "formality": "neutral",
+          "nuance": "昔を思い出してしみじみ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "This song makes me nostalgic.",
+              "japanese_translation": "この曲懐かしい"
+            }
+          ]
+        },
+        {
+          "english_text": "That brings back memories.",
+          "formality": "casual",
+          "nuance": "会話での「懐かしい！」",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Oh, that brings back memories!",
+              "japanese_translation": "うわ、懐かしい！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "面白い",
+      "tags": [
+        "ほめ言葉"
+      ],
+      "expressions": [
+        {
+          "english_text": "funny",
+          "formality": "casual",
+          "nuance": "笑える面白さ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "That video was so funny.",
+              "japanese_translation": "あの動画めっちゃ面白かった"
+            }
+          ]
+        },
+        {
+          "english_text": "interesting",
+          "formality": "neutral",
+          "nuance": "興味深い面白さ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "That's an interesting idea.",
+              "japanese_translation": "それは面白いアイデアだね"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "もったいない",
+      "tags": [
+        "お金",
+        "口ぐせ"
+      ],
+      "expressions": [
+        {
+          "english_text": "What a waste.",
+          "formality": "casual",
+          "nuance": "無駄にすることへの残念さ",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "You're throwing that away? What a waste.",
+              "japanese_translation": "それ捨てるの？もったいない"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "おすすめ",
+      "tags": [
+        "買い物",
+        "食事"
+      ],
+      "expressions": [
+        {
+          "english_text": "recommendation",
+          "formality": "neutral",
+          "nuance": "すすめるもの",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "Do you have any recommendations?",
+              "japanese_translation": "何かおすすめある？"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "japanese_text": "予約",
+      "tags": [
+        "食事",
+        "旅行"
+      ],
+      "expressions": [
+        {
+          "english_text": "reservation",
+          "formality": "neutral",
+          "nuance": "店・ホテルの予約",
+          "source": "ai",
+          "example_sentences": [
+            {
+              "english_sentence": "I made a reservation for 7 p.m.",
+              "japanese_translation": "19時に予約した"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
