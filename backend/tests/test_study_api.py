@@ -366,3 +366,38 @@ def test_review_wrong_typed_answer_is_incorrect(client: TestClient, db_session: 
 
     assert body["result"] == "incorrect"
     assert body["correct_answer"] == "I'm tired."
+
+
+def test_review_explains_the_studied_expression(client: TestClient, db_session: Session) -> None:
+    body = {
+        "type": "phrase",
+        "japanese_text": "疲れた",
+        "expressions": [
+            {
+                "english_text": "I'm beat.",
+                "formality": "casual",
+                "nuance": "くだけた「もうクタクタ」",
+                "source": "ai",
+                "example_sentences": [
+                    {
+                        "english_sentence": "I'm beat. Let's order pizza.",
+                        "japanese_translation": "クタクタ。ピザ頼もう",
+                    }
+                ],
+            }
+        ],
+    }
+    entry_id = client.post("/api/entries", json=body).json()["id"]
+    item = _first_item(client, db_session)
+
+    review = client.post(
+        f"/api/study/{item.id}/review", json={"quiz_type": "en_to_ja", "selected_answer": "疲れた"}
+    ).json()
+
+    assert review["entry_id"] == entry_id
+    assert review["japanese_text"] == "疲れた"
+    explained = review["expression"]
+    assert explained["english_text"] == "I'm beat."
+    assert explained["formality"] == "casual"
+    assert explained["nuance"] == "くだけた「もうクタクタ」"
+    assert explained["example_sentences"][0]["english_sentence"] == "I'm beat. Let's order pizza."
