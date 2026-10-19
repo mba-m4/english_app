@@ -12,6 +12,14 @@ from app.main import app
 from app.models import StudyItem, StudyLog
 
 TODAY = date(2026, 10, 10)
+REVIEW_SCHEDULE_FIELDS = (
+    "study_item_id",
+    "result",
+    "correct_answer",
+    "interval_days",
+    "due_date",
+    "status",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -221,7 +229,8 @@ def test_review_correct_answer_advances_schedule_and_logs(
     )
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert {k: body[k] for k in REVIEW_SCHEDULE_FIELDS} == {
         "study_item_id": item.id,
         "result": "correct",
         "correct_answer": "I'm tired.",

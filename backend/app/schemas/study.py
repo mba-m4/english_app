@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.entry import ExpressionRead
 from app.services.srs import MasteryStatus
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
@@ -53,6 +54,10 @@ class ReviewResponse(BaseModel):
     interval_days: int
     due_date: date
     status: MasteryStatus
+    # The studied expression with its nuance and examples, for the answer explanation.
+    entry_id: int
+    japanese_text: str
+    expression: ExpressionRead
 
 
 class WeakExpression(BaseModel):

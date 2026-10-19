@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Expression, StudyItem, StudyLog
+from app.schemas.entry import ExpressionRead
 from app.schemas.study import (
     QuizItem,
     QuizType,
@@ -203,6 +204,9 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         interval_days=item.interval_days,
         due_date=item.due_date,
         status=status_of(item),
+        entry_id=item.expression.entry_id,
+        japanese_text=item.expression.entry.japanese_text,
+        expression=ExpressionRead.model_validate(item.expression),
     )
 
 
