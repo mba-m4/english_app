@@ -440,7 +440,9 @@ describe('StudyPage listening quiz', () => {
     expect(speech.speak).toHaveBeenCalledTimes(2)
 
     await user.click(screen.getByRole('button', { name: '疲れた' }))
-    expect(await screen.findByText("I'm tired.")).toBeInTheDocument()
+    await screen.findByRole('region', { name: '解説' })
+    // Revealed as the prompt and again in the explanation card.
+    expect(screen.getAllByText("I'm tired.")).toHaveLength(2)
   })
 })
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse } from '../../types/study'
 import { speak } from '../../lib/speech'
-import { SpeakButton } from '../SpeakButton'
+import { AnswerExplanation } from './AnswerExplanation'
 
 export interface AnsweredItem {
   item: QuizItem
@@ -221,6 +221,7 @@ export function QuizRunner({
             )}
             <p className="text-sm">次は{current.review.interval_days}日後</p>
           </div>
+          <AnswerExplanation review={current.review} />
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -229,9 +230,6 @@ export function QuizRunner({
             >
               {isLast ? '結果を見る' : '次へ'}
             </button>
-            <SpeakButton
-              text={item.quiz_type === 'en_to_ja' ? item.prompt : current.review.correct_answer}
-            />
           </div>
         </div>
       ) : (
