@@ -48,6 +48,22 @@ function reviewed(overrides: Partial<ReviewResponse>): ReviewResponse {
     interval_days: 3,
     due_date: '2026-10-13',
     status: 'learning',
+    entry_id: 101,
+    japanese_text: '疲れた',
+    expression: {
+      id: 11,
+      english_text: "I'm tired.",
+      formality: 'neutral',
+      nuance: '眠さと疲れの両方を含む広い言い方',
+      source: 'ai',
+      example_sentences: [
+        {
+          id: 5,
+          english_sentence: "I'm tired. I'm going to bed.",
+          japanese_translation: '疲れたからもう寝る',
+        },
+      ],
+    },
     ...overrides,
   }
 }

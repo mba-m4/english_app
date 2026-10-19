@@ -1,3 +1,4 @@
+import type { Expression } from './entry'
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
 /** ja_to_en_input: the learner types the English instead of picking a choice. */
 export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input'
@@ -42,6 +43,10 @@ export interface ReviewResponse {
   interval_days: number
   due_date: string
   status: MasteryStatus
+  /** The studied expression with its nuance and examples, for the answer explanation. */
+  entry_id: number
+  japanese_text: string
+  expression: Expression
 }
 
 export interface WeakExpression {
