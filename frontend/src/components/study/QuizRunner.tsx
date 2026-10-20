@@ -129,7 +129,10 @@ export function QuizRunner({
           </button>
         </div>
       ) : (
-        <p className="text-xl font-semibold break-words">{item.prompt}</p>
+        <div className="space-y-1">
+          <p className="text-xl font-semibold break-words">{item.prompt}</p>
+          {item.hint && <p className="text-sm text-stone-500">{item.hint}</p>}
+        </div>
       )}
 
       {timeLimitSeconds !== null && !current && (
