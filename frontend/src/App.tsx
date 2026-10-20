@@ -1,4 +1,5 @@
 import { Link, Route, Routes, useLocation, useSearchParams } from 'react-router'
+import { BoardPage } from './pages/BoardPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { NewEntryPage } from './pages/NewEntryPage'
@@ -57,6 +58,9 @@ function App() {
             <Link to="/study" className="text-sm font-medium text-emerald-800 hover:underline">
               学習
             </Link>
+            <Link to="/board" className="text-sm font-medium text-emerald-800 hover:underline">
+              ボード
+            </Link>
             <Link to="/stats" className="text-sm font-medium text-emerald-800 hover:underline">
               統計
             </Link>
@@ -79,6 +83,7 @@ function App() {
           <Route path="/new" element={<NewEntryPage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
+          <Route path="/board" element={<BoardPage />} />
           <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
