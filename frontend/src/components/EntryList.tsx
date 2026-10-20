@@ -55,6 +55,18 @@ export function EntryList({
             >
               {entry.japanese_text}
             </Link>
+            {entry.first_expression ? (
+              <p className="text-sm break-words text-stone-600">
+                {entry.first_expression}
+                {entry.expression_count > 1 && (
+                  <span className="ml-2 text-xs text-stone-400">
+                    ほか{entry.expression_count - 1}件
+                  </span>
+                )}
+              </p>
+            ) : (
+              <p className="text-sm text-stone-400">英語表現なし</p>
+            )}
             {entry.tags.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {entry.tags.map((tag) => (
@@ -69,7 +81,6 @@ export function EntryList({
             )}
           </div>
           <div className="shrink-0 text-right text-sm text-stone-500">
-            <div>表現 {entry.expression_count}件</div>
             <div className="text-xs">{formatJapanDate(entry.created_at)} 追加</div>
           </div>
           <button
