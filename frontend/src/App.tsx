@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, Route, Routes, useLocation, useSearchParams } from 'react-router'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { NewEntryPage } from './pages/NewEntryPage'
@@ -6,6 +6,41 @@ import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
 import { TagsPage } from './pages/TagsPage'
+
+const KINDS = [
+  { label: 'すべて', to: '/', type: null },
+  { label: 'フレーズ', to: '/?type=phrase', type: 'phrase' },
+  { label: '単語', to: '/?type=word', type: 'word' },
+] as const
+
+function KindTabs() {
+  const { pathname } = useLocation()
+  const [searchParams] = useSearchParams()
+  const type = searchParams.get('type')
+  const current = pathname !== '/' ? undefined : type === 'phrase' || type === 'word' ? type : null
+
+  return (
+    <nav aria-label="種類" className="mx-auto flex max-w-3xl gap-1 px-4">
+      {KINDS.map((kind) => {
+        const active = current === kind.type
+        return (
+          <Link
+            key={kind.label}
+            to={kind.to}
+            aria-current={active ? 'page' : undefined}
+            className={`border-b-2 px-3 py-2 text-sm font-medium ${
+              active
+                ? 'border-emerald-700 text-emerald-800'
+                : 'border-transparent text-stone-500 hover:text-stone-800'
+            }`}
+          >
+            {kind.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
 
 function App() {
   return (
@@ -36,6 +71,7 @@ function App() {
             </Link>
           </nav>
         </div>
+        <KindTabs />
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
         <Routes>

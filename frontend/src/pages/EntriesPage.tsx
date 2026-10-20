@@ -13,6 +13,10 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
 }
 
+function parseEntryType(value: string | null): EntryType | undefined {
+  return value === 'word' || value === 'phrase' ? value : undefined
+}
+
 export function EntriesPage() {
   const queryClient = useQueryClient()
   const [query, setQuery] = useState('')
@@ -27,9 +31,10 @@ export function EntriesPage() {
       },
       { replace: true },
     )
+  // The header's すべて／フレーズ／単語 tabs set ?type=.
+  const type = parseEntryType(searchParams.get('type'))
   const [sort, setSort] = useState<EntrySort>('newest')
   const [added, setAdded] = useState<AddedWithin>()
-  const [type, setType] = useState<EntryType>()
 
   const entries = useQuery({
     queryKey: ['entries', { query, tagId, sort, added, type }],
@@ -136,16 +141,6 @@ export function EntriesPage() {
             <option value="">いつでも</option>
             <option value="today">今日</option>
             <option value="week">7日以内</option>
-          </select>
-          <select
-            aria-label="種類"
-            value={type ?? ''}
-            onChange={(e) => setType((e.target.value || undefined) as EntryType | undefined)}
-            className={selectClass}
-          >
-            <option value="">単語・フレーズ</option>
-            <option value="phrase">フレーズ</option>
-            <option value="word">単語</option>
           </select>
           {tags.data && tags.data.length > 0 && (
             <select
