@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getEntry, listEntries } from './api/entries'
 import { getSettings } from './api/settings'
-import { getStudyOverview } from './api/study'
+import { getStudyBoard, getStudyOverview } from './api/study'
 import { listTags } from './api/tags'
 import { renderWithQuery } from './test/render'
 
@@ -142,5 +142,19 @@ describe('App', () => {
 
     const kinds = within(screen.getByRole('navigation', { name: '種類' }))
     expect(kinds.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('links to the kanban board from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(listTags).mockResolvedValue([])
+    vi.mocked(getStudyBoard).mockResolvedValue({
+      columns: { not_yet: [], learning: [], remembered: [] },
+    })
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+
+    await user.click(screen.getByRole('link', { name: 'ボード' }))
+
+    expect(await screen.findByRole('heading', { name: '覚えたボード' })).toBeInTheDocument()
   })
 })
