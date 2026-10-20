@@ -95,3 +95,10 @@ export interface BoardCard {
 export interface StudyBoard {
   columns: Record<BoardColumn, BoardCard[]>
 }
+
+export interface StudyCalendar {
+  /** 84 local days of review counts, oldest first. */
+  days: { date: string; reviews: number }[]
+  /** Due reviews for the next 14 days, today first (overdue ones count as today). */
+  forecast: { date: string; due: number }[]
+}

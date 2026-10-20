@@ -5,6 +5,7 @@ import type {
   ReviewResponse,
   SessionRequest,
   StudyBoard,
+  StudyCalendar,
   StudyOverview,
   StudyStats,
 } from '../types/study'
@@ -38,4 +39,8 @@ export function getStudyBoard({
   tagId,
 }: { type?: EntryType; tagId?: number } = {}): Promise<StudyBoard> {
   return request(buildUrl('/api/study/board', { type, tag_id: tagId }))
+}
+
+export function getStudyCalendar(): Promise<StudyCalendar> {
+  return request(buildUrl('/api/study/calendar'))
 }
