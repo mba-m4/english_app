@@ -120,6 +120,7 @@ export function StudyHome({
             ['ja_to_en', '日本語 → 英語'],
             ['en_to_ja', '英語 → 日本語'],
             ['ja_to_en_input', '日本語 → 英語（入力）'],
+            ['flashcard', 'フラッシュカード（自己採点）'],
             ...(canSpeak() ? [['listening', '聞き取り（英語音声 → 日本語）'] as const] : []),
           ] as const
         ).map(([value, label]) => (

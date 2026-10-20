@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
-import type { QuizItem, ReviewResponse } from '../../types/study'
+import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
 import { speak } from '../../lib/speech'
 import { AnswerExplanation } from './AnswerExplanation'
 
@@ -19,22 +19,33 @@ interface QuizRunnerProps {
   onFinish: (answers: AnsweredItem[]) => void
 }
 
+const SELF_GRADES: { grade: SelfGrade; label: string }[] = [
+  { grade: 'again', label: 'もう一度' },
+  { grade: 'hard', label: '難しい' },
+  { grade: 'good', label: '覚えてた' },
+  { grade: 'easy', label: '簡単' },
+]
+
 export function QuizRunner({
   items,
   listening = false,
-  timeLimitSeconds,
+  timeLimitSeconds: sessionTimeLimit,
   onFinish,
 }: QuizRunnerProps) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<AnsweredItem[]>([])
   const [selected, setSelected] = useState<string | null>()
-  const [remaining, setRemaining] = useState(timeLimitSeconds ?? 0)
+  const [remaining, setRemaining] = useState(sessionTimeLimit ?? 0)
   const [timedOut, setTimedOut] = useState(false)
   const [typed, setTyped] = useState('')
   const shownAt = useRef(0)
   const item = items[index]
   const current = answers[index]
   const typing = item.quiz_type === 'ja_to_en_input'
+  const flashcard = item.quiz_type === 'flashcard'
+  const [flipped, setFlipped] = useState(false)
+  // Flashcards are graded by the learner, so there is nothing to time out or skip.
+  const timeLimitSeconds = flashcard ? null : sessionTimeLimit
 
   useEffect(() => {
     shownAt.current = Date.now()
@@ -45,10 +56,10 @@ export function QuizRunner({
   }, [listening, items, index])
 
   const review = useMutation({
-    mutationFn: (answer: string | null) =>
+    mutationFn: (graded: { selected_answer: string | null } | { self_grade: SelfGrade }) =>
       reviewStudyItem(item.study_item_id, {
         quiz_type: item.quiz_type,
-        selected_answer: answer,
+        ...graded,
         response_time_ms: Date.now() - shownAt.current,
       }),
     onSuccess: (result) => setAnswers((prev) => [...prev, { item, review: result }]),
@@ -57,7 +68,7 @@ export function QuizRunner({
   const answer = (choice: string | null) => {
     if (current || review.isPending) return
     setSelected(choice)
-    review.mutate(choice)
+    review.mutate({ selected_answer: choice })
   }
 
   const waiting = !current && !review.isPending
@@ -71,7 +82,7 @@ export function QuizRunner({
         clearInterval(timer)
         setTimedOut(true)
         setSelected(null)
-        mutate(null)
+        mutate({ selected_answer: null })
       }
     }, 1000)
     return () => clearInterval(timer)
@@ -84,9 +95,10 @@ export function QuizRunner({
     } else {
       setIndex(index + 1)
       setSelected(undefined)
-      setRemaining(timeLimitSeconds ?? 0)
+      setRemaining(sessionTimeLimit ?? 0)
       setTimedOut(false)
       setTyped('')
+      setFlipped(false)
       review.reset()
     }
   }
@@ -140,6 +152,38 @@ export function QuizRunner({
           <p className="text-right text-xs text-stone-500 tabular-nums">残り {remaining}秒</p>
         </div>
       )}
+
+      {flashcard &&
+        (flipped ? (
+          <div className="space-y-3">
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-lg break-words">
+              {item.answer}
+            </p>
+            {!current && (
+              <div className="grid grid-cols-4 gap-2">
+                {SELF_GRADES.map(({ grade, label }) => (
+                  <button
+                    key={grade}
+                    type="button"
+                    disabled={review.isPending}
+                    onClick={() => review.mutate({ self_grade: grade })}
+                    className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm hover:border-emerald-600 disabled:opacity-50"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setFlipped(true)}
+            className="w-full rounded-lg border border-dashed border-stone-300 bg-white px-4 py-6 text-stone-600 hover:border-emerald-600"
+          >
+            答えを見る
+          </button>
+        ))}
 
       {typing && (
         <form
@@ -232,7 +276,7 @@ export function QuizRunner({
             </button>
           </div>
         </div>
-      ) : (
+      ) : flashcard ? null : (
         <button
           type="button"
           disabled={review.isPending}
