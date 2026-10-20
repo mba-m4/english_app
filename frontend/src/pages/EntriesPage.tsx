@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { deleteEntry, listEntries } from '../api/entries'
+import { getStudyOverview } from '../api/study'
 import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { BulkTagBar } from '../components/BulkTagBar'
 import { EntryList } from '../components/EntryList'
@@ -42,6 +43,11 @@ export function EntriesPage() {
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
+  const overview = useQuery({
+    queryKey: ['study-overview', undefined],
+    queryFn: () => getStudyOverview(),
+  })
+  const dueCount = overview.data?.due_count ?? 0
 
   const invalidateEntries = () => queryClient.invalidateQueries({ queryKey: ['entries'] })
   const remove = useMutation({
@@ -91,6 +97,21 @@ export function EntriesPage() {
 
   return (
     <div className="space-y-6">
+      {dueCount > 0 && (
+        <div
+          role="status"
+          aria-label="復習のお知らせ"
+          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <span>今日の復習が{dueCount}件あります。忘れる前に復習しましょう</span>
+          <Link
+            to="/study"
+            className="shrink-0 rounded-md bg-amber-600 px-3 py-1.5 font-medium text-white hover:bg-amber-700"
+          >
+            学習する
+          </Link>
+        </div>
+      )}
       {bulkTag.error && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
           {errorMessage(bulkTag.error)}
