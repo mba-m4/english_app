@@ -108,6 +108,7 @@ def test_list_entries_returns_newest_first_with_expression_count(client: TestCli
                 "type": "phrase",
                 "japanese_text": "マジむかつく",
                 "expression_count": 2,
+                "first_expression": "He's so annoying.",
                 "tags": [],
             },
             {
@@ -115,6 +116,7 @@ def test_list_entries_returns_newest_first_with_expression_count(client: TestCli
                 "type": "phrase",
                 "japanese_text": "疲れた",
                 "expression_count": 1,
+                "first_expression": "I'm tired.",
                 "tags": [],
             },
         ],
@@ -122,6 +124,26 @@ def test_list_entries_returns_newest_first_with_expression_count(client: TestCli
         "page": 1,
         "page_size": 20,
     }
+
+
+def test_list_entries_first_expression_is_the_earliest_remaining_one(
+    client: TestClient,
+) -> None:
+    entry_id = _create(client, "疲れた", ["I'm tired.", "I'm beat."])
+    detail = client.get(f"/api/entries/{entry_id}").json()
+    client.delete(f"/api/expressions/{detail['expressions'][0]['id']}")
+    client.post(
+        f"/api/entries/{entry_id}/expressions",
+        json={
+            "expressions": [
+                {"english_text": "I'm worn out.", "formality": "neutral", "source": "manual"}
+            ]
+        },
+    )
+
+    item = client.get("/api/entries").json()["items"][0]
+
+    assert item["first_expression"] == "I'm beat."
 
 
 def test_list_entries_paginates(client: TestClient) -> None:
