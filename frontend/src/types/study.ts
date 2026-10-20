@@ -4,8 +4,10 @@ export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
  * ja_to_en_input: the learner types the English instead of picking a choice.
  * flashcard: the learner flips the card and grades their own recall.
  * cloze: pick the expression that fills the blank in its example sentence.
+ * speaking: say the English; the browser's transcript is graded like typed input.
  */
-export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input' | 'flashcard' | 'cloze'
+export type QuizType =
+  'ja_to_en' | 'en_to_ja' | 'ja_to_en_input' | 'flashcard' | 'cloze' | 'speaking'
 export type SelfGrade = 'again' | 'hard' | 'good' | 'easy'
 export type ReviewResult = 'correct' | 'incorrect' | 'skip'
 

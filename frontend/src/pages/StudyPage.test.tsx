@@ -539,6 +539,75 @@ describe('StudyPage cloze quiz', () => {
   })
 })
 
+describe('StudyPage speaking quiz', () => {
+  class FakeRecognition {
+    static transcript: string | null = "I'm tired"
+    lang = ''
+    interimResults = true
+    maxAlternatives = 1
+    onresult: ((event: unknown) => void) | null = null
+    onerror: ((event: { error: string }) => void) | null = null
+    onend: (() => void) | null = null
+    start() {
+      if (FakeRecognition.transcript === null) this.onerror?.({ error: 'no-speech' })
+      else this.onresult?.({ results: [[{ transcript: FakeRecognition.transcript }]] })
+      this.onend?.()
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    FakeRecognition.transcript = "I'm tired"
+  })
+
+  async function startSpeaking(user: ReturnType<typeof userEvent.setup>) {
+    vi.stubGlobal('SpeechRecognition', FakeRecognition)
+    vi.mocked(startStudySession).mockResolvedValue([
+      { ...quiz[0], quiz_type: 'speaking', choices: [] },
+    ])
+    renderWithQuery(<StudyPage />)
+    await user.click(await screen.findByRole('radio', { name: '発話（英語で話す）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+    await screen.findByText('疲れた')
+  }
+
+  it('is not offered when the browser cannot listen', async () => {
+    renderWithQuery(<StudyPage />)
+
+    await screen.findByRole('button', { name: '学習を始める' })
+    expect(screen.queryByRole('radio', { name: /発話/ })).not.toBeInTheDocument()
+  })
+
+  it('sends what was heard and shows it', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'correct' }))
+    const user = userEvent.setup()
+    await startSpeaking(user)
+
+    await user.click(screen.getByRole('button', { name: '🎤 話す' }))
+
+    await waitFor(() =>
+      expect(reviewStudyItem).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ quiz_type: 'speaking', selected_answer: "I'm tired" }),
+      ),
+    )
+    expect(screen.getByText("聞き取った英語: I'm tired")).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent('正解！')
+  })
+
+  it('lets the learner try again when nothing was heard', async () => {
+    FakeRecognition.transcript = null
+    const user = userEvent.setup()
+    await startSpeaking(user)
+
+    await user.click(screen.getByRole('button', { name: '🎤 話す' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('聞き取れませんでした')
+    expect(reviewStudyItem).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: '🎤 話す' })).toBeEnabled()
+  })
+})
+
 describe('StudyPage typing quiz', () => {
   const typingQuiz: QuizItem[] = [
     { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },
