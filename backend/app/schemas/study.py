@@ -1,13 +1,14 @@
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.entry import EntryType, ExpressionRead
-from app.services.srs import BoardColumn, MasteryStatus
+from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
-QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input"]
+# flashcard: the learner flips the card and grades their own recall.
+QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard"]
 ReviewResult = Literal["correct", "incorrect", "skip"]
 
 
@@ -35,6 +36,8 @@ class QuizItem(BaseModel):
     status: MasteryStatus
     prompt: str
     choices: list[str]
+    # Only flashcards carry the answer, for the back of the card.
+    answer: str | None = None
 
 
 class SessionResponse(BaseModel):
@@ -44,7 +47,15 @@ class SessionResponse(BaseModel):
 class ReviewRequest(BaseModel):
     quiz_type: QuizType
     selected_answer: str | None = None
+    self_grade: SelfGrade | None = None
     response_time_ms: Annotated[int, Field(ge=0)] | None = None
+
+    @model_validator(mode="after")
+    def _only_flashcards_are_self_graded(self) -> Self:
+        # Every other quiz type is graded by the server from selected_answer.
+        if (self.quiz_type == "flashcard") != (self.self_grade is not None):
+            raise ValueError("self_grade is required for flashcards and only for them")
+        return self
 
 
 class ReviewResponse(BaseModel):

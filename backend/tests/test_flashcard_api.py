@@ -78,3 +78,15 @@ def test_flashcard_review_requires_a_self_grade(client: TestClient, db_session: 
     response = client.post(f"/api/study/{item.id}/review", json={"quiz_type": "flashcard"})
 
     assert response.status_code == 422
+
+
+def test_other_quiz_types_cannot_be_self_graded(client: TestClient, db_session: Session) -> None:
+    _entry(client, "疲れた", "I'm tired.")
+    item = _first_item(client, db_session)
+
+    response = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "ja_to_en", "selected_answer": "wrong", "self_grade": "easy"},
+    )
+
+    assert response.status_code == 422

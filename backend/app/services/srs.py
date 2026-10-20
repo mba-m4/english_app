@@ -32,6 +32,16 @@ def quality_from(result: str, response_time_ms: int | None) -> int:
     return 4
 
 
+SelfGrade = Literal["again", "hard", "good", "easy"]
+
+_SELF_GRADE_QUALITY: dict[SelfGrade, int] = {"again": 2, "hard": 3, "good": 4, "easy": 5}
+
+
+def quality_from_self_grade(grade: SelfGrade) -> int:
+    """SM-2 quality for a flashcard the learner graded themselves (again = forgot)."""
+    return _SELF_GRADE_QUALITY[grade]
+
+
 def apply_review(state: SrsState, quality: int, today: date) -> tuple[SrsState, date]:
     """Return the next SRS state and its due date after one answer."""
     miss = 5 - quality

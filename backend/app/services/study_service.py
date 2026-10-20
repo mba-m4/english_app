@@ -36,6 +36,7 @@ from app.services.srs import (
     board_column,
     mastery_status,
     quality_from,
+    quality_from_self_grade,
     retention,
 )
 from app.services.tag_service import resolve_tags
@@ -112,7 +113,7 @@ def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
 def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem]) -> QuizItem:
     entry = item.expression.entry
     answer = answer_of(item, quiz_type)
-    if quiz_type == "ja_to_en_input":
+    if quiz_type in ("ja_to_en_input", "flashcard"):
         return QuizItem(
             study_item_id=item.id,
             expression_id=item.expression_id,
@@ -121,6 +122,7 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem])
             status=status_of(item),
             prompt=entry.japanese_text,
             choices=[],
+            answer=answer if quiz_type == "flashcard" else None,
         )
     if quiz_type == "ja_to_en":
         prompt = entry.japanese_text
@@ -179,7 +181,9 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         raise StudyItemNotFoundError(study_item_id)
     answer = answer_of(item, data.quiz_type)
     result: ReviewResult
-    if data.selected_answer is None:
+    if data.self_grade is not None:
+        result = "incorrect" if data.self_grade == "again" else "correct"
+    elif data.selected_answer is None:
         result = "skip"
     elif data.quiz_type == "ja_to_en_input":
         # Any expression of the entry is a right translation of the prompt.
@@ -194,7 +198,9 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
 
     state, due = apply_review(
         SrsState(item.interval_days, item.ease_factor, item.repetitions),
-        quality_from(result, data.response_time_ms),
+        quality_from_self_grade(data.self_grade)
+        if data.self_grade is not None
+        else quality_from(result, data.response_time_ms),
         today,
     )
     item.interval_days, item.ease_factor, item.repetitions = (
