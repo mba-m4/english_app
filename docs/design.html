@@ -363,7 +363,7 @@
             <tr><td>タグ・カテゴリ分類</td><td>感情・シーン別などの自由タグ付け</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>類似フレーズ表示</td><td>埋め込みベクトルの類似度で、意味が近い別entryを詳細・テスト画面に提示。日付を跨いだ「よく使う言い回し」に気づける</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>重複フレーズ検出</td><td>登録時に類似度が極めて高い既存entryがあれば警告し、新規作成ではなく既存entryへの表現追加を提案</td><td><span class="chip ext">拡張</span></td></tr>
-            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の4択、日本語→英語の入力式</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の4択、日本語→英語の入力式、フラッシュカード（自己採点）、例文の穴埋め、発話、聞き取り</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>間隔反復（SRS）</td><td>正答率に応じて出題間隔を自動調整</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習セッション結果表示</td><td>出題終了後に正答数・誤答一覧をまとめて表示し、復習導線を出す</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習統計</td><td>習得率、連続学習日数、苦手表現の可視化</td><td><span class="chip ext">拡張</span></td></tr>
@@ -635,6 +635,8 @@ CREATE TABLE app_settings (
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標・1問の制限時間）。<code>tag_id</code>で件数をタグ内に絞れる（今日の解答数は常に全体）。未作成のstudy_itemはここで作られる</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）、任意の<code>tag_id</code>の指定に基づき出題セットを生成（タグで絞っても誤答の選択肢は全entryから選ぶ）</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>選んだ答えを送ると<strong>サーバー側で採点</strong>し、解答を記録してSRSパラメータを更新</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/board</code></td><td>覚えたボード（カンバン）。entryごとに最もよく覚えている表現の記憶推定で<code>not_yet</code>／<code>learning</code>／<code>remembered</code>に分け、各カードに記憶率と次回復習日。<code>type</code>・<code>tag_id</code>で絞り込み</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/calendar</code></td><td>直近84日（12週）の日別解答数と、今後14日の復習予定件数（期限切れは今日に数える）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得（総解答数・今日の解答数・正答率・連続学習日数・覚えた割合・よく間違える表現上位5件）</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill patch">PATCH</span></td><td><code>/api/settings</code></td><td>設定（AIモデル・1日の学習目標・1問の制限時間）の取得・部分更新。選べるモデル一覧も返す</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/settings/backup</code></td><td>SQLiteのDBファイルをダウンロード（オンラインバックアップAPIで書き込み中でも整合したコピーを作る）</td></tr>
@@ -785,7 +787,7 @@ CREATE TABLE app_settings (
   "due_date": "2026-10-13",
   "status": "learning"
 }</pre>
-        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。<code>quiz_type: "ja_to_en_input"</code>（入力式）では選択肢を返さず、入力された英語を大文字小文字・空白・文末記号・クォートの種類を無視して、そのentryの<strong>どの表現と一致しても正解</strong>とする（<code>correct_answer</code>は出題した表現）。</p>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。<code>quiz_type: "ja_to_en_input"</code>（入力式）では選択肢を返さず、入力された英語を大文字小文字・空白・文末記号・クォートの種類を無視して、そのentryの<strong>どの表現と一致しても正解</strong>とする（<code>correct_answer</code>は出題した表現）。<code>speaking</code>（発話）はブラウザの音声認識結果を同じ規則で採点する。<code>flashcard</code>は<code>answer</code>（カード裏）を返し、レビューは<code>selected_answer</code>の代わりに<code>self_grade</code>（again／hard／good／easy → SM-2の品質2〜5、againは不正解）を送る。<code>self_grade</code>はフラッシュカード専用で、他の形式に付けると422。<code>cloze</code>（穴埋め）は例文に表現そのものが含まれる項目だけを出題し、表現を<code>_____</code>にした例文を<code>prompt</code>、例文の訳を<code>hint</code>、文末記号を除いた表現を選択肢にする。レビューの応答には解説用に出題した表現（ニュアンス・例文つき）と日本語も含める。</p>
       </div>
 
       <h3>エラーレスポンスの統一フォーマット</h3>
@@ -906,7 +908,7 @@ CREATE TABLE app_settings (
         <table>
           <thead><tr><th>画面</th><th>役割</th></tr></thead>
           <tbody>
-            <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧（追加日を表示）、検索・タグ／追加日（今日・7日以内）／種類での絞り込み・新しい順／古い順の並び替え、新規登録導線。0件時は登録を促す空状態（絞り込み中は「条件に合う登録がありません」）を表示。「まとめてタグ付け」でチェックボックスを出し、選んだentryにタグをまとめて付ける／外す</td></tr>
+            <tr><td>一覧（ホーム）</td><td>登録済みentryのカード一覧（追加日を表示）、検索・タグ／追加日（今日・7日以内）／種類での絞り込み・新しい順／古い順の並び替え、新規登録導線。0件時は登録を促す空状態（絞り込み中は「条件に合う登録がありません」）を表示。「まとめてタグ付け」でチェックボックスを出し、選んだentryにタグをまとめて付ける／外す。各行に最初の英語表現（ほかN件）を表示。ヘッダー下の「すべて／フレーズ／単語」タブで種類を切り替える（<code>?type=</code>）。今日の復習があれば上部にお知らせを出す</td></tr>
             <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 登録（提案はすべて保存）。重複の条件を満たす既存entryがあれば重複確認モーダルへ分岐</td></tr>
             <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる。まったく同じ日本語がある場合は「別entryとして登録する」を出さない</td></tr>
             <tr><td>詳細</td><td>entryに紐づく全expressionと例文の確認・編集・追加・削除（英語表現の手動追加、AIでの追加提案、例文ごとの追加・編集・削除、🔊読み上げ）、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
@@ -914,7 +916,8 @@ CREATE TABLE app_settings (
             <tr><td>出題〜解答（インライン）</td><td>1画面内で完結。入力式では英語を打ってEnterで答え、不正解なら自分の答えと正解を並べて表示する。聞き取りでは英文を隠して読み上げ、「もう一度聞く」で再生できる。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」（「わからない」と同じ扱い）になる</td></tr>
             <tr><td>セッション結果</td><td>全問終了後に正答数・誤答一覧をまとめて表示し、誤答分の復習導線を提示（ここだけ画面遷移する）</td></tr>
             <tr><td>タグ</td><td>タグの一覧（件数つき）・追加・名前変更・削除。タグを押すとそのタグで絞り込んだ一覧（<code>/?tag_id=</code>）へ</td></tr>
-            <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化。タップで詳細画面へ</td></tr>
+            <tr><td>統計</td><td>習得率、連続学習日数、苦手expressionの可視化（タップで詳細画面へ）、12週の学習カレンダー（ヒートマップ）、2週間の復習予定</td></tr>
+            <tr><td>覚えたボード</td><td>覚えていない／覚えかけ／覚えたの3列カンバン。カードに日本語・英語・記憶率バー・次回復習日。種類とタグで絞り込み</td></tr>
             <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）、単語帳JSONのエクスポート・読み込み（追加件数とスキップしたフレーズを表示）</td></tr>
           </tbody>
         </table>
@@ -1011,6 +1014,7 @@ flowchart TD
         <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎた復習 → 未学習 → まだdueでない復習の順に並べて上限件数まで出題する（当初案の「未学習を一定割合で混ぜる」は件数が少ない個人利用では効果が薄いため単純な優先順にした）</li>
         <li><strong>出題形式</strong>: 日本語→英語／英語→日本語の4択、日本語→英語の入力式（<code>ja_to_en_input</code>）、聞き取り。聞き取りはサーバー上は英語→日本語の4択と同じで、フロントが英文を表示せずブラウザの音声合成で読み上げる（音声合成が使えないブラウザでは選択肢に出さない）。詳細画面の表現・例文と解答後のフィードバックにも🔊読み上げボタンを置く</li>
         <li><strong>出題中の画面遷移</strong>: 出題と解答フィードバックは同一画面内で完結させる（詳細は<a href="#ui">10節</a>）。画面遷移が起きるのは全問終了後のセッション結果のみ</li>
+        <li><strong>覚えたボード（カンバン）</strong>: 記憶率をFSRS型の忘却曲線 R = (1 + 経過日数 / (9 × 復習間隔))⁻¹ で推定する（復習間隔ちょうどでR=0.9）。未学習・直近で間違えた・Rが0.7未満なら「覚えていない」、復習間隔21日以上かつ期限内（R≥0.9）なら「覚えた」、それ以外は「覚えかけ」。復習しないまま時間が経つとRが下がり左の列へ戻る。entryは「どれか1つの言い方を覚えていれば意味は伝わる」ので、最もよく覚えている表現で判定する</li>
         <li><strong>統計</strong>: study_logsの集計から正答率・連続学習日数（今日まだ解いていなくても今日中は途切れない）・覚えた割合・よく間違える表現を算出</li>
         <li><strong>学習目標</strong>: 設定の<code>daily_goal</code>に対し、今日の解答数（日本時間）を学習ホームに進捗バーで表示する</li>
       </ul>
