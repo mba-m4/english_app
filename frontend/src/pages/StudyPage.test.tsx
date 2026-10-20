@@ -506,6 +506,39 @@ describe('StudyPage flashcards', () => {
   })
 })
 
+describe('StudyPage cloze quiz', () => {
+  it('shows the blanked example with its translation and sends the chosen phrase', async () => {
+    vi.mocked(startStudySession).mockResolvedValue([
+      {
+        ...quiz[0],
+        quiz_type: 'cloze',
+        prompt: "_____, let's go home.",
+        hint: '疲れた、帰ろう',
+        choices: ["I'm beat", "I'm sleepy", 'No way', 'Exactly'],
+      },
+    ])
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ correct_answer: "I'm beat" }))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('radio', { name: '穴埋め（例文）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+
+    expect(await screen.findByText("_____, let's go home.")).toBeInTheDocument()
+    expect(screen.getByText('疲れた、帰ろう')).toBeInTheDocument()
+    expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ quiz_type: 'cloze' }))
+
+    await user.click(screen.getByRole('button', { name: "I'm beat" }))
+
+    await waitFor(() =>
+      expect(reviewStudyItem).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ quiz_type: 'cloze', selected_answer: "I'm beat" }),
+      ),
+    )
+  })
+})
+
 describe('StudyPage typing quiz', () => {
   const typingQuiz: QuizItem[] = [
     { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },

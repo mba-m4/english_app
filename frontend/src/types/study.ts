@@ -3,8 +3,9 @@ export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
 /**
  * ja_to_en_input: the learner types the English instead of picking a choice.
  * flashcard: the learner flips the card and grades their own recall.
+ * cloze: pick the expression that fills the blank in its example sentence.
  */
-export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input' | 'flashcard'
+export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input' | 'flashcard' | 'cloze'
 export type SelfGrade = 'again' | 'hard' | 'good' | 'easy'
 export type ReviewResult = 'correct' | 'incorrect' | 'skip'
 
@@ -34,6 +35,8 @@ export interface QuizItem {
   choices: string[]
   /** Only flashcards carry the answer, for the back of the card. */
   answer?: string | null
+  /** Cloze items carry the example's Japanese translation. */
+  hint?: string | null
 }
 
 export interface ReviewRequest {
