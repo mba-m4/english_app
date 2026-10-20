@@ -60,6 +60,8 @@ export interface EntrySummary {
   type: EntryType
   japanese_text: string
   expression_count: number
+  /** The earliest remaining English expression, shown as the meaning in the list. */
+  first_expression: string | null
   tags: Tag[]
   created_at: string
 }

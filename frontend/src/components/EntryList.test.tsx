@@ -14,6 +14,7 @@ const entries: EntrySummary[] = [
     type: 'phrase',
     japanese_text: 'あいつマジむかつく',
     expression_count: 2,
+    first_expression: "He's so annoying.",
     tags: [{ id: 3, name: '感情', color: '#2F6E58' }],
     created_at: '2026-10-11T15:30:00Z',
   },
@@ -22,6 +23,7 @@ const entries: EntrySummary[] = [
     type: 'word',
     japanese_text: '疲れた',
     expression_count: 0,
+    first_expression: null,
     tags: [],
     created_at: '2025-12-31T16:00:00Z',
   },
@@ -35,9 +37,11 @@ describe('EntryList', () => {
     expect(items).toHaveLength(2)
     expect(within(items[0]).getByText('あいつマジむかつく')).toBeInTheDocument()
     expect(within(items[0]).getByText('フレーズ')).toBeInTheDocument()
-    expect(within(items[0]).getByText('表現 2件')).toBeInTheDocument()
+    expect(within(items[0]).getByText("He's so annoying.")).toBeInTheDocument()
+    expect(within(items[0]).getByText('ほか1件')).toBeInTheDocument()
     expect(within(items[1]).getByText('単語')).toBeInTheDocument()
-    expect(within(items[1]).getByText('表現 0件')).toBeInTheDocument()
+    expect(within(items[1]).getByText('英語表現なし')).toBeInTheDocument()
+    expect(within(items[1]).queryByText(/ほか/)).not.toBeInTheDocument()
   })
 
   it('shows the date each entry was added in Japan time', () => {
