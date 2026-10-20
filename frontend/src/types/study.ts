@@ -1,7 +1,11 @@
 import type { EntryType, Expression } from './entry'
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
-/** ja_to_en_input: the learner types the English instead of picking a choice. */
-export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input'
+/**
+ * ja_to_en_input: the learner types the English instead of picking a choice.
+ * flashcard: the learner flips the card and grades their own recall.
+ */
+export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input' | 'flashcard'
+export type SelfGrade = 'again' | 'hard' | 'good' | 'easy'
 export type ReviewResult = 'correct' | 'incorrect' | 'skip'
 
 export interface StudyOverview {
@@ -28,11 +32,14 @@ export interface QuizItem {
   status: MasteryStatus
   prompt: string
   choices: string[]
+  /** Only flashcards carry the answer, for the back of the card. */
+  answer?: string | null
 }
 
 export interface ReviewRequest {
   quiz_type: QuizType
-  selected_answer: string | null
+  selected_answer?: string | null
+  self_grade?: SelfGrade
   response_time_ms?: number
 }
 

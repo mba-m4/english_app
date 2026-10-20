@@ -446,6 +446,66 @@ describe('StudyPage listening quiz', () => {
   })
 })
 
+describe('StudyPage flashcards', () => {
+  const cards: QuizItem[] = [
+    { ...quiz[0], quiz_type: 'flashcard', choices: [], answer: "I'm tired." },
+    { ...quiz[1], quiz_type: 'flashcard', choices: [], answer: "He's so annoying." },
+  ]
+
+  async function startFlashcards(user: ReturnType<typeof userEvent.setup>) {
+    vi.mocked(startStudySession).mockResolvedValue(cards)
+    renderWithQuery(<StudyPage />)
+    await user.click(await screen.findByRole('radio', { name: 'フラッシュカード（自己採点）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+    await screen.findByText('疲れた')
+  }
+
+  it('hides the answer until the card is flipped', async () => {
+    const user = userEvent.setup()
+    await startFlashcards(user)
+
+    expect(startStudySession).toHaveBeenCalledWith(
+      expect.objectContaining({ quiz_type: 'flashcard' }),
+    )
+    expect(screen.queryByText("I'm tired.")).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '覚えてた' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '答えを見る' }))
+
+    expect(screen.getByText("I'm tired.")).toBeInTheDocument()
+    for (const name of ['もう一度', '難しい', '覚えてた', '簡単']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('sends the self grade and shows the explanation', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'correct', interval_days: 1 }))
+    const user = userEvent.setup()
+    await startFlashcards(user)
+
+    await user.click(screen.getByRole('button', { name: '答えを見る' }))
+    await user.click(screen.getByRole('button', { name: '簡単' }))
+
+    await waitFor(() =>
+      expect(reviewStudyItem).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ quiz_type: 'flashcard', self_grade: 'easy' }),
+      ),
+    )
+    expect(await screen.findByRole('region', { name: '解説' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '簡単' })).not.toBeInTheDocument()
+  })
+
+  it('offers no skip and no time limit for flashcards', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, time_limit_seconds: 5 })
+    const user = userEvent.setup()
+    await startFlashcards(user)
+
+    expect(screen.queryByRole('button', { name: 'わからない' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('progressbar', { name: '残り時間' })).not.toBeInTheDocument()
+  })
+})
+
 describe('StudyPage typing quiz', () => {
   const typingQuiz: QuizItem[] = [
     { ...quiz[0], quiz_type: 'ja_to_en_input', choices: [] },
