@@ -105,3 +105,18 @@ class BoardCard(BaseModel):
 
 class BoardResponse(BaseModel):
     columns: dict[BoardColumn, list[BoardCard]]
+
+
+class CalendarDay(BaseModel):
+    date: date
+    reviews: int
+
+
+class ForecastDay(BaseModel):
+    date: date
+    due: int
+
+
+class StudyCalendar(BaseModel):
+    days: list[CalendarDay]
+    forecast: list[ForecastDay]

@@ -13,6 +13,7 @@ from app.schemas.study import (
     ReviewResponse,
     SessionRequest,
     SessionResponse,
+    StudyCalendar,
     StudyOverview,
     StudyStats,
 )
@@ -49,3 +50,8 @@ def get_board(
     db: DbSession, today: Today, type: EntryType | None = None, tag_id: int | None = None
 ) -> BoardResponse:
     return study_service.get_board(db, today, type, tag_id)
+
+
+@router.get("/calendar", response_model=StudyCalendar)
+def get_calendar(db: DbSession, today: Today) -> StudyCalendar:
+    return study_service.get_calendar(db, today)

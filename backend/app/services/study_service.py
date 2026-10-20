@@ -16,6 +16,8 @@ from app.schemas.entry import ExpressionRead
 from app.schemas.study import (
     BoardCard,
     BoardResponse,
+    CalendarDay,
+    ForecastDay,
     QuizItem,
     QuizType,
     ReviewRequest,
@@ -23,6 +25,7 @@ from app.schemas.study import (
     ReviewResult,
     SessionRequest,
     SessionResponse,
+    StudyCalendar,
     StudyOverview,
     StudyStats,
     WeakExpression,
@@ -357,3 +360,25 @@ def get_board(
             )
         )
     return BoardResponse(columns=columns)
+
+
+CALENDAR_DAYS = 84  # twelve weeks, so the heatmap is a whole number of weeks
+FORECAST_DAYS = 14
+
+
+def get_calendar(db: Session, today: date) -> StudyCalendar:
+    items = ensure_study_items(db, today)
+    reviews = Counter(_local_date(log.answered_at) for item in items for log in item.logs)
+    # Overdue reviews are due today; never-studied items are not scheduled yet.
+    due = Counter(max(item.due_date, today) for item in items if item.last_reviewed_at is not None)
+    first = today - timedelta(days=CALENDAR_DAYS - 1)
+    return StudyCalendar(
+        days=[
+            CalendarDay(date=day, reviews=reviews[day])
+            for day in (first + timedelta(days=n) for n in range(CALENDAR_DAYS))
+        ],
+        forecast=[
+            ForecastDay(date=day, due=due[day])
+            for day in (today + timedelta(days=n) for n in range(FORECAST_DAYS))
+        ],
+    )
