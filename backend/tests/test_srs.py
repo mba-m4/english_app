@@ -2,7 +2,14 @@ from datetime import date
 
 import pytest
 
-from app.services.srs import SrsState, apply_review, mastery_status, quality_from
+from app.services.srs import (
+    SrsState,
+    apply_review,
+    board_column,
+    mastery_status,
+    quality_from,
+    retention,
+)
 
 TODAY = date(2026, 10, 10)
 NEW = SrsState(interval_days=0, ease_factor=2.5, repetitions=0)
@@ -82,3 +89,35 @@ def test_incorrect_answer_resets_to_one_day() -> None:
 )
 def test_mastery_status(repetitions: int, interval_days: int, expected: str) -> None:
     assert mastery_status(repetitions, interval_days) == expected
+
+
+def test_retention_is_full_right_after_a_review_and_90_percent_at_the_interval() -> None:
+    assert retention(interval_days=10, days_since_review=0) == 1.0
+    assert retention(interval_days=10, days_since_review=10) == pytest.approx(0.9)
+    assert retention(interval_days=1, days_since_review=1) == pytest.approx(0.9)
+
+
+def test_retention_fades_slower_for_longer_intervals() -> None:
+    assert retention(interval_days=30, days_since_review=20) > retention(
+        interval_days=3, days_since_review=20
+    )
+
+
+@pytest.mark.parametrize(
+    ("repetitions", "interval_days", "days_since_review", "column"),
+    [
+        (None, 0, None, "not_yet"),  # never reviewed
+        (0, 1, 0, "not_yet"),  # last answer was wrong
+        (1, 1, 0, "learning"),
+        (3, 7, 3, "learning"),
+        (4, 21, 0, "remembered"),
+        (4, 21, 21, "remembered"),  # still 90% recall at the interval
+        (4, 21, 22, "learning"),  # overdue: slides left
+        (4, 21, 90, "not_yet"),  # long forgotten: slides further left
+        (1, 1, 4, "not_yet"),
+    ],
+)
+def test_board_column_follows_the_forgetting_curve(
+    repetitions: int | None, interval_days: int, days_since_review: int | None, column: str
+) -> None:
+    assert board_column(repetitions, interval_days, days_since_review) == column
