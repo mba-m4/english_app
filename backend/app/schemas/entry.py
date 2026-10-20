@@ -137,6 +137,8 @@ class EntrySummary(BaseModel):
     type: EntryType
     japanese_text: str
     expression_count: int
+    # The earliest remaining expression, so the list shows a meaning without opening the entry.
+    first_expression: str | None
     tags: list[TagRead]
     created_at: UtcDateTime
 

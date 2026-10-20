@@ -138,8 +138,23 @@ def list_entries(
         .correlate(Entry)
         .scalar_subquery()
     )
+    first_expression = (
+        select(Expression.english_text)
+        .where(Expression.entry_id == Entry.id)
+        .order_by(Expression.id)
+        .limit(1)
+        .correlate(Entry)
+        .scalar_subquery()
+    )
     rows = db.execute(
-        select(Entry.id, Entry.type, Entry.japanese_text, expression_count, Entry.created_at)
+        select(
+            Entry.id,
+            Entry.type,
+            Entry.japanese_text,
+            expression_count,
+            first_expression,
+            Entry.created_at,
+        )
         .where(*conditions)
         .order_by(
             *(
@@ -169,12 +184,13 @@ def list_entries(
                     "type": type_,
                     "japanese_text": text,
                     "expression_count": count,
+                    "first_expression": first,
                     "tags": tags_by_entry[id_],
                     "created_at": created_at,
                 },
                 from_attributes=True,
             )
-            for id_, type_, text, count, created_at in rows
+            for id_, type_, text, count, first, created_at in rows
         ],
         total=total,
         page=page,
