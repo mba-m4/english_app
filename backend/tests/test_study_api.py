@@ -410,3 +410,24 @@ def test_review_explains_the_studied_expression(client: TestClient, db_session: 
     assert explained["formality"] == "casual"
     assert explained["nuance"] == "くだけた「もうクタクタ」"
     assert explained["example_sentences"][0]["english_sentence"] == "I'm beat. Let's order pizza."
+
+
+def test_speaking_quiz_is_asked_and_graded_like_the_typing_quiz(
+    client: TestClient, db_session: Session
+) -> None:
+    _entry(client, "疲れた", "I'm tired.", "I'm beat.")
+    item = _first_item(client, db_session)
+
+    items = client.post("/api/study/session", json={"quiz_type": "speaking"}).json()["items"]
+    assert items[0]["prompt"] == "疲れた"
+    assert items[0]["choices"] == []
+    assert items[0]["answer"] is None
+
+    body = client.post(
+        f"/api/study/{item.id}/review",
+        json={"quiz_type": "speaking", "selected_answer": "i'm beat"},
+    ).json()
+
+    assert body["result"] == "correct"
+    db_session.refresh(item)
+    assert item.logs[0].quiz_type == "speaking"
