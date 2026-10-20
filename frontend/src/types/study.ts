@@ -1,4 +1,4 @@
-import type { Expression } from './entry'
+import type { EntryType, Expression } from './entry'
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
 /** ja_to_en_input: the learner types the English instead of picking a choice. */
 export type QuizType = 'ja_to_en' | 'en_to_ja' | 'ja_to_en_input'
@@ -64,4 +64,22 @@ export interface StudyStats {
   streak_days: number
   mastered_ratio: number
   weak_expressions: WeakExpression[]
+}
+
+export type BoardColumn = 'not_yet' | 'learning' | 'remembered'
+
+export interface BoardCard {
+  entry_id: number
+  type: EntryType
+  japanese_text: string
+  /** The entry's best-remembered expression, which decides its column. */
+  english_text: string
+  expression_count: number
+  /** Estimated recall (0–1) on the forgetting curve; null if never studied. */
+  retention: number | null
+  due_date: string | null
+}
+
+export interface StudyBoard {
+  columns: Record<BoardColumn, BoardCard[]>
 }

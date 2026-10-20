@@ -1,8 +1,10 @@
+import type { EntryType } from '../types/entry'
 import type {
   QuizItem,
   ReviewRequest,
   ReviewResponse,
   SessionRequest,
+  StudyBoard,
   StudyOverview,
   StudyStats,
 } from '../types/study'
@@ -29,4 +31,11 @@ export function reviewStudyItem(studyItemId: number, data: ReviewRequest): Promi
 
 export function getStudyStats(): Promise<StudyStats> {
   return request(buildUrl('/api/study/stats'))
+}
+
+export function getStudyBoard({
+  type,
+  tagId,
+}: { type?: EntryType; tagId?: number } = {}): Promise<StudyBoard> {
+  return request(buildUrl('/api/study/board', { type, tag_id: tagId }))
 }

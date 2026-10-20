@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getStudyOverview, getStudyStats, reviewStudyItem, startStudySession } from './study'
+import {
+  getStudyBoard,
+  getStudyOverview,
+  getStudyStats,
+  reviewStudyItem,
+  startStudySession,
+} from './study'
 
 const fetchMock = vi.fn()
 
@@ -72,5 +78,17 @@ describe('study api', () => {
     await expect(getStudyStats()).resolves.toEqual({ total_reviews: 0 })
 
     expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/study/stats')
+  })
+
+  it('getStudyBoard GETs the board with optional kind and tag', async () => {
+    const board = { columns: { not_yet: [], learning: [], remembered: [] } }
+    fetchMock.mockResolvedValue(jsonResponse(board))
+
+    await expect(getStudyBoard({ type: 'word', tagId: 3 })).resolves.toEqual(board)
+
+    const url = new URL(fetchMock.mock.calls[0][0])
+    expect(url.pathname).toBe('/api/study/board')
+    expect(url.searchParams.get('type')).toBe('word')
+    expect(url.searchParams.get('tag_id')).toBe('3')
   })
 })
