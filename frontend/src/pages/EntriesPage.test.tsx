@@ -75,24 +75,40 @@ describe('EntriesPage', () => {
     )
   })
 
-  it('sorts and filters by added date and type', async () => {
+  it('sorts and filters by added date', async () => {
     const user = userEvent.setup()
     renderWithQuery(<EntriesPage />)
     await screen.findByText('疲れた')
 
     await user.selectOptions(screen.getByLabelText('並び順'), '古い順')
     await user.selectOptions(screen.getByLabelText('追加日'), '今日')
-    await user.selectOptions(screen.getByLabelText('種類'), '単語')
 
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(
-        expect.objectContaining({ sort: 'oldest', added: 'today', type: 'word' }),
+        expect.objectContaining({ sort: 'oldest', added: 'today' }),
       ),
     )
 
     await user.selectOptions(screen.getByLabelText('追加日'), '7日以内')
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ added: 'week' })),
+    )
+  })
+
+  it('shows only the kind given in the URL', async () => {
+    renderWithQuery(<EntriesPage />, { route: '/?type=word' })
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'word' })),
+    )
+    expect(screen.queryByLabelText('種類')).not.toBeInTheDocument()
+  })
+
+  it('ignores an unknown kind in the URL', async () => {
+    renderWithQuery(<EntriesPage />, { route: '/?type=bogus' })
+
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: undefined })),
     )
   })
 

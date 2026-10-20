@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -103,5 +103,44 @@ describe('App', () => {
     await user.click(screen.getByRole('link', { name: 'タグ' }))
 
     expect(await screen.findByRole('heading', { name: 'タグ' })).toBeInTheDocument()
+  })
+
+  it('switches the list between everything, phrases and words from the header', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    const user = userEvent.setup()
+    renderWithQuery(<App />)
+    const kinds = within(screen.getByRole('navigation', { name: '種類' }))
+
+    expect(kinds.getByRole('link', { name: 'すべて' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(kinds.getByRole('link', { name: 'フレーズ' }))
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'phrase' })),
+    )
+    expect(kinds.getByRole('link', { name: 'フレーズ' })).toHaveAttribute('aria-current', 'page')
+    expect(kinds.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current')
+
+    await user.click(kinds.getByRole('link', { name: '単語' }))
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'word' })),
+    )
+
+    await user.click(kinds.getByRole('link', { name: 'すべて' }))
+    await waitFor(() =>
+      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: undefined })),
+    )
+  })
+
+  it('marks no kind as current away from the list', async () => {
+    vi.mocked(getSettings).mockResolvedValue({
+      ai_model: 'claude-haiku-4-5',
+      daily_goal: 20,
+      time_limit_seconds: null,
+      available_models: [],
+    })
+    renderWithQuery(<App />, { route: '/settings' })
+
+    const kinds = within(screen.getByRole('navigation', { name: '種類' }))
+    expect(kinds.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current')
   })
 })
