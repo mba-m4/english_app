@@ -27,8 +27,9 @@ def test_upgrade_head_matches_models(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert diff == []
 
 
-def test_migrated_study_logs_accept_the_typing_quiz_type(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("quiz_type", ["ja_to_en_input", "flashcard", "cloze", "speaking"])
+def test_migrated_study_logs_accept_every_quiz_type(
+    quiz_type: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     db_url = f"sqlite:///{tmp_path / 'migrate.db'}"
     monkeypatch.setattr("app.core.config.settings.database_url", db_url)
@@ -39,8 +40,9 @@ def test_migrated_study_logs_accept_the_typing_quiz_type(
         conn.execute(
             text(
                 "INSERT INTO study_logs (study_item_id, result, quiz_type)"
-                " VALUES (1, 'correct', 'ja_to_en_input')"
-            )
+                " VALUES (1, 'correct', :quiz_type)"
+            ),
+            {"quiz_type": quiz_type},
         )
         with pytest.raises(IntegrityError):
             conn.execute(
