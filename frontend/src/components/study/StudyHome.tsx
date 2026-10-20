@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Tag } from '../../types/entry'
 import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
-import { canSpeak } from '../../lib/speech'
+import { canListen, canSpeak } from '../../lib/speech'
 import { STATUS_LABELS } from './labels'
 
 const SESSION_SIZE = 20
@@ -122,6 +122,7 @@ export function StudyHome({
             ['ja_to_en_input', '日本語 → 英語（入力）'],
             ['flashcard', 'フラッシュカード（自己採点）'],
             ['cloze', '穴埋め（例文）'],
+            ...(canListen() ? [['speaking', '発話（英語で話す）'] as const] : []),
             ...(canSpeak() ? [['listening', '聞き取り（英語音声 → 日本語）'] as const] : []),
           ] as const
         ).map(([value, label]) => (

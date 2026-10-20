@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
-import { speak } from '../../lib/speech'
+import { recognizeEnglish, speak } from '../../lib/speech'
 import { AnswerExplanation } from './AnswerExplanation'
 
 export interface AnsweredItem {
@@ -43,6 +43,8 @@ export function QuizRunner({
   const current = answers[index]
   const typing = item.quiz_type === 'ja_to_en_input'
   const flashcard = item.quiz_type === 'flashcard'
+  const speaking = item.quiz_type === 'speaking'
+  const [heard, setHeard] = useState<string>()
   const [flipped, setFlipped] = useState(false)
   // Flashcards are graded by the learner, so there is nothing to time out or skip.
   const timeLimitSeconds = flashcard ? null : sessionTimeLimit
@@ -63,6 +65,14 @@ export function QuizRunner({
         response_time_ms: Date.now() - shownAt.current,
       }),
     onSuccess: (result) => setAnswers((prev) => [...prev, { item, review: result }]),
+  })
+
+  const listen = useMutation({
+    mutationFn: () => recognizeEnglish(),
+    onSuccess: (transcript) => {
+      setHeard(transcript)
+      answer(transcript)
+    },
   })
 
   const answer = (choice: string | null) => {
@@ -99,6 +109,8 @@ export function QuizRunner({
       setTimedOut(false)
       setTyped('')
       setFlipped(false)
+      setHeard(undefined)
+      listen.reset()
       review.reset()
     }
   }
@@ -187,6 +199,28 @@ export function QuizRunner({
             答えを見る
           </button>
         ))}
+
+      {speaking && (
+        <div className="space-y-2">
+          {!current && (
+            <button
+              type="button"
+              disabled={listen.isPending || review.isPending}
+              onClick={() => listen.mutate()}
+              className="rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              🎤 話す
+            </button>
+          )}
+          {listen.isPending && <p className="text-sm text-stone-500">聞き取り中…</p>}
+          {heard && <p className="break-words">聞き取った英語: {heard}</p>}
+          {listen.error && (
+            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+              {listen.error.message}
+            </p>
+          )}
+        </div>
+      )}
 
       {typing && (
         <form
