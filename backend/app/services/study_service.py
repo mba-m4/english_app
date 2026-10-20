@@ -140,7 +140,7 @@ def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
 def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem]) -> QuizItem:
     entry = item.expression.entry
     answer = answer_of(item, quiz_type)
-    if quiz_type in ("ja_to_en_input", "flashcard"):
+    if quiz_type in ("ja_to_en_input", "speaking", "flashcard"):
         return QuizItem(
             study_item_id=item.id,
             expression_id=item.expression_id,
@@ -222,7 +222,7 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         result = "incorrect" if data.self_grade == "again" else "correct"
     elif data.selected_answer is None:
         result = "skip"
-    elif data.quiz_type == "ja_to_en_input":
+    elif data.quiz_type in ("ja_to_en_input", "speaking"):
         # Any expression of the entry is a right translation of the prompt.
         expressions = item.expression.entry.expressions
         typed = data.selected_answer

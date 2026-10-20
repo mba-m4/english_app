@@ -9,7 +9,8 @@ from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
 # ja_to_en_input: the learner types the English instead of picking a choice.
 # flashcard: the learner flips the card and grades their own recall.
 # cloze: pick the expression that fills the blank in its example sentence.
-QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze"]
+# speaking: say the English; the browser's transcript is graded like typed input.
+QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze", "speaking"]
 ReviewResult = Literal["correct", "incorrect", "skip"]
 
 
