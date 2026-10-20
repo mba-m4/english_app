@@ -60,3 +60,31 @@ def mastery_status(repetitions: int, interval_days: int) -> MasteryStatus:
     if interval_days < 21:
         return "almost"
     return "mastered"
+
+
+BoardColumn = Literal["not_yet", "learning", "remembered"]
+
+# Below this estimated recall an item counts as forgotten again.
+LEARNING_RETENTION = 0.7
+REMEMBERED_INTERVAL_DAYS = 21
+
+
+def retention(interval_days: int, days_since_review: int) -> float:
+    """Estimated recall on a forgetting curve (FSRS power form) that is 90% at the interval."""
+    stability = max(interval_days, 1)
+    return 1 / (1 + max(days_since_review, 0) / (9 * stability))
+
+
+def board_column(
+    repetitions: int | None, interval_days: int, days_since_review: int | None
+) -> BoardColumn:
+    """Kanban column; items slide left as their estimated recall fades without review."""
+    if repetitions is None or days_since_review is None or repetitions == 0:
+        return "not_yet"
+    recall = retention(interval_days, days_since_review)
+    if recall < LEARNING_RETENTION:
+        return "not_yet"
+    # Recall stays at or above 90% until the interval has passed, i.e. while not overdue.
+    if interval_days >= REMEMBERED_INTERVAL_DAYS and days_since_review <= interval_days:
+        return "remembered"
+    return "learning"
