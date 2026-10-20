@@ -7,7 +7,7 @@ from app.core.db import Base
 from app.models.entry import Expression, _in
 
 RESULTS = ("correct", "incorrect", "skip")
-QUIZ_TYPES = ("ja_to_en", "en_to_ja", "ja_to_en_input")
+QUIZ_TYPES = ("ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze", "speaking")
 
 
 class StudyItem(Base):
