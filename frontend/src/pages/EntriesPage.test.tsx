@@ -1,14 +1,16 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import { deleteEntry, listEntries } from '../api/entries'
+import { getStudyOverview } from '../api/study'
 import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { EntryList } from '../types/entry'
 import { EntriesPage } from './EntriesPage'
 
 vi.mock('../api/entries')
+vi.mock('../api/study')
 vi.mock('../api/tags')
 
 const page = (items: EntryList['items']): EntryList => ({
@@ -177,6 +179,37 @@ describe('EntriesPage', () => {
     renderWithQuery(<EntriesPage />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('一覧を取得できませんでした')
+  })
+})
+
+describe('EntriesPage review reminder', () => {
+  const overview = {
+    total: 10,
+    due_count: 3,
+    status_counts: { new: 4, weak: 3, learning: 2, almost: 1, mastered: 0 },
+    reviews_today: 0,
+    daily_goal: 20,
+    time_limit_seconds: null,
+  }
+
+  it('reminds about reviews due today with a link to study', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue(overview)
+    renderWithQuery(<EntriesPage />)
+
+    const reminder = await screen.findByRole('status', { name: '復習のお知らせ' })
+    expect(reminder).toHaveTextContent('今日の復習が3件あります')
+    expect(within(reminder).getByRole('link', { name: '学習する' })).toHaveAttribute(
+      'href',
+      '/study',
+    )
+  })
+
+  it('stays quiet when nothing is due', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, due_count: 0 })
+    renderWithQuery(<EntriesPage />)
+
+    await screen.findByText('疲れた')
+    expect(screen.queryByRole('status', { name: '復習のお知らせ' })).not.toBeInTheDocument()
   })
 })
 
