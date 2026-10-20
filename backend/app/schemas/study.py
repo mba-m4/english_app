@@ -8,7 +8,8 @@ from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
 # flashcard: the learner flips the card and grades their own recall.
-QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard"]
+# cloze: pick the expression that fills the blank in its example sentence.
+QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze"]
 ReviewResult = Literal["correct", "incorrect", "skip"]
 
 
@@ -38,6 +39,8 @@ class QuizItem(BaseModel):
     choices: list[str]
     # Only flashcards carry the answer, for the back of the card.
     answer: str | None = None
+    # Cloze items carry the example's Japanese translation.
+    hint: str | None = None
 
 
 class SessionResponse(BaseModel):

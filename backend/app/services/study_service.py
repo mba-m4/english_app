@@ -1,4 +1,5 @@
 import random
+import re
 from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from typing import get_args
@@ -27,7 +28,7 @@ from app.schemas.study import (
     WeakExpression,
 )
 from app.services import settings_service
-from app.services.answer_check import answers_match
+from app.services.answer_check import answers_match, phrase_core, straighten_quotes
 from app.services.srs import (
     BoardColumn,
     MasteryStatus,
@@ -105,9 +106,35 @@ def _priority(item: StudyItem, today: date) -> tuple[int, date, int]:
     return bucket, item.due_date, item.id
 
 
+CLOZE_BLANK = "_____"
+
+
+def cloze_of(english_text: str, examples: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """The first example with the expression blanked out, and its translation."""
+    core = phrase_core(english_text)
+    if not core:
+        return None
+    pattern = re.compile(rf"(?<!\w){re.escape(core)}(?!\w)", re.IGNORECASE)
+    for sentence, translation in examples:
+        blanked, found = pattern.subn(CLOZE_BLANK, straighten_quotes(sentence), count=1)
+        if found:
+            return blanked, translation
+    return None
+
+
+def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
+    expression = item.expression
+    examples = [(e.english_sentence, e.japanese_translation) for e in expression.example_sentences]
+    return cloze_of(expression.english_text, examples)
+
+
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
     expression = item.expression
-    return expression.entry.japanese_text if quiz_type == "en_to_ja" else expression.english_text
+    if quiz_type == "en_to_ja":
+        return expression.entry.japanese_text
+    if quiz_type == "cloze":
+        return phrase_core(expression.english_text)
+    return expression.english_text
 
 
 def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem]) -> QuizItem:
@@ -124,14 +151,20 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem])
             choices=[],
             answer=answer if quiz_type == "flashcard" else None,
         )
-    if quiz_type == "ja_to_en":
-        prompt = entry.japanese_text
+    hint = None
+    if quiz_type in ("ja_to_en", "cloze"):
+        if quiz_type == "cloze":
+            cloze = _cloze_for(item)
+            assert cloze is not None, "build_session only asks items that have a cloze"
+            prompt, hint = cloze
+        else:
+            prompt = entry.japanese_text
         # Every expression of the same entry is a valid answer, so none can be a distractor.
-        own = {e.english_text for e in entry.expressions}
+        own = {answer_of(i, quiz_type) for i in all_items if i.expression.entry_id == entry.id}
         pool = {
-            i.expression.english_text
+            answer_of(i, quiz_type)
             for i in all_items
-            if i.expression.entry_id != entry.id and i.expression.english_text not in own
+            if i.expression.entry_id != entry.id and answer_of(i, quiz_type) not in own
         }
     else:
         prompt = item.expression.english_text
@@ -151,13 +184,17 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem])
         status=status_of(item),
         prompt=prompt,
         choices=choices,
+        hint=hint,
     )
 
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
     items = ensure_study_items(db, today)
     candidates = [
-        i for i in _with_tag(db, items, request.tag_id) if request.status in ("all", status_of(i))
+        i
+        for i in _with_tag(db, items, request.tag_id)
+        if request.status in ("all", status_of(i))
+        and (request.quiz_type != "cloze" or _cloze_for(i) is not None)
     ]
     candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(

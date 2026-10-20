@@ -61,7 +61,7 @@ def test_cloze_is_none_when_no_example_contains_the_expression() -> None:
 
 def test_cloze_session_asks_to_fill_the_blank_with_a_hint(client: TestClient) -> None:
     _entry(client, "疲れた", "I'm beat.", ("I'm beat, let's go home.", "疲れた、帰ろう"))
-    _entry(client, "むかつく", "So annoying!", ("He's so annoying!", "あいつうざい"))
+    _entry(client, "むかつく", "So annoying!", ("He never listens.", "あいつ話聞かない"))
     _entry(client, "眠い", "I'm sleepy.", ("I'm sleepy now.", "もう眠い"))
 
     items = client.post("/api/study/session", json={"quiz_type": "cloze", "limit": 50}).json()[
