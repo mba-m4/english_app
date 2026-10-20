@@ -3,8 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.entry import ExpressionRead
-from app.services.srs import MasteryStatus
+from app.schemas.entry import EntryType, ExpressionRead
+from app.services.srs import BoardColumn, MasteryStatus
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
 QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input"]
@@ -75,3 +75,18 @@ class StudyStats(BaseModel):
     streak_days: int
     mastered_ratio: float
     weak_expressions: list[WeakExpression]
+
+
+class BoardCard(BaseModel):
+    entry_id: int
+    type: EntryType
+    japanese_text: str
+    # The entry's best-remembered expression decides its column.
+    english_text: str
+    expression_count: int
+    retention: float | None
+    due_date: date | None
+
+
+class BoardResponse(BaseModel):
+    columns: dict[BoardColumn, list[BoardCard]]

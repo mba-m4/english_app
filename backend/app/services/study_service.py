@@ -13,6 +13,8 @@ from app.core.errors import AppError
 from app.models import Expression, StudyItem, StudyLog
 from app.schemas.entry import ExpressionRead
 from app.schemas.study import (
+    BoardCard,
+    BoardResponse,
     QuizItem,
     QuizType,
     ReviewRequest,
@@ -26,7 +28,16 @@ from app.schemas.study import (
 )
 from app.services import settings_service
 from app.services.answer_check import answers_match
-from app.services.srs import MasteryStatus, SrsState, apply_review, mastery_status, quality_from
+from app.services.srs import (
+    BoardColumn,
+    MasteryStatus,
+    SrsState,
+    apply_review,
+    board_column,
+    mastery_status,
+    quality_from,
+    retention,
+)
 from app.services.tag_service import resolve_tags
 
 
@@ -254,3 +265,52 @@ def get_stats(db: Session, today: date) -> StudyStats:
             for item_id, count in ranked
         ],
     )
+
+
+_COLUMN_RANK: dict[BoardColumn, int] = {"not_yet": 0, "learning": 1, "remembered": 2}
+
+
+def _placement(item: StudyItem, today: date) -> tuple[BoardColumn, float | None]:
+    if item.last_reviewed_at is None:
+        return "not_yet", None
+    days = (today - _local_date(item.last_reviewed_at)).days
+    column = board_column(item.repetitions, item.interval_days, days)
+    return column, retention(item.interval_days, days)
+
+
+def _strength(column: BoardColumn, recall: float | None) -> tuple[int, float]:
+    return _COLUMN_RANK[column], -1.0 if recall is None else recall
+
+
+def get_board(
+    db: Session, today: date, entry_type: str | None = None, tag_id: int | None = None
+) -> BoardResponse:
+    # Each entry is placed by its best-remembered expression: knowing any one way to say
+    # it is enough. Within a column the weakest recall comes first, never-studied before all.
+    placed: dict[int, tuple[StudyItem, BoardColumn, float | None]] = {}
+    for item in _with_tag(db, ensure_study_items(db, today), tag_id):
+        if entry_type is not None and item.expression.entry.type != entry_type:
+            continue
+        column, recall = _placement(item, today)
+        current = placed.get(item.expression.entry_id)
+        if current is None or _strength(column, recall) > _strength(current[1], current[2]):
+            placed[item.expression.entry_id] = (item, column, recall)
+
+    columns: dict[BoardColumn, list[BoardCard]] = {c: [] for c in _COLUMN_RANK}
+    for item, column, recall in sorted(
+        placed.values(),
+        key=lambda p: (-1.0 if p[2] is None else p[2], p[0].expression.entry_id),
+    ):
+        entry = item.expression.entry
+        columns[column].append(
+            BoardCard(
+                entry_id=entry.id,
+                type=entry.type,  # type: ignore[arg-type]
+                japanese_text=entry.japanese_text,
+                english_text=item.expression.english_text,
+                expression_count=len(entry.expressions),
+                retention=recall,
+                due_date=None if item.last_reviewed_at is None else item.due_date,
+            )
+        )
+    return BoardResponse(columns=columns)

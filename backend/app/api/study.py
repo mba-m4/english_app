@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import get_today
 from app.core.db import get_db
+from app.schemas.entry import EntryType
 from app.schemas.study import (
+    BoardResponse,
     ReviewRequest,
     ReviewResponse,
     SessionRequest,
@@ -40,3 +42,10 @@ def create_session(data: SessionRequest, db: DbSession, today: Today) -> Session
 @router.post("/{study_item_id}/review", response_model=ReviewResponse)
 def review(study_item_id: int, data: ReviewRequest, db: DbSession, today: Today) -> ReviewResponse:
     return study_service.review(db, study_item_id, data, today)
+
+
+@router.get("/board", response_model=BoardResponse)
+def get_board(
+    db: DbSession, today: Today, type: EntryType | None = None, tag_id: int | None = None
+) -> BoardResponse:
+    return study_service.get_board(db, today, type, tag_id)

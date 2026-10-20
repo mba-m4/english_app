@@ -43,7 +43,7 @@ def _reviewed(db: Session, english: str, reps: int, interval: int, on: datetime)
     db.commit()
 
 
-def _columns(client: TestClient, **params: object) -> dict[str, list[str]]:
+def _columns(client: TestClient, **params: str | int) -> dict[str, list[str]]:
     body = client.get("/api/study/board", params=params).json()
     return {name: [c["japanese_text"] for c in cards] for name, cards in body["columns"].items()}
 
