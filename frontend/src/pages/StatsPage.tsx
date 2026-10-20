@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { getStudyStats } from '../api/study'
+import { StudyCalendarSection } from '../components/StudyCalendarSection'
 
 const percent = (ratio: number) => `${Math.round(ratio * 100)}%`
 
@@ -36,6 +37,8 @@ export function StatsPage() {
           </div>
         ))}
       </dl>
+
+      <StudyCalendarSection />
 
       {weak_expressions.length > 0 && (
         <section className="space-y-2">
