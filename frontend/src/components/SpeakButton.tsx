@@ -12,7 +12,7 @@ export function SpeakButton({ text }: SpeakButtonProps) {
       type="button"
       onClick={() => speak(text)}
       aria-label={`「${text}」を読み上げ`}
-      className="shrink-0 rounded px-1.5 py-0.5 text-sm text-stone-500 hover:bg-emerald-50 hover:text-emerald-800"
+      className="shrink-0 rounded px-1.5 py-0.5 text-sm text-muted hover:bg-accent-soft hover:text-accent"
     >
       🔊
     </button>

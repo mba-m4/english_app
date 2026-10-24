@@ -17,7 +17,7 @@ interface ExampleSentenceFormProps {
 }
 
 const inputClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none'
+  'w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none'
 
 export function ExampleSentenceForm({
   idPrefix,
@@ -69,14 +69,14 @@ export function ExampleSentenceForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           保存
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100"
+          className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-line-soft"
         >
           キャンセル
         </button>

@@ -8,10 +8,10 @@ function monthDay(isoDate: string): string {
 }
 
 function heatClass(reviews: number): string {
-  if (reviews === 0) return 'bg-stone-100'
-  if (reviews < 5) return 'bg-emerald-200'
-  if (reviews < 10) return 'bg-emerald-400'
-  return 'bg-emerald-600'
+  if (reviews === 0) return 'bg-line-soft'
+  if (reviews < 5) return 'bg-accent-soft'
+  if (reviews < 10) return 'bg-accent/60'
+  return 'bg-accent'
 }
 
 export function StudyCalendarSection() {
@@ -29,7 +29,7 @@ export function StudyCalendarSection() {
   return (
     <>
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-stone-700">学習カレンダー</h3>
+        <h3 className="text-sm font-medium text-ink-soft">学習カレンダー</h3>
         {/* Each week is a column of seven days, oldest week on the left. */}
         <div role="grid" aria-label="学習カレンダー" className="flex gap-1">
           {weeks.map((week) => (
@@ -46,22 +46,22 @@ export function StudyCalendarSection() {
             </div>
           ))}
         </div>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-muted">
           直近12週で{total}問・{activeDays}日
         </p>
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-stone-700">復習予定（2週間）</h3>
+        <h3 className="text-sm font-medium text-ink-soft">復習予定（2週間）</h3>
         <ul aria-label="復習予定" className="space-y-1">
           {forecast.map((day, i) => (
             <li key={day.date} className="flex items-center gap-2 text-sm tabular-nums">
-              <span className="w-12 shrink-0 text-stone-600">
+              <span className="w-12 shrink-0 text-muted">
                 {i === 0 ? '今日' : monthDay(day.date)}
               </span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-stone-100">
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-line-soft">
                 <span
-                  className="block h-full rounded-full bg-emerald-500"
+                  className="block h-full rounded-full bg-accent"
                   style={{ width: `${(day.due / maxDue) * 100}%` }}
                 />
               </span>

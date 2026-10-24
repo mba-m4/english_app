@@ -55,8 +55,8 @@ export function StatsPage() {
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-lg border border-stone-200 bg-white px-4 py-3">
-            <dt className="text-xs text-stone-500">{t.label}</dt>
+          <div key={t.label} className="rounded-lg border border-line bg-white px-4 py-3">
+            <dt className="text-xs text-muted">{t.label}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{t.value}</dd>
           </div>
         ))}
@@ -66,19 +66,19 @@ export function StatsPage() {
 
       {weak_expressions.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-medium text-stone-700">よく間違える表現</h3>
+          <h3 className="text-sm font-medium text-ink-soft">よく間違える表現</h3>
           <ul aria-label="よく間違える表現" className="space-y-2">
             {weak_expressions.map((w) => (
               <li
                 key={w.study_item_id}
-                className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white px-4 py-3"
+                className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3"
               >
                 <Link
                   to={`/entries/${w.entry_id}`}
-                  className="min-w-0 flex-1 break-words hover:text-emerald-800 hover:underline"
+                  className="min-w-0 flex-1 break-words hover:text-accent hover:underline"
                 >
                   {w.japanese_text}
-                  <span className="block text-sm text-stone-600">{w.english_text}</span>
+                  <span className="block text-sm text-muted">{w.english_text}</span>
                 </Link>
                 <span className="shrink-0 text-sm text-red-700 tabular-nums">{w.miss_count}回</span>
               </li>

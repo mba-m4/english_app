@@ -49,7 +49,7 @@ export function StudyHome({
             今日の目標 {reviews_today} / {daily_goal}問
           </span>
           {reviews_today >= daily_goal && (
-            <span className="font-medium text-emerald-800">目標達成！</span>
+            <span className="font-medium text-accent">目標達成！</span>
           )}
         </p>
         <div
@@ -58,10 +58,10 @@ export function StudyHome({
           aria-valuemin={0}
           aria-valuemax={daily_goal}
           aria-valuenow={progress}
-          className="h-2 overflow-hidden rounded-full bg-stone-200"
+          className="h-2 overflow-hidden rounded-full bg-line"
         >
           <div
-            className="h-full rounded-full bg-emerald-600"
+            className="h-full rounded-full bg-accent"
             style={{ width: `${(progress / daily_goal) * 100}%` }}
           />
         </div>
@@ -76,7 +76,7 @@ export function StudyHome({
             id="study-tag"
             value={tagId ?? ''}
             onChange={(e) => onTagChange(e.target.value ? Number(e.target.value) : undefined)}
-            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm"
+            className="rounded-md border border-line bg-white px-2 py-1.5 text-sm"
           >
             <option value="">すべてのタグ</option>
             {tags.map((tag) => (
@@ -94,7 +94,7 @@ export function StudyHome({
           {ranges.map((r) => (
             <label
               key={r.value}
-              className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 has-checked:border-emerald-700 has-checked:bg-emerald-50"
+              className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 has-checked:border-accent has-checked:bg-accent-soft"
             >
               <span className="flex items-center gap-2">
                 <input
@@ -103,11 +103,11 @@ export function StudyHome({
                   value={r.value}
                   checked={status === r.value}
                   onChange={() => setStatus(r.value)}
-                  className="accent-emerald-700"
+                  className="accent-accent"
                 />
                 {r.label}
               </span>
-              <span className="text-sm text-stone-500 tabular-nums">{r.count}</span>
+              <span className="text-sm text-muted tabular-nums">{r.count}</span>
             </label>
           ))}
         </div>
@@ -133,7 +133,7 @@ export function StudyHome({
               value={value}
               checked={quizType === value}
               onChange={() => setQuizType(value)}
-              className="accent-emerald-700"
+              className="accent-accent"
             />
             {label}
           </label>
@@ -153,7 +153,7 @@ export function StudyHome({
             quizType === 'listening',
           )
         }
-        className="rounded-md bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+        className="rounded-md bg-accent px-5 py-2.5 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
       >
         学習を始める
       </button>

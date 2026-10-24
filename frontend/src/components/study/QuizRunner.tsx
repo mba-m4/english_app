@@ -117,25 +117,25 @@ export function QuizRunner({
 
   const choiceClass = (choice: string) => {
     const base = 'w-full rounded-lg border px-4 py-3 text-left break-words disabled:cursor-default'
-    if (!current) return `${base} border-stone-300 bg-white hover:border-emerald-600`
+    if (!current) return `${base} border-line bg-white hover:border-accent`
     if (choice === current.review.correct_answer)
-      return `${base} border-emerald-700 bg-emerald-50 text-emerald-900`
+      return `${base} border-accent bg-accent-soft text-accent-strong`
     if (choice === selected) return `${base} border-red-600 bg-red-50 text-red-900`
-    return `${base} border-stone-200 bg-white text-stone-400`
+    return `${base} border-line bg-white text-muted`
   }
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-stone-500 tabular-nums">
+      <p className="text-sm text-muted tabular-nums">
         {index + 1} / {items.length}
       </p>
       {listening && !current ? (
         <div className="flex items-center gap-3">
-          <p className="text-stone-600">音声を聞いて、意味を選んでください</p>
+          <p className="text-muted">音声を聞いて、意味を選んでください</p>
           <button
             type="button"
             onClick={() => speak(item.prompt)}
-            className="rounded-md border border-emerald-700 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-50"
+            className="rounded-md border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
           >
             もう一度聞く
           </button>
@@ -143,7 +143,7 @@ export function QuizRunner({
       ) : (
         <div className="space-y-1">
           <p className="text-xl font-semibold break-words">{item.prompt}</p>
-          {item.hint && <p className="text-sm text-stone-500">{item.hint}</p>}
+          {item.hint && <p className="text-sm text-muted">{item.hint}</p>}
         </div>
       )}
 
@@ -155,23 +155,23 @@ export function QuizRunner({
             aria-valuemin={0}
             aria-valuemax={timeLimitSeconds}
             aria-valuenow={remaining}
-            className="h-1.5 overflow-hidden rounded-full bg-stone-200"
+            className="h-1.5 overflow-hidden rounded-full bg-line"
           >
             <div
               className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
-                remaining <= 1 ? 'bg-red-500' : 'bg-emerald-600'
+                remaining <= 1 ? 'bg-red-500' : 'bg-accent'
               }`}
               style={{ width: `${(remaining / timeLimitSeconds) * 100}%` }}
             />
           </div>
-          <p className="text-right text-xs text-stone-500 tabular-nums">残り {remaining}秒</p>
+          <p className="text-right text-xs text-muted tabular-nums">残り {remaining}秒</p>
         </div>
       )}
 
       {flashcard &&
         (flipped ? (
           <div className="space-y-3">
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-lg break-words">
+            <p className="rounded-lg border border-accent-soft bg-accent-soft px-4 py-3 text-lg break-words">
               {item.answer}
             </p>
             {!current && (
@@ -182,7 +182,7 @@ export function QuizRunner({
                     type="button"
                     disabled={review.isPending}
                     onClick={() => review.mutate({ self_grade: grade })}
-                    className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm hover:border-emerald-600 disabled:opacity-50"
+                    className="rounded-lg border border-line bg-white px-2 py-2 text-sm hover:border-accent disabled:opacity-50"
                   >
                     {label}
                   </button>
@@ -194,7 +194,7 @@ export function QuizRunner({
           <button
             type="button"
             onClick={() => setFlipped(true)}
-            className="w-full rounded-lg border border-dashed border-stone-300 bg-white px-4 py-6 text-stone-600 hover:border-emerald-600"
+            className="w-full rounded-lg border border-dashed border-line bg-white px-4 py-6 text-muted hover:border-accent"
           >
             答えを見る
           </button>
@@ -207,12 +207,12 @@ export function QuizRunner({
               type="button"
               disabled={listen.isPending || review.isPending}
               onClick={() => listen.mutate()}
-              className="rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+              className="rounded-lg bg-accent px-5 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
             >
               🎤 話す
             </button>
           )}
-          {listen.isPending && <p className="text-sm text-stone-500">聞き取り中…</p>}
+          {listen.isPending && <p className="text-sm text-muted">聞き取り中…</p>}
           {heard && <p className="break-words">聞き取った英語: {heard}</p>}
           {listen.error && (
             <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -240,13 +240,13 @@ export function QuizRunner({
             value={typed}
             readOnly={Boolean(current) || review.isPending}
             onChange={(e) => setTyped(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-4 py-3 focus:border-emerald-600 focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-4 py-3 focus:border-accent focus:outline-none"
           />
           {!current && (
             <button
               type="submit"
               disabled={review.isPending}
-              className="shrink-0 rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+              className="shrink-0 rounded-lg bg-accent px-4 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
             >
               答える
             </button>
@@ -281,7 +281,7 @@ export function QuizRunner({
             role="status"
             className={
               current.review.result === 'correct'
-                ? 'rounded-md bg-emerald-50 px-3 py-2 text-emerald-900'
+                ? 'rounded-md bg-accent-soft px-3 py-2 text-accent-strong'
                 : 'rounded-md bg-red-50 px-3 py-2 text-red-900'
             }
           >
@@ -307,7 +307,7 @@ export function QuizRunner({
             <button
               type="button"
               onClick={next}
-              className="rounded-md bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800"
+              className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong"
             >
               {isLast ? '結果を見る' : '次へ'}
             </button>
@@ -318,7 +318,7 @@ export function QuizRunner({
           type="button"
           disabled={review.isPending}
           onClick={() => answer(null)}
-          className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 disabled:opacity-50"
+          className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft disabled:opacity-50"
         >
           わからない
         </button>

@@ -22,7 +22,7 @@ export function DuplicateDialog({
   const exactMatch = candidates.some((c) => sameTextKey(c.japanese_text) === key)
 
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-stone-900/40 p-4">
+    <div className="fixed inset-0 z-10 flex items-center justify-center bg-ink/40 p-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -32,7 +32,7 @@ export function DuplicateDialog({
         <h3 id="duplicate-dialog-title" className="text-lg font-semibold">
           {exactMatch ? '同じフレーズが登録済みです' : '似た登録があります'}
         </h3>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           {exactMatch
             ? '同じ日本語は2つ登録できません。既存の登録に表現を追加してください。'
             : '既存の登録に表現を追加するか、別の登録として保存するか選んでください。'}
@@ -44,7 +44,7 @@ export function DuplicateDialog({
                 type="button"
                 disabled={busy}
                 onClick={() => onMerge(c.entry_id)}
-                className="w-full rounded-md border border-emerald-700 px-3 py-2 text-left text-emerald-900 hover:bg-emerald-50 disabled:opacity-50"
+                className="w-full rounded-md border border-accent px-3 py-2 text-left text-accent-strong hover:bg-accent-soft disabled:opacity-50"
               >
                 「{c.japanese_text}」に追加
               </button>
@@ -55,7 +55,7 @@ export function DuplicateDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md px-3 py-2 text-sm text-stone-600 hover:bg-stone-100"
+            className="rounded-md px-3 py-2 text-sm text-muted hover:bg-line-soft"
           >
             キャンセル
           </button>
@@ -64,7 +64,7 @@ export function DuplicateDialog({
               type="button"
               disabled={busy}
               onClick={onCreateSeparately}
-              className="rounded-md bg-stone-700 px-3 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-50"
+              className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink-soft disabled:opacity-50"
             >
               別の登録として保存
             </button>

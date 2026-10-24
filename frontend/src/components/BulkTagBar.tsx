@@ -12,7 +12,7 @@ interface BulkTagBarProps {
 }
 
 const buttonClass =
-  'rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50 disabled:opacity-50'
+  'rounded-md border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50'
 
 export function BulkTagBar({
   tags,
@@ -27,8 +27,8 @@ export function BulkTagBar({
   const disabled = pending || selectedCount === 0 || tagId === undefined
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-      <span className="text-sm text-emerald-900">{selectedCount}件選択中</span>
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-accent-soft bg-accent-soft px-3 py-2">
+      <span className="text-sm text-accent-strong">{selectedCount}件選択中</span>
       <button type="button" onClick={onSelectAll} className={buttonClass}>
         表示中をすべて選択
       </button>
@@ -36,7 +36,7 @@ export function BulkTagBar({
         aria-label="付け外しするタグ"
         value={tagId ?? ''}
         onChange={(e) => setTagId(e.target.value ? Number(e.target.value) : undefined)}
-        className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm"
+        className="rounded-md border border-line bg-white px-2 py-1.5 text-sm"
       >
         <option value="">タグを選ぶ</option>
         {tags.map((tag) => (

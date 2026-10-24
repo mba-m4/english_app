@@ -65,11 +65,11 @@ export function StudyPage() {
       ) : phase.name === 'summary' ? (
         <SessionSummary answers={phase.answers} onBack={backHome} />
       ) : !overview.data ? (
-        !overview.isError && <p className="text-stone-500">読み込み中…</p>
+        !overview.isError && <p className="text-muted">読み込み中…</p>
       ) : overview.data.total === 0 && tagId === undefined ? (
-        <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
+        <p className="rounded-lg border border-dashed border-line p-8 text-center text-muted">
           まだ学習できるフレーズがありません。
-          <Link to="/new" className="text-emerald-800 underline">
+          <Link to="/new" className="text-accent underline">
             新規登録
           </Link>
           から追加しましょう。
@@ -90,7 +90,7 @@ export function StudyPage() {
             }
           />
           {start.data && start.data.length === 0 && (
-            <p className="text-sm text-stone-600">この範囲に出題できる項目がありません</p>
+            <p className="text-sm text-muted">この範囲に出題できる項目がありません</p>
           )}
         </>
       )}

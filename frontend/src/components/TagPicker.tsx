@@ -49,8 +49,8 @@ export function TagPicker({ value, onChange }: TagPickerProps) {
                   onClick={() => toggle(tag.id)}
                   className={
                     selected
-                      ? 'rounded-full border border-emerald-700 bg-emerald-700 px-3 py-1 text-sm text-white'
-                      : 'rounded-full border border-stone-300 bg-white px-3 py-1 text-sm text-stone-700 hover:border-emerald-600'
+                      ? 'rounded-full border border-accent bg-accent px-3 py-1 text-sm text-white'
+                      : 'rounded-full border border-line bg-white px-3 py-1 text-sm text-ink-soft hover:border-accent'
                   }
                 >
                   {tag.name}
@@ -76,13 +76,13 @@ export function TagPicker({ value, onChange }: TagPickerProps) {
             }
           }}
           placeholder="新しいタグ"
-          className="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+          className="min-w-0 flex-1 rounded-md border border-line bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
         />
         <button
           type="button"
           onClick={add}
           disabled={create.isPending}
-          className="rounded-md border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50 disabled:opacity-50"
+          className="rounded-md border border-line px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50"
         >
           タグを追加
         </button>

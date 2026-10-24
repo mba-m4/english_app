@@ -10,7 +10,7 @@ interface ExampleSentenceListProps {
   onChanged: () => void
 }
 
-const smallButtonClass = 'rounded px-2 py-0.5 text-xs text-stone-500'
+const smallButtonClass = 'rounded px-2 py-0.5 text-xs text-muted'
 
 export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceListProps) {
   // undefined: nothing open, 'new': the add form, a number: that example's edit form.
@@ -66,18 +66,18 @@ export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceLi
         ) : (
           <div
             key={example.id}
-            className="flex items-start gap-2 border-l-2 border-emerald-200 pl-3 text-sm"
+            className="flex items-start gap-2 border-l-2 border-accent-soft pl-3 text-sm"
           >
             <div className="min-w-0 flex-1">
               <p>{example.english_sentence}</p>
-              <p className="text-stone-500">{example.japanese_translation}</p>
+              <p className="text-muted">{example.japanese_translation}</p>
             </div>
             <SpeakButton text={example.english_sentence} />
             <button
               type="button"
               onClick={() => open(example.id)}
               aria-label={`例文「${example.english_sentence}」を編集`}
-              className={`${smallButtonClass} hover:bg-emerald-50 hover:text-emerald-800`}
+              className={`${smallButtonClass} hover:bg-accent-soft hover:text-accent`}
             >
               編集
             </button>
@@ -105,7 +105,7 @@ export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceLi
           type="button"
           onClick={() => open('new')}
           aria-label={`「${expression.english_text}」に例文を追加`}
-          className="text-xs text-emerald-800 hover:underline"
+          className="text-xs text-accent hover:underline"
         >
           ＋ 例文を追加
         </button>

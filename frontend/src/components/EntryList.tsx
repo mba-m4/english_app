@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { formatJapanDate } from '../lib/date'
+import { COLUMN_BG, COLUMN_TEXT, type Recall, recallLabel } from '../lib/recall'
 import type { EntrySummary, EntryType } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
@@ -10,6 +11,36 @@ interface EntryListProps {
   filtered?: boolean
   selectedIds?: ReadonlySet<number>
   onToggleSelect?: (id: number) => void
+  /** Recall per entry id, from the board; rows without one show no recall. */
+  recall?: ReadonlyMap<number, Recall>
+}
+
+function RecallBadge({ recall }: { recall: Recall }) {
+  const percent = recall.retention === null ? null : Math.round(recall.retention * 100)
+  return (
+    <div className="flex w-16 flex-col items-end gap-1.5">
+      <span
+        className={`text-[11px] font-bold ${percent === null ? 'text-muted' : COLUMN_TEXT[recall.column]}`}
+      >
+        {recallLabel(recall)}
+      </span>
+      {percent !== null && (
+        <span
+          role="meter"
+          aria-label={`記憶 ${percent}%`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="block h-1 w-14 overflow-hidden rounded-full bg-line-soft"
+        >
+          <span
+            className={`block h-full ${COLUMN_BG[recall.column]}`}
+            style={{ width: `${percent}%` }}
+          />
+        </span>
+      )}
+    </div>
+  )
 }
 
 export function EntryList({
@@ -18,10 +49,11 @@ export function EntryList({
   filtered = false,
   selectedIds,
   onToggleSelect,
+  recall,
 }: EntryListProps) {
   if (entries.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-500">
+      <p className="rounded-2xl border border-dashed border-line p-8 text-center text-muted">
         {filtered
           ? '条件に合う登録がありません。'
           : 'まだ登録がありません。よく使う日本語を登録してみましょう。'}
@@ -30,69 +62,66 @@ export function EntryList({
   }
 
   return (
-    <ul className="space-y-2">
-      {entries.map((entry) => (
-        <li
-          key={entry.id}
-          className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white px-4 py-3"
-        >
-          {selectedIds && onToggleSelect && (
-            <input
-              type="checkbox"
-              aria-label={`「${entry.japanese_text}」を選択`}
-              checked={selectedIds.has(entry.id)}
-              onChange={() => onToggleSelect(entry.id)}
-              className="size-4 shrink-0 accent-emerald-700"
-            />
-          )}
-          <span className="shrink-0 rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">
-            {TYPE_LABELS[entry.type]}
-          </span>
-          <div className="min-w-0 flex-1 space-y-1">
-            <Link
-              to={`/entries/${entry.id}`}
-              className="block break-words hover:text-emerald-800 hover:underline"
-            >
-              {entry.japanese_text}
-            </Link>
-            {entry.first_expression ? (
-              <p className="text-sm break-words text-stone-600">
-                {entry.first_expression}
-                {entry.expression_count > 1 && (
-                  <span className="ml-2 text-xs text-stone-400">
-                    ほか{entry.expression_count - 1}件
-                  </span>
-                )}
-              </p>
-            ) : (
-              <p className="text-sm text-stone-400">英語表現なし</p>
+    <ul>
+      {entries.map((entry) => {
+        const entryRecall = recall?.get(entry.id)
+        return (
+          <li key={entry.id} className="flex items-center gap-3 border-b border-line-soft py-3.5">
+            {selectedIds && onToggleSelect && (
+              <input
+                type="checkbox"
+                aria-label={`「${entry.japanese_text}」を選択`}
+                checked={selectedIds.has(entry.id)}
+                onChange={() => onToggleSelect(entry.id)}
+                className="size-5 shrink-0 accent-accent"
+              />
             )}
-            {entry.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1">
+            <div className="min-w-0 flex-1 space-y-1">
+              <Link
+                to={`/entries/${entry.id}`}
+                className="block text-[17px] font-bold break-words hover:text-accent"
+              >
+                <span aria-hidden="true">「</span>
+                <span>{entry.japanese_text}</span>
+                <span aria-hidden="true">」</span>
+              </Link>
+              {entry.first_expression ? (
+                <p className="ml-2 font-serif text-[15px] break-words text-ink-soft">
+                  {entry.first_expression}
+                  {entry.expression_count > 1 && (
+                    <span className="ml-2 font-sans text-xs text-muted">
+                      ほか{entry.expression_count - 1}件
+                    </span>
+                  )}
+                </p>
+              ) : (
+                <p className="ml-2 text-sm text-muted">英語表現なし</p>
+              )}
+              <div className="ml-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
+                <span>{TYPE_LABELS[entry.type]}</span>
                 {entry.tags.map((tag) => (
                   <span
                     key={tag.id}
-                    className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600"
+                    className="rounded-full bg-line-soft px-2 py-0.5 text-ink-soft"
                   >
                     {tag.name}
                   </span>
                 ))}
+                <span>{formatJapanDate(entry.created_at)} 追加</span>
               </div>
-            )}
-          </div>
-          <div className="shrink-0 text-right text-sm text-stone-500">
-            <div className="text-xs">{formatJapanDate(entry.created_at)} 追加</div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onDelete(entry.id)}
-            aria-label={`「${entry.japanese_text}」を削除`}
-            className="shrink-0 rounded px-2 py-1 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700"
-          >
-            削除
-          </button>
-        </li>
-      ))}
+            </div>
+            {entryRecall && <RecallBadge recall={entryRecall} />}
+            <button
+              type="button"
+              onClick={() => onDelete(entry.id)}
+              aria-label={`「${entry.japanese_text}」を削除`}
+              className="shrink-0 rounded-full px-2 py-1 text-xs text-muted hover:bg-red-50 hover:text-red-700"
+            >
+              削除
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

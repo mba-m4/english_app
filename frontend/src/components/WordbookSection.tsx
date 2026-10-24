@@ -29,7 +29,7 @@ export function WordbookSection() {
   return (
     <section className="space-y-2">
       <h3 className="font-medium">単語帳の共有</h3>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-muted">
         フレーズ・英語表現・例文・タグをJSONファイルに書き出せます（学習履歴は含みません）。
         読み込むと、まだ登録していないフレーズだけが追加されます。
       </p>
@@ -37,7 +37,7 @@ export function WordbookSection() {
         <a
           href={wordbookExportUrl()}
           download
-          className="inline-block rounded-md border border-emerald-700 px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+          className="inline-block rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
         >
           単語帳をエクスポート
         </a>
@@ -57,7 +57,10 @@ export function WordbookSection() {
         </label>
       </div>
       {upload.data && (
-        <div role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <div
+          role="status"
+          className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent-strong"
+        >
           <p>{upload.data.created}件を追加しました</p>
           {upload.data.skipped.length > 0 && (
             <p>登録済みのためスキップ: {upload.data.skipped.join('、')}</p>

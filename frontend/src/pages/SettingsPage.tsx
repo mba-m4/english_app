@@ -33,7 +33,7 @@ export function SettingsPage() {
       </p>
     )
   }
-  if (!settings.data) return <p className="text-stone-500">読み込み中…</p>
+  if (!settings.data) return <p className="text-muted">読み込み中…</p>
 
   return (
     <div className="space-y-8">
@@ -41,14 +41,14 @@ export function SettingsPage() {
       <SettingsForm settings={settings.data} />
       <section className="space-y-2">
         <h3 className="font-medium">データのバックアップ</h3>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-muted">
           登録したフレーズと学習履歴はすべて1つのSQLiteファイルに入っています。
           ダウンロードしたファイルを backend/dev.db と差し替えれば復元できます。
         </p>
         <a
           href={backupUrl()}
           download
-          className="inline-block rounded-md border border-emerald-700 px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
+          className="inline-block rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
         >
           バックアップをダウンロード
         </a>
@@ -87,12 +87,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
         <legend className="mb-1 font-medium">AIモデル</legend>
         {settings.available_models.map((m) => (
           <label key={m.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              value={m.id}
-              className="accent-emerald-700"
-              {...register('ai_model')}
-            />
+            <input type="radio" value={m.id} className="accent-accent" {...register('ai_model')} />
             {m.label}
           </label>
         ))}
@@ -108,7 +103,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           min={1}
           max={1000}
           inputMode="numeric"
-          className="w-32 rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none"
+          className="w-32 rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
           aria-invalid={errors.daily_goal ? true : undefined}
           {...register('daily_goal')}
         />
@@ -123,7 +118,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
         </label>
         <select
           id="time_limit_seconds"
-          className="rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none"
+          className="rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
           {...register('time_limit_seconds')}
         >
           {TIME_LIMITS.map((s) => (
@@ -133,20 +128,18 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           ))}
           <option value="">無制限</option>
         </select>
-        <p className="mt-1 text-sm text-stone-500">
-          時間切れは「わからない」と同じ扱いになります。
-        </p>
+        <p className="mt-1 text-sm text-muted">時間切れは「わからない」と同じ扱いになります。</p>
       </div>
 
       <div className="flex items-center gap-3">
         <button
           type="submit"
           disabled={save.isPending}
-          className="rounded-md bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+          className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           保存
         </button>
-        {save.isSuccess && <span className="text-sm text-emerald-800">保存しました</span>}
+        {save.isSuccess && <span className="text-sm text-accent">保存しました</span>}
         {save.isError && (
           <span role="alert" className="text-sm text-red-700">
             {save.error.message}

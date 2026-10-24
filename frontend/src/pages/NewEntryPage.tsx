@@ -31,7 +31,7 @@ const DEFAULT_VALUES: FormValues = {
 }
 
 const inputClass =
-  'w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:border-emerald-600 focus:outline-none'
+  'w-full rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
 
 export function NewEntryPage() {
   const navigate = useNavigate()
@@ -105,7 +105,7 @@ export function NewEntryPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="text-sm text-emerald-800 hover:underline">
+      <Link to="/" className="text-sm text-accent hover:underline">
         ← 一覧へ戻る
       </Link>
       <h2 className="text-xl font-semibold">新規登録</h2>
@@ -156,7 +156,7 @@ export function NewEntryPage() {
             type="button"
             onClick={handleSuggest}
             disabled={suggest.isPending}
-            className="rounded-md border border-emerald-700 px-4 py-2 font-medium text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
+            className="rounded-md border border-accent px-4 py-2 font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
           >
             {suggest.isPending ? '提案を生成中…' : 'AIに提案してもらう'}
           </button>
@@ -184,7 +184,7 @@ export function NewEntryPage() {
 
         {suggest.data && (
           <section aria-label="AIの提案" className="space-y-2">
-            <h3 className="text-sm font-medium text-stone-700">以下の表現がすべて登録されます</h3>
+            <h3 className="text-sm font-medium text-ink-soft">以下の表現がすべて登録されます</h3>
             <SuggestionList suggestions={suggest.data.expressions} />
           </section>
         )}
@@ -216,7 +216,7 @@ export function NewEntryPage() {
         <button
           type="submit"
           disabled={checkDuplicates.isPending || create.isPending}
-          className="rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+          className="rounded-md bg-accent px-4 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           登録する
         </button>

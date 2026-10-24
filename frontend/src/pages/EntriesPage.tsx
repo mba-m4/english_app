@@ -1,15 +1,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { deleteEntry, listEntries } from '../api/entries'
-import { getStudyOverview } from '../api/study'
+import { getStudyBoard, getStudyOverview } from '../api/study'
 import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { BulkTagBar } from '../components/BulkTagBar'
 import { PlusIcon } from '../components/icons'
+import type { Recall } from '../lib/recall'
 import { EntryList } from '../components/EntryList'
 import type { AddedWithin, EntrySort, EntrySummary, EntryType } from '../types/entry'
 
-const selectClass = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm'
+const selectClass = 'rounded-full border border-line bg-white px-3 py-1.5 text-sm'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
@@ -79,6 +80,19 @@ export function EntriesPage() {
     queryFn: () => getStudyOverview(),
   })
   const dueCount = overview.data?.due_count ?? 0
+  const board = useQuery({ queryKey: ['study-board', {}], queryFn: () => getStudyBoard() })
+  const recall = useMemo(() => {
+    const byEntry = new Map<number, Recall>()
+    for (const [column, cards] of Object.entries(board.data?.columns ?? {})) {
+      for (const card of cards) {
+        byEntry.set(card.entry_id, {
+          column: column as Recall['column'],
+          retention: card.retention,
+        })
+      }
+    }
+    return byEntry
+  }, [board.data])
 
   const invalidateEntries = () => queryClient.invalidateQueries({ queryKey: ['entries'] })
   const remove = useMutation({
@@ -138,14 +152,20 @@ export function EntriesPage() {
         <div
           role="status"
           aria-label="復習のお知らせ"
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="flex items-center gap-4 rounded-[20px] bg-accent px-5 py-4 text-white"
         >
-          <span>今日の復習が{dueCount}件あります。忘れる前に復習しましょう</span>
+          <p className="flex flex-1 flex-col">
+            <span className="text-sm">今日の復習</span>
+            <span className="text-3xl leading-tight font-bold">
+              {dueCount}
+              <span className="ml-1 text-[15px]">件</span>
+            </span>
+          </p>
           <Link
             to="/study"
-            className="shrink-0 rounded-md bg-amber-600 px-3 py-1.5 font-medium text-white hover:bg-amber-700"
+            className="rounded-full bg-white px-5 py-3 text-[15px] font-bold text-accent hover:bg-accent-soft"
           >
-            学習する
+            復習する
           </Link>
         </div>
       )}
@@ -155,7 +175,7 @@ export function EntriesPage() {
         </p>
       )}
       {bulkMessage && (
-        <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        <p role="status" className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent-strong">
           {bulkMessage}
         </p>
       )}
@@ -175,10 +195,10 @@ export function EntriesPage() {
             placeholder="日本語・英語で検索"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2"
+            className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2.5 focus:border-accent focus:outline-none"
           />
           {entries.data && (
-            <span className="shrink-0 text-sm text-stone-500">{entries.data.total}件</span>
+            <span className="shrink-0 text-sm text-muted">{entries.data.total}件</span>
           )}
         </div>
 
@@ -221,7 +241,7 @@ export function EntriesPage() {
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50"
+              className="rounded-md border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft"
             >
               まとめてタグ付け
             </button>
@@ -250,10 +270,11 @@ export function EntriesPage() {
             onDelete={handleDelete}
             filtered={Boolean(query || tagId || added || type)}
             selectedIds={selectedIds}
+            recall={recall}
             onToggleSelect={selectedIds && toggleSelected}
           />
         ) : (
-          <p className="text-stone-500">読み込み中…</p>
+          <p className="text-muted">読み込み中…</p>
         )}
       </section>
 
