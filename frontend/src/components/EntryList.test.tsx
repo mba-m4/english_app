@@ -109,4 +109,25 @@ describe('EntryList', () => {
 
     expect(onToggleSelect).toHaveBeenCalledWith(1)
   })
+
+  it('shows how well each entry is remembered when recall is given', () => {
+    render(
+      <EntryList
+        entries={entries}
+        onDelete={vi.fn()}
+        recall={
+          new Map([
+            [2, { column: 'remembered', retention: 0.964 }],
+            [1, { column: 'not_yet', retention: null }],
+          ])
+        }
+      />,
+    )
+
+    const items = screen.getAllByRole('listitem')
+    expect(within(items[0]).getByText('覚えた')).toBeInTheDocument()
+    expect(within(items[0]).getByRole('meter', { name: '記憶 96%' })).toBeInTheDocument()
+    expect(within(items[1]).getByText('未学習')).toBeInTheDocument()
+    expect(within(items[1]).queryByRole('meter')).not.toBeInTheDocument()
+  })
 })

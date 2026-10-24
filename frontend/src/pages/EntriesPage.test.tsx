@@ -197,8 +197,8 @@ describe('EntriesPage review reminder', () => {
     renderWithQuery(<EntriesPage />)
 
     const reminder = await screen.findByRole('status', { name: '復習のお知らせ' })
-    expect(reminder).toHaveTextContent('今日の復習が3件あります')
-    expect(within(reminder).getByRole('link', { name: '学習する' })).toHaveAttribute(
+    expect(reminder).toHaveTextContent('今日の復習3件')
+    expect(within(reminder).getByRole('link', { name: '復習する' })).toHaveAttribute(
       'href',
       '/study',
     )
