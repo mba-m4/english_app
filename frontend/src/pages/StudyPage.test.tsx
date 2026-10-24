@@ -313,7 +313,12 @@ describe('StudyPage', () => {
     vi.mocked(reviewStudyItem)
       .mockResolvedValueOnce(reviewed({}))
       .mockResolvedValueOnce(
-        reviewed({ study_item_id: 2, result: 'incorrect', correct_answer: "He's so annoying." }),
+        reviewed({
+          study_item_id: 2,
+          result: 'incorrect',
+          correct_answer: "He's so annoying.",
+          japanese_text: 'むかつく',
+        }),
       )
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
@@ -340,7 +345,12 @@ describe('StudyPage', () => {
     vi.mocked(reviewStudyItem)
       .mockResolvedValueOnce(reviewed({}))
       .mockResolvedValueOnce(
-        reviewed({ study_item_id: 2, result: 'incorrect', correct_answer: "He's so annoying." }),
+        reviewed({
+          study_item_id: 2,
+          result: 'incorrect',
+          correct_answer: "He's so annoying.",
+          japanese_text: 'むかつく',
+        }),
       )
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
