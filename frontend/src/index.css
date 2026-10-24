@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+/* Design tokens from the UI design canvas (2026-10-24). */
+@theme {
+  --font-sans: "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata", Georgia, serif;
+
+  --color-ink: #1f2421;
+  --color-ink-soft: #3a4440;
+  --color-muted: #5b6661;
+  --color-line: #dce3df;
+  --color-line-soft: #eef2f0;
+  --color-paper-dim: #f4f6f5;
+  --color-accent: #0f7a5c;
+  --color-accent-strong: #0b5e47;
+  --color-accent-soft: #eaf4ef;
+
+  /* Recall states, told apart by lightness as well as hue. */
+  --color-forgetting: #c2410c;
+  --color-learning: #b45309;
+  --color-remembered: #0f7a5c;
+}
