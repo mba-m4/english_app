@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
 import { recognizeEnglish, speak } from '../../lib/speech'
+import { CheckIcon, CloseIcon } from '../icons'
 import { AnswerExplanation } from './AnswerExplanation'
 
 export interface AnsweredItem {
@@ -17,6 +18,21 @@ interface QuizRunnerProps {
   /** Seconds per question; null means unlimited. */
   timeLimitSeconds: number | null
   onFinish: (answers: AnsweredItem[]) => void
+  /** ✕: stop early with whatever has been answered so far. */
+  onQuit: (answers: AnsweredItem[]) => void
+}
+
+// Prompts in Japanese are shown as a spoken line in 「」.
+const JAPANESE_PROMPTS = new Set(['ja_to_en', 'ja_to_en_input', 'flashcard', 'speaking'])
+// Choices that are English get the serif face.
+const ENGLISH_CHOICES = new Set(['ja_to_en', 'cloze'])
+
+function correctStreak(answers: AnsweredItem[]): number {
+  let streak = 0
+  for (let i = answers.length - 1; i >= 0 && answers[i].review.result === 'correct'; i--) {
+    streak++
+  }
+  return streak
 }
 
 const SELF_GRADES: { grade: SelfGrade; label: string }[] = [
@@ -31,6 +47,7 @@ export function QuizRunner({
   listening = false,
   timeLimitSeconds: sessionTimeLimit,
   onFinish,
+  onQuit,
 }: QuizRunnerProps) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<AnsweredItem[]>([])
@@ -115,214 +132,262 @@ export function QuizRunner({
     }
   }
 
+  const englishChoices = ENGLISH_CHOICES.has(item.quiz_type)
   const choiceClass = (choice: string) => {
-    const base = 'w-full rounded-lg border px-4 py-3 text-left break-words disabled:cursor-default'
-    if (!current) return `${base} border-line bg-white hover:border-accent`
+    const base = `flex w-full items-center gap-2.5 rounded-2xl px-4 py-3.5 text-left text-[17px] break-words disabled:cursor-default ${
+      englishChoices ? 'font-serif' : ''
+    }`
+    if (!current) return `${base} border border-line bg-white hover:border-accent`
     if (choice === current.review.correct_answer)
-      return `${base} border-accent bg-accent-soft text-accent-strong`
-    if (choice === selected) return `${base} border-red-600 bg-red-50 text-red-900`
-    return `${base} border-line bg-white text-muted`
+      return `${base} border-2 border-accent bg-accent-soft text-accent-strong`
+    if (choice === selected) return `${base} border-2 border-forgetting bg-red-50 text-red-900`
+    return `${base} border border-line-soft bg-white text-muted`
   }
+  const streak = correctStreak(answers)
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted tabular-nums">
-        {index + 1} / {items.length}
-      </p>
-      {listening && !current ? (
-        <div className="flex items-center gap-3">
-          <p className="text-muted">音声を聞いて、意味を選んでください</p>
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-white">
+      <div className="mx-auto max-w-xl space-y-5 px-5 pt-4 pb-10">
+        <header className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => speak(item.prompt)}
-            className="rounded-md border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
+            onClick={() => onQuit(answers)}
+            aria-label="学習をやめる"
+            className="-ml-2 flex size-11 items-center justify-center rounded-full text-ink hover:bg-line-soft"
           >
-            もう一度聞く
+            <CloseIcon width={22} height={22} />
           </button>
-        </div>
-      ) : (
-        <div className="space-y-1">
-          <p className="text-xl font-semibold break-words">{item.prompt}</p>
-          {item.hint && <p className="text-sm text-muted">{item.hint}</p>}
-        </div>
-      )}
-
-      {timeLimitSeconds !== null && !current && (
-        <div className="space-y-1">
           <div
             role="progressbar"
-            aria-label="残り時間"
+            aria-label="進み具合"
             aria-valuemin={0}
-            aria-valuemax={timeLimitSeconds}
-            aria-valuenow={remaining}
-            className="h-1.5 overflow-hidden rounded-full bg-line"
+            aria-valuemax={items.length}
+            aria-valuenow={answers.length}
+            className="h-2 flex-1 overflow-hidden rounded-full bg-line-soft"
           >
             <div
-              className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
-                remaining <= 1 ? 'bg-red-500' : 'bg-accent'
-              }`}
-              style={{ width: `${(remaining / timeLimitSeconds) * 100}%` }}
+              className="h-full rounded-full bg-accent transition-[width]"
+              style={{ width: `${(answers.length / items.length) * 100}%` }}
             />
           </div>
-          <p className="text-right text-xs text-muted tabular-nums">残り {remaining}秒</p>
+          <p className="w-11 text-right text-sm text-muted tabular-nums">
+            {index + 1} / {items.length}
+          </p>
+        </header>
+        <div className="flex h-6 justify-center">
+          {streak >= 2 && (
+            <span className="rounded-full border border-learning/30 bg-amber-50 px-3 py-0.5 text-xs font-bold text-learning">
+              {streak}問連続正解中
+            </span>
+          )}
         </div>
-      )}
-
-      {flashcard &&
-        (flipped ? (
-          <div className="space-y-3">
-            <p className="rounded-lg border border-accent-soft bg-accent-soft px-4 py-3 text-lg break-words">
-              {item.answer}
+        {listening && !current ? (
+          <div className="flex items-center gap-3">
+            <p className="text-muted">音声を聞いて、意味を選んでください</p>
+            <button
+              type="button"
+              onClick={() => speak(item.prompt)}
+              className="rounded-md border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
+            >
+              もう一度聞く
+            </button>
+          </div>
+        ) : JAPANESE_PROMPTS.has(item.quiz_type) ? (
+          <div className="space-y-2 py-2 text-center">
+            <p className="text-[34px] leading-snug font-bold tracking-wide break-words">
+              <span aria-hidden="true">「</span>
+              <span>{item.prompt}</span>
+              <span aria-hidden="true">」</span>
             </p>
-            {!current && (
-              <div className="grid grid-cols-4 gap-2">
-                {SELF_GRADES.map(({ grade, label }) => (
-                  <button
-                    key={grade}
-                    type="button"
-                    disabled={review.isPending}
-                    onClick={() => review.mutate({ self_grade: grade })}
-                    className="rounded-lg border border-line bg-white px-2 py-2 text-sm hover:border-accent disabled:opacity-50"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <p className="text-[13px] text-muted">英語でなんて言う？</p>
           </div>
         ) : (
+          <div className="space-y-2 py-2 text-center">
+            <p className="font-serif text-2xl leading-snug break-words">{item.prompt}</p>
+            {item.hint && <p className="text-sm text-muted">{item.hint}</p>}
+          </div>
+        )}
+
+        {timeLimitSeconds !== null && !current && (
+          <div className="space-y-1">
+            <div
+              role="progressbar"
+              aria-label="残り時間"
+              aria-valuemin={0}
+              aria-valuemax={timeLimitSeconds}
+              aria-valuenow={remaining}
+              className="h-1.5 overflow-hidden rounded-full bg-line"
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
+                  remaining <= 1 ? 'bg-red-500' : 'bg-accent'
+                }`}
+                style={{ width: `${(remaining / timeLimitSeconds) * 100}%` }}
+              />
+            </div>
+            <p className="text-right text-xs text-muted tabular-nums">残り {remaining}秒</p>
+          </div>
+        )}
+
+        {flashcard &&
+          (flipped ? (
+            <div className="space-y-3">
+              <p className="rounded-lg border border-accent-soft bg-accent-soft px-4 py-3 text-lg break-words">
+                {item.answer}
+              </p>
+              {!current && (
+                <div className="grid grid-cols-4 gap-2">
+                  {SELF_GRADES.map(({ grade, label }) => (
+                    <button
+                      key={grade}
+                      type="button"
+                      disabled={review.isPending}
+                      onClick={() => review.mutate({ self_grade: grade })}
+                      className="rounded-lg border border-line bg-white px-2 py-2 text-sm hover:border-accent disabled:opacity-50"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setFlipped(true)}
+              className="w-full rounded-lg border border-dashed border-line bg-white px-4 py-6 text-muted hover:border-accent"
+            >
+              答えを見る
+            </button>
+          ))}
+
+        {speaking && (
+          <div className="space-y-2">
+            {!current && (
+              <button
+                type="button"
+                disabled={listen.isPending || review.isPending}
+                onClick={() => listen.mutate()}
+                className="rounded-lg bg-accent px-5 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+              >
+                🎤 話す
+              </button>
+            )}
+            {listen.isPending && <p className="text-sm text-muted">聞き取り中…</p>}
+            {heard && <p className="break-words">聞き取った英語: {heard}</p>}
+            {listen.error && (
+              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+                {listen.error.message}
+              </p>
+            )}
+          </div>
+        )}
+
+        {typing && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (typed.trim()) answer(typed.trim())
+            }}
+            className="flex gap-2"
+          >
+            <input
+              key={index}
+              aria-label="英語で答える"
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={typed}
+              readOnly={Boolean(current) || review.isPending}
+              onChange={(e) => setTyped(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-line bg-white px-4 py-3 focus:border-accent focus:outline-none"
+            />
+            {!current && (
+              <button
+                type="submit"
+                disabled={review.isPending}
+                className="shrink-0 rounded-lg bg-accent px-4 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+              >
+                答える
+              </button>
+            )}
+          </form>
+        )}
+
+        <ul className="space-y-2">
+          {item.choices.map((choice) => (
+            <li key={choice}>
+              <button
+                type="button"
+                disabled={Boolean(current) || review.isPending}
+                onClick={() => answer(choice)}
+                className={choiceClass(choice)}
+              >
+                {current && choice === current.review.correct_answer && (
+                  <CheckIcon width={20} height={20} className="shrink-0" />
+                )}
+                {choice}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {review.error && (
+          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+            {review.error.message}
+          </p>
+        )}
+
+        {current ? (
+          <div className="space-y-3">
+            <div
+              role="status"
+              className={
+                current.review.result === 'correct'
+                  ? 'rounded-md bg-accent-soft px-3 py-2 text-accent-strong'
+                  : 'rounded-md bg-red-50 px-3 py-2 text-red-900'
+              }
+            >
+              <p className="font-medium">
+                {current.review.result === 'correct'
+                  ? '正解！'
+                  : timedOut
+                    ? '時間切れ'
+                    : current.review.result === 'skip'
+                      ? 'わからなかった'
+                      : '不正解'}
+              </p>
+              {typing && current.review.result === 'incorrect' && (
+                <p className="break-words">あなたの答え: {selected}</p>
+              )}
+              {current.review.result !== 'correct' && (
+                <p className="break-words">正解: {current.review.correct_answer}</p>
+              )}
+              <p className="text-sm">次は{current.review.interval_days}日後</p>
+            </div>
+            <AnswerExplanation review={current.review} />
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={next}
+                className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong"
+              >
+                {isLast ? '結果を見る' : '次へ'}
+              </button>
+            </div>
+          </div>
+        ) : flashcard ? null : (
           <button
             type="button"
-            onClick={() => setFlipped(true)}
-            className="w-full rounded-lg border border-dashed border-line bg-white px-4 py-6 text-muted hover:border-accent"
+            disabled={review.isPending}
+            onClick={() => answer(null)}
+            className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft disabled:opacity-50"
           >
-            答えを見る
+            わからない
           </button>
-        ))}
-
-      {speaking && (
-        <div className="space-y-2">
-          {!current && (
-            <button
-              type="button"
-              disabled={listen.isPending || review.isPending}
-              onClick={() => listen.mutate()}
-              className="rounded-lg bg-accent px-5 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
-            >
-              🎤 話す
-            </button>
-          )}
-          {listen.isPending && <p className="text-sm text-muted">聞き取り中…</p>}
-          {heard && <p className="break-words">聞き取った英語: {heard}</p>}
-          {listen.error && (
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-              {listen.error.message}
-            </p>
-          )}
-        </div>
-      )}
-
-      {typing && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (typed.trim()) answer(typed.trim())
-          }}
-          className="flex gap-2"
-        >
-          <input
-            key={index}
-            aria-label="英語で答える"
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={typed}
-            readOnly={Boolean(current) || review.isPending}
-            onChange={(e) => setTyped(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-4 py-3 focus:border-accent focus:outline-none"
-          />
-          {!current && (
-            <button
-              type="submit"
-              disabled={review.isPending}
-              className="shrink-0 rounded-lg bg-accent px-4 py-3 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
-            >
-              答える
-            </button>
-          )}
-        </form>
-      )}
-
-      <ul className="space-y-2">
-        {item.choices.map((choice) => (
-          <li key={choice}>
-            <button
-              type="button"
-              disabled={Boolean(current) || review.isPending}
-              onClick={() => answer(choice)}
-              className={choiceClass(choice)}
-            >
-              {choice}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {review.error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-          {review.error.message}
-        </p>
-      )}
-
-      {current ? (
-        <div className="space-y-3">
-          <div
-            role="status"
-            className={
-              current.review.result === 'correct'
-                ? 'rounded-md bg-accent-soft px-3 py-2 text-accent-strong'
-                : 'rounded-md bg-red-50 px-3 py-2 text-red-900'
-            }
-          >
-            <p className="font-medium">
-              {current.review.result === 'correct'
-                ? '正解！'
-                : timedOut
-                  ? '時間切れ'
-                  : current.review.result === 'skip'
-                    ? 'わからなかった'
-                    : '不正解'}
-            </p>
-            {typing && current.review.result === 'incorrect' && (
-              <p className="break-words">あなたの答え: {selected}</p>
-            )}
-            {current.review.result !== 'correct' && (
-              <p className="break-words">正解: {current.review.correct_answer}</p>
-            )}
-            <p className="text-sm">次は{current.review.interval_days}日後</p>
-          </div>
-          <AnswerExplanation review={current.review} />
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={next}
-              className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong"
-            >
-              {isLast ? '結果を見る' : '次へ'}
-            </button>
-          </div>
-        </div>
-      ) : flashcard ? null : (
-        <button
-          type="button"
-          disabled={review.isPending}
-          onClick={() => answer(null)}
-          className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft disabled:opacity-50"
-        >
-          わからない
-        </button>
-      )}
+        )}
+      </div>
     </div>
   )
 }

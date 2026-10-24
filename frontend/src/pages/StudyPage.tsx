@@ -61,6 +61,7 @@ export function StudyPage() {
           listening={phase.listening}
           timeLimitSeconds={overview.data?.time_limit_seconds ?? null}
           onFinish={finish}
+          onQuit={(answers) => (answers.length > 0 ? finish(answers) : backHome())}
         />
       ) : phase.name === 'summary' ? (
         <SessionSummary answers={phase.answers} onBack={backHome} />
