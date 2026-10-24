@@ -74,7 +74,7 @@ function WeekSection({ days, goal }: { days: { date: string; reviews: number }[]
 
 function heatClass(reviews: number): string {
   if (reviews === 0) return 'bg-line-soft'
-  if (reviews < 5) return 'bg-accent-soft'
+  if (reviews < 5) return 'bg-accent/35'
   if (reviews < 10) return 'bg-accent/60'
   return 'bg-accent'
 }
