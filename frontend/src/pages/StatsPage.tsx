@@ -42,9 +42,8 @@ export function StatsPage() {
   }
 
   const { accuracy, streak_days, reviews_today, mastered_ratio, weak_expressions } = stats.data
-  const tiles = [
+  const figures = [
     { label: '正答率', value: accuracy === null ? '—' : percent(accuracy) },
-    { label: '連続学習', value: `${streak_days}日` },
     { label: '今日の解答', value: `${reviews_today}問` },
     { label: '覚えた割合', value: percent(mastered_ratio) },
   ]
@@ -53,11 +52,18 @@ export function StatsPage() {
     <div className="space-y-6">
       {header}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="rounded-lg border border-line bg-white px-4 py-3">
-            <dt className="text-xs text-muted">{t.label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{t.value}</dd>
+      <p className="flex items-baseline gap-2">
+        <span className="text-6xl leading-none font-bold text-accent tabular-nums">
+          {streak_days}日
+        </span>
+        <span className="text-base font-bold">連続で学習中</span>
+      </p>
+
+      <dl className="grid grid-cols-3 border-y border-line">
+        {figures.map((f) => (
+          <div key={f.label} className="border-r border-line py-3 text-center last:border-r-0">
+            <dt className="text-[11px] text-muted">{f.label}</dt>
+            <dd className="text-xl font-bold tabular-nums">{f.value}</dd>
           </div>
         ))}
       </dl>
@@ -67,11 +73,11 @@ export function StatsPage() {
       {weak_expressions.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-sm font-medium text-ink-soft">よく間違える表現</h3>
-          <ul aria-label="よく間違える表現" className="space-y-2">
+          <ul aria-label="よく間違える表現">
             {weak_expressions.map((w) => (
               <li
                 key={w.study_item_id}
-                className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3"
+                className="flex items-center gap-3 border-b border-line-soft py-3"
               >
                 <Link
                   to={`/entries/${w.entry_id}`}
