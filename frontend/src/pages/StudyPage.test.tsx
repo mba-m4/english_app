@@ -332,8 +332,43 @@ describe('StudyPage', () => {
     )
     expect(within(misses).getByText("He's so annoying.")).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '学習ホームに戻る' }))
+    await user.click(screen.getByRole('button', { name: '終わる' }))
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+  })
+
+  it('retries only the missed questions from the summary', async () => {
+    vi.mocked(reviewStudyItem)
+      .mockResolvedValueOnce(reviewed({}))
+      .mockResolvedValueOnce(
+        reviewed({ study_item_id: 2, result: 'incorrect', correct_answer: "He's so annoying." }),
+      )
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+    await user.click(await screen.findByRole('button', { name: "I'm sleepy." }))
+    await user.click(await screen.findByRole('button', { name: '結果を見る' }))
+
+    await user.click(await screen.findByRole('button', { name: '間違えた1問をもう一度' }))
+
+    expect(await screen.findByText('むかつく')).toBeInTheDocument()
+    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+    expect(startStudySession).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no retry when everything was right', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+    await user.click(await screen.findByRole('button', { name: "He's so annoying." }))
+    await user.click(await screen.findByRole('button', { name: '結果を見る' }))
+
+    expect(await screen.findByText('2問中 2問正解')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /もう一度/ })).not.toBeInTheDocument()
   })
 
   it('shows progress through the session', async () => {
