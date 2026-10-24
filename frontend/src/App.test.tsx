@@ -19,7 +19,7 @@ describe('App', () => {
 
     renderWithQuery(<App />)
 
-    expect(screen.getByRole('heading', { name: '英単語＆フレーズ帳' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '単語帳' })).toBeInTheDocument()
     expect(await screen.findByText(/まだ登録がありません/)).toBeInTheDocument()
   })
 
@@ -41,12 +41,12 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: '疲れた' })).toBeInTheDocument()
   })
 
-  it('links to the new entry page from the header', async () => {
+  it('links to the new entry page from the list', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const user = userEvent.setup()
     renderWithQuery(<App />)
 
-    await user.click(screen.getByRole('link', { name: '＋新規登録' }))
+    await user.click(screen.getByRole('link', { name: 'フレーズを登録' }))
 
     expect(await screen.findByRole('heading', { name: '新規登録' })).toBeInTheDocument()
   })
@@ -60,7 +60,7 @@ describe('App', () => {
     expect(screen.queryByLabelText('日本語')).not.toBeInTheDocument()
   })
 
-  it('links to the study page from the header', async () => {
+  it('links to the study page from the bottom tabs', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     vi.mocked(getStudyOverview).mockResolvedValue({
       total: 1,
@@ -73,13 +73,13 @@ describe('App', () => {
     const user = userEvent.setup()
     renderWithQuery(<App />)
 
-    await user.click(screen.getByRole('link', { name: '学習' }))
+    const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
+    await user.click(tabs.getByRole('link', { name: '学習' }))
 
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 
-  it('links to the settings page from the header', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+  it('links to the settings page from the stats page', async () => {
     vi.mocked(getSettings).mockResolvedValue({
       ai_model: 'claude-haiku-4-5',
       daily_goal: 20,
@@ -87,25 +87,25 @@ describe('App', () => {
       available_models: [],
     })
     const user = userEvent.setup()
-    renderWithQuery(<App />)
+    renderWithQuery(<App />, { route: '/stats' })
 
     await user.click(screen.getByRole('link', { name: '設定' }))
 
     expect(await screen.findByRole('heading', { name: '設定' })).toBeInTheDocument()
   })
 
-  it('links to the tags page from the header', async () => {
+  it('links to the tags page from the list', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     vi.mocked(listTags).mockResolvedValue([])
     const user = userEvent.setup()
     renderWithQuery(<App />)
 
-    await user.click(screen.getByRole('link', { name: 'タグ' }))
+    await user.click(screen.getByRole('link', { name: 'タグを管理' }))
 
     expect(await screen.findByRole('heading', { name: 'タグ' })).toBeInTheDocument()
   })
 
-  it('switches the list between everything, phrases and words from the header', async () => {
+  it('switches the list between everything, phrases and words', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const user = userEvent.setup()
     renderWithQuery(<App />)
@@ -131,20 +131,20 @@ describe('App', () => {
     )
   })
 
-  it('marks no kind as current away from the list', async () => {
-    vi.mocked(getSettings).mockResolvedValue({
-      ai_model: 'claude-haiku-4-5',
-      daily_goal: 20,
-      time_limit_seconds: null,
-      available_models: [],
+  it('marks the current bottom tab', async () => {
+    vi.mocked(getStudyBoard).mockResolvedValue({
+      columns: { not_yet: [], learning: [], remembered: [] },
     })
-    renderWithQuery(<App />, { route: '/settings' })
+    vi.mocked(listTags).mockResolvedValue([])
+    renderWithQuery(<App />, { route: '/board' })
 
-    const kinds = within(screen.getByRole('navigation', { name: '種類' }))
-    expect(kinds.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current')
+    const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
+    expect(tabs.getByRole('link', { name: 'ボード' })).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getByRole('link', { name: '単語帳' })).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
   })
 
-  it('links to the kanban board from the header', async () => {
+  it('links to the kanban board from the bottom tabs', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     vi.mocked(listTags).mockResolvedValue([])
     vi.mocked(getStudyBoard).mockResolvedValue({
@@ -153,7 +153,8 @@ describe('App', () => {
     const user = userEvent.setup()
     renderWithQuery(<App />)
 
-    await user.click(screen.getByRole('link', { name: 'ボード' }))
+    const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
+    await user.click(tabs.getByRole('link', { name: 'ボード' }))
 
     expect(await screen.findByRole('heading', { name: '覚えたボード' })).toBeInTheDocument()
   })
