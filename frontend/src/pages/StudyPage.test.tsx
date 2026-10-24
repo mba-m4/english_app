@@ -336,6 +336,65 @@ describe('StudyPage', () => {
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 
+  it('shows progress through the session', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    const bar = screen.getByRole('progressbar', { name: '進み具合' })
+    expect(bar).toHaveAttribute('aria-valuenow', '0')
+    expect(bar).toHaveAttribute('aria-valuemax', '2')
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+
+    await waitFor(() => expect(bar).toHaveAttribute('aria-valuenow', '1'))
+  })
+
+  it('shows a streak once two answers in a row are right', async () => {
+    vi.mocked(startStudySession).mockResolvedValue([
+      quiz[0],
+      quiz[1],
+      { ...quiz[0], study_item_id: 9 },
+    ])
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    expect(screen.queryByText(/連続正解中/)).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+    await user.click(await screen.findByRole('button', { name: "He's so annoying." }))
+
+    expect(await screen.findByText('2問連続正解中')).toBeInTheDocument()
+  })
+
+  it('stops the session with ✕ and summarises what was answered', async () => {
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await screen.findByRole('button', { name: '次へ' })
+    await user.click(screen.getByRole('button', { name: '学習をやめる' }))
+
+    expect(await screen.findByText('1問中 1問正解')).toBeInTheDocument()
+  })
+
+  it('goes back to the study home when stopped before any answer', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: '学習をやめる' }))
+
+    expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+    expect(reviewStudyItem).not.toHaveBeenCalled()
+  })
+
   it('says so when nothing matches the chosen range', async () => {
     vi.mocked(startStudySession).mockResolvedValue([])
     const user = userEvent.setup()
