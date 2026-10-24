@@ -37,7 +37,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-8">
-      <h2 className="text-xl font-semibold">設定</h2>
+      <h2 className="text-[26px] font-bold tracking-wide">設定</h2>
       <SettingsForm settings={settings.data} />
       <section className="space-y-2">
         <h3 className="font-medium">データのバックアップ</h3>

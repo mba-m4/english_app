@@ -77,7 +77,7 @@ export function BoardPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-semibold">覚えたボード</h2>
+      <h2 className="text-[26px] font-bold tracking-wide">覚えたボード</h2>
       <p className="text-sm text-muted">
         学習すると右へ進みます。記憶の強さは忘却曲線で推定していて、復習しないまま時間が経つと左へ戻ります。
       </p>

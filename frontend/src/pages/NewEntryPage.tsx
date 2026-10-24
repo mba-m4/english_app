@@ -108,7 +108,7 @@ export function NewEntryPage() {
       <Link to="/" className="text-sm text-accent hover:underline">
         ← 一覧へ戻る
       </Link>
-      <h2 className="text-xl font-semibold">新規登録</h2>
+      <h2 className="text-[26px] font-bold tracking-wide">新規登録</h2>
 
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="space-y-3 rounded-lg bg-white p-4 shadow-sm">

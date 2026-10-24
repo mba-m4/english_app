@@ -53,7 +53,7 @@ export function TagsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold">タグ</h2>
+      <h2 className="text-[26px] font-bold tracking-wide">タグ</h2>
 
       <form onSubmit={submit} className="flex gap-2">
         <input
