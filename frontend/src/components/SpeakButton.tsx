@@ -1,4 +1,5 @@
 import { canSpeak, speak } from '../lib/speech'
+import { SpeakerIcon } from './icons'
 
 interface SpeakButtonProps {
   text: string
@@ -12,9 +13,9 @@ export function SpeakButton({ text }: SpeakButtonProps) {
       type="button"
       onClick={() => speak(text)}
       aria-label={`「${text}」を読み上げ`}
-      className="shrink-0 rounded px-1.5 py-0.5 text-sm text-muted hover:bg-accent-soft hover:text-accent"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink hover:bg-line-soft"
     >
-      🔊
+      <SpeakerIcon width={16} height={16} />
     </button>
   )
 }

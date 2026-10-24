@@ -340,38 +340,41 @@ export function QuizRunner({
         )}
 
         {current ? (
-          <div className="space-y-3">
-            <div
-              role="status"
-              className={
-                current.review.result === 'correct'
-                  ? 'rounded-md bg-accent-soft px-3 py-2 text-accent-strong'
-                  : 'rounded-md bg-red-50 px-3 py-2 text-red-900'
-              }
-            >
-              <p className="font-medium">
-                {current.review.result === 'correct'
-                  ? '正解！'
-                  : timedOut
-                    ? '時間切れ'
-                    : current.review.result === 'skip'
-                      ? 'わからなかった'
-                      : '不正解'}
+          <div className="space-y-4">
+            <div role="status" className="space-y-1 border-t border-line pt-4">
+              <p className="flex items-baseline gap-3">
+                <span
+                  className={`text-xl font-bold ${
+                    current.review.result === 'correct' ? 'text-accent' : 'text-forgetting'
+                  }`}
+                >
+                  {current.review.result === 'correct'
+                    ? '正解！'
+                    : timedOut
+                      ? '時間切れ'
+                      : current.review.result === 'skip'
+                        ? 'わからなかった'
+                        : '不正解'}
+                </span>
+                <span className="text-[13px] text-muted">
+                  次は{current.review.interval_days}日後
+                </span>
               </p>
               {typing && current.review.result === 'incorrect' && (
-                <p className="break-words">あなたの答え: {selected}</p>
+                <p className="text-sm break-words text-ink-soft">あなたの答え: {selected}</p>
               )}
               {current.review.result !== 'correct' && (
-                <p className="break-words">正解: {current.review.correct_answer}</p>
+                <p className="text-sm break-words text-ink-soft">
+                  正解: {current.review.correct_answer}
+                </p>
               )}
-              <p className="text-sm">次は{current.review.interval_days}日後</p>
             </div>
             <AnswerExplanation review={current.review} />
-            <div className="flex items-center gap-3">
+            <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-2 pb-6">
               <button
                 type="button"
                 onClick={next}
-                className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong"
+                className="w-full rounded-full bg-ink py-4 text-[17px] font-bold text-white hover:bg-ink-soft"
               >
                 {isLast ? '結果を見る' : '次へ'}
               </button>
@@ -382,7 +385,7 @@ export function QuizRunner({
             type="button"
             disabled={review.isPending}
             onClick={() => answer(null)}
-            className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft disabled:opacity-50"
+            className="mx-auto block rounded-full px-5 py-2.5 text-sm text-muted hover:bg-line-soft disabled:opacity-50"
           >
             わからない
           </button>
