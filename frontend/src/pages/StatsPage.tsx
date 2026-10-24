@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import { GearIcon } from '../components/icons'
 import { getStudyStats } from '../api/study'
 import { StudyCalendarSection } from '../components/StudyCalendarSection'
 
@@ -8,14 +9,37 @@ const percent = (ratio: number) => `${Math.round(ratio * 100)}%`
 export function StatsPage() {
   const stats = useQuery({ queryKey: ['study-stats'], queryFn: getStudyStats })
 
+  const header = (
+    <header className="flex items-center justify-between">
+      <h2 className="text-[26px] font-bold tracking-wide">統計</h2>
+      <Link
+        to="/settings"
+        aria-label="設定"
+        className="flex size-11 items-center justify-center rounded-full border border-line text-ink hover:bg-line-soft"
+      >
+        <GearIcon width={20} height={20} />
+      </Link>
+    </header>
+  )
+
   if (stats.isError) {
     return (
-      <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-        {stats.error.message}
-      </p>
+      <div className="space-y-6">
+        {header}
+        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {stats.error.message}
+        </p>
+      </div>
     )
   }
-  if (!stats.data) return <p className="text-stone-500">読み込み中…</p>
+  if (!stats.data) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <p className="text-muted">読み込み中…</p>
+      </div>
+    )
+  }
 
   const { accuracy, streak_days, reviews_today, mastered_ratio, weak_expressions } = stats.data
   const tiles = [
@@ -27,7 +51,7 @@ export function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold">統計</h2>
+      {header}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => (

@@ -103,7 +103,7 @@ describe('EntriesPage', () => {
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'word' })),
     )
-    expect(screen.queryByLabelText('種類')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: '種類' })).not.toBeInTheDocument()
   })
 
   it('ignores an unknown kind in the URL', async () => {

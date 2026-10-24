@@ -5,6 +5,7 @@ import { deleteEntry, listEntries } from '../api/entries'
 import { getStudyOverview } from '../api/study'
 import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { BulkTagBar } from '../components/BulkTagBar'
+import { PlusIcon } from '../components/icons'
 import { EntryList } from '../components/EntryList'
 import type { AddedWithin, EntrySort, EntrySummary, EntryType } from '../types/entry'
 
@@ -12,6 +13,36 @@ const selectClass = 'rounded-md border border-stone-300 bg-white px-2 py-1.5 tex
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
+}
+
+const KINDS = [
+  { label: 'すべて', to: '/', type: undefined },
+  { label: 'フレーズ', to: '/?type=phrase', type: 'phrase' },
+  { label: '単語', to: '/?type=word', type: 'word' },
+] as const
+
+function KindTabs({ current }: { current: EntryType | undefined }) {
+  return (
+    <nav aria-label="種類" className="flex gap-6 border-b border-line">
+      {KINDS.map((kind) => {
+        const active = current === kind.type
+        return (
+          <Link
+            key={kind.label}
+            to={kind.to}
+            aria-current={active ? 'page' : undefined}
+            className={`-mb-px border-b-[3px] pt-2 pb-3 text-base ${
+              active
+                ? 'border-ink font-bold text-ink'
+                : 'border-transparent text-muted hover:text-ink'
+            }`}
+          >
+            {kind.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
 }
 
 function parseEntryType(value: string | null): EntryType | undefined {
@@ -97,6 +128,12 @@ export function EntriesPage() {
 
   return (
     <div className="space-y-6">
+      <header className="flex items-center justify-between">
+        <h1 className="text-[26px] font-bold tracking-wide">単語帳</h1>
+        <Link to="/tags" className="text-sm text-accent hover:underline">
+          タグを管理
+        </Link>
+      </header>
       {dueCount > 0 && (
         <div
           role="status"
@@ -127,6 +164,8 @@ export function EntriesPage() {
           {errorMessage(remove.error)}
         </p>
       )}
+
+      <KindTabs current={type} />
 
       <section aria-label="登録一覧" className="space-y-3">
         <div className="flex items-center gap-3">
@@ -217,6 +256,15 @@ export function EntriesPage() {
           <p className="text-stone-500">読み込み中…</p>
         )}
       </section>
+
+      <Link
+        to="/new"
+        aria-label="フレーズを登録"
+        className="fixed right-5 bottom-24 z-20 flex h-13 items-center gap-1.5 rounded-full bg-ink pr-5 pl-4 font-bold text-white shadow-lg hover:bg-ink-soft"
+      >
+        <PlusIcon width={22} height={22} />
+        登録
+      </Link>
     </div>
   )
 }
