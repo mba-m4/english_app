@@ -5,7 +5,7 @@ import { createTag, deleteTag, listTags, updateTag } from '../api/tags'
 import type { TagWithCount } from '../types/entry'
 
 const inputClass =
-  'min-w-0 flex-1 rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
+  'min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
 
 function useInvalidateTagged() {
   const queryClient = useQueryClient()
@@ -66,20 +66,20 @@ export function TagsPage() {
         <button
           type="submit"
           disabled={create.isPending || !name.trim()}
-          className="shrink-0 rounded-md bg-accent px-4 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+          className="shrink-0 rounded-full bg-accent px-4 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           追加
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {error.message}
         </p>
       )}
 
       {tags.isError ? (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {tags.error.message}
         </p>
       ) : !tags.data ? (
@@ -142,7 +142,7 @@ function TagRow({ tag, onDelete, deleting }: TagRowProps) {
             <button
               type="submit"
               disabled={rename.isPending || !name.trim()}
-              className="shrink-0 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+              className="shrink-0 rounded-full bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
             >
               保存
             </button>
@@ -153,7 +153,7 @@ function TagRow({ tag, onDelete, deleting }: TagRowProps) {
                 setName(tag.name)
                 rename.reset()
               }}
-              className="shrink-0 rounded-md px-3 py-2 text-sm text-muted hover:bg-line-soft"
+              className="shrink-0 rounded-xl px-3 py-2 text-sm text-muted hover:bg-line-soft"
             >
               キャンセル
             </button>

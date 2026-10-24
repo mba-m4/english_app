@@ -37,7 +37,7 @@ export function WordbookSection() {
         <a
           href={wordbookExportUrl()}
           download
-          className="inline-block rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
+          className="inline-block rounded-full border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
         >
           単語帳をエクスポート
         </a>
@@ -59,7 +59,7 @@ export function WordbookSection() {
       {upload.data && (
         <div
           role="status"
-          className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent-strong"
+          className="rounded-full bg-accent-soft px-3 py-2 text-sm text-accent-strong"
         >
           <p>{upload.data.created}件を追加しました</p>
           {upload.data.skipped.length > 0 && (
@@ -68,7 +68,7 @@ export function WordbookSection() {
         </div>
       )}
       {upload.error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {upload.error.message}
         </p>
       )}

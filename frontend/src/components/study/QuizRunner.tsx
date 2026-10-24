@@ -187,7 +187,7 @@ export function QuizRunner({
             <button
               type="button"
               onClick={() => speak(item.prompt)}
-              className="rounded-md border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
+              className="rounded-full border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
             >
               もう一度聞く
             </button>
@@ -276,7 +276,7 @@ export function QuizRunner({
             {listen.isPending && <p className="text-sm text-muted">聞き取り中…</p>}
             {heard && <p className="break-words">聞き取った英語: {heard}</p>}
             {listen.error && (
-              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+              <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
                 {listen.error.message}
               </p>
             )}
@@ -334,7 +334,7 @@ export function QuizRunner({
         </ul>
 
         {review.error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
             {review.error.message}
           </p>
         )}

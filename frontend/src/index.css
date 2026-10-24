@@ -20,3 +20,10 @@
   --color-learning: #b45309;
   --color-remembered: #0f7a5c;
 }
+
+@layer base {
+  /* Checkboxes, radios and range inputs take the accent instead of browser blue. */
+  :root {
+    accent-color: var(--color-accent);
+  }
+}

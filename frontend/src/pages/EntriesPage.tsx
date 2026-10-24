@@ -170,17 +170,20 @@ export function EntriesPage() {
         </div>
       )}
       {bulkTag.error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {errorMessage(bulkTag.error)}
         </p>
       )}
       {bulkMessage && (
-        <p role="status" className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent-strong">
+        <p
+          role="status"
+          className="rounded-full bg-accent-soft px-3 py-2 text-sm text-accent-strong"
+        >
           {bulkMessage}
         </p>
       )}
       {remove.error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {errorMessage(remove.error)}
         </p>
       )}
@@ -241,7 +244,7 @@ export function EntriesPage() {
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              className="rounded-md border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft"
+              className="rounded-xl border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft"
             >
               まとめてタグ付け
             </button>
@@ -261,7 +264,7 @@ export function EntriesPage() {
         )}
 
         {entries.isError ? (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
             一覧を取得できませんでした: {errorMessage(entries.error)}
           </p>
         ) : entries.data ? (

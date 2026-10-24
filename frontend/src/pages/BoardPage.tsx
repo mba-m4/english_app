@@ -120,7 +120,7 @@ export function BoardPage() {
       </div>
 
       {board.isError ? (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {board.error.message}
         </p>
       ) : !board.data ? (

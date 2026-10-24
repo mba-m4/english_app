@@ -76,13 +76,13 @@ export function TagPicker({ value, onChange }: TagPickerProps) {
             }
           }}
           placeholder="新しいタグ"
-          className="min-w-0 flex-1 rounded-md border border-line bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
         />
         <button
           type="button"
           onClick={add}
           disabled={create.isPending}
-          className="rounded-md border border-line px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50"
+          className="rounded-xl border border-line px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50"
         >
           タグを追加
         </button>

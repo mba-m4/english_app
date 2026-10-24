@@ -20,7 +20,7 @@ interface ExpressionEditFormProps {
 }
 
 const inputClass =
-  'w-full rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
+  'w-full rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
 
 export function ExpressionEditForm({
   expression,
@@ -89,14 +89,14 @@ export function ExpressionEditForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+          className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           保存
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft"
+          className="rounded-xl px-4 py-2 text-sm text-muted hover:bg-line-soft"
         >
           キャンセル
         </button>

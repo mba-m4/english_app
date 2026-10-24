@@ -26,7 +26,7 @@ export function StatsPage() {
     return (
       <div className="space-y-6">
         {header}
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {stats.error.message}
         </p>
       </div>

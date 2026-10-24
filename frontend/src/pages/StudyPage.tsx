@@ -54,7 +54,7 @@ export function StudyPage() {
       <h2 className="text-[26px] font-bold tracking-wide">学習</h2>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {error.message}
         </p>
       )}

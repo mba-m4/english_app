@@ -12,7 +12,7 @@ interface BulkTagBarProps {
 }
 
 const buttonClass =
-  'rounded-md border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50'
+  'rounded-xl border border-line bg-white px-3 py-1.5 text-sm hover:bg-line-soft disabled:opacity-50'
 
 export function BulkTagBar({
   tags,
@@ -36,7 +36,7 @@ export function BulkTagBar({
         aria-label="付け外しするタグ"
         value={tagId ?? ''}
         onChange={(e) => setTagId(e.target.value ? Number(e.target.value) : undefined)}
-        className="rounded-md border border-line bg-white px-2 py-1.5 text-sm"
+        className="rounded-xl border border-line bg-white px-2 py-1.5 text-sm"
       >
         <option value="">タグを選ぶ</option>
         {tags.map((tag) => (

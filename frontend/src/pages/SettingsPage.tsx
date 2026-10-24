@@ -28,7 +28,7 @@ export function SettingsPage() {
 
   if (settings.isError) {
     return (
-      <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+      <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
         {settings.error.message}
       </p>
     )
@@ -48,7 +48,7 @@ export function SettingsPage() {
         <a
           href={backupUrl()}
           download
-          className="inline-block rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
+          className="inline-block rounded-full border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
         >
           バックアップをダウンロード
         </a>
@@ -103,7 +103,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           min={1}
           max={1000}
           inputMode="numeric"
-          className="w-32 rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
+          className="w-32 rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
           aria-invalid={errors.daily_goal ? true : undefined}
           {...register('daily_goal')}
         />
@@ -118,7 +118,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
         </label>
         <select
           id="time_limit_seconds"
-          className="rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
+          className="rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
           {...register('time_limit_seconds')}
         >
           {TIME_LIMITS.map((s) => (
@@ -135,7 +135,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
         <button
           type="submit"
           disabled={save.isPending}
-          className="rounded-md bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+          className="rounded-full bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           保存
         </button>

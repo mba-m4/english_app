@@ -44,7 +44,7 @@ export function DuplicateDialog({
                 type="button"
                 disabled={busy}
                 onClick={() => onMerge(c.entry_id)}
-                className="w-full rounded-md border border-accent px-3 py-2 text-left text-accent-strong hover:bg-accent-soft disabled:opacity-50"
+                className="w-full rounded-full border border-accent px-3 py-2 text-left text-accent-strong hover:bg-accent-soft disabled:opacity-50"
               >
                 「{c.japanese_text}」に追加
               </button>
@@ -55,7 +55,7 @@ export function DuplicateDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md px-3 py-2 text-sm text-muted hover:bg-line-soft"
+            className="rounded-xl px-3 py-2 text-sm text-muted hover:bg-line-soft"
           >
             キャンセル
           </button>
@@ -64,7 +64,7 @@ export function DuplicateDialog({
               type="button"
               disabled={busy}
               onClick={onCreateSeparately}
-              className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink-soft disabled:opacity-50"
+              className="rounded-full bg-ink px-3 py-2 text-sm font-medium text-white hover:bg-ink-soft disabled:opacity-50"
             >
               別の登録として保存
             </button>

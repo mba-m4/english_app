@@ -31,7 +31,7 @@ const DEFAULT_VALUES: FormValues = {
 }
 
 const inputClass =
-  'w-full rounded-md border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
+  'w-full rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none'
 
 export function NewEntryPage() {
   const navigate = useNavigate()
@@ -156,20 +156,20 @@ export function NewEntryPage() {
             type="button"
             onClick={handleSuggest}
             disabled={suggest.isPending}
-            className="rounded-md border border-accent px-4 py-2 font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
+            className="rounded-full border border-accent px-4 py-2 font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
           >
             {suggest.isPending ? '提案を生成中…' : 'AIに提案してもらう'}
           </button>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
             {error.message}
           </p>
         )}
 
         {suggest.data && suggest.data.duplicate_candidates.length > 0 && (
-          <div role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <div role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
             すでに似た登録があります:{' '}
             {suggest.data.duplicate_candidates.map((c, i) => (
               <span key={c.entry_id}>
@@ -216,7 +216,7 @@ export function NewEntryPage() {
         <button
           type="submit"
           disabled={checkDuplicates.isPending || create.isPending}
-          className="rounded-md bg-accent px-4 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+          className="rounded-full bg-accent px-4 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
         >
           登録する
         </button>
