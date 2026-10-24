@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getStudyCalendar } from '../api/study'
+import { getStudyCalendar, getStudyOverview } from '../api/study'
 import { renderWithQuery } from '../test/render'
 import type { StudyCalendar } from '../types/study'
 import { StudyCalendarSection } from './StudyCalendarSection'
@@ -50,5 +50,26 @@ describe('StudyCalendarSection', () => {
     expect(rows).toHaveLength(14)
     expect(rows[0]).toHaveTextContent('今日1件')
     expect(rows[3]).toHaveTextContent('10/133件')
+  })
+
+  it('shows the last seven days with today last and a goal line', async () => {
+    vi.mocked(getStudyCalendar).mockResolvedValue(calendar)
+    vi.mocked(getStudyOverview).mockResolvedValue({
+      total: 51,
+      due_count: 0,
+      status_counts: { new: 51, weak: 0, learning: 0, almost: 0, mastered: 0 },
+      reviews_today: 12,
+      daily_goal: 20,
+      time_limit_seconds: null,
+    })
+    renderWithQuery(<StudyCalendarSection />)
+
+    const week = await screen.findByRole('list', { name: '直近7日' })
+    const days = within(week).getAllByRole('listitem')
+    expect(days).toHaveLength(7)
+    expect(days[6]).toHaveAccessibleName('今日 12問')
+    expect(days[4]).toHaveAccessibleName('10/8（木） 1問')
+    expect(days[5]).toHaveAccessibleName('10/9（金） 0問')
+    expect(await screen.findByText('点線は目標 20問')).toBeInTheDocument()
   })
 })
