@@ -11,7 +11,7 @@ import type { QuizItem, SessionRequest } from '../types/study'
 type Phase =
   | { name: 'home' }
   | { name: 'quiz'; items: QuizItem[]; listening: boolean }
-  | { name: 'summary'; answers: AnsweredItem[] }
+  | { name: 'summary'; answers: AnsweredItem[]; listening: boolean }
 
 export function StudyPage() {
   const queryClient = useQueryClient()
@@ -36,7 +36,11 @@ export function StudyPage() {
     queryClient.invalidateQueries({ queryKey: ['study-stats'] })
     queryClient.invalidateQueries({ queryKey: ['study-board'] })
     queryClient.invalidateQueries({ queryKey: ['study-calendar'] })
-    setPhase({ name: 'summary', answers })
+    setPhase((prev) => ({
+      name: 'summary',
+      answers,
+      listening: prev.name === 'quiz' && prev.listening,
+    }))
   }
   const backHome = () => {
     start.reset()
@@ -64,7 +68,11 @@ export function StudyPage() {
           onQuit={(answers) => (answers.length > 0 ? finish(answers) : backHome())}
         />
       ) : phase.name === 'summary' ? (
-        <SessionSummary answers={phase.answers} onBack={backHome} />
+        <SessionSummary
+          answers={phase.answers}
+          onBack={backHome}
+          onRetry={(items) => setPhase({ name: 'quiz', items, listening: phase.listening })}
+        />
       ) : !overview.data ? (
         !overview.isError && <p className="text-muted">読み込み中…</p>
       ) : overview.data.total === 0 && tagId === undefined ? (
