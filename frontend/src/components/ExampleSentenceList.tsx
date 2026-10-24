@@ -10,7 +10,7 @@ interface ExampleSentenceListProps {
   onChanged: () => void
 }
 
-const smallButtonClass = 'rounded px-2 py-0.5 text-xs text-muted'
+const smallButtonClass = 'shrink-0 rounded-full px-2 py-1 text-xs text-muted'
 
 export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceListProps) {
   // undefined: nothing open, 'new': the add form, a number: that example's edit form.
@@ -49,7 +49,7 @@ export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceLi
   return (
     <div className="space-y-2">
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {error.message}
         </p>
       )}
@@ -64,15 +64,12 @@ export function ExampleSentenceList({ expression, onChanged }: ExampleSentenceLi
             onCancel={() => setEditing(undefined)}
           />
         ) : (
-          <div
-            key={example.id}
-            className="flex items-start gap-2 border-l-2 border-accent-soft pl-3 text-sm"
-          >
-            <div className="min-w-0 flex-1">
-              <p>{example.english_sentence}</p>
-              <p className="text-muted">{example.japanese_translation}</p>
-            </div>
+          <div key={example.id} className="flex items-start gap-2">
             <SpeakButton text={example.english_sentence} />
+            <div className="min-w-0 flex-1">
+              <p className="font-serif text-[15px] italic">{example.english_sentence}</p>
+              <p className="text-xs text-muted">{example.japanese_translation}</p>
+            </div>
             <button
               type="button"
               onClick={() => open(example.id)}

@@ -105,13 +105,13 @@ export function EntryDetailPage() {
       </Link>
 
       {actionError && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {actionError.message}
         </p>
       )}
 
       {entry.isError ? (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
           {entry.error.message}
         </p>
       ) : !entry.data ? (
@@ -128,7 +128,7 @@ export function EntryDetailPage() {
           ) : (
             <header className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-accent-soft px-2 py-0.5 text-xs text-accent">
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent">
                   {TYPE_LABELS[entry.data.type]}
                 </span>
                 <button
@@ -143,7 +143,11 @@ export function EntryDetailPage() {
                   編集
                 </button>
               </div>
-              <h2 className="text-xl font-semibold break-words">{entry.data.japanese_text}</h2>
+              <h2 className="text-[28px] leading-snug font-bold tracking-wide break-words">
+                <span aria-hidden="true">「</span>
+                {entry.data.japanese_text}
+                <span aria-hidden="true">」</span>
+              </h2>
               {entry.data.note && <p className="text-sm text-muted">{entry.data.note}</p>}
               {entry.data.tags.length > 0 && (
                 <ul aria-label="タグ" className="flex flex-wrap gap-1.5">
@@ -165,12 +169,9 @@ export function EntryDetailPage() {
               英語表現はまだありません。
             </p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-line-soft border-y border-line-soft">
               {entry.data.expressions.map((expression) => (
-                <li
-                  key={expression.id}
-                  className="space-y-2 rounded-lg border border-line bg-white p-4"
-                >
+                <li key={expression.id} className="space-y-3 py-4">
                   {editingId === expression.id ? (
                     <ExpressionEditForm
                       expression={expression}
@@ -182,15 +183,17 @@ export function EntryDetailPage() {
                     />
                   ) : (
                     <>
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-lg font-medium break-words">
+                      <div className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 font-serif text-xl break-words">
                           {expression.english_text}
                         </span>
                         <SpeakButton text={expression.english_text} />
-                        <span className="rounded bg-line-soft px-2 py-0.5 text-xs text-ink-soft">
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-soft">
                           {expression.formality}
                         </span>
-                        <span className="text-xs text-muted">
+                        <span className="text-[11px] text-muted">
                           {SOURCE_LABELS[expression.source]}
                         </span>
                         <div className="ml-auto flex shrink-0 gap-1">
@@ -201,7 +204,7 @@ export function EntryDetailPage() {
                               setEditingId(expression.id)
                             }}
                             aria-label={`「${expression.english_text}」を編集`}
-                            className="rounded px-2 py-1 text-sm text-muted hover:bg-accent-soft hover:text-accent"
+                            className="rounded-full px-2.5 py-1 text-xs text-muted hover:bg-accent-soft hover:text-accent"
                           >
                             編集
                           </button>
@@ -211,7 +214,7 @@ export function EntryDetailPage() {
                               onClick={() => handleDeleteExpression(expression)}
                               disabled={removeExpression.isPending}
                               aria-label={`「${expression.english_text}」を削除`}
-                              className="rounded px-2 py-1 text-sm text-muted hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                              className="rounded-full px-2.5 py-1 text-xs text-muted hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                             >
                               削除
                             </button>
@@ -247,7 +250,7 @@ export function EntryDetailPage() {
                 addManual.reset()
                 setAddingManual(true)
               }}
-              className="mr-2 rounded-md border border-line px-4 py-2 text-sm text-ink-soft hover:bg-line-soft"
+              className="mr-2 rounded-xl border border-line px-4 py-2 text-sm text-ink-soft hover:bg-line-soft"
             >
               英語表現を手で追加
             </button>
@@ -266,7 +269,7 @@ export function EntryDetailPage() {
                     type="button"
                     onClick={() => addSuggested.mutate(newSuggestions.map(fromSuggestion))}
                     disabled={addSuggested.isPending}
-                    className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+                    className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
                   >
                     提案をすべて追加
                   </button>
@@ -274,7 +277,7 @@ export function EntryDetailPage() {
                 <button
                   type="button"
                   onClick={() => suggest.reset()}
-                  className="rounded-md px-4 py-2 text-sm text-muted hover:bg-line-soft"
+                  className="rounded-xl px-4 py-2 text-sm text-muted hover:bg-line-soft"
                 >
                   閉じる
                 </button>
@@ -285,7 +288,7 @@ export function EntryDetailPage() {
               type="button"
               onClick={() => suggest.mutate(entry.data.japanese_text)}
               disabled={suggest.isPending}
-              className="rounded-md border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
+              className="rounded-full border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
             >
               {suggest.isPending ? '提案を生成中…' : 'AIに別の言い方を提案してもらう'}
             </button>
