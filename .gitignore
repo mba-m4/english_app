@@ -32,3 +32,6 @@ dist/
 
 # Downloaded embedding models
 .cache/
+
+# Reference screenshots of other apps (not ours to publish)
+share/
