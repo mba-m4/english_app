@@ -50,6 +50,8 @@ export function NewEntryPage() {
 
   const suggest = useMutation({
     mutationFn: (text: string) => suggestExpressions(text),
+    // Preselect the AI's scenes; the picker still lets the user change them.
+    onSuccess: (data) => setTagIds((ids) => [...new Set([...ids, ...data.suggested_tag_ids])]),
   })
   const openSaved = (entryId: number) => {
     queryClient.invalidateQueries({ queryKey: ['entries'] })

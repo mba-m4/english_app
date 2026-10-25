@@ -10,5 +10,6 @@ export function fromSuggestion(s: SuggestedExpression): ExpressionCreate {
     example_sentences: [
       { english_sentence: s.example_sentence, japanese_translation: s.example_translation },
     ],
+    vocabulary: s.vocabulary,
   }
 }
