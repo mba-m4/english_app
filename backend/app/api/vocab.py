@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, status
 
 from app.api.entries import DbSession
 from app.schemas.vocab import (
@@ -44,3 +44,8 @@ def get_vocab(vocab_id: int, db: DbSession) -> VocabDetail:
 @router.patch("/{vocab_id}", response_model=VocabDetail)
 def update_vocab(vocab_id: int, data: VocabUpdate, db: DbSession) -> VocabDetail:
     return vocab_service.update_item(db, vocab_id, data)
+
+
+@router.delete("/{vocab_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_vocab(vocab_id: int, db: DbSession) -> None:
+    vocab_service.delete_item(db, vocab_id)

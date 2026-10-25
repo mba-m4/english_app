@@ -227,3 +227,8 @@ def update_item(db: Session, vocab_id: int, data: VocabUpdate) -> VocabDetail:
         item.tags = resolve_tags(db, data.tag_ids)
     db.commit()
     return detail(db, vocab_id)
+
+
+def delete_item(db: Session, vocab_id: int) -> None:
+    db.delete(get_item(db, vocab_id))
+    db.commit()
