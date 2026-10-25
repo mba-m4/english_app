@@ -17,7 +17,8 @@ class SuggestedVocab(BaseModel):
     kind: VocabKind
     part_of_speech: str
     meaning_ja: NonEmptyStr  # meaning in this expression
-    cefr: Cefr
+    # Always set by the AI; an exported word may still be undetermined.
+    cefr: Cefr | None = None
 
 
 CefrFilter = Literal["A1", "A2", "B1", "B2", "C1", "C2", "none"]

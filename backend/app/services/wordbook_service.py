@@ -1,19 +1,67 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
-from app.models import Entry, Tag
+from app.models import Entry, Tag, VocabItem, VocabOccurrence
 from app.schemas.entry import ExampleSentenceCreate, ExpressionCreate
-from app.schemas.wordbook import ImportResult, Wordbook, WordbookEntry
+from app.schemas.vocab import SuggestedVocab
+from app.schemas.wordbook import (
+    ImportResult,
+    Wordbook,
+    WordbookEntry,
+    WordbookMeaning,
+    WordbookWord,
+)
 from app.services.embedding_service import Embedder, embed_entries
 from app.services.entry_service import build_expression
 from app.services.text_similarity import same_text_key
-from app.services.vocab_service import register_vocabulary
+from app.services.vocab_service import add_meaning, normalize_headword, register_vocabulary
+
+
+def _vocabulary(db: Session) -> dict[int, list[SuggestedVocab]]:
+    """Per expression id, the words in it with the meaning they have there."""
+    occurrences = db.scalars(
+        select(VocabOccurrence)
+        .join(VocabItem)
+        .where(VocabOccurrence.meaning_id.is_not(None))
+        .order_by(VocabItem.kind, VocabItem.headword)
+    )
+    vocabulary: dict[int, list[SuggestedVocab]] = {}
+    for o in occurrences:
+        assert o.meaning is not None
+        vocabulary.setdefault(o.expression_id, []).append(
+            SuggestedVocab(
+                surface=o.item.headword,
+                headword=o.item.headword,
+                kind=o.item.kind,  # type: ignore[arg-type]
+                part_of_speech=o.meaning.part_of_speech or "",
+                meaning_ja=o.meaning.meaning_ja,
+                cefr=o.item.cefr,  # type: ignore[arg-type]
+            )
+        )
+    return vocabulary
+
+
+def _words(db: Session) -> list[WordbookWord]:
+    return [
+        WordbookWord(
+            kind=item.kind,  # type: ignore[arg-type]
+            headword=item.headword,
+            cefr=item.cefr,  # type: ignore[arg-type]
+            meanings=[
+                WordbookMeaning(meaning_ja=m.meaning_ja, part_of_speech=m.part_of_speech)
+                for m in item.meanings
+            ],
+            tags=[tag.name for tag in item.tags],
+        )
+        for item in db.scalars(select(VocabItem).order_by(VocabItem.kind, VocabItem.headword))
+    ]
 
 
 def export_wordbook(db: Session) -> Wordbook:
     entries = db.scalars(select(Entry).order_by(Entry.id))
+    vocabulary = _vocabulary(db)
     return Wordbook(
         version=1,
         exported_at=datetime.now(UTC),
@@ -36,13 +84,50 @@ def export_wordbook(db: Session) -> Wordbook:
                             )
                             for s in e.example_sentences
                         ],
+                        vocabulary=vocabulary.get(e.id, []),
                     )
                     for e in entry.expressions
                 ],
             )
             for entry in entries
         ],
+        words=_words(db),
     )
+
+
+def _import_words(
+    db: Session, wordbook: Wordbook, tags: dict[str, Tag], new_keys: set[tuple[str, str]]
+) -> None:
+    """Adds the file's meanings, levels and scenes to the words.
+
+    Words this import created take the file's level and scenes as they are; words
+    already in the book keep their level (unless undetermined) and gain the scenes.
+    """
+    keys = {(w.kind, normalize_headword(w.headword)) for w in wordbook.words}
+    items = {
+        (i.kind, i.headword): i
+        for i in db.scalars(
+            select(VocabItem).where(tuple_(VocabItem.kind, VocabItem.headword).in_(keys))
+        )
+    }
+    for word in wordbook.words:
+        key = (word.kind, normalize_headword(word.headword))
+        item = items.get(key)
+        if item is None:
+            item = items[key] = VocabItem(kind=key[0], headword=key[1])
+            db.add(item)
+            new_keys.add(key)
+        for meaning in word.meanings:
+            add_meaning(item, meaning.meaning_ja, meaning.part_of_speech)
+        for name in word.tags:
+            if name not in tags:
+                tags[name] = Tag(name=name)
+        if key in new_keys:
+            item.cefr = word.cefr
+            item.tags = [tags[name] for name in dict.fromkeys(word.tags)]
+        else:
+            item.cefr = item.cefr or word.cefr
+            item.tags.extend(tags[n] for n in dict.fromkeys(word.tags) if tags[n] not in item.tags)
 
 
 def import_wordbook(db: Session, embedder: Embedder, wordbook: Wordbook) -> ImportResult:
@@ -51,6 +136,17 @@ def import_wordbook(db: Session, embedder: Embedder, wordbook: Wordbook) -> Impo
     tags = {tag.name: tag for tag in db.scalars(select(Tag))}
     created: list[Entry] = []
     skipped: list[str] = []
+    word_keys: set[tuple[str, str]] = {
+        (w.kind, normalize_headword(w.headword)) for w in wordbook.words
+    }
+    known: set[tuple[str, str]] = set()
+    if word_keys:
+        rows = db.execute(
+            select(VocabItem.kind, VocabItem.headword).where(
+                tuple_(VocabItem.kind, VocabItem.headword).in_(word_keys)
+            )
+        )
+        known = {(kind, headword) for kind, headword in rows}
     for item in wordbook.entries:
         key = same_text_key(item.japanese_text)
         if key in seen:
@@ -76,6 +172,8 @@ def import_wordbook(db: Session, embedder: Embedder, wordbook: Wordbook) -> Impo
         # Flush so later entries find the words this one registered.
         db.flush()
         created.append(entry)
+    if wordbook.words:
+        _import_words(db, wordbook, tags, word_keys - known)
     if created:
         embed_entries(db, embedder, created)
     db.commit()

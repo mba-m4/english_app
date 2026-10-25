@@ -85,7 +85,8 @@ def register_vocabulary(
                 db.add(item)
                 items[key] = item
             # The occurrence keeps the first meaning: the one the phrase uses.
-            meaning = next(iter([_meaning(item, info) for info in infos]), None)
+            meanings = [add_meaning(item, info.meaning_ja, info.part_of_speech) for info in infos]
+            meaning = next(iter(meanings), None)
             if infos and item.cefr is None:
                 item.cefr = infos[0].cefr
             if not any(o.expression is expression for o in item.occurrences):
@@ -93,12 +94,13 @@ def register_vocabulary(
             item.tags.extend(tag for tag in tags if tag not in item.tags)
 
 
-def _meaning(item: VocabItem, info: SuggestedVocab) -> VocabMeaning:
-    text = info.meaning_ja.strip()
+def add_meaning(item: VocabItem, meaning_ja: str, part_of_speech: str | None) -> VocabMeaning:
+    """The item's meaning with this text, appended if it is new."""
+    text = meaning_ja.strip()
     for meaning in item.meanings:
         if meaning.meaning_ja == text:
             return meaning
-    meaning = VocabMeaning(meaning_ja=text, part_of_speech=info.part_of_speech or None)
+    meaning = VocabMeaning(meaning_ja=text, part_of_speech=part_of_speech or None)
     item.meanings.append(meaning)
     return meaning
 
