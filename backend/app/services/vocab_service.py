@@ -42,7 +42,13 @@ def _wanted(
     for v in vocabulary:
         info.setdefault((v.kind, normalize_headword(v.headword)), v)
     headwords = {v.surface: normalize_headword(v.headword) for v in vocabulary if v.kind == "word"}
-    keys = [("word", lemma) for lemma in extract_lemmas(expression.english_text, headwords)]
+    # The phrase and its example sentences: every new word in either is registered.
+    texts = [expression.english_text, *(e.english_sentence for e in expression.example_sentences)]
+    keys: list[Key] = []
+    for text in texts:
+        for lemma in extract_lemmas(text, headwords):
+            if ("word", lemma) not in keys:
+                keys.append(("word", lemma))
     # The AI may list words the splitter missed, and idioms it can't find at all.
     keys += [key for key in info if key not in keys]
     return [(key, info.get(key)) for key in keys]
@@ -243,16 +249,13 @@ def delete_item(db: Session, vocab_id: int) -> None:
 
 
 def backfill_from_entries(db: Session) -> int:
-    """Register the words of phrases saved before the word book existed.
-
-    Only expressions with no occurrence yet are split, so running it again adds
-    nothing. Without AI info the words stay undetermined. Returns the new item count.
+    """Register the words of every saved phrase and its example sentences that are not
+    in the word book yet (phrases saved before the word book, or before example words
+    were registered). Known words are left as they are, so running it again adds
+    nothing. Without AI info the new words stay undetermined. Returns the new item count.
     """
     before = db.scalar(select(func.count()).select_from(VocabItem)) or 0
-    linked = select(VocabOccurrence.expression_id)
-    expressions = db.scalars(
-        select(Expression).where(Expression.id.not_in(linked)).order_by(Expression.id)
-    ).all()
+    expressions = db.scalars(select(Expression).order_by(Expression.id)).all()
     for expression in expressions:
         register_vocabulary(db, [(expression, [])], expression.entry.tags)
         # Flush so the next expression finds the items this one created.

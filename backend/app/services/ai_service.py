@@ -45,7 +45,7 @@ PROPOSE_EXPRESSIONS_TOOL: dict[str, Any] = {
                         "example_translation": {"type": "string"},
                         "vocabulary": {
                             "type": "array",
-                            "description": "この表現に含まれるすべての単語と熟語・句動詞",
+                            "description": "この表現と例文に含まれるすべての単語と熟語・句動詞",
                             "items": {
                                 "type": "object",
                                 "properties": {
@@ -104,7 +104,7 @@ SYSTEM_PROMPT = f"""あなたは日本語の口語表現を自然な英語表現
 - ネイティブが実際に使う自然な言い回しであること
 - 各表現のニュアンスの違いと使用場面を日本語で説明すること
 - 例文と日本語訳を付けること
-- 各表現の vocabulary に、表現に含まれるすべての単語（冠詞・代名詞も含む）と
+- 各表現の vocabulary に、表現と例文に含まれるすべての単語（冠詞・代名詞も含む）と
   熟語・句動詞を挙げ、見出し語（原形。分詞形容詞は tired のようにそのまま）・品詞・
   その表現での意味・CEFRレベルを付けること"""
 
