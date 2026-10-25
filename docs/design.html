@@ -311,10 +311,10 @@
   <main>
     <header class="doc-head">
       <p class="eyebrow">個人開発 — Webアプリ 設計書</p>
-      <h1 class="title">自分だけの英単語＆フレーズ帳</h1>
-      <p class="tagline">「あいつマジむかつくんだよねー」のような、教科書に載らない自分語をAIと一緒に英語化し、自分専用の辞書として育てながらテストで定着させるアプリの設計方針。</p>
+      <h1 class="title">自分だけの英単語帳</h1>
+      <p class="tagline">「言いたい英語」を翻訳で調べるたびに、そのフレーズの単語と熟語が自動で単語帳に貯まり、調べたフレーズと一緒に覚えられる——自分が実際に使う英語から育つ「能動的な単語帳」の設計方針。</p>
       <div class="meta-row">
-        <span>Status: Draft v1</span>
+        <span>Status: Draft v2（単語中心への転換）</span>
         <span>Scope: Web / ローカル個人利用</span>
         <span>Updated: 2026-10-25</span>
       </div>
@@ -322,14 +322,15 @@
 
     <section id="overview">
       <h2><span class="idx">01</span>概要・コンセプト</h2>
-      <p class="lede">既存の英単語アプリは「教科書的に正しい」表現しか扱わない。このアプリは逆に、自分がよく使う口語・感情表現・スラング寄りの日本語を起点に、AIが複数の英語表現（フォーマル度・ニュアンス違い）を提案し、それがまるごと自分専用の辞書に育つ、という体験を作る。</p>
+      <p class="lede">書店の単語アプリは、あらかじめ用意された単語を順に覚える「受け身」の単語帳。このアプリは逆に、<strong>自分が言いたかった英語</strong>を起点にする。翻訳で調べたフレーズを単語と熟語に分解して単語帳に登録し、各単語に「そのとき調べたフレーズ」を紐付けておく。後で hungry を開くと「あー、こないだ調べた I'm hungry か」と思い出せる。使うほど自分のレベルに合った単語帳が育つ、という体験を作る（2026-10-25 に、フレーズ帳から単語中心の設計へ転換した）。</p>
       <div class="card">
         <h3 style="margin-top:0">コア体験フロー</h3>
         <ol>
-          <li>日本語の一言・セリフを自由入力する（例: 「あいつマジむかつくんだよねー」）</li>
-          <li>AIが英語表現の候補を複数提示する（カジュアル／フォーマル／スラング、それぞれニュアンス解説・例文つき）</li>
-          <li>提案された表現はすべて自分の単語帳DBに保存される（不要なものは後から詳細画面で削除する）</li>
-          <li>保存した単語・フレーズは、後から単語テスト／フレーズテストの出題対象になる</li>
+          <li>話したい英語がある → 翻訳ページで日本語（または英語）を入れて「生成」する（例: 「お腹すいた」）</li>
+          <li>AIが英語の言い方を複数提示する（カジュアル／フォーマル／スラング、ニュアンス解説・例文つき）。英語を入れた場合は日本語訳と英語の言い換えになる</li>
+          <li>「単語帳に保存」すると、フレーズと例文を<strong>単語と熟語・句動詞に分解</strong>し、未登録の語をすべて単語帳に登録する（意味・品詞・CEFRレベルつき、シーンタグはAIが選ぶ）。登録済みの語には新しい意味だけを足す</li>
+          <li>各単語には今回のフレーズが「調べたフレーズ」として紐付き、単語の解説や学習後の解説に出る</li>
+          <li>ホームのタイル（すべて／CEFR別／シーン別）から範囲を選んで単語を学習する。フレーズそのものは出題単位ではなく、例文・穴埋め・解説の材料になる</li>
         </ol>
       </div>
     </section>
@@ -355,15 +356,17 @@
         <table>
           <thead><tr><th>機能</th><th>内容</th><th>区分</th></tr></thead>
           <tbody>
-            <tr><td>日本語フレーズ登録</td><td>自由入力でセリフ・単語を登録。メモ・タグ付与</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>一覧・検索</td><td>登録済み項目の一覧表示、キーワード・タグ検索</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>AI表現提案</td><td>日本語入力からAIが複数英語表現・ニュアンス・例文を生成</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>表現の保存</td><td>AI提案のすべて＋自分で書いたもの（任意）をDBに保存</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>単語・フレーズ編集／削除</td><td>登録後の修正、不要分の削除</td><td><span class="chip mvp">MVP</span></td></tr>
-            <tr><td>タグ・カテゴリ分類</td><td>感情・シーン別などの自由タグ付け</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>翻訳（日本語⇄英語）</td><td>Google翻訳風の2つの入力欄で、日本語→英語・英語→日本語を「生成」。方向は自動判定（手動で切り替え可）。結果の下に「ほかの言い方」、ページ下部に翻訳の履歴</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>単語・熟語の自動登録</td><td>保存したフレーズと例文を形態素分解し、未登録の単語をすべて登録（原形にそろえて重複なし）。熟語・句動詞も別の種類として登録。新しい意味は重複なく後から追加</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>CEFR判定</td><td>単語・熟語ごとにAIがA1〜C2を判定（フレーズには付けない）。単語ページで手直しできる</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>ホームのタイル</td><td>すべての単語／CEFR別（A1〜C2）／シーン別／熟語・句動詞／翻訳／その他。書籍の代わりにタイルで学習範囲を選ぶ</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>単語ページ</td><td>意味（品詞つき）、調べたフレーズと例文、CEFR、シーン、削除</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>単語検索・AI生成</td><td>ホームの検索窓から単語帳を検索。無ければ「AIで生成」で意味・説明・例文3つをプレビューし、「保存」で単語と例文の単語を登録</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>フレーズ（entry）の編集／削除</td><td>翻訳したフレーズは「その他」→「翻訳したフレーズ」から確認・編集・削除できる（フレーズ帳としての学習はしない）</td><td><span class="chip mvp">MVP</span></td></tr>
+            <tr><td>シーンタグ</td><td>8個程度の粗いシーン（日常・感情・ビジネス・旅行・食事・買い物・体調・遊び/趣味）。登録時はAIが既存タグから選び、ユーザーは後から編集。追加はまれ</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>類似フレーズ表示</td><td>埋め込みベクトルの類似度で、意味が近い別entryを詳細・テスト画面に提示。日付を跨いだ「よく使う言い回し」に気づける</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>重複フレーズ検出</td><td>登録時に類似度が極めて高い既存entryがあれば警告し、新規作成ではなく既存entryへの表現追加を提案</td><td><span class="chip ext">拡張</span></td></tr>
-            <tr><td>単語テスト（4択・入力式）</td><td>日本語→英語／英語→日本語の4択、日本語→英語の入力式、フラッシュカード（自己採点）、例文の穴埋め、発話、聞き取り</td><td><span class="chip ext">拡張</span></td></tr>
+            <tr><td>単語テスト（4択・入力式）</td><td>出題単位は単語・熟語。英語→意味／意味→英語の4択、意味→英語の入力式、フラッシュカード（自己採点）、調べたフレーズの穴埋め、発話、聞き取り</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>間隔反復（SRS）</td><td>正答率に応じて出題間隔を自動調整</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習セッション結果表示</td><td>出題終了後に正答数・誤答一覧をまとめて表示し、復習導線を出す</td><td><span class="chip ext">拡張</span></td></tr>
             <tr><td>学習統計</td><td>習得率、連続学習日数、苦手表現の可視化</td><td><span class="chip ext">拡張</span></td></tr>
@@ -428,13 +431,13 @@
           <div class="arrow">⇄ HTTPS</div>
           <div class="box"><strong>Claude API</strong><small>Anthropic</small></div>
         </div>
-        <p class="note" style="margin-top:16px">バックエンドに <code>services/ai_service.py</code> を設け、プロンプト組み立て・レスポンス検証・コストログ記録を集約する。フロントはAIの存在を意識せず、<code>/api/entries/{id}/ai-suggest</code> を呼ぶだけでよい。</p>
+        <p class="note" style="margin-top:16px">バックエンドに <code>services/ai_service.py</code> を設け、プロンプト組み立て・レスポンス検証・コストログ記録を集約する。フロントはAIの存在を意識せず、<code>/api/ai/suggest</code>（翻訳）と<code>/api/ai/word</code>（単語の説明）を呼ぶだけでよい。保存時の単語分解は<code>services/vocab_extract.py</code>（縮約形の展開・記号除去・simplemmaによる原形化）と<code>services/vocab_service.py</code>（登録・重複排除・フレーズとの紐付け）が担う。</p>
       </div>
     </section>
 
     <section id="data-model">
       <h2><span class="idx">07</span>データモデル設計</h2>
-      <p class="lede">「1つの日本語フレーズ（entries）」に対して「複数の英語表現（expressions）」が紐づく構造が核。これが"同じ日本語でも違う言い方"を表現する。</p>
+      <p class="lede">核は2層。翻訳の記録として「1つの日本語（entries）」に「複数の英語表現（expressions）」が紐づき、そこから分解された<strong>単語・熟語（vocab_items）</strong>が単語帳の本体になる。vocab_itemsは意味（vocab_meanings）を複数持ち、どのフレーズに出てきたか（vocab_occurrences）を記録する。学習（study_items）は単語・熟語ごとに持つ。</p>
       <div class="card-grid">
         <div class="index-card">
           <h4>entries</h4>
@@ -490,11 +493,50 @@
           </dl>
         </div>
         <div class="index-card">
-          <h4>study_items</h4>
-          <p class="desc">学習対象として登録されたexpression + SRS状態</p>
+          <h4>vocab_items</h4>
+          <p class="desc">単語帳の本体。翻訳したフレーズ・例文から分解された単語と熟語</p>
           <dl>
             <dt>id</dt><dd>PK</dd>
-            <dt>expression_id</dt><dd>FK → expressions</dd>
+            <dt>user_id</dt><dd>将来用に予約</dd>
+            <dt>kind</dt><dd><code>word</code> / <code>idiom</code>（熟語・句動詞）</dd>
+            <dt>headword</dt><dd>見出し語（原形・小文字。I だけ大文字）</dd>
+            <dt>cefr</dt><dd><code>A1〜C2</code>、NULL＝未判定</dd>
+            <dt>created_at</dt><dd>登録日時</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>vocab_meanings</h4>
+          <p class="desc">単語の意味。別のフレーズで新しい意味が出たら追加する</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>vocab_item_id</dt><dd>FK → vocab_items</dd>
+            <dt>meaning_ja</dt><dd>日本語の意味（単語内で一意）</dd>
+            <dt>part_of_speech</dt><dd>品詞</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>vocab_occurrences</h4>
+          <p class="desc">単語 ↔ 調べたフレーズの紐付け（「こないだ調べた I'm hungry」）</p>
+          <dl>
+            <dt>vocab_item_id</dt><dd>PK・FK → vocab_items</dd>
+            <dt>expression_id</dt><dd>PK・FK → expressions</dd>
+            <dt>meaning_id</dt><dd>そのフレーズでの意味（FK、意味を消すとNULL）</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>vocab_tags</h4>
+          <p class="desc">単語とシーンタグの多対多（AIが既存タグから選ぶ）</p>
+          <dl>
+            <dt>vocab_item_id</dt><dd>FK → vocab_items</dd>
+            <dt>tag_id</dt><dd>FK → tags</dd>
+          </dl>
+        </div>
+        <div class="index-card">
+          <h4>study_items</h4>
+          <p class="desc">学習対象の単語・熟語 + SRS状態（2026-10-25 にexpression単位から変更）</p>
+          <dl>
+            <dt>id</dt><dd>PK</dd>
+            <dt>vocab_item_id</dt><dd>FK → vocab_items（1対1）</dd>
             <dt>interval_days</dt><dd>次回出題までの日数</dd>
             <dt>ease_factor</dt><dd>難易度係数（SM-2）</dd>
             <dt>repetitions</dt><dd>連続正解数</dd>
@@ -577,9 +619,41 @@ CREATE TABLE entry_embeddings (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE vocab_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL DEFAULT 1,
+  kind TEXT NOT NULL CHECK (kind IN ('word','idiom')),
+  headword TEXT NOT NULL,
+  cefr TEXT CHECK (cefr IN ('A1','A2','B1','B2','C1','C2')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, kind, headword)
+);
+
+CREATE TABLE vocab_meanings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  vocab_item_id INTEGER NOT NULL REFERENCES vocab_items(id) ON DELETE CASCADE,
+  meaning_ja TEXT NOT NULL,
+  part_of_speech TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (vocab_item_id, meaning_ja)
+);
+
+CREATE TABLE vocab_occurrences (
+  vocab_item_id INTEGER NOT NULL REFERENCES vocab_items(id) ON DELETE CASCADE,
+  expression_id INTEGER NOT NULL REFERENCES expressions(id) ON DELETE CASCADE,
+  meaning_id INTEGER REFERENCES vocab_meanings(id) ON DELETE SET NULL,
+  PRIMARY KEY (vocab_item_id, expression_id)
+);
+
+CREATE TABLE vocab_tags (
+  vocab_item_id INTEGER NOT NULL REFERENCES vocab_items(id) ON DELETE CASCADE,
+  tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+  PRIMARY KEY (vocab_item_id, tag_id)
+);
+
 CREATE TABLE study_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  expression_id INTEGER NOT NULL UNIQUE REFERENCES expressions(id) ON DELETE CASCADE,
+  vocab_item_id INTEGER NOT NULL UNIQUE REFERENCES vocab_items(id) ON DELETE CASCADE,
   interval_days INTEGER NOT NULL DEFAULT 0,
   ease_factor REAL NOT NULL DEFAULT 2.5,
   repetitions INTEGER NOT NULL DEFAULT 0,
@@ -592,7 +666,7 @@ CREATE TABLE study_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   study_item_id INTEGER NOT NULL REFERENCES study_items(id) ON DELETE CASCADE,
   result TEXT NOT NULL CHECK (result IN ('correct','incorrect','skip')),
-  quiz_type TEXT NOT NULL CHECK (quiz_type IN ('ja_to_en','en_to_ja')),
+  quiz_type TEXT NOT NULL CHECK (quiz_type IN ('ja_to_en','en_to_ja','ja_to_en_input','flashcard','cloze','speaking')),
   response_time_ms INTEGER,
   answered_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -605,20 +679,23 @@ CREATE TABLE app_settings (
 );</pre>
       <ul>
         <li><strong>ON DELETE CASCADE</strong>をFKに徹底する。entryを消せば紐づくexpressions・example_sentences・entry_embeddings・entry_tagsも連動して消える</li>
-        <li><strong>study_items.expression_id</strong>は<code>UNIQUE</code>にし、1つのexpressionに対してSRS状態は1つだけに制約する</li>
+        <li><strong>study_items.vocab_item_id</strong>は<code>UNIQUE</code>にし、1つの単語・熟語に対してSRS状態は1つだけに制約する（expression単位からの移行時に学習履歴はリセットした）</li>
+        <li><strong>単語は消えてもフレーズは残る／フレーズを消すと紐付けだけ消える</strong>。entryを削除しても、別のフレーズから登録された単語は単語帳に残る</li>
+        <li>単語の登録は<strong>原形で重複排除</strong>（<code>UNIQUE (user_id, kind, headword)</code>）。CEFRは未判定（NULL）のときだけAIの判定で埋め、ユーザーが直した値は上書きしない</li>
         <li><strong>日付・日時はTEXT（ISO8601）</strong>で統一し、SQLAlchemy側で<code>DateTime</code>/<code>Date</code>型にマッピングする</li>
       </ul>
     </section>
 
     <section id="api">
       <h2><span class="idx">08</span>API設計</h2>
-      <p class="lede">RESTful。AI提案は<code>japanese_text</code>だけを渡す形でentryに依存させず、確定するまでDBに何も作らない設計にする（重複と判定されて統合を選んだ場合に空のentryが残る問題を避けるため）。</p>
+      <p class="lede">RESTful。AI提案（翻訳・単語の説明）は入力テキストだけを渡す形でentryに依存させず、確定するまでDBに何も作らない設計にする（重複と判定されて統合を選んだ場合に空のentryが残る問題を避けるため）。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Method</th><th>Path</th><th>概要</th></tr></thead>
           <tbody>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/ai/suggest</code></td><td>日本語テキストから表現候補と重複候補を生成（entry非依存、DB未保存のプレビュー）</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>新規entryを作成（AI提案の全表現＋手書き表現をまとめて同時保存）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/ai/suggest</code></td><td>翻訳。<code>{text, source_lang?}</code>（<code>ja|en</code>、省略時は日本語を含むかで自動判定）から、日本語・英語表現候補（各表現に単語・熟語の<code>vocabulary</code>つき）・重複候補・AIが選んだシーン<code>suggested_tag_ids</code>を返す（DB未保存のプレビュー）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/ai/word</code></td><td>単語の説明。<code>{text}</code>（英語でも日本語でも可、100字まで）から見出し語・種類・CEFR・意味（1〜3）・説明・例文3つ・<code>vocabulary</code>を返す。登録済みなら<code>vocab_id</code>も返す（DB未保存のプレビュー）</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/entries</code></td><td>新規entryを作成（AI提案の全表現＋手書き表現をまとめて同時保存）。同じトランザクションで表現と例文を分解し、単語・熟語を単語帳に登録して紐付ける。<code>vocabulary</code>は入力専用でエクスポートには出さない</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/entries/duplicates</code></td><td>日本語テキストの重複候補だけを返す（保存直前のチェック用。AIを呼ばないので手書きのみの登録でも使える）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/entries</code></td><td>一覧取得（検索・タグ絞り込み、<code>sort=newest|oldest</code>、<code>added=today|week</code>（日本時間の今日／7日以内）、<code>type=word|phrase</code>。各項目に<code>created_at</code>を含む）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/entries/{id}</code></td><td>詳細取得（expressions・例文・類似entryを含む）</td></tr>
@@ -632,16 +709,19 @@ CREATE TABLE app_settings (
             <tr><td><span class="pill get">GET</span> / <span class="pill post">POST</span></td><td><code>/api/tags</code></td><td>タグ一覧取得（各タグの<code>entry_count</code>つき）・作成</td></tr>
             <tr><td><span class="pill patch">PATCH</span> / <span class="pill delete">DELETE</span></td><td><code>/api/tags/{id}</code></td><td>タグの名前・色の変更（同名があれば409）、削除（付いていたentryは残り、タグだけ外れる）</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/tags/{id}/entries</code><br><code>/api/tags/{id}/entries/remove</code></td><td>一覧で選んだ複数entryにタグをまとめて付ける／外す（<code>entry_ids</code>を送り、更新後の<code>entry_count</code>つきタグを返す。存在しないentryが混じれば何も変えずに404）</td></tr>
-            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標・1問の制限時間）。<code>tag_id</code>で件数をタグ内に絞れる（今日の解答数は常に全体）。未作成のstudy_itemはここで作られる</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）、任意の<code>tag_id</code>の指定に基づき出題セットを生成（タグで絞っても誤答の選択肢は全entryから選ぶ）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/vocab</code></td><td>単語帳の一覧（<code>kind=word|idiom</code>、<code>cefr=A1〜C2|none</code>、<code>tag_id</code>、<code>query</code>（見出し語・意味）、ページング、新しい順）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/vocab/overview</code></td><td>ホームのタイル用の件数（種類別・CEFR別・全シーンタグ別。0件のタグも返す）</td></tr>
+            <tr><td><span class="pill get">GET</span> / <span class="pill patch">PATCH</span> / <span class="pill delete">DELETE</span></td><td><code>/api/vocab/{id}</code></td><td>単語ページ（意味・調べたフレーズ（新しい順、日本語と例文つき）・CEFR・シーン）の取得、CEFR（NULLで未判定に戻す）と<code>tag_ids</code>の変更、削除</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/overview</code></td><td>学習ホーム用の集計（全件数・本日のdue件数・習熟度別件数・今日の解答数・1日の目標・1問の制限時間）。<code>kind</code>・<code>cefr</code>・<code>tag_id</code>で件数を範囲内に絞れる（今日の解答数は常に全体）。未作成のstudy_itemはここで作られる。意味が1つも無い単語は出題しない</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/study/session</code></td><td>due_dateと習熟度ステータス（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）、任意の<code>kind</code>・<code>cefr</code>・<code>tag_id</code>（ホームのタイルで選んだ範囲）に基づき単語の出題セットを生成（範囲で絞っても誤答の選択肢は単語帳全体から選ぶ）</td></tr>
             <tr><td><span class="pill post">POST</span></td><td><code>/api/study/{study_item_id}/review</code></td><td>選んだ答えを送ると<strong>サーバー側で採点</strong>し、解答を記録してSRSパラメータを更新</td></tr>
-            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/board</code></td><td>覚えたボード（カンバン）。entryごとに最もよく覚えている表現の記憶推定で<code>not_yet</code>／<code>learning</code>／<code>remembered</code>に分け、各カードに記憶率と次回復習日。<code>type</code>・<code>tag_id</code>で絞り込み</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/board</code></td><td>単語一覧のボード表示（カンバン）。単語ごとの記憶推定で<code>not_yet</code>／<code>learning</code>／<code>remembered</code>に分け、各カードに見出し語・CEFR・意味・記憶率・次回復習日。<code>kind</code>・<code>cefr</code>・<code>tag_id</code>で絞り込み。意味の無い単語も表示する</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/study/calendar</code></td><td>直近84日（12週）の日別解答数と、今後14日の復習予定件数（期限切れは今日に数える）</td></tr>
-            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得（総解答数・今日の解答数・正答率・連続学習日数・覚えた割合・よく間違える表現上位5件）</td></tr>
+            <tr><td><span class="pill get">GET</span></td><td><code>/api/study/stats</code></td><td>学習統計の取得（総解答数・今日の解答数・正答率・連続学習日数・覚えた割合・よく間違える単語上位5件<code>weak_words</code>）</td></tr>
             <tr><td><span class="pill get">GET</span> / <span class="pill patch">PATCH</span></td><td><code>/api/settings</code></td><td>設定（AIモデル・1日の学習目標・1問の制限時間）の取得・部分更新。選べるモデル一覧も返す</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/settings/backup</code></td><td>SQLiteのDBファイルをダウンロード（オンラインバックアップAPIで書き込み中でも整合したコピーを作る）</td></tr>
             <tr><td><span class="pill get">GET</span></td><td><code>/api/wordbook/export</code></td><td>単語帳（全entryの日本語・メモ・タグ名・表現・例文）をJSONでダウンロード。idと学習履歴は含めない</td></tr>
-            <tr><td><span class="pill post">POST</span></td><td><code>/api/wordbook/import</code></td><td>単語帳JSONを取り込む。ファイル全体を検証してから1回のコミットで追加し、同じ日本語のentryはスキップ、タグは名前で照合して無ければ作る。<code>{created, skipped}</code>を返す</td></tr>
+            <tr><td><span class="pill post">POST</span></td><td><code>/api/wordbook/import</code></td><td>単語帳JSONを取り込む。ファイル全体を検証してから1回のコミットで追加し、同じ日本語のentryはスキップ、タグは名前で照合して無ければ作る。表現に<code>vocabulary</code>があれば単語も登録する。<code>{created, skipped}</code>を返す</td></tr>
           </tbody>
         </table>
       </div>
@@ -651,20 +731,31 @@ CREATE TABLE app_settings (
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/ai/suggest</h4>
         <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
         <pre>{
-  "japanese_text": "あいつマジむかつくんだよねー"
+  "text": "あいつマジむかつくんだよねー",
+  "source_lang": "ja"
 }</pre>
-        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200</p>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（英語を入れた場合は<code>japanese_text</code>がAIの日本語訳になる）</p>
         <pre>{
+  "japanese_text": "あいつマジむかつくんだよねー",
   "duplicate_candidates": [
     { "entry_id": 58, "japanese_text": "イライラする", "similarity": 0.94 }
   ],
+  "suggested_tag_ids": [2],
   "expressions": [
     {
       "english_text": "He's getting on my nerves.",
       "formality": "casual",
       "nuance": "苛立ちが蓄積している感じのニュアンス",
       "example_sentence": "That guy is really getting on my nerves lately.",
-      "example_translation": "あいつ最近マジでむかつくんだよね"
+      "example_translation": "あいつ最近マジでむかつくんだよね",
+      "vocabulary": [
+        { "surface": "getting on my nerves", "headword": "get on someone's nerves", "kind": "idiom",
+          "part_of_speech": "熟語", "meaning_ja": "イライラさせる", "cefr": "B2" },
+        { "surface": "nerves", "headword": "nerve", "kind": "word",
+          "part_of_speech": "名詞", "meaning_ja": "神経", "cefr": "B1" },
+        { "surface": "lately", "headword": "lately", "kind": "word",
+          "part_of_speech": "副詞", "meaning_ja": "最近", "cefr": "B1" }
+      ]
     },
     {
       "english_text": "He's so annoying.",
@@ -753,41 +844,40 @@ CREATE TABLE app_settings (
       <div class="card">
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/session</h4>
         <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
-        <pre>{ "status": "weak", "limit": 20, "quiz_type": "ja_to_en" }</pre>
+        <pre>{ "status": "weak", "limit": 20, "quiz_type": "ja_to_en", "cefr": "B1", "tag_id": 2 }</pre>
         <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200</p>
         <pre>{
   "items": [
     {
       "study_item_id": 901,
-      "expression_id": 101,
-      "entry_id": 42,
+      "vocab_id": 210,
       "quiz_type": "ja_to_en",
       "status": "weak",
-      "prompt": "あいつマジむかつくんだよねー",
-      "choices": ["He's getting on my nerves.", "He's so kind.", "I'm so tired.", "That's hilarious."]
+      "prompt": "神経／勇気",
+      "choices": ["nerve", "kind", "tired", "hilarious"]
     }
   ]
 }</pre>
-        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">当初案の<code>session_id</code>と<code>new_item_ratio</code>は使っていない。セッションはフロント側の状態だけで完結し、サーバーは解答ごとにstudy_itemを更新すれば足りるため。誤答の選択肢は<strong>別entryの表現</strong>から選ぶ（同じentryの別表現も正解になりうるので混ぜない）。entryが少ないと選択肢は4つ未満になる。</p>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">当初案の<code>session_id</code>と<code>new_item_ratio</code>は使っていない。セッションはフロント側の状態だけで完結し、サーバーは解答ごとにstudy_itemを更新すれば足りるため。出題は単語単位で、意味→英語では単語の全ての意味を「／」でつないで出す。誤答の選択肢は<strong>単語帳の別の単語</strong>から選ぶ（英語→意味では、正解の単語のどの意味とも同じにならないものだけ）。単語が少ないと選択肢は4つ未満になる。</p>
       </div>
       <div class="card">
         <h4 style="margin:0 0 8px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--accent-strong)">POST /api/study/901/review</h4>
         <p style="margin:0 0 8px; font-size:13px; color:var(--text-muted)">Request</p>
         <pre>{
   "quiz_type": "ja_to_en",
-  "selected_answer": "He's getting on my nerves.",
+  "selected_answer": "nerve",
   "response_time_ms": 2400
 }</pre>
-        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（インライン表示用に正解と次回間隔を返す）</p>
+        <p style="margin:14px 0 8px; font-size:13px; color:var(--text-muted)">Response 200（インライン表示用に正解と次回間隔、解説用に単語ページと同じ<code>vocab</code>を返す）</p>
         <pre>{
   "study_item_id": 901,
   "result": "correct",
-  "correct_answer": "He's getting on my nerves.",
+  "correct_answer": "nerve",
   "interval_days": 3,
   "due_date": "2026-10-13",
   "status": "learning"
 }</pre>
-        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。<code>quiz_type: "ja_to_en_input"</code>（入力式）では選択肢を返さず、入力された英語を大文字小文字・空白・文末記号・クォートの種類を無視して、そのentryの<strong>どの表現と一致しても正解</strong>とする（<code>correct_answer</code>は出題した表現）。<code>speaking</code>（発話）はブラウザの音声認識結果を同じ規則で採点する。<code>flashcard</code>は<code>answer</code>（カード裏）を返し、レビューは<code>selected_answer</code>の代わりに<code>self_grade</code>（again／hard／good／easy → SM-2の品質2〜5、againは不正解）を送る。<code>self_grade</code>はフラッシュカード専用で、他の形式に付けると422。<code>cloze</code>（穴埋め）は例文に表現そのものが含まれる項目だけを出題し、表現を<code>_____</code>にした例文を<code>prompt</code>、例文の訳を<code>hint</code>、文末記号を除いた表現を選択肢にする。レビューの応答には解説用に出題した表現（ニュアンス・例文つき）と日本語も含める。</p>
+        <p style="margin:10px 0 0; font-size:13px; color:var(--text-muted)">正誤はクライアントから受け取らずサーバーが判定する。<code>selected_answer: null</code>は「わからない」（<code>skip</code>として記録し、SRS上は不正解と同じ扱い）。当初案の<code>similar_expressions</code>は返していない（類似フレーズは詳細画面で確認できるため、まずは解答フィードバックを単純に保った）。<code>en_to_ja</code>（英語→意味）は単語の<strong>どの意味を選んでも正解</strong>。<code>quiz_type: "ja_to_en_input"</code>（入力式）では選択肢を返さず、入力された英語を大文字小文字・空白・文末記号・クォートの種類を無視して見出し語と照合する。<code>speaking</code>（発話）はブラウザの音声認識結果を同じ規則で採点する。<code>flashcard</code>は表に見出し語、<code>answer</code>（カード裏）に意味を返し、レビューは<code>selected_answer</code>の代わりに<code>self_grade</code>（again／hard／good／easy → SM-2の品質2〜5、againは不正解）を送る。<code>self_grade</code>はフラッシュカード専用で、他の形式に付けると422。<code>cloze</code>（穴埋め）は<strong>調べたフレーズ</strong>に見出し語が含まれる単語だけを出題し、その語を<code>_____</code>にしたフレーズを<code>prompt</code>、フレーズの日本語を<code>hint</code>、見出し語を選択肢にする。レビューの応答には解説用に<code>vocab</code>（意味・調べたフレーズと例文）を含める。</p>
       </div>
 
       <h3>エラーレスポンスの統一フォーマット</h3>
@@ -809,6 +899,7 @@ CREATE TABLE app_settings (
             <tr><td><code>EXAMPLE_NOT_FOUND</code></td><td>404</td><td>指定idの例文が存在しない</td></tr>
             <tr><td><code>TAG_NOT_FOUND</code></td><td>404</td><td>指定idのtagが存在しない</td></tr>
             <tr><td><code>STUDY_ITEM_NOT_FOUND</code></td><td>404</td><td>指定idのstudy_itemが存在しない</td></tr>
+            <tr><td><code>VOCAB_NOT_FOUND</code></td><td>404</td><td>指定idの単語・熟語が存在しない</td></tr>
             <tr><td><code>LAST_EXPRESSION</code></td><td>409</td><td>entryに残る最後のexpressionを削除しようとした（entryは常に1件以上の表現を持つ。不要ならentryごと削除する）</td></tr>
             <tr><td><code>ENTRY_ALREADY_EXISTS</code></td><td>409</td><td>まったく同じ日本語（全角半角・空白の違いは無視）のentryがすでにある（<code>details.entry_id</code>に既存entryのid）。作成時と日本語の変更時に判定。表記ゆれ（疲れた／疲れたー）は対象外で、類似度による重複確認ダイアログに任せる</td></tr>
             <tr><td><code>TAG_ALREADY_EXISTS</code></td><td>409</td><td>同名のtagがすでにある（<code>details.tag_id</code>に既存tagのid）</td></tr>
@@ -824,49 +915,85 @@ CREATE TABLE app_settings (
       <h2><span class="idx">09</span>AI連携設計</h2>
       <h3>フロー</h3>
       <ol>
-        <li>フロントが日本語テキストだけを <code>POST /api/ai/suggest</code> に送信（この時点ではDBに何も作らない）</li>
-        <li><code>ai_service</code>が(a)ローカル埋め込みモデルでベクトル化し既存entryとの重複候補を算出、(b)システムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ、の2つを行う</li>
-        <li>重複候補と、フォーマル度の異なる複数の表現候補（ニュアンス・使用場面・例文つき）を1つのレスポンスにまとめて返す</li>
-        <li>フロントが表現候補を一覧表示し（選択操作はなし）、重複候補があれば注意書きでリンクする</li>
-        <li>「登録する」を押すと<code>POST /api/entries/duplicates</code>で改めて重複を確認し、候補があればダイアログで「既存entryに追加」「別entryとして保存」「キャンセル」を選ばせる</li>
-        <li>新規登録なら<code>POST /api/entries</code>、既存entryへの統合なら<code>POST /api/entries/{existing_id}/expressions</code>で、提案された表現すべて（＋手書き分）を初めてDBに保存する</li>
+        <li>翻訳ページが入力テキストと翻訳の方向（自動なら省略）を <code>POST /api/ai/suggest</code> に送信（この時点ではDBに何も作らない）</li>
+        <li><code>ai_service</code>がシステムプロンプト＋Tool Use（JSON Schema強制）でClaude APIを呼ぶ。既存のシーンタグ名をツールの<code>scene_tags</code>の<code>enum</code>に動的に入れ、AIにはその中からだけ選ばせる。日本語が確定したら、ローカル埋め込みモデルで既存entryとの重複候補を算出する</li>
+        <li>日本語（英語入力ならAIの訳）、フォーマル度の異なる複数の表現候補（ニュアンス・例文・<strong>表現と例文に含まれる全単語と熟語の見出し語・品詞・意味・CEFR</strong>つき）、重複候補、シーンのtag idを1つのレスポンスにまとめて返す</li>
+        <li>フロントが翻訳結果・ほかの言い方・AIが選んだシーンを表示し（シーンは変更可）、重複候補があれば注意書きでリンクする</li>
+        <li>「単語帳に保存」を押すと<code>POST /api/entries/duplicates</code>で改めて重複を確認し、候補があればダイアログで「既存entryに追加」「別entryとして保存」「キャンセル」を選ばせる</li>
+        <li>新規登録なら<code>POST /api/entries</code>、既存entryへの統合なら<code>POST /api/entries/{existing_id}/expressions</code>で、提案された表現すべてを初めてDBに保存し、同時に単語を登録する（下記「単語の分解と登録」）</li>
       </ol>
+      <h3>単語の分解と登録</h3>
+      <p>「フレーズを分解した単語は全部登録する」が方針。機能語（a, the, I…）も除外しない。AIの<code>vocabulary</code>が無い場合（手書きの表現・AI未使用のデータ）でも単語の登録だけはできるよう、分解はサーバー側のルールで行い、AIの情報は意味・CEFRと見出し語の補正に使う。</p>
+      <ol>
+        <li><strong>分解</strong>（<code>vocab_extract.tokenize</code>）: 表現の英文と例文を単語に分ける。縮約形は展開（I'm → I am、can't → can not、let's → let us、'sは捨てる）、記号・数字・1文字（a と I 以外）は除く</li>
+        <li><strong>原形化</strong>（<code>extract_lemmas</code>）: simplemmaで辞書形にそろえる（went → go）。代名詞（me, us, my…）は書かれたまま、I は大文字。simplemmaは分詞形容詞を動詞にしてしまう（tired → tire）ので、AIの<code>surface → headword</code>があればそちらを優先する</li>
+        <li><strong>登録</strong>（<code>register_vocabulary</code>）: 見出し語ごとに既存の単語を探し、無ければ作る。AIの意味はすべて追加（同じ意味は足さない）、CEFRは未判定のときだけ埋める。熟語・句動詞はAIの<code>kind: idiom</code>から登録する（ルール分解では見つけられないため）</li>
+        <li><strong>紐付け</strong>: 単語ごとに、出てきた表現（例文は表現の一部として扱う）への<code>vocab_occurrences</code>を1件作り、その表現での意味を記録する。entryのシーンタグを単語にも付ける</li>
+      </ol>
+      <p>既存データには<code>uv run python -m app.scripts.backfill_vocab</code>で同じ分解を後からかけられる（AI情報が無いのでCEFRは未判定、意味なしの単語はボードには出るが出題はされない）。</p>
+      <h3>単語の説明（検索からのAI生成）</h3>
+      <p>ホームの検索窓で単語帳に無い語を調べたときは、<code>POST /api/ai/word</code>が<code>describe_word</code>ツールで見出し語・種類・CEFR・代表的な日本語・意味（よく使う順に1〜3）・使い方の説明・その語を使った日常会話の例文3つ・例文の<code>vocabulary</code>を返す。フロントはこれを「AIの説明」としてプレビューし、「保存」で<code>type: word</code>のentry（日本語＝代表的な意味、表現＝見出し語、例文＝AIの例文）として保存する。保存の流れは翻訳と同じなので、見出し語と例文の単語がまとめて登録され、例文は「調べたフレーズ」として単語ページに出る。同じ日本語のentryが既にあれば、そこに表現を追加する。</p>
       <h3>Tool Use スキーマ（実装用）</h3>
       <p>Claude APIの<code>tools</code>にこの定義を<code>strict</code>モードで渡し、システムプロンプトでこのツールを使うよう指示することで、自由文ではなく構造化データのみを返させる。</p>
       <pre>{
   "name": "propose_expressions",
   "description": "日本語の口語フレーズに対して、ニュアンスの異なる英語表現を複数提案する",
+  "strict": true,
   "input_schema": {
     "type": "object",
     "properties": {
+      "japanese_text": { "type": "string", "description": "入力の自然な日本語。入力が日本語ならそのまま、英語なら日本語訳" },
       "expressions": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 5,
         "items": {
           "type": "object",
           "properties": {
             "english_text": { "type": "string" },
             "formality": { "type": "string", "enum": ["casual", "neutral", "formal", "slang"] },
-            "nuance": { "type": "string", "description": "ニュアンスの違いを日本語で説明" },
+            "nuance": { "type": "string", "description": "ニュアンスの違いと使用場面を日本語で説明" },
             "example_sentence": { "type": "string" },
-            "example_translation": { "type": "string" }
+            "example_translation": { "type": "string" },
+            "vocabulary": {
+              "type": "array",
+              "description": "この表現と例文に含まれるすべての単語と熟語・句動詞",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "surface": { "type": "string", "description": "表現の中での書かれ方" },
+                  "headword": { "type": "string", "description": "辞書の見出し語（原形）" },
+                  "kind": { "type": "string", "enum": ["word", "idiom"] },
+                  "part_of_speech": { "type": "string" },
+                  "meaning_ja": { "type": "string", "description": "この表現の中での意味を日本語で" },
+                  "cefr": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] }
+                },
+                "required": ["surface", "headword", "kind", "part_of_speech", "meaning_ja", "cefr"]
+              }
+            }
           },
-          "required": ["english_text", "formality", "nuance", "example_sentence", "example_translation"]
+          "required": ["english_text", "formality", "nuance", "example_sentence", "example_translation", "vocabulary"]
         }
-      }
+      },
+      "scene_tags": { "type": "array", "items": { "type": "string", "enum": ["日常", "感情", "ビジネス", "…既存タグ名"] } }
     },
-    "required": ["expressions"]
+    "required": ["japanese_text", "expressions"]
   }
 }</pre>
+      <p><code>scene_tags</code>はタグが1つ以上あるときだけ追加する（空の<code>enum</code>はスキーマとして不正なため）。表現の個数（2〜5）はスキーマではなくプロンプトで指示する。英語を入れたのに<code>japanese_text</code>が返らなければ<code>AI_PROVIDER_ERROR</code>（502）にする。<code>describe_word</code>も同じ作りで、<code>vocabulary</code>の定義を共有している。</p>
       <p><code>tool_choice</code>は既定の<code>auto</code>のままにする（当初は<code>{"type": "tool", ...}</code>で強制する案だったが、新しいモデルでは強制指定が400エラーになるため変更）。<code>tool_use</code>ブロックの<code>input</code>をそのままパースし、ツールが呼ばれなかった場合はAIエラーとして扱う。システムプロンプトの概要:</p>
       <pre>あなたは日本語の口語表現を自然な英語表現に変換する翻訳アシスタントです。
-入力は教科書的ではない日常会話・感情表現であることが多いです。
-以下を満たす2〜5個の英語表現を propose_expressions ツールで提案してください。
+入力は日本語か英語で、教科書的ではない日常会話・感情表現であることが多いです。
+入力が英語のときは、その意味の自然な日本語を japanese_text に入れ、
+入力の英語（不自然なら自然に直したもの）を表現の1つに含めてください。
+以下を満たす2〜5個の英語表現を、必ず propose_expressions ツールを呼び出して提案してください。
 - フォーマル度が重複しないように選ぶ（casual/neutral/formal/slangから）
 - ネイティブが実際に使う自然な言い回しであること
 - 各表現のニュアンスの違いと使用場面を日本語で説明すること
-- 例文と日本語訳を付けること</pre>
+- 例文と日本語訳を付けること
+- 各表現の vocabulary に、表現と例文に含まれるすべての単語（冠詞・代名詞も含む）と
+  熟語・句動詞を挙げ、見出し語（原形。分詞形容詞は tired のようにそのまま）・品詞・
+  その表現での意味・CEFRレベルを付けること
+（タグがあるとき）- scene_tags に、このフレーズを使う場面として当てはまるタグを次の中から1〜2個選ぶこと: 日常、感情、…
+（方向を指定したとき）- 入力は日本語です（ローマ字で書かれていても日本語として扱う）／入力は英語です</pre>
       <h3>設計上の方針</h3>
       <ul>
         <li>APIキーは必ずバックエンドの環境変数で保持し、フロントには一切渡さない</li>
@@ -902,23 +1029,27 @@ CREATE TABLE app_settings (
 
     <section id="ui">
       <h2><span class="idx">10</span>画面構成・UI方針</h2>
-      <p class="lede">上部ヘッダーは置かず、グローバルナビゲーションは画面下に固定した<strong>単語帳／学習／ボード／統計</strong>の4タブにする（2026-10-25のUIリデザイン）。新規登録は単語帳の右下に浮かぶ「フレーズを登録」ボタン、タグ管理は単語帳の「タグを管理」、設定は統計画面の歯車から開く。詳細・統計・学習結果のどこから辿っても、最終的にはentryの実体である<strong>詳細画面</strong>に収束させ、画面が孤立しない構造にする。</p>
+      <p class="lede">上部ヘッダーは置かず、グローバルナビゲーションは画面下に固定した<strong>ホーム／学習／統計</strong>の3タブにする（2026-10-25 単語中心への転換でボードタブを廃止）。ホームはいきなり全単語を見せず、mikanの「書籍」の代わりに<strong>タイル</strong>で範囲（すべて／CEFR別／シーン別／熟語・句動詞）を選ばせる。翻訳はホームの「翻訳する」タイル、タグ管理と設定は「その他」から開く。どこから辿っても最終的には<strong>単語ページ</strong>に収束させ、単語ページから「調べたフレーズ」へ辿れるようにする。フレーズ一覧（フレーズ帳）は作らず、翻訳したフレーズは「その他」の履歴として置くだけにする。</p>
 
       <div class="table-wrap">
         <table>
           <thead><tr><th>画面</th><th>役割</th></tr></thead>
           <tbody>
-            <tr><td>単語帳（ホーム）</td><td>日本語を「」で囲んだ行の一覧で、英語表現は明朝体（Literata）、右端に記憶の状態バッジ（覚えていない／覚えかけ／覚えた。覚えたボードと同じ判定）。追加日を表示し、検索・タグ／追加日（今日・7日以内）／種類での絞り込み・新しい順／古い順の並び替え、新規登録導線。0件時は登録を促す空状態（絞り込み中は「条件に合う登録がありません」）を表示。「まとめてタグ付け」でチェックボックスを出し、選んだentryにタグをまとめて付ける／外す。各行に最初の英語表現（ほかN件）を表示。ヘッダー下の「すべて／フレーズ／単語」タブで種類を切り替える（<code>?type=</code>）。今日の復習があれば上部にお知らせを出す。各行の削除ボタンと並び順／追加日／タグの絞り込みはモックにはないが残している</td></tr>
-            <tr><td>新規登録</td><td>日本語入力 → AI提案プレビュー → 登録（提案はすべて保存）。重複の条件を満たす既存entryがあれば重複確認モーダルへ分岐</td></tr>
-            <tr><td>重複確認（モーダル）</td><td>類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる。まったく同じ日本語がある場合は「別entryとして登録する」を出さない</td></tr>
-            <tr><td>詳細</td><td>日本語を話し言葉のセリフとして大きく見せ、その下に英語表現を明朝体で区切り線つきのリストにする。entryに紐づく全expressionと例文の確認・編集・追加・削除（英語表現の手動追加、AIでの追加提案、例文ごとの追加・編集・削除、🔊読み上げ）、類似フレーズ（類似度0.55以上の別entry）への導線</td></tr>
-            <tr><td>学習ホーム</td><td>今日の目標をリング状の進捗で表示、本日のdue件数、タグでの絞り込み、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲を件数つきのリストで選び、出題形式はチップで選ぶ。画面下に固定した「学習を始める」が起点</td></tr>
-            <tr><td>出題〜解答（インライン）</td><td>タブを隠した全画面表示で、上部に✕（やめる。1問以上解いていればセッション結果へ、未解答なら学習ホームへ）・進捗バー・連続正解数を置く。1画面内で完結。入力式では英語を打ってEnterで答え、不正解なら自分の答えと正解を並べて表示する。聞き取りでは英文を隠して読み上げ、「もう一度聞く」で再生できる。4択をタップすると<strong>画面遷移せず</strong>選択肢の下に正誤・正解・次回の出題間隔がその場で表示され、次の問題へ進む。「わからない」で飛ばすこともできる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」（「わからない」と同じ扱い）になる</td></tr>
-            <tr><td>セッション結果</td><td>全問終了後に緑の帯で正答数を大きく表示し、間違えた問題を先に並べる。各行から詳細画面へ飛べる。「間違えたN問をもう一度」で誤答だけを再出題し、「終わる」で学習ホームへ戻る（ここだけ画面遷移する）</td></tr>
-            <tr><td>タグ</td><td>タグの一覧（件数つき）・追加・名前変更・削除。タグを押すとそのタグで絞り込んだ一覧（<code>/?tag_id=</code>）へ</td></tr>
-            <tr><td>統計</td><td>先頭に連続学習日数、続いて正答率・今日の解答数・覚えた割合の数字の列、直近7日（今日が右端）の達成サークルと目標ラインつき棒グラフ、苦手expressionの可視化（タップで詳細画面へ）、12週の学習カレンダー（ヒートマップ。少しだけ学んだ日も見える濃さにする）、2週間の復習予定。右上の歯車から設定へ</td></tr>
-            <tr><td>覚えたボード</td><td>覚えていない／覚えかけ／覚えたの3列カンバン（スマホでは列ごとに横スナップスクロール）。カードに日本語・英語・記憶率バー・次回復習日。種類とタグで絞り込み</td></tr>
-            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標設定、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード（ファイルを<code>backend/dev.db</code>と差し替えれば復元できる旨を表示）、単語帳JSONのエクスポート・読み込み（追加件数とスキップしたフレーズを表示）</td></tr>
+            <tr><td>ホーム（<code>/</code>）</td><td>上部に単語検索の窓、その下に2列のタイル: すべての単語（件数）／CEFR別／シーン別（シーン数）／熟語・句動詞（件数）／翻訳する（強調色）／その他。件数は<code>/api/vocab/overview</code></td></tr>
+            <tr><td>CEFR別・シーン別（<code>/vocab/cefr</code>・<code>/vocab/scenes</code>）</td><td>A1〜C2と「未判定」のタイル、各シーンタグのタイル（件数つき）。シーン別の下に「シーンを管理」。タイルを押すとその範囲の単語一覧へ</td></tr>
+            <tr><td>単語一覧（<code>/vocab?kind=&amp;cefr=&amp;tag_id=</code>）</td><td>既定は<strong>ボード表示</strong>: 覚えていない／覚えかけ／覚えたの3列カンバン（スマホでは列ごとに横スナップスクロール）、カードに見出し語・CEFR・意味・記憶率バー・次回復習日。<code>?view=list</code>で検索つきの一覧表示（50件ごと）。「この単語を学習する」でその範囲のまま学習へ（<code>/study?…</code>）</td></tr>
+            <tr><td>単語ページ（<code>/vocab/:id</code>）</td><td>見出し語（🔊）・種類・CEFR、品詞つきの意味、<strong>調べたフレーズ</strong>（新しい順。英語・日本語・例文、各フレーズへのリンク）、CEFRの変更、シーンの変更、削除</td></tr>
+            <tr><td>単語検索（<code>/search?q=</code>）</td><td>見出し語・意味で単語帳を検索。完全一致が無ければ「『passport』は単語帳にありません」と「AIで生成」。生成すると保存前に「AIの説明」カード（見出し語・🔊・CEFR・品詞ごとの意味・説明・例文3つ）を見せ、「保存」で登録して単語ページへ。AIの結果が登録済みの語なら「単語帳で見る」</td></tr>
+            <tr><td>翻訳（<code>/new</code>）</td><td>Google翻訳風。上に方向の切り替え（自動／日本語→英語／英語→日本語、自動のときは「検出: …」を表示）、左に入力欄（✕で消去、文字数、⌘/Ctrl+Enterで生成）、右に翻訳結果（英語は🔊つき）。「生成」の後に「ほかの言い方」（英語入力では「英語の言い方」）、AIが選んだシーン（変更可）、「単語帳に保存」→「保存しました。使われている単語と熟語を単語帳に追加しました。」。下部に翻訳の履歴（最新10件、「すべて見る」）</td></tr>
+            <tr><td>重複確認（モーダル）</td><td>保存時に類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる。まったく同じ日本語がある場合は「別entryとして登録する」を出さない</td></tr>
+            <tr><td>その他（<code>/more</code>）</td><td>翻訳したフレーズ（<code>/entries</code>）、シーン（タグ）の管理、設定へのリンク</td></tr>
+            <tr><td>翻訳したフレーズ・フレーズ詳細</td><td>これまで翻訳したentryの一覧と詳細（英語表現・例文の確認・編集・追加・削除、🔊、類似フレーズ）。学習の単位ではなく、単語の出典として残す</td></tr>
+            <tr><td>学習ホーム（<code>/study</code>）</td><td>今日の目標をリング状の進捗で表示、本日のdue件数、範囲（タイルから来た場合は「範囲: B1」などを表示し「すべての単語にする」で解除）、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲を件数つきのリストで選び、出題形式はチップで選ぶ。画面下に固定した「学習を始める」が起点</td></tr>
+            <tr><td>出題〜解答（インライン）</td><td>タブを隠した全画面表示で、上部に✕（やめる。1問以上解いていればセッション結果へ、未解答なら学習ホームへ）・進捗バー・連続正解数を置く。1画面内で完結。入力式では英語を打ってEnterで答える。聞き取りでは見出し語を隠して読み上げる。4択をタップすると<strong>画面遷移せず</strong>正誤・正解・次回の出題間隔と、単語の解説（意味・調べたフレーズと例文、単語ページへのリンク）がその場で表示される。「わからない」で飛ばせる。制限時間を設定していれば残り時間バーを表示し、0秒で「時間切れ」になる</td></tr>
+            <tr><td>セッション結果</td><td>全問終了後に緑の帯で正答数を大きく表示し、間違えた単語を先に並べる。各行から単語ページへ。「間違えたN問をもう一度」で誤答だけを再出題し、「終わる」で学習ホームへ戻る</td></tr>
+            <tr><td>シーン（タグ）</td><td>タグの一覧（件数つき）・追加・名前変更・削除。タグを押すとそのシーンの単語一覧（<code>/vocab?tag_id=</code>）へ</td></tr>
+            <tr><td>統計</td><td>先頭に連続学習日数、続いて正答率・今日の解答数・覚えた割合の数字の列、直近7日の達成サークルと目標ラインつき棒グラフ、よく間違える単語（タップで単語ページへ）、12週の学習カレンダー（ヒートマップ）、2週間の復習予定。右上の歯車から設定へ</td></tr>
+            <tr><td>設定</td><td>AIモデルの切替（haiku/sonnet）、1日の学習目標、1問の制限時間（3/5/7/10秒・無制限）、DBバックアップのダウンロード、単語帳JSONのエクスポート・読み込み</td></tr>
           </tbody>
         </table>
       </div>
@@ -927,42 +1058,64 @@ CREATE TABLE app_settings (
         <h3 style="margin-top:0">画面フロー（一貫性の確認用）</h3>
         <pre class="mermaid">
 flowchart TD
-  Home["単語帳 / ホーム"]
-  Tags["タグ"]
-  Board["覚えたボード"]
-  New["新規登録"]
+  Home["ホーム\n(検索窓 + タイル)"]
+  Cefr["CEFR別\n(A1〜C2)"]
+  Scenes["シーン別"]
+  List["単語一覧\n(既定はボード表示)"]
+  Word["単語ページ\n(意味・調べたフレーズ)"]
+  Search["単語検索"]
+  Preview["AIの説明\n(保存前のプレビュー)"]
+  Translate["翻訳"]
   Dup{"重複の条件を満たす\n既存entryあり?"}
   DupModal["重複確認モーダル"]
-  Detail["詳細"]
-  StudyHome["学習ホーム\n(習熟度別に範囲選択)"]
-  Quiz["出題〜解答(同一画面)\n4択タップ→その場で正誤表示"]
+  Saved["保存しました\n(単語を自動登録)"]
+  More["その他"]
+  Entries["翻訳したフレーズ"]
+  Phrase["フレーズ詳細"]
+  Tags["シーン(タグ)"]
+  StudyHome["学習ホーム\n(範囲 + 習熟度)"]
+  Quiz["出題〜解答(同一画面)\nその場で正誤と単語の解説"]
   Summary["セッション結果"]
   Stats["統計"]
   Settings["設定"]
 
-  Home -- "フレーズを登録" --> New
-  Home -- "タグを管理" --> Tags
-  Tags -- "タグで絞り込み" --> Home
-  New --> Dup
+  Home -- "すべての単語 / 熟語" --> List
+  Home -- "CEFR別" --> Cefr
+  Home -- "シーン別" --> Scenes
+  Cefr -- "レベルのタイル" --> List
+  Scenes -- "シーンのタイル" --> List
+  Scenes -- "シーンを管理" --> Tags
+  Tags -- "タグを押す" --> List
+  List -- "カードタップ" --> Word
+  List -- "この単語を学習する" --> StudyHome
+  Home -- "検索" --> Search
+  Search -- "ヒット" --> Word
+  Search -- "AIで生成" --> Preview
+  Preview -- "保存" --> Word
+  Home -- "翻訳する" --> Translate
+  Translate -- "単語帳に保存" --> Dup
   Dup -- "あり" --> DupModal
-  DupModal -- "別entryとして登録" --> Detail
-  DupModal -- "既存entryに追加" --> Detail
-  Dup -- "なし" --> Detail
-  Home -- "カードタップ" --> Detail
-  Detail -- "類似フレーズタップ" --> Detail
-  Detail -- "表現を追加" --> New
+  DupModal --> Saved
+  Dup -- "なし" --> Saved
+  Saved -- "保存したフレーズを見る" --> Phrase
+  Translate -- "翻訳の履歴" --> Phrase
+  Word -- "調べたフレーズ" --> Phrase
+  Home -- "その他" --> More
+  More --> Entries
+  More --> Tags
+  More --> Settings
+  Entries --> Phrase
   Home -- "学習タブ" --> StudyHome
   StudyHome -- "学習を始める" --> Quiz
   Quiz -- "次の問題(画面遷移なし)" --> Quiz
+  Quiz -- "解説の単語" --> Word
   Quiz -- "全問終了 / ✕(解答あり)" --> Summary
   Quiz -- "✕(未解答)" --> StudyHome
   Summary -- "間違えた問題をもう一度" --> Quiz
   Summary -- "終わる" --> StudyHome
-  Summary -- "行タップ" --> Detail
-  Home -- "ボードタブ" --> Board
-  Board -- "カードタップ" --> Detail
+  Summary -- "行タップ" --> Word
   Home -- "統計タブ" --> Stats
-  Stats -- "苦手expression" --> Detail
+  Stats -- "よく間違える単語" --> Word
   Stats -- "歯車" --> Settings
         </pre>
       </div>
@@ -973,7 +1126,7 @@ flowchart TD
       <ul>
         <li><strong>トークン</strong>: <code>frontend/src/index.css</code> の Tailwind <code>@theme</code> に集約（ink／muted／line、アクセント <code>#0F7A5C</code>）。背景は白、行は細い区切り線で分ける</li>
         <li><strong>書体</strong>: 日本語・UIは Zen Maru Gothic、英語表現は明朝系の Literata で「日本語のセリフ」と「英語の言い方」を見分けやすくする</li>
-        <li><strong>記憶の状態色</strong>: 覚えていない <code>#C2410C</code>／覚えかけ <code>#B45309</code>／覚えた <code>#0F7A5C</code>。一覧のバッジ・ボードの列・統計で共通（<code>src/lib/recall.ts</code>）</li>
+        <li><strong>記憶の状態色</strong>: 覚えていない <code>#C2410C</code>／覚えかけ <code>#B45309</code>／覚えた <code>#0F7A5C</code>。単語一覧のボードの列・統計で共通（<code>src/lib/recall.ts</code>）</li>
         <li><strong>アイコン</strong>: 外部ライブラリを使わず <code>src/components/icons.tsx</code> のインラインSVGで揃える</li>
         <li><strong>フォーム</strong>: 入力欄とボタンは角丸、チェックボックス等はアクセント色</li>
       </ul>
@@ -981,7 +1134,7 @@ flowchart TD
 
     <section id="study">
       <h2><span class="idx">11</span>学習（テスト）機能ロジック</h2>
-      <p class="lede">市販の暗記アプリ（mikan等）を参考に、習熟度でステータス分けして出題範囲を選べるようにしつつ、間隔反復は簡易版SM-2アルゴリズム（エビングハウスの忘却曲線に沿った間隔伸長）で実装する。</p>
+      <p class="lede">市販の暗記アプリ（mikan等）を参考に、習熟度でステータス分けして出題範囲を選べるようにしつつ、間隔反復は簡易版SM-2アルゴリズム（エビングハウスの忘却曲線に沿った間隔伸長）で実装する。<strong>出題の単位は単語・熟語（vocab_items）</strong>で、意味が1つ以上ある語だけを出題する。範囲はホームのタイル（種類・CEFR・シーン）をそのまま引き継ぐ。</p>
 
       <h3>習熟度ステータス（表示用・導出値）</h3>
       <p>study_itemsの<code>repetitions</code>と<code>interval_days</code>から都度算出する。DBに別カラムは持たない（状態の二重管理を避けるため）。これにより「未学習だけテストする」「苦手だけテストする」といったmikan的な範囲選択が可能になる。</p>
@@ -1028,10 +1181,10 @@ flowchart TD
 
       <ul>
         <li><strong>出題選定</strong>: 学習ホームで選んだステータス範囲のうち、<code>due_date</code>を過ぎた復習 → 未学習 → まだdueでない復習の順に並べて上限件数まで出題する（当初案の「未学習を一定割合で混ぜる」は件数が少ない個人利用では効果が薄いため単純な優先順にした）</li>
-        <li><strong>出題形式</strong>: 日本語→英語／英語→日本語の4択、日本語→英語の入力式（<code>ja_to_en_input</code>）、聞き取り。聞き取りはサーバー上は英語→日本語の4択と同じで、フロントが英文を表示せずブラウザの音声合成で読み上げる（音声合成が使えないブラウザでは選択肢に出さない）。詳細画面の表現・例文と解答後のフィードバックにも🔊読み上げボタンを置く</li>
+        <li><strong>出題形式</strong>: 意味→英語（意味を「／」でつないで出す）／英語→意味（どの意味でも正解）の4択、意味→英語の入力式（<code>ja_to_en_input</code>）、発話、フラッシュカード（表に見出し語、裏に意味）、穴埋め（調べたフレーズの中の見出し語を空欄にし、フレーズの日本語をヒントにする）、聞き取り。聞き取りはサーバー上は英語→意味の4択と同じで、フロントが見出し語を表示せずブラウザの音声合成で読み上げる（音声合成が使えないブラウザでは選択肢に出さない）。詳細画面の表現・例文と解答後のフィードバックにも🔊読み上げボタンを置く</li>
         <li><strong>出題中の画面遷移</strong>: 出題と解答フィードバックは同一画面内で完結させる（詳細は<a href="#ui">10節</a>）。画面遷移が起きるのは全問終了後のセッション結果のみ</li>
-        <li><strong>覚えたボード（カンバン）</strong>: 記憶率をFSRS型の忘却曲線 R = (1 + 経過日数 / (9 × 復習間隔))⁻¹ で推定する（復習間隔ちょうどでR=0.9）。未学習・直近で間違えた・Rが0.7未満なら「覚えていない」、復習間隔21日以上かつ期限内（R≥0.9）なら「覚えた」、それ以外は「覚えかけ」。復習しないまま時間が経つとRが下がり左の列へ戻る。entryは「どれか1つの言い方を覚えていれば意味は伝わる」ので、最もよく覚えている表現で判定する</li>
-        <li><strong>統計</strong>: study_logsの集計から正答率・連続学習日数（今日まだ解いていなくても今日中は途切れない）・覚えた割合・よく間違える表現を算出</li>
+        <li><strong>覚えたボード（カンバン）</strong>: 記憶率をFSRS型の忘却曲線 R = (1 + 経過日数 / (9 × 復習間隔))⁻¹ で推定する（復習間隔ちょうどでR=0.9）。未学習・直近で間違えた・Rが0.7未満なら「覚えていない」、復習間隔21日以上かつ期限内（R≥0.9）なら「覚えた」、それ以外は「覚えかけ」。復習しないまま時間が経つとRが下がり左の列へ戻る。判定は単語ごと。ボードは単語一覧の既定の表示を兼ね、意味の無い単語（AI情報なしで登録された語）も「覚えていない」に出す</li>
+        <li><strong>統計</strong>: study_logsの集計から正答率・連続学習日数（今日まだ解いていなくても今日中は途切れない）・覚えた割合・よく間違える単語を算出</li>
         <li><strong>学習目標</strong>: 設定の<code>daily_goal</code>に対し、今日の解答数（日本時間）を学習ホームに進捗バーで表示する</li>
       </ul>
     </section>
@@ -1133,12 +1286,14 @@ flowchart TD
       <pre>english_app/
 ├─ backend/
 │  ├─ app/
-│  │  ├─ api/            # ルーター（entries, expressions, study, tags）
+│  │  ├─ api/            # ルーター（ai, entries, expressions, examples, vocab, study, tags, settings, wordbook）
 │  │  ├─ models/          # SQLAlchemyモデル
 │  │  ├─ schemas/         # Pydanticスキーマ
 │  │  ├─ services/
-│  │  │  ├─ ai_service.py # Claude API連携・プロンプト組み立て
-│  │  │  └─ srs_service.py# SM-2ロジック
+│  │  │  ├─ ai_service.py    # Claude API連携・プロンプト組み立て
+│  │  │  ├─ vocab_extract.py # 英文の単語分解・原形化
+│  │  │  ├─ vocab_service.py # 単語の登録・重複排除・紐付け
+│  │  │  └─ srs.py           # SM-2ロジック
 │  │  └─ core/            # 設定・DBセッション
 │  ├─ alembic/             # マイグレーション
 │  ├─ tests/
@@ -1153,7 +1308,7 @@ flowchart TD
 │  ├─ tests/
 │  └─ package.json
 ├─ docs/
-│  └─ design.md            # 本設計書
+│  └─ design.html          # 本設計書
 ├─ docker-compose.yml
 └─ .github/workflows/ci.yml</pre>
     </section>
@@ -1181,6 +1336,12 @@ flowchart TD
             <tr><td>認証なし（MVP）</td><td>単一ユーザー・ローカル利用のため不要な複雑さを避ける</td><td>JWT認証を最初から導入</td></tr>
             <tr><td>2段階AI保存（提案プレビュー→登録時に全件保存）</td><td>重複と判定されて統合を選んだときに空のentryを残さないため。提案から選ぶ方式は当初案だったが、利用者の意図は「提案はすべて登録」だったため2026-10-10に変更し、不要な表現は後から削除する</td><td>生成と同時にDBへ保存／提案から選んだものだけ保存</td></tr>
             <tr><td>埋め込みはローカルモデルで生成</td><td>類似フレーズ・重複検出を登録のたびに行っても追加API課金を発生させないため</td><td>Voyage/OpenAIなどのAPI埋め込み</td></tr>
+            <tr><td>単語中心への転換（2026-10-25）: フレーズは翻訳の記録、単語・熟語を単語帳の本体にする</td><td>利用者の本当の目的は「自分が言いたかった英語から単語帳が育つ」こと。フレーズ帳として学習したいわけではなく、フレーズは単語の出典・例文として価値がある。ホームで全件を見せると多すぎるので、タイルで範囲を選ばせる</td><td>フレーズ（expression）単位の学習を続ける／単語とフレーズのトグル</td></tr>
+            <tr><td>フレーズと例文の単語は機能語も含めて全部登録</td><td>「分解した単語は全部入れる、重複があれば入れないだけ」という利用者の方針。選別ルールを持つより単純で、a や I も初心者には学習対象になる</td><td>機能語・既知語のフィルタ／AIが選んだ単語だけ登録</td></tr>
+            <tr><td>分解はサーバーのルール（simplemma）、AIは意味・CEFR・見出し語の補正</td><td>AIを通らない登録（手書き・既存データの後追い分解）でも単語帳が育つようにするため。AIの見出し語を優先して tired → tire のような誤りを避ける</td><td>AIの<code>vocabulary</code>だけに頼る／spaCyなど重い形態素解析器</td></tr>
+            <tr><td>単語と熟語は1つのテーブルに<code>kind</code>で分ける</td><td>CEFR・意味・紐付け・学習の仕組みが同じなので、テーブルを分けると処理が二重になる</td><td>単語テーブルと熟語テーブルを別に作る</td></tr>
+            <tr><td>シーンタグは8個程度に絞り、AIが既存タグから選ぶ</td><td>細かいタグ（LINEなど）は範囲選択の役に立たず、登録のたびに選ぶのは面倒。<code>enum</code>で既存タグに縛り、勝手に増えないようにする</td><td>自由タグ／ユーザーが毎回選ぶ</td></tr>
+            <tr><td>単語検索のAI生成は保存前にプレビュー</td><td>AIの説明を見てから登録するか決められるようにするため。保存は翻訳と同じ経路（entry＋単語登録）に乗せ、例文も「調べたフレーズ」として残す</td><td>検索した時点で自動登録</td></tr>
             <tr><td>TDD＋小さいコミット単位を標準化</td><td>AIが書いたコードを人間が差分単位で検証できるようにするため。一括提出では間違いに気付けない</td><td>実装後にまとめてテストを書く／機能単位での大きなコミット</td></tr>
           </tbody>
         </table>
@@ -1195,9 +1356,12 @@ flowchart TD
         <li>クラウドデプロイ（PostgreSQL移行、HTTPS対応）</li>
         <li><s>自作単語帳のエクスポート／インポート</s>（2026-10-18 JSONで実装。共有サービスは未定）</li>
         <li>学習統計の高度化（忘却曲線の可視化など）</li>
+        <li>単語帳JSONのエクスポートに単語の<code>vocabulary</code>（意味・CEFR・シーン）を含める（現状は読み込みのみ対応）</li>
+        <li>翻訳ページに1単語だけ入れたときの辞書風の表示（<code>/api/ai/word</code>の流用）</li>
+        <li>本物のAPIキーでの動作確認（現状の開発はモックAI。プロンプトと<code>vocabulary</code>の質を実データで調整する）</li>
       </ul>
     </section>
 
-    <footer>英単語＆フレーズ帳 設計書 — Draft v1 / 2026-10-01</footer>
+    <footer>自分だけの英単語帳 設計書 — Draft v2 / 2026-10-25</footer>
   </main>
 </div>
