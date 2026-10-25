@@ -64,6 +64,7 @@ def test_export_downloads_every_entry_without_ids_or_study_state(client: TestCli
                         "japanese_translation": "疲れた",
                     }
                 ],
+                "vocabulary": [],
             },
             {
                 "english_text": "I'm tired.",
@@ -71,6 +72,7 @@ def test_export_downloads_every_entry_without_ids_or_study_state(client: TestCli
                 "nuance": None,
                 "source": "manual",
                 "example_sentences": [],
+                "vocabulary": [],
             },
         ],
     }
@@ -128,7 +130,9 @@ def test_export_then_import_round_trips(client: TestClient) -> None:
     response = client.post("/api/wordbook/import", json=exported)
 
     assert response.json() == {"created": 2, "skipped": []}
-    assert client.get("/api/wordbook/export").json()["entries"] == exported["entries"]
+    again = client.get("/api/wordbook/export").json()
+    assert again["entries"] == exported["entries"]
+    assert again["words"] == exported["words"]
 
 
 def test_import_rejects_invalid_wordbooks_without_creating_anything(client: TestClient) -> None:
@@ -166,3 +170,117 @@ def test_import_registers_the_words_with_the_vocabulary_in_the_file(client: Test
     # Words without info in the file are registered too, undetermined: I and be from the
     # phrase, let, us, go and home from its example sentence.
     assert client.get("/api/vocab", params={"cefr": "none"}).json()["total"] == 6
+
+
+BEAT = {
+    "surface": "beat",
+    "headword": "beat",
+    "kind": "word",
+    "part_of_speech": "adjective",
+    "meaning_ja": "疲れ切った",
+    "cefr": "B2",
+}
+
+
+def _save_beat(client: TestClient, tag_id: int) -> None:
+    beat = {**TIRED["expressions"][0], "vocabulary": [BEAT]}  # type: ignore[index]
+    client.post("/api/entries", json={**TIRED, "tag_ids": [tag_id], "expressions": [beat]})
+
+
+def _word(client: TestClient, headword: str) -> Any:
+    [item] = [
+        i
+        for i in client.get("/api/vocab", params={"query": headword}).json()["items"]
+        if i["headword"] == headword
+    ]
+    return client.get(f"/api/vocab/{item['id']}").json()
+
+
+def test_export_carries_each_words_meanings_level_and_scenes(client: TestClient) -> None:
+    daily = client.post("/api/tags", json={"name": "日常"}).json()["id"]
+    travel = client.post("/api/tags", json={"name": "旅行"}).json()["id"]
+    _save_beat(client, daily)
+    # The user's own corrections are part of the word book too.
+    beat = _word(client, "beat")
+    client.patch(f"/api/vocab/{beat['id']}", json={"cefr": "C1", "tag_ids": [travel]})
+
+    body = client.get("/api/wordbook/export").json()
+
+    [expression] = body["entries"][0]["expressions"]
+    # The meaning each word has in this phrase, so the link survives a re-import.
+    assert expression["vocabulary"] == [{**BEAT, "cefr": "C1"}]
+    words = {w["headword"]: w for w in body["words"]}
+    assert words["beat"] == {
+        "kind": "word",
+        "headword": "beat",
+        "cefr": "C1",
+        "meanings": [{"meaning_ja": "疲れ切った", "part_of_speech": "adjective"}],
+        "tags": ["旅行"],
+    }
+    # Words split from the phrase without AI info are listed as they are.
+    assert words["home"] == {
+        "kind": "word",
+        "headword": "home",
+        "cefr": None,
+        "meanings": [],
+        "tags": ["日常"],
+    }
+
+
+def test_round_trip_keeps_words_whose_phrases_were_deleted(client: TestClient) -> None:
+    daily = client.post("/api/tags", json={"name": "日常"}).json()["id"]
+    _save_beat(client, daily)
+    annoying = {**BEAT, "surface": "annoying", "headword": "annoying", "meaning_ja": "うざい"}
+    created = client.post(
+        "/api/entries",
+        json={
+            "type": "word",
+            "japanese_text": "むかつく",
+            "expressions": [
+                {
+                    "english_text": "annoying",
+                    "formality": "casual",
+                    "source": "ai",
+                    "vocabulary": [annoying],
+                }
+            ],
+        },
+    ).json()
+    client.delete(f"/api/entries/{created['id']}")  # the word stays in the book
+    exported = client.get("/api/wordbook/export").json()
+    for entry in client.get("/api/entries").json()["items"]:
+        client.delete(f"/api/entries/{entry['id']}")
+    for item in client.get("/api/vocab", params={"page_size": 100}).json()["items"]:
+        client.delete(f"/api/vocab/{item['id']}")
+
+    client.post("/api/wordbook/import", json=exported)
+
+    again = client.get("/api/wordbook/export").json()
+    assert again["words"] == exported["words"]
+    assert _word(client, "annoying")["meanings"][0]["meaning_ja"] == "うざい"
+    [phrase] = _word(client, "beat")["occurrences"]
+    assert phrase["meaning_ja"] == "疲れ切った"
+
+
+def test_import_adds_to_words_already_in_the_book_without_overriding_levels(
+    client: TestClient,
+) -> None:
+    daily = client.post("/api/tags", json={"name": "日常"}).json()["id"]
+    _save_beat(client, daily)
+    word = {
+        "kind": "word",
+        "headword": "beat",
+        "cefr": "C1",
+        "meanings": [{"meaning_ja": "打つ", "part_of_speech": "verb"}],
+        "tags": ["スポーツ"],
+    }
+
+    response = client.post(
+        "/api/wordbook/import", json={"version": 1, "entries": [], "words": [word]}
+    )
+
+    assert response.status_code == 200
+    beat = _word(client, "beat")
+    assert beat["cefr"] == "B2"
+    assert [m["meaning_ja"] for m in beat["meanings"]] == ["疲れ切った", "打つ"]
+    assert {t["name"] for t in beat["tags"]} == {"日常", "スポーツ"}
