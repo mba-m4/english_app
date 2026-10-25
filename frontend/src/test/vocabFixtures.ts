@@ -37,3 +37,24 @@ export const hungryDetail: VocabDetail = {
     },
   ],
 }
+
+export const beatDetail: VocabDetail = {
+  id: 7,
+  kind: 'word',
+  headword: 'beat',
+  cefr: 'B2',
+  meanings: [
+    { id: 1, meaning_ja: '打ち負かす', part_of_speech: 'verb' },
+    { id: 2, meaning_ja: 'くたくたの', part_of_speech: 'adjective' },
+  ],
+  tags: [],
+  occurrences: [
+    {
+      expression_id: 11,
+      english_text: "I'm beat.",
+      entry_id: 3,
+      japanese_text: 'くたくた',
+      meaning_ja: 'くたくたの',
+    },
+  ],
+}

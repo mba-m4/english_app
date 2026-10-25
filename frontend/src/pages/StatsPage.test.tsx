@@ -11,19 +11,19 @@ afterEach(() => {
 })
 
 describe('StatsPage', () => {
-  it('shows the headline numbers and the most-missed expressions', async () => {
+  it('shows the headline numbers and the most-missed words', async () => {
     vi.mocked(getStudyStats).mockResolvedValue({
       total_reviews: 40,
       reviews_today: 6,
       accuracy: 0.725,
       streak_days: 3,
       mastered_ratio: 0.25,
-      weak_expressions: [
+      weak_words: [
         {
           study_item_id: 1,
-          entry_id: 102,
-          english_text: "He's so annoying.",
-          japanese_text: 'むかつく',
+          vocab_id: 102,
+          headword: 'annoying',
+          meaning_ja: 'うっとうしい',
           miss_count: 4,
         },
       ],
@@ -35,11 +35,10 @@ describe('StatsPage', () => {
     expect(screen.getByText('3日')).toBeInTheDocument()
     expect(screen.getByText('6問')).toBeInTheDocument()
     expect(screen.getByText('25%')).toBeInTheDocument()
-    const weak = screen.getByRole('list', { name: 'よく間違える表現' })
-    expect(within(weak).getByRole('link', { name: /むかつく/ })).toHaveAttribute(
-      'href',
-      '/entries/102',
-    )
+    const weak = screen.getByRole('list', { name: 'よく間違える単語' })
+    const link = within(weak).getByRole('link', { name: /annoying/ })
+    expect(link).toHaveAttribute('href', '/vocab/102')
+    expect(link).toHaveTextContent('うっとうしい')
     expect(within(weak).getByText('4回')).toBeInTheDocument()
   })
 
@@ -50,12 +49,12 @@ describe('StatsPage', () => {
       accuracy: null,
       streak_days: 0,
       mastered_ratio: 0,
-      weak_expressions: [],
+      weak_words: [],
     })
 
     renderWithQuery(<StatsPage />)
 
     expect(await screen.findByText('—')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'よく間違える表現' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'よく間違える単語' })).not.toBeInTheDocument()
   })
 })

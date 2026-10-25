@@ -1,9 +1,9 @@
-import type { EntryType, Expression } from './entry'
+import type { Cefr, VocabDetail, VocabKind } from './vocab'
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
 /**
  * ja_to_en_input: the learner types the English instead of picking a choice.
  * flashcard: the learner flips the card and grades their own recall.
- * cloze: pick the expression that fills the blank in its example sentence.
+ * cloze: pick the word that fills the blank in a phrase it was looked up in.
  * speaking: say the English; the browser's transcript is graded like typed input.
  */
 export type QuizType =
@@ -20,24 +20,33 @@ export interface StudyOverview {
   time_limit_seconds: number | null
 }
 
+/** The part of the word book being studied, as chosen on the home tiles. */
+export interface StudySlice {
+  kind?: VocabKind
+  /** 'none' is the words whose level is not judged yet. */
+  cefr?: Cefr | 'none'
+  tagId?: number
+}
+
 export interface SessionRequest {
   status?: MasteryStatus | 'all'
   limit?: number
   quiz_type?: QuizType
+  kind?: VocabKind
+  cefr?: Cefr | 'none'
   tag_id?: number
 }
 
 export interface QuizItem {
   study_item_id: number
-  expression_id: number
-  entry_id: number
+  vocab_id: number
   quiz_type: QuizType
   status: MasteryStatus
   prompt: string
   choices: string[]
   /** Only flashcards carry the answer, for the back of the card. */
   answer?: string | null
-  /** Cloze items carry the example's Japanese translation. */
+  /** Cloze items carry the Japanese of the phrase. */
   hint?: string | null
 }
 
@@ -55,17 +64,15 @@ export interface ReviewResponse {
   interval_days: number
   due_date: string
   status: MasteryStatus
-  /** The studied expression with its nuance and examples, for the answer explanation. */
-  entry_id: number
-  japanese_text: string
-  expression: Expression
+  /** The studied word with its meanings and the phrases it came from. */
+  vocab: VocabDetail
 }
 
-export interface WeakExpression {
+export interface WeakWord {
   study_item_id: number
-  entry_id: number
-  english_text: string
-  japanese_text: string
+  vocab_id: number
+  headword: string
+  meaning_ja: string | null
   miss_count: number
 }
 
@@ -75,18 +82,17 @@ export interface StudyStats {
   accuracy: number | null
   streak_days: number
   mastered_ratio: number
-  weak_expressions: WeakExpression[]
+  weak_words: WeakWord[]
 }
 
 export type BoardColumn = 'not_yet' | 'learning' | 'remembered'
 
 export interface BoardCard {
-  entry_id: number
-  type: EntryType
-  japanese_text: string
-  /** The entry's best-remembered expression, which decides its column. */
-  english_text: string
-  expression_count: number
+  vocab_id: number
+  kind: VocabKind
+  headword: string
+  cefr: Cefr | null
+  meanings: string[]
   /** Estimated recall (0–1) on the forgetting curve; null if never studied. */
   retention: number | null
   due_date: string | null

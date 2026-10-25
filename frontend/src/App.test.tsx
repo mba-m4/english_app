@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getEntry, listEntries } from './api/entries'
 import { getSettings } from './api/settings'
-import { getStudyBoard, getStudyOverview } from './api/study'
+import { getStudyOverview, getStudyStats } from './api/study'
 import { listTags } from './api/tags'
 import { getVocab, getVocabOverview } from './api/vocab'
 import { renderWithQuery } from './test/render'
@@ -128,31 +128,20 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'タグ' })).toBeInTheDocument()
   })
 
-  it('marks the current bottom tab', async () => {
-    vi.mocked(getStudyBoard).mockResolvedValue({
-      columns: { not_yet: [], learning: [], remembered: [] },
+  it('marks the current bottom tab and has no board tab', async () => {
+    vi.mocked(getStudyStats).mockResolvedValue({
+      total_reviews: 0,
+      reviews_today: 0,
+      accuracy: null,
+      streak_days: 0,
+      mastered_ratio: 0,
+      weak_words: [],
     })
-    vi.mocked(listTags).mockResolvedValue([])
-    renderWithQuery(<App />, { route: '/board' })
+    renderWithQuery(<App />, { route: '/stats' })
 
     const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
-    expect(tabs.getByRole('link', { name: 'ボード' })).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual(['ホーム', '学習', '統計'])
+    expect(tabs.getByRole('link', { name: '統計' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('link', { name: 'ホーム' })).not.toHaveAttribute('aria-current')
-    expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
-  })
-
-  it('links to the kanban board from the bottom tabs', async () => {
-    vi.mocked(getVocabOverview).mockResolvedValue(overview)
-    vi.mocked(listTags).mockResolvedValue([])
-    vi.mocked(getStudyBoard).mockResolvedValue({
-      columns: { not_yet: [], learning: [], remembered: [] },
-    })
-    const user = userEvent.setup()
-    renderWithQuery(<App />)
-
-    const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
-    await user.click(tabs.getByRole('link', { name: 'ボード' }))
-
-    expect(await screen.findByRole('heading', { name: '覚えたボード' })).toBeInTheDocument()
   })
 })

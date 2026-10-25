@@ -5,6 +5,7 @@ import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/stu
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
+import type { VocabDetail } from '../types/vocab'
 import { StudyPage } from './StudyPage'
 
 vi.mock('../api/study')
@@ -22,8 +23,7 @@ const overview: StudyOverview = {
 const quiz: QuizItem[] = [
   {
     study_item_id: 1,
-    expression_id: 11,
-    entry_id: 101,
+    vocab_id: 101,
     quiz_type: 'ja_to_en',
     status: 'weak',
     prompt: '疲れた',
@@ -31,14 +31,25 @@ const quiz: QuizItem[] = [
   },
   {
     study_item_id: 2,
-    expression_id: 12,
-    entry_id: 102,
+    vocab_id: 102,
     quiz_type: 'ja_to_en',
     status: 'new',
     prompt: 'むかつく',
     choices: ["He's so annoying.", "I'm tired.", "I'm sleepy.", 'This is awesome.'],
   },
 ]
+
+function word(id: number, headword: string, meaning: string): VocabDetail {
+  return {
+    id,
+    kind: 'word',
+    headword,
+    cefr: 'A2',
+    meanings: [{ id, meaning_ja: meaning, part_of_speech: 'adjective' }],
+    tags: [],
+    occurrences: [],
+  }
+}
 
 function reviewed(overrides: Partial<ReviewResponse>): ReviewResponse {
   return {
@@ -48,22 +59,7 @@ function reviewed(overrides: Partial<ReviewResponse>): ReviewResponse {
     interval_days: 3,
     due_date: '2026-10-13',
     status: 'learning',
-    entry_id: 101,
-    japanese_text: '疲れた',
-    expression: {
-      id: 11,
-      english_text: "I'm tired.",
-      formality: 'neutral',
-      nuance: '眠さと疲れの両方を含む広い言い方',
-      source: 'ai',
-      example_sentences: [
-        {
-          id: 5,
-          english_sentence: "I'm tired. I'm going to bed.",
-          japanese_translation: '疲れたからもう寝る',
-        },
-      ],
-    },
+    vocab: word(101, "I'm tired.", '疲れた'),
     ...overrides,
   }
 }
@@ -134,58 +130,50 @@ describe('StudyPage', () => {
     )
   })
 
-  it('limits the counts and the session to the chosen tag', async () => {
-    vi.mocked(listTags).mockResolvedValue([
-      { id: 3, name: '仕事', color: '#2F6E58', entry_count: 1 },
-    ])
+  it('studies the slice of the word book given in the URL', async () => {
     const user = userEvent.setup()
-    renderWithQuery(<StudyPage />)
-    await screen.findByText('今日の復習 2件')
-    expect(getStudyOverview).toHaveBeenLastCalledWith(undefined)
+    renderWithQuery(<StudyPage />, { route: '/study?kind=word&cefr=B1&tag_id=3' })
 
-    vi.mocked(getStudyOverview).mockResolvedValue({
-      ...overview,
-      total: 1,
-      due_count: 0,
-      status_counts: { new: 1, weak: 0, learning: 0, almost: 0, mastered: 0 },
-    })
-    await user.selectOptions(await screen.findByLabelText('タグ'), '仕事')
-
-    expect(await screen.findByText('今日の復習 0件')).toBeInTheDocument()
-    expect(getStudyOverview).toHaveBeenLastCalledWith(3)
+    expect(await screen.findByText('今日の復習 2件')).toBeInTheDocument()
+    expect(getStudyOverview).toHaveBeenLastCalledWith({ kind: 'word', cefr: 'B1', tagId: 3 })
 
     await user.click(screen.getByRole('button', { name: '学習を始める' }))
     await waitFor(() =>
-      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ tag_id: 3 })),
+      expect(startStudySession).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'word', cefr: 'B1', tag_id: 3 }),
+      ),
     )
   })
 
-  it('keeps the tag select when the chosen tag has nothing to study', async () => {
-    vi.mocked(listTags).mockResolvedValue([
-      { id: 3, name: '仕事', color: '#2F6E58', entry_count: 1 },
-    ])
-    const user = userEvent.setup()
-    renderWithQuery(<StudyPage />)
-    await screen.findByText('今日の復習 2件')
+  it('names the slice being studied and links back to the whole word book', async () => {
+    renderWithQuery(<StudyPage />, { route: '/study?cefr=B1' })
 
+    expect(await screen.findByText('範囲: CEFR B1')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'すべての単語にする' })).toHaveAttribute(
+      'href',
+      '/study',
+    )
+  })
+
+  it('studies the whole word book without a slice', async () => {
+    renderWithQuery(<StudyPage />)
+
+    await screen.findByText('今日の復習 2件')
+    expect(getStudyOverview).toHaveBeenLastCalledWith({})
+    expect(screen.queryByText(/範囲:/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the study home when the slice has nothing to study', async () => {
     vi.mocked(getStudyOverview).mockResolvedValue({
       ...overview,
       total: 0,
       due_count: 0,
       status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
     })
-    await user.selectOptions(await screen.findByLabelText('タグ'), '仕事')
+    renderWithQuery(<StudyPage />, { route: '/study?cefr=C2' })
 
     expect(await screen.findByText('今日の復習 0件')).toBeInTheDocument()
-    expect(screen.getByLabelText('タグ')).toHaveDisplayValue('仕事')
-    expect(screen.queryByText(/まだ学習できるフレーズがありません/)).not.toBeInTheDocument()
-  })
-
-  it('hides the tag select when there are no tags', async () => {
-    renderWithQuery(<StudyPage />)
-    await screen.findByText('今日の復習 2件')
-
-    expect(screen.queryByLabelText('タグ')).not.toBeInTheDocument()
+    expect(screen.queryByText(/まだ学習できる単語がありません/)).not.toBeInTheDocument()
   })
 
   it('grades an answer in place and moves to the next question', async () => {
@@ -317,7 +305,7 @@ describe('StudyPage', () => {
           study_item_id: 2,
           result: 'incorrect',
           correct_answer: "He's so annoying.",
-          japanese_text: 'むかつく',
+          vocab: word(102, 'annoying', 'むかつく'),
         }),
       )
     const user = userEvent.setup()
@@ -333,9 +321,9 @@ describe('StudyPage', () => {
     const misses = screen.getByRole('list', { name: '間違えた問題' })
     expect(within(misses).getByRole('link', { name: /むかつく/ })).toHaveAttribute(
       'href',
-      '/entries/102',
+      '/vocab/102',
     )
-    expect(within(misses).getByText("He's so annoying.")).toBeInTheDocument()
+    expect(within(misses).getByText('annoying')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '終わる' }))
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
@@ -349,7 +337,7 @@ describe('StudyPage', () => {
           study_item_id: 2,
           result: 'incorrect',
           correct_answer: "He's so annoying.",
-          japanese_text: 'むかつく',
+          vocab: word(102, 'annoying', 'むかつく'),
         }),
       )
     const user = userEvent.setup()
@@ -450,7 +438,7 @@ describe('StudyPage', () => {
     expect(await screen.findByText('この範囲に出題できる項目がありません')).toBeInTheDocument()
   })
 
-  it('asks to register phrases first when there is nothing to study', async () => {
+  it('asks to translate something first when there is nothing to study', async () => {
     vi.mocked(getStudyOverview).mockResolvedValue({
       total: 0,
       due_count: 0,
@@ -462,7 +450,8 @@ describe('StudyPage', () => {
 
     renderWithQuery(<StudyPage />)
 
-    expect(await screen.findByText(/まだ学習できるフレーズがありません/)).toBeInTheDocument()
+    expect(await screen.findByText(/まだ学習できる単語がありません/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '翻訳' })).toHaveAttribute('href', '/new')
     expect(screen.queryByRole('button', { name: '学習を始める' })).not.toBeInTheDocument()
   })
 })

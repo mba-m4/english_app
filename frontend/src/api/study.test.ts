@@ -35,12 +35,13 @@ describe('study api', () => {
     expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/study/overview')
   })
 
-  it('getStudyOverview sends tag_id when limited to a tag', async () => {
+  it('getStudyOverview sends the slice of the word book', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}))
 
-    await getStudyOverview(3)
+    await getStudyOverview({ kind: 'idiom', cefr: 'B2', tagId: 3 })
 
-    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.get('tag_id')).toBe('3')
+    const params = Object.fromEntries(new URL(fetchMock.mock.calls[0][0]).searchParams)
+    expect(params).toEqual({ kind: 'idiom', cefr: 'B2', tag_id: '3' })
   })
 
   it('startStudySession POSTs the filter', async () => {
@@ -80,15 +81,18 @@ describe('study api', () => {
     expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/study/stats')
   })
 
-  it('getStudyBoard GETs the board with optional kind and tag', async () => {
+  it('getStudyBoard GETs the words of a slice by recall', async () => {
     const board = { columns: { not_yet: [], learning: [], remembered: [] } }
     fetchMock.mockResolvedValue(jsonResponse(board))
 
-    await expect(getStudyBoard({ type: 'word', tagId: 3 })).resolves.toEqual(board)
+    await expect(getStudyBoard({ kind: 'word', cefr: 'none', tagId: 3 })).resolves.toEqual(board)
 
     const url = new URL(fetchMock.mock.calls[0][0])
     expect(url.pathname).toBe('/api/study/board')
-    expect(url.searchParams.get('type')).toBe('word')
-    expect(url.searchParams.get('tag_id')).toBe('3')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      kind: 'word',
+      cefr: 'none',
+      tag_id: '3',
+    })
   })
 })
