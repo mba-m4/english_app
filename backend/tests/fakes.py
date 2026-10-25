@@ -4,13 +4,14 @@ from typing import Any
 
 import numpy as np
 
-SUGGESTED_EXPRESSIONS: list[dict[str, str]] = [
+SUGGESTED_EXPRESSIONS: list[dict[str, Any]] = [
     {
         "english_text": "He's getting on my nerves.",
         "formality": "casual",
         "nuance": "苛立ちが蓄積している感じ",
         "example_sentence": "That guy is really getting on my nerves lately.",
         "example_translation": "あいつ最近マジでむかつくんだよね",
+        "vocabulary": [],
     },
     {
         "english_text": "He's so annoying.",
@@ -18,6 +19,7 @@ SUGGESTED_EXPRESSIONS: list[dict[str, str]] = [
         "nuance": "一般的で角が立ちにくい言い方",
         "example_sentence": "Honestly, he's so annoying when he does that.",
         "example_translation": "正直、彼がそれをやるとマジでむかつく",
+        "vocabulary": [],
     },
 ]
 

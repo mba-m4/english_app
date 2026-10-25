@@ -56,3 +56,18 @@ def test_suggest_uses_the_model_chosen_in_settings(
 
     assert fake_ai.calls[0]["model"] == "claude-sonnet-5-5"
     assert body["model"] == "claude-sonnet-5-5"
+
+
+def test_suggest_returns_the_ids_of_the_scene_tags_the_ai_chose(client: TestClient) -> None:
+    daily = client.post("/api/tags", json={"name": "日常"}).json()
+    client.post("/api/tags", json={"name": "旅行"})
+    fake = FakeAnthropic(
+        tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常"]})
+    )
+    app.dependency_overrides[get_anthropic_client] = lambda: fake
+
+    body = client.post("/api/ai/suggest", json={"japanese_text": "疲れた"}).json()
+
+    [tool] = fake.calls[0]["tools"]
+    assert tool["input_schema"]["properties"]["scene_tags"]["items"]["enum"] == ["日常", "旅行"]
+    assert body["suggested_tag_ids"] == [daily["id"]]

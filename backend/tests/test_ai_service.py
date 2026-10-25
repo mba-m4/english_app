@@ -67,3 +67,96 @@ def test_api_failure_raises_provider_error() -> None:
 
     with pytest.raises(AiProviderError):
         _suggest(fake)
+
+
+VOCABULARY = [
+    {
+        "surface": "getting on my nerves",
+        "headword": "get on someone's nerves",
+        "kind": "idiom",
+        "part_of_speech": "phrase",
+        "meaning_ja": "人をイライラさせる",
+        "cefr": "B2",
+    },
+    {
+        "surface": "nerves",
+        "headword": "nerve",
+        "kind": "word",
+        "part_of_speech": "noun",
+        "meaning_ja": "神経",
+        "cefr": "B1",
+    },
+]
+
+
+def _items_schema(call: dict[str, Any]) -> dict[str, Any]:
+    [tool] = call["tools"]
+    return cast(dict[str, Any], tool["input_schema"]["properties"]["expressions"]["items"])
+
+
+def test_asks_for_the_words_and_idioms_in_each_expression() -> None:
+    fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
+
+    _suggest(fake)
+
+    items = _items_schema(fake.calls[0])
+    assert "vocabulary" in items["required"]
+    vocab = items["properties"]["vocabulary"]["items"]
+    assert vocab["properties"]["kind"]["enum"] == ["word", "idiom"]
+    assert vocab["properties"]["cefr"]["enum"] == ["A1", "A2", "B1", "B2", "C1", "C2"]
+    assert set(vocab["required"]) == {
+        "surface",
+        "headword",
+        "kind",
+        "part_of_speech",
+        "meaning_ja",
+        "cefr",
+    }
+
+
+def test_returns_the_vocabulary_of_each_expression() -> None:
+    expressions = [{**SUGGESTED_EXPRESSIONS[0], "vocabulary": VOCABULARY}]
+    fake = FakeAnthropic(tool_use_response({"expressions": expressions}))
+
+    [expression] = _suggest(fake).expressions
+
+    assert [v.model_dump() for v in expression.vocabulary] == VOCABULARY
+
+
+def test_without_tags_the_tool_has_no_scene_field() -> None:
+    fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
+
+    result = _suggest(fake)
+
+    [tool] = fake.calls[0]["tools"]
+    assert "scene_tags" not in tool["input_schema"]["properties"]
+    assert result.scene_tags == []
+
+
+def test_scene_tags_can_only_be_chosen_from_existing_tags() -> None:
+    fake = FakeAnthropic(
+        tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常"]})
+    )
+
+    result = suggest_expressions(
+        cast(anthropic.Anthropic, fake), "疲れた", model="m", scene_tags=["日常", "旅行"]
+    )
+
+    [tool] = fake.calls[0]["tools"]
+    schema = tool["input_schema"]
+    assert schema["properties"]["scene_tags"]["items"]["enum"] == ["日常", "旅行"]
+    assert "scene_tags" in schema["required"]
+    assert "日常" in fake.calls[0]["system"]
+    assert result.scene_tags == ["日常"]
+
+
+def test_drops_scene_tags_that_are_not_existing_tags() -> None:
+    fake = FakeAnthropic(
+        tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常", "LINE"]})
+    )
+
+    result = suggest_expressions(
+        cast(anthropic.Anthropic, fake), "疲れた", model="m", scene_tags=["日常"]
+    )
+
+    assert result.scene_tags == ["日常"]
