@@ -332,3 +332,42 @@ describe('TranslatePage', () => {
     )
   })
 })
+
+describe('one word', () => {
+  const reservation: SuggestResponse = {
+    ...suggestion,
+    japanese_text: '予約',
+    expressions: [
+      { ...suggestion.expressions[0], english_text: 'reservation' },
+      { ...suggestion.expressions[1], english_text: 'booking' },
+    ],
+  }
+
+  it('offers the dictionary for a translation that is a single word', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue(reservation)
+    const user = setup()
+
+    await generate(user, '予約')
+
+    const link = await screen.findByRole('link', { name: '「reservation」を辞書で調べる' })
+    expect(link).toHaveAttribute('href', '/search?q=reservation')
+  })
+
+  it('offers the dictionary for a single English word typed in', async () => {
+    const user = setup()
+
+    await generate(user, 'Reservation.')
+
+    const link = await screen.findByRole('link', { name: '「Reservation」を辞書で調べる' })
+    expect(link).toHaveAttribute('href', '/search?q=Reservation')
+  })
+
+  it('does not offer it for phrases', async () => {
+    const user = setup()
+
+    await generate(user)
+
+    await screen.findByText("He's so annoying.")
+    expect(screen.queryByRole('link', { name: /辞書で調べる/ })).not.toBeInTheDocument()
+  })
+})
