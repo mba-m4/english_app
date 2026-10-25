@@ -73,8 +73,9 @@ describe('EntriesPage', () => {
     await screen.findByText('疲れた')
 
     expect(listEntries).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sort: 'newest', added: undefined, type: undefined }),
+      expect.objectContaining({ sort: 'newest', added: undefined }),
     )
+    expect(vi.mocked(listEntries).mock.lastCall?.[0]?.type).toBeUndefined()
   })
 
   it('sorts and filters by added date', async () => {
@@ -102,9 +103,8 @@ describe('EntriesPage', () => {
 
     expect(screen.getByRole('heading', { name: '翻訳したフレーズ' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
-    await waitFor(() =>
-      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: undefined })),
-    )
+    await waitFor(() => expect(listEntries).toHaveBeenCalled())
+    expect(vi.mocked(listEntries).mock.lastCall?.[0]?.type).toBeUndefined()
   })
 
   it('says nothing matches instead of nothing registered when filtered', async () => {
