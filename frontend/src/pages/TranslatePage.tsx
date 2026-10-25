@@ -15,6 +15,12 @@ import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry
 
 const HISTORY_SIZE = 10
 
+/** The text as one English word ("Reservation." → "Reservation"), or undefined. */
+function singleWord(text: string | undefined): string | undefined {
+  const word = text?.trim().replace(/[.!?,]+$/, '')
+  return word && /^[A-Za-z][A-Za-z'-]*$/.test(word) ? word : undefined
+}
+
 const DIRECTIONS: { value: SourceLang | undefined; label: string }[] = [
   { value: undefined, label: '自動' },
   { value: 'ja', label: '日本語 → 英語' },
@@ -131,6 +137,8 @@ export function TranslatePage() {
       ? `検出: ${inputWasEnglish ? '英語 → 日本語' : '日本語 → 英語'}`
       : undefined
   const error = generate.error ?? checkDuplicates.error ?? create.error ?? merge.error
+  // A single word reads better as a dictionary entry than as a phrase.
+  const word = singleWord(inputWasEnglish ? generate.variables?.input : mainText)
 
   return (
     <div className="space-y-5">
@@ -232,6 +240,20 @@ export function TranslatePage() {
                   </Link>
                 </span>
               ))}
+            </div>
+          )}
+
+          {word && (
+            <div className="flex items-center gap-3 rounded-xl bg-paper-dim px-4 py-3 text-sm">
+              <span className="flex-1 text-ink-soft">
+                1語なので、単語として意味と例文を見られます
+              </span>
+              <Link
+                to={`/search?q=${encodeURIComponent(word)}`}
+                className="shrink-0 font-bold text-accent hover:underline"
+              >
+                「{word}」を辞書で調べる
+              </Link>
             </div>
           )}
 
