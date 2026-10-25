@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.core.errors import AppError
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
-from app.schemas.ai import AiSuggestion, AiUsage
+from app.schemas.ai import AiSuggestion, AiUsage, WordDescription
 
 logger = logging.getLogger(__name__)
 
@@ -140,14 +140,10 @@ class AiProviderError(AppError):
         super().__init__(status.HTTP_502_BAD_GATEWAY, "AI_PROVIDER_ERROR", message)
 
 
-def suggest_expressions(
-    client: anthropic.Anthropic,
-    japanese_text: str,
-    model: str,
-    scene_tags: list[str] | None = None,
-    source_lang: str | None = None,
-) -> AiSuggestion:
-    tool, system = _tool_and_prompt(scene_tags or [], source_lang)
+def _call_tool(
+    client: anthropic.Anthropic, model: str, system: str, tool: dict[str, Any], text: str
+) -> tuple[dict[str, Any], AiUsage]:
+    """Ask the model to answer through `tool`; return the tool input and token usage."""
     # tool_choice stays "auto": forced tool use is rejected by newer models, so the
     # system prompt asks for the tool and strict mode keeps its input schema-valid.
     try:
@@ -156,33 +152,47 @@ def suggest_expressions(
             max_tokens=4096,
             system=system,
             tools=[tool],  # type: ignore[list-item]
-            messages=[{"role": "user", "content": japanese_text}],
+            messages=[{"role": "user", "content": text}],
         )
     except anthropic.APIError as exc:
-        logger.warning("AI suggest failed: %s", exc)
+        logger.warning("AI %s failed: %s", tool["name"], exc)
         raise AiProviderError("AIの呼び出しに失敗しました") from exc
 
     tool_input = next(
-        (b.input for b in response.content if b.type == "tool_use" and b.name == TOOL_NAME),
+        (b.input for b in response.content if b.type == "tool_use" and b.name == tool["name"]),
         None,
     )
-    expressions = tool_input.get("expressions") if isinstance(tool_input, dict) else None
-    if not isinstance(expressions, list):
-        raise AiProviderError("AIから表現候補を取得できませんでした")
-
+    if not isinstance(tool_input, dict):
+        raise AiProviderError("AIから回答を取得できませんでした")
     usage = AiUsage(
         input_tokens=response.usage.input_tokens, output_tokens=response.usage.output_tokens
     )
     logger.info(
-        "AI suggest model=%s chars=%d input_tokens=%d output_tokens=%d",
+        "AI %s model=%s chars=%d input_tokens=%d output_tokens=%d",
+        tool["name"],
         model,
-        len(japanese_text),
+        len(text),
         usage.input_tokens,
         usage.output_tokens,
     )
+    return tool_input, usage
 
-    chosen = tool_input.get("scene_tags") if isinstance(tool_input, dict) else None
-    translation = tool_input.get("japanese_text") if isinstance(tool_input, dict) else None
+
+def suggest_expressions(
+    client: anthropic.Anthropic,
+    japanese_text: str,
+    model: str,
+    scene_tags: list[str] | None = None,
+    source_lang: str | None = None,
+) -> AiSuggestion:
+    tool, system = _tool_and_prompt(scene_tags or [], source_lang)
+    tool_input, usage = _call_tool(client, model, system, tool, japanese_text)
+    expressions = tool_input.get("expressions")
+    if not isinstance(expressions, list):
+        raise AiProviderError("AIから表現候補を取得できませんでした")
+
+    chosen = tool_input.get("scene_tags")
+    translation = tool_input.get("japanese_text")
     known = set(scene_tags or [])
     picked = [t for t in chosen if t in known] if isinstance(chosen, list) else []
 
@@ -195,4 +205,82 @@ def suggest_expressions(
             japanese_text=translation if isinstance(translation, str) and translation else None,
         )
     except ValidationError as exc:
+        raise AiProviderError("AIの応答形式が不正です") from exc
+
+
+WORD_TOOL_NAME = "describe_word"
+
+DESCRIBE_WORD_TOOL: dict[str, Any] = {
+    "name": WORD_TOOL_NAME,
+    "description": "英単語・熟語（または日本語の単語に当たる英語）を辞書のように説明する",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "headword": {"type": "string", "description": "英語の見出し語（原形）"},
+            "kind": {"type": "string", "enum": list(VOCAB_KINDS)},
+            "cefr": {"type": "string", "enum": list(CEFR_LEVELS)},
+            "japanese_text": {"type": "string", "description": "代表的な日本語の意味（短く）"},
+            "meanings": {
+                "type": "array",
+                "description": "よく使われる意味（1〜3個、よく使う順）",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "part_of_speech": {"type": "string"},
+                        "meaning_ja": {"type": "string"},
+                    },
+                    "required": ["part_of_speech", "meaning_ja"],
+                    "additionalProperties": False,
+                },
+            },
+            "explanation": {
+                "type": "string",
+                "description": "使い方・ニュアンス・似た語との違いを日本語で2〜3文",
+            },
+            "examples": {
+                "type": "array",
+                "description": "この語を使った日常会話の自然なフレーズ3個",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "english_sentence": {"type": "string"},
+                        "japanese_translation": {"type": "string"},
+                    },
+                    "required": ["english_sentence", "japanese_translation"],
+                    "additionalProperties": False,
+                },
+            },
+            "vocabulary": PROPOSE_EXPRESSIONS_TOOL["input_schema"]["properties"]["expressions"][
+                "items"
+            ]["properties"]["vocabulary"],
+        },
+        "required": [
+            "headword",
+            "kind",
+            "cefr",
+            "japanese_text",
+            "meanings",
+            "explanation",
+            "examples",
+            "vocabulary",
+        ],
+        "additionalProperties": False,
+    },
+}
+
+WORD_SYSTEM_PROMPT = f"""あなたは日本人の英語学習者のための英英・英和辞書です。
+入力は英単語・熟語、またはそれに当たる日本語の単語です。
+必ず {WORD_TOOL_NAME} ツールで答えてください。
+- 入力が日本語なら、日常会話で最も自然に使う英語を見出し語にする
+- 例文は教科書的でない、ネイティブが日常で実際に言う短いフレーズにする
+- vocabulary に、例文に含まれるすべての単語（冠詞・代名詞も含む）と熟語・句動詞を挙げ、
+  見出し語（原形。分詞形容詞はそのまま）・品詞・その文での意味・CEFRレベルを付けること"""
+
+
+def describe_word(client: anthropic.Anthropic, text: str, model: str) -> WordDescription:
+    tool_input, usage = _call_tool(client, model, WORD_SYSTEM_PROMPT, DESCRIBE_WORD_TOOL, text)
+    try:
+        return WordDescription(**tool_input, model=model, usage=usage)
+    except (ValidationError, TypeError) as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc

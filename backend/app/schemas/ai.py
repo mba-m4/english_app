@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.common import NonEmptyStr
 from app.schemas.entry import Formality, SimilarEntryRead
-from app.schemas.vocab import SuggestedVocab
+from app.schemas.vocab import Cefr, SuggestedVocab, VocabKind
 
 
 class SuggestedExpression(BaseModel):
@@ -27,6 +27,10 @@ class SuggestRequest(BaseModel):
     source_lang: SourceLang | None = None
 
 
+class WordLookupRequest(BaseModel):
+    text: Annotated[NonEmptyStr, StringConstraints(max_length=100)]
+
+
 class AiUsage(BaseModel):
     input_tokens: int
     output_tokens: int
@@ -46,3 +50,34 @@ class SuggestResponse(AiSuggestion):
     japanese_text: str
     duplicate_candidates: list[SimilarEntryRead]
     suggested_tag_ids: list[int]
+
+
+class WordMeaning(BaseModel):
+    part_of_speech: str
+    meaning_ja: NonEmptyStr
+
+
+class WordExample(BaseModel):
+    english_sentence: NonEmptyStr
+    japanese_translation: NonEmptyStr
+
+
+class WordDescription(BaseModel):
+    """A dictionary-style description of one word, previewed before it is saved."""
+
+    headword: NonEmptyStr
+    kind: VocabKind
+    cefr: Cefr
+    japanese_text: NonEmptyStr
+    meanings: list[WordMeaning] = Field(min_length=1)
+    explanation: str
+    examples: list[WordExample]
+    # The words of the examples, registered with the word when it is saved.
+    vocabulary: list[SuggestedVocab]
+    model: str
+    usage: AiUsage
+
+
+class WordLookupResponse(WordDescription):
+    # Set when the word is already in the word book.
+    vocab_id: int | None

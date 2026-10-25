@@ -110,6 +110,14 @@ class VocabNotFoundError(AppError):
         )
 
 
+def find_item(db: Session, kind: str, headword: str) -> VocabItem | None:
+    return db.scalar(
+        select(VocabItem).where(
+            VocabItem.kind == kind, VocabItem.headword == normalize_headword(headword)
+        )
+    )
+
+
 def get_item(db: Session, vocab_id: int) -> VocabItem:
     item = db.get(VocabItem, vocab_id)
     if item is None:

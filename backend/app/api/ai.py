@@ -7,10 +7,10 @@ from sqlalchemy import select
 from app.api.entries import DbSession, EmbedderDep
 from app.core.config import settings
 from app.models import Tag
-from app.schemas.ai import SuggestRequest, SuggestResponse
+from app.schemas.ai import SuggestRequest, SuggestResponse, WordLookupRequest, WordLookupResponse
 from app.schemas.entry import SimilarEntryRead
-from app.services import entry_service, settings_service
-from app.services.ai_service import AiProviderError, suggest_expressions
+from app.services import entry_service, settings_service, vocab_service
+from app.services.ai_service import AiProviderError, describe_word, suggest_expressions
 from app.services.text_similarity import contains_japanese
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
@@ -46,3 +46,15 @@ def suggest(
         duplicate_candidates=[SimilarEntryRead.model_validate(d) for d in duplicates],
         suggested_tag_ids=[tag_ids[name] for name in suggestion.scene_tags],
     )
+
+
+@router.post("/word", response_model=WordLookupResponse)
+def look_up_word(
+    data: WordLookupRequest,
+    client: Annotated[anthropic.Anthropic, Depends(get_anthropic_client)],
+    db: DbSession,
+) -> WordLookupResponse:
+    model = settings_service.get_settings(db).ai_model
+    word = describe_word(client, data.text, model=model)
+    known = vocab_service.find_item(db, word.kind, word.headword)
+    return WordLookupResponse(**word.model_dump(), vocab_id=known.id if known else None)
