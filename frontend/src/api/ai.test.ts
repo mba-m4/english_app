@@ -30,4 +30,20 @@ describe('ai api', () => {
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({ text: 'むかつく' })
   })
+
+  it('suggestExpressions sends the input language when chosen by hand', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    await suggestExpressions('I went to 渋谷.', 'en')
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      text: 'I went to 渋谷.',
+      source_lang: 'en',
+    })
+  })
 })

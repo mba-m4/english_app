@@ -89,8 +89,9 @@ describe('TranslatePage', () => {
       '日本語か英語を入力',
     )
     expect(screen.getByRole('region', { name: '翻訳結果' })).toHaveTextContent('翻訳')
-    expect(screen.getByText('自動検出')).toBeInTheDocument()
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    const direction = screen.getByRole('radiogroup', { name: '翻訳の方向' })
+    expect(within(direction).getByRole('radio', { name: '自動' })).toBeChecked()
+    expect(within(direction).getAllByRole('radio')).toHaveLength(3)
     expect(screen.queryByLabelText('フォーマル度')).not.toBeInTheDocument()
   })
 
@@ -117,10 +118,10 @@ describe('TranslatePage', () => {
 
     await generate(user, ' あいつマジむかつく ')
 
-    expect(suggestExpressions).toHaveBeenCalledWith('あいつマジむかつく')
+    expect(suggestExpressions).toHaveBeenCalledWith('あいつマジむかつく', undefined)
     const result = screen.getByRole('region', { name: '翻訳結果' })
     await waitFor(() => expect(result).toHaveTextContent("He's getting on my nerves."))
-    expect(screen.getByText('日本語 → 英語')).toBeInTheDocument()
+    expect(screen.getByText('検出: 日本語 → 英語')).toBeInTheDocument()
     const others = screen.getByRole('region', { name: 'ほかの言い方' })
     expect(others).toHaveTextContent("He's so annoying.")
     expect(others).not.toHaveTextContent("He's getting on my nerves.")
@@ -134,10 +135,38 @@ describe('TranslatePage', () => {
 
     const result = screen.getByRole('region', { name: '翻訳結果' })
     await waitFor(() => expect(result).toHaveTextContent('疲れ切った'))
-    expect(screen.getByText('英語 → 日本語')).toBeInTheDocument()
+    expect(screen.getByText('検出: 英語 → 日本語')).toBeInTheDocument()
     // Every English way of saying it is listed, the first one included.
     const others = screen.getByRole('region', { name: 'ほかの言い方' })
     expect(others).toHaveTextContent("He's getting on my nerves.")
+  })
+
+  it('can be told the input language when the guess would be wrong', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue({
+      ...suggestion,
+      japanese_text: '渋谷に行った',
+    })
+    const user = setup()
+
+    await user.click(screen.getByRole('radio', { name: '英語 → 日本語' }))
+    await generate(user, 'I went to 渋谷.')
+
+    expect(suggestExpressions).toHaveBeenCalledWith('I went to 渋谷.', 'en')
+    const result = screen.getByRole('region', { name: '翻訳結果' })
+    await waitFor(() => expect(result).toHaveTextContent('渋谷に行った'))
+    expect(screen.queryByText(/検出:/)).not.toBeInTheDocument()
+  })
+
+  it('treats romaji as Japanese when Japanese is chosen', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue({ ...suggestion, japanese_text: 'tsukareta' })
+    const user = setup()
+
+    await user.click(screen.getByRole('radio', { name: '日本語 → 英語' }))
+    await generate(user, 'tsukareta')
+
+    expect(suggestExpressions).toHaveBeenCalledWith('tsukareta', 'ja')
+    const result = screen.getByRole('region', { name: '翻訳結果' })
+    await waitFor(() => expect(result).toHaveTextContent("He's getting on my nerves."))
   })
 
   it('lists recent translations at the bottom', async () => {
