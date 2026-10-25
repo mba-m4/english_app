@@ -1,14 +1,52 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { suggestExpressions } from '../api/ai'
-import { addExpressions, createEntry, findDuplicates } from '../api/entries'
+import { addExpressions, createEntry, findDuplicates, listEntries } from '../api/entries'
 import { DuplicateDialog } from '../components/DuplicateDialog'
+import { CloseIcon } from '../components/icons'
+import { SpeakButton } from '../components/SpeakButton'
 import { SuggestionList } from '../components/SuggestionList'
 import { TagPicker } from '../components/TagPicker'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { fromSuggestion } from '../lib/suggestions'
 import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry'
+
+const HISTORY_SIZE = 10
+
+function TranslationHistory() {
+  const history = useQuery({
+    queryKey: ['entries', 'history'],
+    queryFn: () => listEntries({ sort: 'newest', pageSize: HISTORY_SIZE }),
+  })
+  return (
+    <section aria-label="翻訳の履歴" className="space-y-2 pt-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-sm font-bold text-ink-soft">翻訳の履歴</h3>
+        <Link to="/entries" className="text-sm text-accent hover:underline">
+          すべて見る
+        </Link>
+      </div>
+      {history.data && history.data.items.length === 0 && (
+        <p className="text-sm text-muted">まだ翻訳していません。</p>
+      )}
+      <ul className="divide-y divide-line-soft border-y border-line">
+        {history.data?.items.map((entry) => (
+          <li key={entry.id}>
+            <Link to={`/entries/${entry.id}`} className="block py-3 hover:text-accent">
+              <span className="block break-words">{entry.japanese_text}</span>
+              {entry.first_expression && (
+                <span className="block font-serif text-sm break-words text-muted">
+                  {entry.first_expression}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /** Translator-style page: Japanese or English in, English expressions out, then save. */
 export function TranslatePage() {
@@ -42,7 +80,7 @@ export function TranslatePage() {
     onSuccess: (entry) => onSaved(entry.id),
   })
 
-  const submitGenerate = (e: React.FormEvent) => {
+  const submitGenerate = (e: { preventDefault: () => void }) => {
     e.preventDefault()
     const input = text.trim()
     setMissingText(!input)
@@ -70,43 +108,87 @@ export function TranslatePage() {
   }
 
   const result = generate.data
-  const inputWasEnglish = result && result.japanese_text !== generate.variables
+  const inputWasEnglish = result !== undefined && result.japanese_text !== generate.variables
+  // Japanese input: the first English expression is the translation, the rest are
+  // alternatives. English input: the Japanese is the translation, every expression an
+  // alternative way to say it.
+  const mainText =
+    result && (inputWasEnglish ? result.japanese_text : result.expressions[0]?.english_text)
+  const others = result ? (inputWasEnglish ? result.expressions : result.expressions.slice(1)) : []
+  const direction = !result ? '自動検出' : inputWasEnglish ? '英語 → 日本語' : '日本語 → 英語'
   const error = generate.error ?? checkDuplicates.error ?? create.error ?? merge.error
 
   return (
     <div className="space-y-5">
       <PageHeader title="翻訳" back={{ to: '/', label: 'ホーム' }} />
 
-      <form onSubmit={submitGenerate} noValidate className="space-y-3">
-        <textarea
-          aria-label="翻訳する文"
-          placeholder="日本語か英語を入力"
-          rows={3}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="w-full resize-y rounded-2xl border border-line bg-white px-4 py-3 text-lg focus:border-accent focus:outline-none"
-        />
-        {missingText && <p className="text-sm text-red-700">日本語か英語を入力してください</p>}
-        <button
-          type="submit"
-          disabled={generate.isPending}
-          className="w-full rounded-full bg-accent py-3 font-bold text-white hover:bg-accent-strong disabled:opacity-50"
-        >
-          {generate.isPending ? '生成中…' : '生成'}
-        </button>
+      <form onSubmit={submitGenerate} noValidate>
+        <div className="overflow-hidden rounded-2xl border border-line">
+          <p className="border-b border-line bg-white px-4 py-2 text-sm font-bold text-accent">
+            {direction}
+          </p>
+          <div className="grid md:grid-cols-2">
+            <div className="flex min-h-44 flex-col bg-white">
+              <textarea
+                aria-label="翻訳する文"
+                placeholder="日本語か英語を入力"
+                rows={4}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submitGenerate(e)
+                }}
+                className="flex-1 resize-none bg-transparent px-4 py-3 text-xl focus:outline-none"
+              />
+              <div className="flex items-center gap-2 px-3 pb-3">
+                {text && (
+                  <button
+                    type="button"
+                    aria-label="入力を消す"
+                    onClick={() => setText('')}
+                    className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-line-soft"
+                  >
+                    <CloseIcon width={18} height={18} />
+                  </button>
+                )}
+                <span className="text-xs text-muted tabular-nums">{text.length} / 500</span>
+                <button
+                  type="submit"
+                  disabled={generate.isPending}
+                  className="ml-auto rounded-full bg-accent px-6 py-2 font-bold text-white hover:bg-accent-strong disabled:opacity-50"
+                >
+                  {generate.isPending ? '生成中…' : '生成'}
+                </button>
+              </div>
+            </div>
+            <section
+              aria-label="翻訳結果"
+              className="min-h-44 border-t border-line bg-paper-dim px-4 py-3 md:border-t-0 md:border-l"
+            >
+              {generate.isPending ? (
+                <p className="text-xl text-muted">生成中…</p>
+              ) : mainText ? (
+                <div className="flex items-start gap-2">
+                  <p
+                    className={`flex-1 text-xl break-words ${inputWasEnglish ? '' : 'font-serif'}`}
+                  >
+                    {mainText}
+                  </p>
+                  {!inputWasEnglish && <SpeakButton text={mainText} />}
+                </div>
+              ) : (
+                <p className="text-xl text-muted">翻訳</p>
+              )}
+            </section>
+          </div>
+        </div>
+        {missingText && <p className="mt-2 text-sm text-red-700">日本語か英語を入力してください</p>}
       </form>
 
       {error && <ErrorAlert error={error} />}
 
       {result && (
         <>
-          {inputWasEnglish && (
-            <section aria-label="日本語訳" className="space-y-1">
-              <h3 className="text-sm font-bold text-ink-soft">日本語訳</h3>
-              <p className="text-lg">{result.japanese_text}</p>
-            </section>
-          )}
-
           {result.duplicate_candidates.length > 0 && (
             <div role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
               すでに似た登録があります:{' '}
@@ -121,10 +203,14 @@ export function TranslatePage() {
             </div>
           )}
 
-          <section aria-label="英語の言い方" className="space-y-2">
-            <h3 className="text-sm font-bold text-ink-soft">英語の言い方</h3>
-            <SuggestionList suggestions={result.expressions} />
-          </section>
+          {others.length > 0 && (
+            <section aria-label="ほかの言い方" className="space-y-2">
+              <h3 className="text-sm font-bold text-ink-soft">
+                {inputWasEnglish ? '英語の言い方' : 'ほかの言い方'}
+              </h3>
+              <SuggestionList suggestions={others} />
+            </section>
+          )}
 
           <fieldset className="space-y-1">
             <legend className="text-sm font-bold text-ink-soft">シーン</legend>
@@ -156,6 +242,8 @@ export function TranslatePage() {
           )}
         </>
       )}
+
+      <TranslationHistory />
 
       {pending && (
         <DuplicateDialog
