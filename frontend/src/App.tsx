@@ -1,17 +1,23 @@
 import type { ComponentType, SVGProps } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
-import { BoardIcon, BookIcon, ChartIcon, PlayIcon } from './components/icons'
+import { BoardIcon, ChartIcon, HomeIcon, PlayIcon } from './components/icons'
 import { BoardPage } from './pages/BoardPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
+import { HomePage } from './pages/HomePage'
+import { MorePage } from './pages/MorePage'
 import { NewEntryPage } from './pages/NewEntryPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
 import { TagsPage } from './pages/TagsPage'
+import { VocabCefrPage } from './pages/VocabCefrPage'
+import { VocabDetailPage } from './pages/VocabDetailPage'
+import { VocabListPage } from './pages/VocabListPage'
+import { VocabScenesPage } from './pages/VocabScenesPage'
 
 const TABS: { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { to: '/', label: '単語帳', Icon: BookIcon },
+  { to: '/', label: 'ホーム', Icon: HomeIcon },
   { to: '/study', label: '学習', Icon: PlayIcon },
   { to: '/board', label: 'ボード', Icon: BoardIcon },
   { to: '/stats', label: '統計', Icon: ChartIcon },
@@ -49,7 +55,13 @@ function App() {
     <div className="min-h-screen bg-white font-sans text-ink">
       <main className="mx-auto max-w-3xl px-5 pt-6 pb-28">
         <Routes>
-          <Route path="/" element={<EntriesPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/vocab" element={<VocabListPage />} />
+          <Route path="/vocab/cefr" element={<VocabCefrPage />} />
+          <Route path="/vocab/scenes" element={<VocabScenesPage />} />
+          <Route path="/vocab/:id" element={<VocabDetailPage />} />
+          <Route path="/more" element={<MorePage />} />
+          <Route path="/entries" element={<EntriesPage />} />
           <Route path="/new" element={<NewEntryPage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />

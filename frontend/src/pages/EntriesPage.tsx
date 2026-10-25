@@ -8,46 +8,12 @@ import { BulkTagBar } from '../components/BulkTagBar'
 import { PlusIcon } from '../components/icons'
 import type { Recall } from '../lib/recall'
 import { EntryList } from '../components/EntryList'
-import type { AddedWithin, EntrySort, EntrySummary, EntryType } from '../types/entry'
+import type { AddedWithin, EntrySort, EntrySummary } from '../types/entry'
 
 const selectClass = 'rounded-full border border-line bg-white px-3 py-1.5 text-sm'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : '不明なエラーが発生しました'
-}
-
-const KINDS = [
-  { label: 'すべて', to: '/', type: undefined },
-  { label: 'フレーズ', to: '/?type=phrase', type: 'phrase' },
-  { label: '単語', to: '/?type=word', type: 'word' },
-] as const
-
-function KindTabs({ current }: { current: EntryType | undefined }) {
-  return (
-    <nav aria-label="種類" className="flex gap-6 border-b border-line">
-      {KINDS.map((kind) => {
-        const active = current === kind.type
-        return (
-          <Link
-            key={kind.label}
-            to={kind.to}
-            aria-current={active ? 'page' : undefined}
-            className={`-mb-px border-b-[3px] pt-2 pb-3 text-base ${
-              active
-                ? 'border-ink font-bold text-ink'
-                : 'border-transparent text-muted hover:text-ink'
-            }`}
-          >
-            {kind.label}
-          </Link>
-        )
-      })}
-    </nav>
-  )
-}
-
-function parseEntryType(value: string | null): EntryType | undefined {
-  return value === 'word' || value === 'phrase' ? value : undefined
 }
 
 export function EntriesPage() {
@@ -64,14 +30,12 @@ export function EntriesPage() {
       },
       { replace: true },
     )
-  // The header's すべて／フレーズ／単語 tabs set ?type=.
-  const type = parseEntryType(searchParams.get('type'))
   const [sort, setSort] = useState<EntrySort>('newest')
   const [added, setAdded] = useState<AddedWithin>()
 
   const entries = useQuery({
-    queryKey: ['entries', { query, tagId, sort, added, type }],
-    queryFn: () => listEntries({ query, tagId, sort, added, type }),
+    queryKey: ['entries', { query, tagId, sort, added }],
+    queryFn: () => listEntries({ query, tagId, sort, added }),
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
@@ -143,7 +107,7 @@ export function EntriesPage() {
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-[26px] font-bold tracking-wide">単語帳</h1>
+        <h1 className="text-[26px] font-bold tracking-wide">翻訳したフレーズ</h1>
         <Link to="/tags" className="text-sm text-accent hover:underline">
           タグを管理
         </Link>
@@ -187,8 +151,6 @@ export function EntriesPage() {
           {errorMessage(remove.error)}
         </p>
       )}
-
-      <KindTabs current={type} />
 
       <section aria-label="登録一覧" className="space-y-3">
         <div className="flex items-center gap-3">
@@ -271,7 +233,7 @@ export function EntriesPage() {
           <EntryList
             entries={entries.data.items}
             onDelete={handleDelete}
-            filtered={Boolean(query || tagId || added || type)}
+            filtered={Boolean(query || tagId || added)}
             selectedIds={selectedIds}
             recall={recall}
             onToggleSelect={selectedIds && toggleSelected}

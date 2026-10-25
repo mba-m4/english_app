@@ -100,8 +100,8 @@ export function EntryDetailPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="text-sm text-accent hover:underline">
-        ← 一覧へ戻る
+      <Link to="/entries" className="text-sm text-accent hover:underline">
+        ← 翻訳したフレーズへ戻る
       </Link>
 
       {actionError && (

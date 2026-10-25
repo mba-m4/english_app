@@ -167,7 +167,7 @@ function TagRow({ tag, onDelete, deleting }: TagRowProps) {
       ) : (
         <div className="flex items-center gap-3">
           <Link
-            to={`/?tag_id=${tag.id}`}
+            to={`/vocab?tag_id=${tag.id}`}
             aria-label={`${tag.name} ${tag.entry_count}件`}
             className="flex min-w-0 flex-1 items-baseline gap-2 hover:text-accent hover:underline"
           >

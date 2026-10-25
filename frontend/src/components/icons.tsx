@@ -27,6 +27,13 @@ export const BookIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 )
 
+export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M3 11l9-7 9 7" />
+    <path d="M5 10v10h14V10" />
+  </Icon>
+)
+
 export const PlayIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M8 5v14l11-7z" />
