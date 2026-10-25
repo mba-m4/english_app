@@ -48,7 +48,7 @@ def test_suggest_includes_duplicate_candidates(client: TestClient, entries: dict
     fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
     app.dependency_overrides[get_anthropic_client] = lambda: fake
 
-    body = client.post("/api/ai/suggest", json={"japanese_text": "疲れたー"}).json()
+    body = client.post("/api/ai/suggest", json={"text": "疲れたー"}).json()
 
     assert [c["entry_id"] for c in body["duplicate_candidates"]] == [entries["疲れた"]]
 

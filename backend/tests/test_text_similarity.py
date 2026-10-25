@@ -66,3 +66,13 @@ def test_kana_heavy_texts_have_fewer_kanji_than_other_letters(text: str) -> None
 @pytest.mark.parametrize("text", ["眠い", "電車遅延", "明日雨らしい", "今日は雨", "", "！"])
 def test_texts_at_least_half_kanji_are_not_kana_heavy(text: str) -> None:
     assert not is_kana_heavy(text)
+
+
+def test_contains_japanese() -> None:
+    from app.services.text_similarity import contains_japanese
+
+    assert contains_japanese("疲れた")
+    assert contains_japanese("ちょっと待って")
+    assert contains_japanese("OKです")
+    assert not contains_japanese("I'm exhausted.")
+    assert not contains_japanese("Ｈｅｌｌｏ")

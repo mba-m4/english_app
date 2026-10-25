@@ -18,7 +18,7 @@ def fake_ai(client: TestClient) -> Generator[FakeAnthropic, None, None]:
 def test_suggest_returns_expressions_without_saving(
     client: TestClient, fake_ai: FakeAnthropic
 ) -> None:
-    response = client.post("/api/ai/suggest", json={"japanese_text": "あいつマジむかつく"})
+    response = client.post("/api/ai/suggest", json={"text": "あいつマジむかつく"})
 
     assert response.status_code == 200
     body = response.json()
@@ -30,7 +30,7 @@ def test_suggest_returns_expressions_without_saving(
 
 
 def test_suggest_rejects_blank_text(client: TestClient, fake_ai: FakeAnthropic) -> None:
-    response = client.post("/api/ai/suggest", json={"japanese_text": "  "})
+    response = client.post("/api/ai/suggest", json={"text": "  "})
 
     assert response.status_code == 422
     assert fake_ai.calls == []
@@ -41,7 +41,7 @@ def test_suggest_without_api_key_returns_provider_error(
 ) -> None:
     monkeypatch.setattr("app.core.config.settings.anthropic_api_key", "")
 
-    response = client.post("/api/ai/suggest", json={"japanese_text": "疲れた"})
+    response = client.post("/api/ai/suggest", json={"text": "疲れた"})
 
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "AI_PROVIDER_ERROR"
@@ -52,7 +52,7 @@ def test_suggest_uses_the_model_chosen_in_settings(
 ) -> None:
     client.patch("/api/settings", json={"ai_model": "claude-sonnet-5-5"})
 
-    body = client.post("/api/ai/suggest", json={"japanese_text": "疲れた"}).json()
+    body = client.post("/api/ai/suggest", json={"text": "疲れた"}).json()
 
     assert fake_ai.calls[0]["model"] == "claude-sonnet-5-5"
     assert body["model"] == "claude-sonnet-5-5"
@@ -66,8 +66,40 @@ def test_suggest_returns_the_ids_of_the_scene_tags_the_ai_chose(client: TestClie
     )
     app.dependency_overrides[get_anthropic_client] = lambda: fake
 
-    body = client.post("/api/ai/suggest", json={"japanese_text": "疲れた"}).json()
+    body = client.post("/api/ai/suggest", json={"text": "疲れた"}).json()
 
     [tool] = fake.calls[0]["tools"]
     assert tool["input_schema"]["properties"]["scene_tags"]["items"]["enum"] == ["日常", "旅行"]
     assert body["suggested_tag_ids"] == [daily["id"]]
+
+
+def test_japanese_input_is_kept_as_the_japanese_text(
+    client: TestClient, fake_ai: FakeAnthropic
+) -> None:
+    body = client.post("/api/ai/suggest", json={"text": " 疲れた "}).json()
+
+    assert body["japanese_text"] == "疲れた"
+    assert "疲れた" in str(fake_ai.calls[0]["messages"])
+
+
+def test_english_input_gets_a_japanese_translation_from_the_ai(client: TestClient) -> None:
+    fake = FakeAnthropic(
+        tool_use_response({"japanese_text": "疲れ切った", "expressions": SUGGESTED_EXPRESSIONS})
+    )
+    app.dependency_overrides[get_anthropic_client] = lambda: fake
+
+    body = client.post("/api/ai/suggest", json={"text": "I'm exhausted."}).json()
+
+    assert body["japanese_text"] == "疲れ切った"
+    assert "I'm exhausted." in str(fake.calls[0]["messages"])
+    [tool] = fake.calls[0]["tools"]
+    assert "japanese_text" in tool["input_schema"]["required"]
+
+
+def test_english_input_without_a_translation_is_a_provider_error(
+    client: TestClient, fake_ai: FakeAnthropic
+) -> None:
+    response = client.post("/api/ai/suggest", json={"text": "I'm exhausted."})
+
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "AI_PROVIDER_ERROR"
