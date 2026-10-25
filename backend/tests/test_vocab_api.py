@@ -232,3 +232,38 @@ def test_delete_removes_the_item_but_keeps_the_phrase(client: TestClient) -> Non
 
 def test_delete_of_unknown_item_is_404(client: TestClient) -> None:
     assert client.delete("/api/vocab/999").status_code == 404
+
+
+def test_detail_shows_the_example_sentences_of_each_phrase(client: TestClient) -> None:
+    response = client.post(
+        "/api/entries",
+        json={
+            "type": "phrase",
+            "japanese_text": "予約",
+            "expressions": [
+                {
+                    "english_text": "reservation",
+                    "formality": "neutral",
+                    "source": "ai",
+                    "example_sentences": [
+                        {
+                            "english_sentence": "I made a reservation for two.",
+                            "japanese_translation": "2名で予約しました",
+                        }
+                    ],
+                    "vocabulary": [_vocab("reservation", "reservation", "予約", "B1")],
+                }
+            ],
+        },
+    )
+    assert response.status_code == 201
+    [item] = client.get("/api/vocab", params={"query": "reservation"}).json()["items"]
+
+    [occurrence] = client.get(f"/api/vocab/{item['id']}").json()["occurrences"]
+
+    assert occurrence["examples"] == [
+        {
+            "english_sentence": "I made a reservation for two.",
+            "japanese_translation": "2名で予約しました",
+        }
+    ]
