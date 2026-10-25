@@ -34,6 +34,12 @@ export const hungryDetail: VocabDetail = {
       entry_id: 12,
       japanese_text: 'おなかすいた',
       meaning_ja: 'おなかがすいた',
+      examples: [
+        {
+          english_sentence: "I'm so hungry I could eat a horse.",
+          japanese_translation: 'おなかペコペコ',
+        },
+      ],
     },
   ],
 }
@@ -55,6 +61,12 @@ export const beatDetail: VocabDetail = {
       entry_id: 3,
       japanese_text: 'くたくた',
       meaning_ja: 'くたくたの',
+      examples: [
+        {
+          english_sentence: "I'm beat. Let's order pizza.",
+          japanese_translation: 'くたくた。ピザ頼もう',
+        },
+      ],
     },
   ],
 }

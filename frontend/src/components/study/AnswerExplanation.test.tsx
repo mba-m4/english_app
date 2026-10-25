@@ -35,6 +35,7 @@ describe('AnswerExplanation', () => {
     const phrases = screen.getByRole('list', { name: '調べたフレーズ' })
     expect(phrases).toHaveTextContent("I'm beat.")
     expect(phrases).toHaveTextContent('くたくた')
+    expect(phrases).toHaveTextContent("I'm beat. Let's order pizza.")
   })
 
   it('links to the word explanation page', () => {

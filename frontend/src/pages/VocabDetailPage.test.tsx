@@ -46,6 +46,8 @@ describe('VocabDetailPage', () => {
     const phrases = screen.getByRole('region', { name: '調べたフレーズ' })
     expect(phrases).toHaveTextContent("I'm so hungry.")
     expect(phrases).toHaveTextContent('おなかすいた')
+    expect(phrases).toHaveTextContent("I'm so hungry I could eat a horse.")
+    expect(phrases).toHaveTextContent('おなかペコペコ')
     expect(screen.getByRole('link', { name: /I'm so hungry\./ })).toHaveAttribute(
       'href',
       '/entries/12',

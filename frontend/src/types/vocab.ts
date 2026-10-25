@@ -37,6 +37,8 @@ export interface VocabOccurrence {
   entry_id: number
   japanese_text: string
   meaning_ja: string | null
+  /** The phrase's example sentences, so a single-word lookup still has context. */
+  examples: { english_sentence: string; japanese_translation: string }[]
 }
 
 export interface VocabDetail {
