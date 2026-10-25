@@ -1,3 +1,4 @@
+import re
 import unicodedata
 
 _KATAKANA_START, _KATAKANA_END = ord("ァ"), ord("ヶ")
@@ -48,3 +49,11 @@ def bigram_dice(a: str, b: str) -> float:
 def same_text_key(text: str) -> str:
     """Key under which two texts count as the same phrase: NFKC with all whitespace removed."""
     return "".join(unicodedata.normalize("NFKC", text).split())
+
+
+_JAPANESE = re.compile(r"[぀-ヿ㐀-鿿ｦ-ﾟ]")
+
+
+def contains_japanese(text: str) -> bool:
+    """True if the text has any kana or kanji (so it is not an English input)."""
+    return _JAPANESE.search(text) is not None

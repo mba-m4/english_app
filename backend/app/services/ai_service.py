@@ -23,6 +23,10 @@ PROPOSE_EXPRESSIONS_TOOL: dict[str, Any] = {
     "input_schema": {
         "type": "object",
         "properties": {
+            "japanese_text": {
+                "type": "string",
+                "description": "入力の自然な日本語。入力が日本語ならそのまま、英語なら日本語訳",
+            },
             "expressions": {
                 "type": "array",
                 "items": {
@@ -83,15 +87,17 @@ PROPOSE_EXPRESSIONS_TOOL: dict[str, Any] = {
                     ],
                     "additionalProperties": False,
                 },
-            }
+            },
         },
-        "required": ["expressions"],
+        "required": ["japanese_text", "expressions"],
         "additionalProperties": False,
     },
 }
 
 SYSTEM_PROMPT = f"""あなたは日本語の口語表現を自然な英語表現に変換する翻訳アシスタントです。
-入力は教科書的ではない日常会話・感情表現であることが多いです。
+入力は日本語か英語で、教科書的ではない日常会話・感情表現であることが多いです。
+入力が英語のときは、その意味の自然な日本語を japanese_text に入れ、
+入力の英語（不自然なら自然に直したもの）を表現の1つに含めてください。
 以下を満たす2〜{MAX_EXPRESSIONS}個の英語表現を、
 必ず {TOOL_NAME} ツールを呼び出して提案してください。
 - フォーマル度が重複しないように選ぶ（casual/neutral/formal/slangから）
@@ -166,6 +172,7 @@ def suggest_expressions(
     )
 
     chosen = tool_input.get("scene_tags") if isinstance(tool_input, dict) else None
+    translation = tool_input.get("japanese_text") if isinstance(tool_input, dict) else None
     known = set(scene_tags or [])
     picked = [t for t in chosen if t in known] if isinstance(chosen, list) else []
 
@@ -175,6 +182,7 @@ def suggest_expressions(
             model=model,
             usage=usage,
             scene_tags=picked,
+            japanese_text=translation if isinstance(translation, str) and translation else None,
         )
     except ValidationError as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc

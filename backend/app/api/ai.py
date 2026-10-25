@@ -7,10 +7,11 @@ from sqlalchemy import select
 from app.api.entries import DbSession, EmbedderDep
 from app.core.config import settings
 from app.models import Tag
-from app.schemas.ai import SuggestResponse
-from app.schemas.entry import JapaneseTextRequest, SimilarEntryRead
+from app.schemas.ai import SuggestRequest, SuggestResponse
+from app.schemas.entry import SimilarEntryRead
 from app.services import entry_service, settings_service
 from app.services.ai_service import AiProviderError, suggest_expressions
+from app.services.text_similarity import contains_japanese
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
@@ -23,19 +24,22 @@ def get_anthropic_client() -> anthropic.Anthropic:
 
 @router.post("/suggest", response_model=SuggestResponse)
 def suggest(
-    data: JapaneseTextRequest,
+    data: SuggestRequest,
     client: Annotated[anthropic.Anthropic, Depends(get_anthropic_client)],
     db: DbSession,
     embedder: EmbedderDep,
 ) -> SuggestResponse:
-    duplicates = entry_service.find_duplicates(db, embedder, data.japanese_text)
     model = settings_service.get_settings(db).ai_model
     tag_ids = {tag.name: tag.id for tag in db.scalars(select(Tag).order_by(Tag.id))}
-    suggestion = suggest_expressions(
-        client, data.japanese_text, model=model, scene_tags=list(tag_ids)
-    )
+    suggestion = suggest_expressions(client, data.text, model=model, scene_tags=list(tag_ids))
+    # Japanese input is kept as written; English input needs the AI's translation.
+    japanese_text = data.text if contains_japanese(data.text) else suggestion.japanese_text
+    if not japanese_text:
+        raise AiProviderError("AIから日本語訳を取得できませんでした")
+    duplicates = entry_service.find_duplicates(db, embedder, japanese_text)
     return SuggestResponse(
-        **suggestion.model_dump(),
+        **suggestion.model_dump(exclude={"japanese_text"}),
+        japanese_text=japanese_text,
         duplicate_candidates=[SimilarEntryRead.model_validate(d) for d in duplicates],
         suggested_tag_ids=[tag_ids[name] for name in suggestion.scene_tags],
     )

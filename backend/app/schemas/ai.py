@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.common import NonEmptyStr
 from app.schemas.entry import Formality, SimilarEntryRead
@@ -14,6 +16,12 @@ class SuggestedExpression(BaseModel):
     vocabulary: list[SuggestedVocab] = []
 
 
+class SuggestRequest(BaseModel):
+    """Japanese or English, like a translator's input box."""
+
+    text: Annotated[NonEmptyStr, StringConstraints(max_length=500)]
+
+
 class AiUsage(BaseModel):
     input_tokens: int
     output_tokens: int
@@ -25,8 +33,11 @@ class AiSuggestion(BaseModel):
     usage: AiUsage
     # Names of existing tags the AI picked as scenes.
     scene_tags: list[str] = []
+    # The AI's natural Japanese for the input (needed when the input is English).
+    japanese_text: str | None = None
 
 
 class SuggestResponse(AiSuggestion):
+    japanese_text: str
     duplicate_candidates: list[SimilarEntryRead]
     suggested_tag_ids: list[int]
