@@ -1,10 +1,28 @@
 """Register the words and idioms of saved phrases in the word book."""
 
-from sqlalchemy import select, tuple_
+from fastapi import status
+from sqlalchemy import ColumnElement, func, or_, select, tuple_
 from sqlalchemy.orm import Session
 
-from app.models import Expression, Tag, VocabItem, VocabMeaning, VocabOccurrence
-from app.schemas.vocab import SuggestedVocab
+from app.core.db import escape_like
+from app.core.errors import AppError
+from app.models import Expression, Tag, VocabItem, VocabMeaning, VocabOccurrence, vocab_tags
+from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
+from app.schemas.tag import TagRead
+from app.schemas.vocab import (
+    CefrFilter,
+    SuggestedVocab,
+    TagCount,
+    VocabDetail,
+    VocabKind,
+    VocabList,
+    VocabMeaningRead,
+    VocabOccurrenceRead,
+    VocabOverview,
+    VocabSummary,
+    VocabUpdate,
+)
+from app.services.tag_service import resolve_tags
 from app.services.vocab_extract import extract_lemmas
 
 Key = tuple[str, str]  # (kind, headword)
@@ -77,3 +95,135 @@ def _meaning(item: VocabItem, info: SuggestedVocab | None) -> VocabMeaning | Non
     meaning = VocabMeaning(meaning_ja=text, part_of_speech=info.part_of_speech or None)
     item.meanings.append(meaning)
     return meaning
+
+
+class VocabNotFoundError(AppError):
+    def __init__(self, vocab_id: int) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND, "VOCAB_NOT_FOUND", "指定された単語が見つかりません"
+        )
+
+
+def get_item(db: Session, vocab_id: int) -> VocabItem:
+    item = db.get(VocabItem, vocab_id)
+    if item is None:
+        raise VocabNotFoundError(vocab_id)
+    return item
+
+
+def _conditions(
+    kind: VocabKind | None, cefr: CefrFilter | None, tag_id: int | None, query: str | None
+) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = []
+    if kind is not None:
+        conditions.append(VocabItem.kind == kind)
+    if cefr == "none":
+        conditions.append(VocabItem.cefr.is_(None))
+    elif cefr is not None:
+        conditions.append(VocabItem.cefr == cefr)
+    if tag_id is not None:
+        conditions.append(VocabItem.tags.any(Tag.id == tag_id))
+    if query:
+        pattern = f"%{escape_like(query)}%"
+        conditions.append(
+            or_(
+                VocabItem.headword.ilike(pattern, escape="\\"),
+                VocabItem.meanings.any(VocabMeaning.meaning_ja.ilike(pattern, escape="\\")),
+            )
+        )
+    return conditions
+
+
+def list_items(
+    db: Session,
+    *,
+    kind: VocabKind | None = None,
+    cefr: CefrFilter | None = None,
+    tag_id: int | None = None,
+    query: str | None = None,
+    page: int = 1,
+    page_size: int = 50,
+) -> VocabList:
+    conditions = _conditions(kind, cefr, tag_id, query)
+    total = db.scalar(select(func.count()).select_from(VocabItem).where(*conditions)) or 0
+    items = db.scalars(
+        select(VocabItem)
+        .where(*conditions)
+        .order_by(VocabItem.created_at.desc(), VocabItem.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return VocabList(
+        items=[
+            VocabSummary(
+                id=item.id,
+                kind=item.kind,  # type: ignore[arg-type]
+                headword=item.headword,
+                cefr=item.cefr,  # type: ignore[arg-type]
+                meanings=[m.meaning_ja for m in item.meanings],
+                occurrence_count=len(item.occurrences),
+                tags=[TagRead.model_validate(t) for t in item.tags],
+            )
+            for item in items
+        ],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+def overview(db: Session) -> VocabOverview:
+    kinds = dict(db.execute(select(VocabItem.kind, func.count()).group_by(VocabItem.kind)).all())
+    levels = dict(db.execute(select(VocabItem.cefr, func.count()).group_by(VocabItem.cefr)).all())
+    tag_counts = db.execute(
+        select(Tag, func.count(vocab_tags.c.vocab_item_id))
+        .outerjoin(vocab_tags, vocab_tags.c.tag_id == Tag.id)
+        .group_by(Tag.id)
+        .order_by(Tag.id)
+    ).all()
+    # Every tag is listed, even with no words yet, so each scene gets a tile.
+    return VocabOverview.model_validate(
+        {
+            "total": sum(kinds.values()),
+            "kinds": {kind: kinds.get(kind, 0) for kind in VOCAB_KINDS},
+            "cefr": {level: levels.get(level, 0) for level in CEFR_LEVELS}
+            | {"none": levels.get(None, 0)},
+            "tags": [
+                TagCount(id=tag.id, name=tag.name, color=tag.color, count=count)
+                for tag, count in tag_counts
+            ],
+        }
+    )
+
+
+def detail(db: Session, vocab_id: int) -> VocabDetail:
+    item = get_item(db, vocab_id)
+    occurrences = sorted(item.occurrences, key=lambda o: o.expression_id, reverse=True)
+    return VocabDetail(
+        id=item.id,
+        kind=item.kind,  # type: ignore[arg-type]
+        headword=item.headword,
+        cefr=item.cefr,  # type: ignore[arg-type]
+        meanings=[VocabMeaningRead.model_validate(m) for m in item.meanings],
+        tags=[TagRead.model_validate(t) for t in item.tags],
+        occurrences=[
+            VocabOccurrenceRead(
+                expression_id=o.expression_id,
+                english_text=o.expression.english_text,
+                entry_id=o.expression.entry_id,
+                japanese_text=o.expression.entry.japanese_text,
+                meaning_ja=o.meaning.meaning_ja if o.meaning else None,
+            )
+            for o in occurrences
+        ],
+    )
+
+
+def update_item(db: Session, vocab_id: int, data: VocabUpdate) -> VocabDetail:
+    item = get_item(db, vocab_id)
+    if "cefr" in data.model_fields_set:
+        item.cefr = data.cefr
+    if data.tag_ids is not None:
+        item.tags = resolve_tags(db, data.tag_ids)
+    db.commit()
+    return detail(db, vocab_id)

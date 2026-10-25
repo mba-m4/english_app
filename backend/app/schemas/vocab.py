@@ -1,8 +1,9 @@
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.schemas.common import NonEmptyStr
+from app.schemas.tag import TagRead
 
 VocabKind = Literal["word", "idiom"]
 Cefr = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
@@ -17,3 +18,75 @@ class SuggestedVocab(BaseModel):
     part_of_speech: str
     meaning_ja: NonEmptyStr  # meaning in this expression
     cefr: Cefr
+
+
+CefrFilter = Literal["A1", "A2", "B1", "B2", "C1", "C2", "none"]
+
+
+class VocabSummary(BaseModel):
+    id: int
+    kind: VocabKind
+    headword: str
+    cefr: Cefr | None
+    meanings: list[str]
+    occurrence_count: int
+    tags: list[TagRead]
+
+
+class VocabList(BaseModel):
+    items: list[VocabSummary]
+    total: int
+    page: int
+    page_size: int
+
+
+class VocabMeaningRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    meaning_ja: str
+    part_of_speech: str | None
+
+
+class VocabOccurrenceRead(BaseModel):
+    """A phrase the item came from, so its explanation can recall the lookup."""
+
+    expression_id: int
+    english_text: str
+    entry_id: int
+    japanese_text: str
+    meaning_ja: str | None
+
+
+class VocabDetail(BaseModel):
+    id: int
+    kind: VocabKind
+    headword: str
+    cefr: Cefr | None
+    meanings: list[VocabMeaningRead]
+    tags: list[TagRead]
+    occurrences: list[VocabOccurrenceRead]
+
+
+class TagCount(TagRead):
+    count: int
+
+
+class VocabOverview(BaseModel):
+    total: int
+    kinds: dict[VocabKind, int]
+    cefr: dict[CefrFilter, int]
+    tags: list[TagCount]
+
+
+class VocabUpdate(BaseModel):
+    """Partial update: `cefr` may be null (undetermined); `tag_ids` replaces the set."""
+
+    cefr: Cefr | None = None
+    tag_ids: list[int] | None = None
+
+    @model_validator(mode="after")
+    def _reject_null_tags(self) -> Self:
+        if "tag_ids" in self.model_fields_set and self.tag_ids is None:
+            raise ValueError("tag_ids cannot be null")
+        return self

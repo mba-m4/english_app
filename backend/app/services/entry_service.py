@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import local_midnight_utc
 from app.core.config import settings
+from app.core.db import escape_like
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression, Tag, entry_tags
 from app.schemas.entry import (
@@ -100,10 +101,6 @@ def get_entry(db: Session, entry_id: int) -> Entry:
     return entry
 
 
-def _escape_like(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
-
 WEEK_DAYS = 7
 
 
@@ -128,7 +125,7 @@ def list_entries(
     if tag_id is not None:
         conditions.append(Entry.tags.any(Tag.id == tag_id))
     if query:
-        pattern = f"%{_escape_like(query)}%"
+        pattern = f"%{escape_like(query)}%"
         conditions.append(
             or_(
                 Entry.japanese_text.ilike(pattern, escape="\\"),
