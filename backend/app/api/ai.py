@@ -1,4 +1,5 @@
-from typing import Annotated
+import logging
+from typing import Annotated, cast
 
 import anthropic
 from fastapi import APIRouter, Depends
@@ -11,13 +12,19 @@ from app.schemas.ai import SuggestRequest, SuggestResponse, WordLookupRequest, W
 from app.schemas.entry import SimilarEntryRead
 from app.services import entry_service, settings_service, vocab_service
 from app.services.ai_service import AiProviderError, describe_word, suggest_expressions
+from app.services.mock_ai import MockAnthropic
 from app.services.text_similarity import contains_japanese
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
 def get_anthropic_client() -> anthropic.Anthropic:
     if not settings.anthropic_api_key:
+        if settings.app_env == "development":
+            logger.info("ANTHROPIC_API_KEY is not set: answering with the mock AI")
+            return cast(anthropic.Anthropic, MockAnthropic())
         raise AiProviderError("ANTHROPIC_API_KEY が設定されていません")
     return anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=30.0)
 
