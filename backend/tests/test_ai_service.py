@@ -101,6 +101,9 @@ def test_asks_for_the_words_and_idioms_in_each_expression() -> None:
 
     items = _items_schema(fake.calls[0])
     assert "vocabulary" in items["required"]
+    # The example sentence's words are registered too, so the AI describes them as well.
+    assert "例文" in items["properties"]["vocabulary"]["description"]
+    assert "例文" in fake.calls[0]["system"].split("vocabulary")[1]
     vocab = items["properties"]["vocabulary"]["items"]
     assert vocab["properties"]["kind"]["enum"] == ["word", "idiom"]
     assert vocab["properties"]["cefr"]["enum"] == ["A1", "A2", "B1", "B2", "C1", "C2"]

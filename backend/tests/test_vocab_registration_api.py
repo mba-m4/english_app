@@ -194,3 +194,57 @@ def test_adding_expressions_to_an_entry_registers_their_words(
     assert response.status_code == 201, response.text
     beat = _items(db_session)[("word", "beat")]
     assert beat.cefr == "B2"
+
+
+def test_the_words_of_example_sentences_are_registered_too(
+    client: TestClient, db_session: Session
+) -> None:
+    response = client.post(
+        "/api/entries",
+        json={
+            "type": "phrase",
+            "japanese_text": "予約",
+            "expressions": [
+                {
+                    "english_text": "reservation",
+                    "formality": "neutral",
+                    "source": "ai",
+                    "example_sentences": [
+                        {
+                            "english_sentence": "I made a reservation for two.",
+                            "japanese_translation": "2名で予約しました",
+                        }
+                    ],
+                    "vocabulary": [_vocab("made", "make", "（予約を）する", "A1")],
+                }
+            ],
+        },
+    )
+    expression_id = response.json()["expressions"][0]["id"]
+
+    items = _items(db_session)
+    assert {"reservation", "I", "make", "a", "for", "two"} <= {h for _, h in items}
+    make = items[("word", "make")]
+    assert make.cefr == "A1"
+    assert [o.expression_id for o in make.occurrences] == [expression_id]
+    # The word in both the phrase and its example is linked once.
+    assert len(items[("word", "reservation")].occurrences) == 1
+
+
+def test_backfill_also_picks_up_example_words_of_phrases_already_split(
+    client: TestClient, db_session: Session
+) -> None:
+    from app.models import ExampleSentence, Expression
+    from app.services.vocab_service import backfill_from_entries
+
+    entry = _create(client, "I'm hungry.")
+    expression = db_session.get(Expression, entry["expressions"][0]["id"])
+    assert expression is not None
+    expression.example_sentences.append(
+        ExampleSentence(english_sentence="Let's eat lunch.", japanese_translation="昼食べよう")
+    )
+    db_session.commit()
+
+    assert backfill_from_entries(db_session) == 4  # let, us, eat, lunch
+
+    assert {"let", "eat", "lunch"} <= {h for _, h in _items(db_session)}

@@ -163,5 +163,6 @@ def test_import_registers_the_words_with_the_vocabulary_in_the_file(client: Test
     assert word["cefr"] == "B2"
     assert word["meanings"] == ["疲れ切った"]
     assert [t["name"] for t in word["tags"]] == ["日常"]
-    # Words without info in the file are registered too, undetermined.
-    assert client.get("/api/vocab", params={"cefr": "none"}).json()["total"] == 2  # I, be
+    # Words without info in the file are registered too, undetermined: I and be from the
+    # phrase, let, us, go and home from its example sentence.
+    assert client.get("/api/vocab", params={"cefr": "none"}).json()["total"] == 6
