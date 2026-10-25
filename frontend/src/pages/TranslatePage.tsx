@@ -245,9 +245,7 @@ export function TranslatePage() {
 
           {word && (
             <div className="flex items-center gap-3 rounded-xl bg-paper-dim px-4 py-3 text-sm">
-              <span className="flex-1 text-ink-soft">
-                1語なので、単語として意味と例文を見られます
-              </span>
+              <span className="flex-1 text-ink-soft">1語の単語です</span>
               <Link
                 to={`/search?q=${encodeURIComponent(word)}`}
                 className="shrink-0 font-bold text-accent hover:underline"
