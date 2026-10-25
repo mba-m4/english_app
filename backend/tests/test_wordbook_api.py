@@ -140,3 +140,28 @@ def test_import_rejects_invalid_wordbooks_without_creating_anything(client: Test
     ):
         assert client.post("/api/wordbook/import", json=payload).status_code == 422, payload
     assert client.get("/api/entries").json()["total"] == 0
+
+
+def test_import_registers_the_words_with_the_vocabulary_in_the_file(client: TestClient) -> None:
+    beat = {
+        "surface": "beat",
+        "headword": "beat",
+        "kind": "word",
+        "part_of_speech": "adjective",
+        "meaning_ja": "疲れ切った",
+        "cefr": "B2",
+    }
+    item = {
+        **TIRED,
+        "tags": ["日常"],
+        "expressions": [{**TIRED["expressions"][0], "vocabulary": [beat]}],  # type: ignore[index]
+    }
+
+    client.post("/api/wordbook/import", json=_wordbook(item))
+
+    [word] = client.get("/api/vocab", params={"query": "beat"}).json()["items"]
+    assert word["cefr"] == "B2"
+    assert word["meanings"] == ["疲れ切った"]
+    assert [t["name"] for t in word["tags"]] == ["日常"]
+    # Words without info in the file are registered too, undetermined.
+    assert client.get("/api/vocab", params={"cefr": "none"}).json()["total"] == 2  # I, be
