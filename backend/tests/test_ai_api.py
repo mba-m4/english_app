@@ -103,3 +103,33 @@ def test_english_input_without_a_translation_is_a_provider_error(
 
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "AI_PROVIDER_ERROR"
+
+
+def test_english_chosen_by_hand_wins_over_kanji_in_the_text(client: TestClient) -> None:
+    fake = FakeAnthropic(
+        tool_use_response({"japanese_text": "渋谷に行った", "expressions": SUGGESTED_EXPRESSIONS})
+    )
+    app.dependency_overrides[get_anthropic_client] = lambda: fake
+
+    body = client.post(
+        "/api/ai/suggest", json={"text": "I went to 渋谷.", "source_lang": "en"}
+    ).json()
+
+    assert body["japanese_text"] == "渋谷に行った"
+    assert "英語" in fake.calls[0]["system"]
+
+
+def test_japanese_chosen_by_hand_keeps_romaji_as_the_japanese_text(
+    client: TestClient, fake_ai: FakeAnthropic
+) -> None:
+    body = client.post("/api/ai/suggest", json={"text": "tsukareta", "source_lang": "ja"}).json()
+
+    assert body["japanese_text"] == "tsukareta"
+    assert "日本語" in fake_ai.calls[0]["system"]
+
+
+def test_unknown_source_language_is_rejected(client: TestClient, fake_ai: FakeAnthropic) -> None:
+    response = client.post("/api/ai/suggest", json={"text": "hi", "source_lang": "fr"})
+
+    assert response.status_code == 422
+    assert fake_ai.calls == []
