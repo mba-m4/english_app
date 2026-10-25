@@ -217,3 +217,18 @@ def test_overview_lists_scenes_without_words_too(client: TestClient) -> None:
 
     assert [(t["name"], t["count"]) for t in body["tags"]] == [("ビジネス", 0)]
     assert body["total"] == 0
+
+
+def test_delete_removes_the_item_but_keeps_the_phrase(client: TestClient) -> None:
+    _seed(client)
+    [item] = client.get("/api/vocab", params={"query": "hungry"}).json()["items"]
+
+    response = client.delete(f"/api/vocab/{item['id']}")
+
+    assert response.status_code == 204
+    assert client.get(f"/api/vocab/{item['id']}").status_code == 404
+    assert client.get("/api/entries", params={"query": "Hungry"}).json()["total"] == 1
+
+
+def test_delete_of_unknown_item_is_404(client: TestClient) -> None:
+    assert client.delete("/api/vocab/999").status_code == 404
