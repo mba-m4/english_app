@@ -1,0 +1,29 @@
+import { useQuery } from '@tanstack/react-query'
+import { getVocabOverview } from '../api/vocab'
+import { ErrorAlert, TileGrid, type Tile } from '../components/TileGrid'
+
+export function HomePage() {
+  const overview = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview })
+  const data = overview.data
+  const count = (n: number | undefined, unit: string) => (n === undefined ? '' : `${n}${unit}`)
+
+  const tiles: Tile[] = [
+    { to: '/vocab?kind=word', title: 'すべての単語', detail: count(data?.kinds.word, '語') },
+    { to: '/vocab/cefr', title: 'CEFR別', detail: 'A1〜C2' },
+    { to: '/vocab/scenes', title: 'シーン別', detail: count(data?.tags.length, 'シーン') },
+    { to: '/vocab?kind=idiom', title: '熟語・句動詞', detail: count(data?.kinds.idiom, '件') },
+    { to: '/new', title: '翻訳する', detail: '調べた英語を単語帳に', accent: true },
+    { to: '/more', title: 'その他', detail: '履歴・シーン管理・設定' },
+  ]
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <h2 className="text-[26px] font-bold tracking-wide">単語帳</h2>
+        {data && <p className="text-sm text-muted">{data.total}件の単語と熟語</p>}
+      </header>
+      {overview.isError && <ErrorAlert error={overview.error} />}
+      <TileGrid tiles={tiles} />
+    </div>
+  )
+}

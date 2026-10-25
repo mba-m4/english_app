@@ -1,0 +1,33 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { getVocabOverview } from '../api/vocab'
+import { ErrorAlert, PageHeader, TileGrid } from '../components/TileGrid'
+
+export function VocabScenesPage() {
+  const overview = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview })
+  const tags = overview.data?.tags
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="シーン別" back={{ to: '/', label: 'ホーム' }} />
+      {overview.isError && <ErrorAlert error={overview.error} />}
+      {tags && tags.length === 0 && (
+        <p className="text-muted">
+          シーンがまだありません。シーン（タグ）を作ると、ここに並びます。
+        </p>
+      )}
+      {tags && (
+        <TileGrid
+          tiles={tags.map((tag) => ({
+            to: `/vocab?tag_id=${tag.id}`,
+            title: tag.name,
+            detail: `${tag.count}件`,
+          }))}
+        />
+      )}
+      <Link to="/tags" className="inline-block text-sm text-accent hover:underline">
+        シーンを管理
+      </Link>
+    </div>
+  )
+}

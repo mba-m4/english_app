@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+
+export interface Tile {
+  to: string
+  title: string
+  /** Small line under the title, e.g. a count. */
+  detail?: ReactNode
+  /** Large mark at the top left, e.g. a level. */
+  mark?: ReactNode
+  accent?: boolean
+}
+
+/** Book-shelf style grid: each tile opens one slice of the word book. */
+export function TileGrid({ tiles }: { tiles: Tile[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3">
+      {tiles.map((tile) => (
+        <li key={tile.to}>
+          <Link
+            to={tile.to}
+            className={`flex min-h-28 flex-col justify-between rounded-2xl border p-4 transition-colors ${
+              tile.accent
+                ? 'border-accent bg-accent text-white hover:bg-accent-strong'
+                : 'border-line bg-white hover:border-accent'
+            }`}
+          >
+            {tile.mark && (
+              <span className="font-serif text-3xl leading-none font-bold">{tile.mark}</span>
+            )}
+            <span className="block">
+              <span className="block text-[15px] font-bold">{tile.title}</span>
+              {tile.detail !== undefined && (
+                <span
+                  className={`block text-xs tabular-nums ${tile.accent ? 'text-white/85' : 'text-muted'}`}
+                >
+                  {tile.detail}
+                </span>
+              )}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function PageHeader({
+  title,
+  back,
+}: {
+  title: string
+  back?: { to: string; label: string }
+}) {
+  return (
+    <header className="space-y-1">
+      {back && (
+        <Link to={back.to} className="text-sm text-accent hover:underline">
+          ← {back.label}
+        </Link>
+      )}
+      <h2 className="text-[26px] font-bold tracking-wide">{title}</h2>
+    </header>
+  )
+}
+
+export function ErrorAlert({ error }: { error: unknown }) {
+  return (
+    <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
+      {error instanceof Error ? error.message : '不明なエラーが発生しました'}
+    </p>
+  )
+}
