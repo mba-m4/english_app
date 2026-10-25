@@ -232,3 +232,23 @@ def update_item(db: Session, vocab_id: int, data: VocabUpdate) -> VocabDetail:
 def delete_item(db: Session, vocab_id: int) -> None:
     db.delete(get_item(db, vocab_id))
     db.commit()
+
+
+def backfill_from_entries(db: Session) -> int:
+    """Register the words of phrases saved before the word book existed.
+
+    Only expressions with no occurrence yet are split, so running it again adds
+    nothing. Without AI info the words stay undetermined. Returns the new item count.
+    """
+    before = db.scalar(select(func.count()).select_from(VocabItem)) or 0
+    linked = select(VocabOccurrence.expression_id)
+    expressions = db.scalars(
+        select(Expression).where(Expression.id.not_in(linked)).order_by(Expression.id)
+    ).all()
+    for expression in expressions:
+        register_vocabulary(db, [(expression, [])], expression.entry.tags)
+        # Flush so the next expression finds the items this one created.
+        db.flush()
+    db.commit()
+    after = db.scalar(select(func.count()).select_from(VocabItem)) or 0
+    return after - before
