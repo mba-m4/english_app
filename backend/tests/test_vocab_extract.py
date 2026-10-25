@@ -70,3 +70,15 @@ def test_extract_lemmas_matches_ai_surface_forms_case_insensitively() -> None:
         "exhausted",
         "again",
     ]
+
+
+def test_single_letters_other_than_a_and_i_are_not_words() -> None:
+    assert tokenize("See you at 7 p.m., a friend and I") == [
+        "See",
+        "you",
+        "at",
+        "a",
+        "friend",
+        "and",
+        "I",
+    ]
