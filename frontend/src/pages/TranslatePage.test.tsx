@@ -84,10 +84,7 @@ describe('TranslatePage', () => {
     setup()
 
     expect(screen.getByRole('heading', { name: '翻訳' })).toBeInTheDocument()
-    expect(screen.getByLabelText('翻訳する文')).toHaveAttribute(
-      'placeholder',
-      '日本語か英語を入力',
-    )
+    expect(screen.getByLabelText('翻訳する文')).toHaveAttribute('placeholder', '日本語か英語を入力')
     expect(screen.getByRole('region', { name: '翻訳結果' })).toHaveTextContent('翻訳')
     const direction = screen.getByRole('radiogroup', { name: '翻訳の方向' })
     expect(within(direction).getByRole('radio', { name: '自動' })).toBeChecked()
