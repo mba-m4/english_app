@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { suggestExpressions } from '../api/ai'
 import { ApiError } from '../api/client'
-import { addExpressions, createEntry, findDuplicates } from '../api/entries'
+import { addExpressions, createEntry, findDuplicates, listEntries } from '../api/entries'
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { SuggestResponse } from '../types/ai'
@@ -69,6 +69,7 @@ async function generateAndSave(user: ReturnType<typeof userEvent.setup>) {
 }
 
 beforeEach(() => {
+  vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 10 })
   vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
   vi.mocked(findDuplicates).mockResolvedValue([])
   vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58', entry_count: 1 }])
@@ -79,14 +80,27 @@ afterEach(() => {
 })
 
 describe('TranslatePage', () => {
-  it('is one input box with a generate button, without kind or manual fields', () => {
+  it('has an input box and a result box like a translator', () => {
     setup()
 
     expect(screen.getByRole('heading', { name: '翻訳' })).toBeInTheDocument()
-    expect(screen.getByLabelText('翻訳する文')).toHaveAttribute('placeholder', '日本語か英語を入力')
+    expect(screen.getByLabelText('翻訳する文')).toHaveAttribute(
+      'placeholder',
+      '日本語か英語を入力',
+    )
+    expect(screen.getByRole('region', { name: '翻訳結果' })).toHaveTextContent('翻訳')
+    expect(screen.getByText('自動検出')).toBeInTheDocument()
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText(/自分で書いた英語/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('フォーマル度')).not.toBeInTheDocument()
+  })
+
+  it('clears the input', async () => {
+    const user = setup()
+    await user.type(screen.getByLabelText('翻訳する文'), '疲れた')
+
+    await user.click(screen.getByRole('button', { name: '入力を消す' }))
+
+    expect(screen.getByLabelText('翻訳する文')).toHaveValue('')
   })
 
   it('asks for text before generating', async () => {
@@ -98,24 +112,62 @@ describe('TranslatePage', () => {
     expect(suggestExpressions).not.toHaveBeenCalled()
   })
 
-  it('generates English expressions from Japanese', async () => {
+  it('puts the main English expression in the result box for Japanese input', async () => {
     const user = setup()
 
     await generate(user, ' あいつマジむかつく ')
 
     expect(suggestExpressions).toHaveBeenCalledWith('あいつマジむかつく')
-    expect(await screen.findByText("He's getting on my nerves.")).toBeInTheDocument()
-    expect(screen.queryByText('日本語訳')).not.toBeInTheDocument()
+    const result = screen.getByRole('region', { name: '翻訳結果' })
+    await waitFor(() => expect(result).toHaveTextContent("He's getting on my nerves."))
+    expect(screen.getByText('日本語 → 英語')).toBeInTheDocument()
+    const others = screen.getByRole('region', { name: 'ほかの言い方' })
+    expect(others).toHaveTextContent("He's so annoying.")
+    expect(others).not.toHaveTextContent("He's getting on my nerves.")
   })
 
-  it('shows the Japanese translation when the input is English', async () => {
+  it('puts the Japanese translation in the result box for English input', async () => {
     vi.mocked(suggestExpressions).mockResolvedValue({ ...suggestion, japanese_text: '疲れ切った' })
     const user = setup()
 
     await generate(user, "I'm exhausted.")
 
-    const translation = await screen.findByRole('region', { name: '日本語訳' })
-    expect(translation).toHaveTextContent('疲れ切った')
+    const result = screen.getByRole('region', { name: '翻訳結果' })
+    await waitFor(() => expect(result).toHaveTextContent('疲れ切った'))
+    expect(screen.getByText('英語 → 日本語')).toBeInTheDocument()
+    // Every English way of saying it is listed, the first one included.
+    const others = screen.getByRole('region', { name: 'ほかの言い方' })
+    expect(others).toHaveTextContent("He's getting on my nerves.")
+  })
+
+  it('lists recent translations at the bottom', async () => {
+    vi.mocked(listEntries).mockResolvedValue({
+      items: [
+        {
+          id: 12,
+          type: 'phrase',
+          japanese_text: 'おなかすいた',
+          expression_count: 2,
+          first_expression: "I'm hungry.",
+          tags: [],
+          created_at: '2026-10-25T03:00:00Z',
+        },
+      ],
+      total: 1,
+      page: 1,
+      page_size: 10,
+    })
+    setup()
+
+    const history = await screen.findByRole('region', { name: '翻訳の履歴' })
+    const link = await within(history).findByRole('link', { name: /おなかすいた/ })
+    expect(link).toHaveAttribute('href', '/entries/12')
+    expect(link).toHaveTextContent("I'm hungry.")
+    expect(listEntries).toHaveBeenCalledWith({ sort: 'newest', pageSize: 10 })
+    expect(within(history).getByRole('link', { name: 'すべて見る' })).toHaveAttribute(
+      'href',
+      '/entries',
+    )
   })
 
   it('saves every expression with the Japanese text and stays on the page', async () => {
