@@ -5,7 +5,7 @@
       "type": "phrase",
       "japanese_text": "疲れた",
       "tags": [
-        "気持ち",
+        "感情",
         "体調"
       ],
       "expressions": [
@@ -19,6 +19,32 @@
               "english_sentence": "I'm exhausted after that long meeting.",
               "japanese_translation": "あの長い会議のあとで疲れ切った"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "exhausted",
+              "headword": "exhausted",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "疲れ切った",
+              "cefr": "B1"
+            }
           ]
         },
         {
@@ -31,6 +57,32 @@
               "english_sentence": "I'm beat. Let's just order pizza.",
               "japanese_translation": "もうクタクタ。ピザ頼もうよ"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "beat",
+              "headword": "beat",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "（口語）くたくたの",
+              "cefr": "B2"
+            }
           ]
         },
         {
@@ -42,6 +94,48 @@
             {
               "english_sentence": "Taking care of the kids all day wore me out.",
               "japanese_translation": "一日中子どもの世話で疲れ果てた"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worn",
+              "headword": "wear",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "すり減らす",
+              "cefr": "A2"
+            },
+            {
+              "surface": "out",
+              "headword": "out",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "外へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worn out",
+              "headword": "worn out",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "疲れ果てた",
+              "cefr": "B1"
             }
           ]
         }
@@ -65,6 +159,32 @@
               "english_sentence": "I'm starving. What's for dinner?",
               "japanese_translation": "おなかペコペコ。夕飯なに？"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "starving",
+              "headword": "starving",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "おなかがペコペコの",
+              "cefr": "B1"
+            }
           ]
         },
         {
@@ -76,6 +196,32 @@
             {
               "english_sentence": "I'm getting hungry. Want to grab lunch?",
               "japanese_translation": "おなかすいてきた。お昼行かない？"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hungry",
+              "headword": "hungry",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "おなかがすいた",
+              "cefr": "A1"
             }
           ]
         }
@@ -98,6 +244,32 @@
               "english_sentence": "I'm so sleepy I can barely keep my eyes open.",
               "japanese_translation": "眠すぎて目を開けていられない"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sleepy",
+              "headword": "sleepy",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "眠い",
+              "cefr": "A2"
+            }
           ]
         },
         {
@@ -110,6 +282,32 @@
               "english_sentence": "I'm tired. I'm going to bed early tonight.",
               "japanese_translation": "眠いから今夜は早く寝る"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tired",
+              "headword": "tired",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "疲れた・眠い",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -118,8 +316,8 @@
       "type": "phrase",
       "japanese_text": "めんどくさい",
       "tags": [
-        "気持ち",
-        "口ぐせ"
+        "感情",
+        "日常"
       ],
       "expressions": [
         {
@@ -131,6 +329,40 @@
             {
               "english_sentence": "I have to redo the whole report? What a pain.",
               "japanese_translation": "レポート全部やり直し？めんどくさ"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "What",
+              "headword": "what",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "なんて〜",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "pain",
+              "headword": "pain",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "面倒なこと",
+              "cefr": "B1"
+            },
+            {
+              "surface": "What a pain",
+              "headword": "what a pain",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "なんて面倒なんだ",
+              "cefr": "B1"
             }
           ]
         },
@@ -144,6 +376,56 @@
               "english_sentence": "I can't be bothered to cook tonight.",
               "japanese_translation": "今夜は料理するのめんどくさい"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "be",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "bothered",
+              "headword": "bother",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "わざわざ〜する",
+              "cefr": "B1"
+            },
+            {
+              "surface": "can't be bothered",
+              "headword": "can't be bothered",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "面倒でやる気にならない",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -152,8 +434,8 @@
       "type": "phrase",
       "japanese_text": "あいつマジむかつく",
       "tags": [
-        "イライラ",
-        "友達との会話"
+        "感情",
+        "日常"
       ],
       "expressions": [
         {
@@ -165,6 +447,64 @@
             {
               "english_sentence": "He really gets on my nerves when he interrupts me.",
               "japanese_translation": "話を遮られるとマジでむかつく"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "He",
+              "headword": "he",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼・あいつ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "really",
+              "headword": "really",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "本当に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "gets",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "nerves",
+              "headword": "nerve",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "神経",
+              "cefr": "B1"
+            },
+            {
+              "surface": "gets on my nerves",
+              "headword": "get on someone's nerves",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "人をイライラさせる",
+              "cefr": "B2"
             }
           ]
         },
@@ -178,6 +518,32 @@
               "english_sentence": "He's so annoying. He never listens.",
               "japanese_translation": "あいつほんとうざい。全然話聞かない"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "He",
+              "headword": "he",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼・あいつ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "so",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
+            },
+            {
+              "surface": "annoying",
+              "headword": "annoying",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "うっとうしい・むかつく",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -186,8 +552,8 @@
       "type": "phrase",
       "japanese_text": "やばい（すごい）",
       "tags": [
-        "口ぐせ",
-        "感動"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -199,6 +565,24 @@
             {
               "english_sentence": "This view is insane!",
               "japanese_translation": "この景色やばい！"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "insane",
+              "headword": "insane",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "（口語）やばい・すごい",
+              "cefr": "B2"
             }
           ]
         },
@@ -212,6 +596,24 @@
               "english_sentence": "You got the tickets? That's awesome!",
               "japanese_translation": "チケット取れたの？やばい！"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "awesome",
+              "headword": "awesome",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "すごい・最高の",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -220,7 +622,7 @@
       "type": "phrase",
       "japanese_text": "ちょっと待って",
       "tags": [
-        "会話のつなぎ"
+        "日常"
       ],
       "expressions": [
         {
@@ -232,6 +634,48 @@
             {
               "english_sentence": "Hold on a sec, I need to grab my keys.",
               "japanese_translation": "ちょっと待って、鍵取ってくる"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Hold",
+              "headword": "hold",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "待つ・保つ",
+              "cefr": "A2"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sec",
+              "headword": "sec",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "（口語）ちょっとの間",
+              "cefr": "B1"
+            },
+            {
+              "surface": "Hold on",
+              "headword": "hold on",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "ちょっと待つ",
+              "cefr": "A2"
             }
           ]
         },
@@ -245,6 +689,40 @@
               "english_sentence": "Just a moment, please. I'll check for you.",
               "japanese_translation": "少々お待ちください。確認します"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Just",
+              "headword": "just",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "ちょっと・ただ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "moment",
+              "headword": "moment",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "瞬間・少しの間",
+              "cefr": "A2"
+            },
+            {
+              "surface": "please",
+              "headword": "please",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "どうぞ・お願い",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -253,7 +731,7 @@
       "type": "phrase",
       "japanese_text": "なるほどね",
       "tags": [
-        "相づち"
+        "日常"
       ],
       "expressions": [
         {
@@ -265,6 +743,40 @@
             {
               "english_sentence": "Oh, that makes sense. Thanks for explaining.",
               "japanese_translation": "ああ、なるほど。説明ありがとう"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "makes",
+              "headword": "make",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "作る・〜にする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sense",
+              "headword": "sense",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "意味・筋",
+              "cefr": "B1"
+            },
+            {
+              "surface": "makes sense",
+              "headword": "make sense",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "筋が通る・なるほど",
+              "cefr": "B1"
             }
           ]
         },
@@ -278,6 +790,24 @@
               "english_sentence": "I see. So the meeting moved to Friday.",
               "japanese_translation": "なるほど。じゃあ会議は金曜に移ったのね"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "see",
+              "headword": "see",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -286,8 +816,8 @@
       "type": "phrase",
       "japanese_text": "仕事行きたくない",
       "tags": [
-        "仕事",
-        "ぼやき"
+        "ビジネス",
+        "感情"
       ],
       "expressions": [
         {
@@ -299,6 +829,80 @@
             {
               "english_sentence": "I don't feel like going to work today.",
               "japanese_translation": "今日は仕事行きたくない"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "feel",
+              "headword": "feel",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "感じる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "like",
+              "headword": "like",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のように",
+              "cefr": "A1"
+            },
+            {
+              "surface": "going",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "work",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            },
+            {
+              "surface": "feel like going",
+              "headword": "feel like doing",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "〜したい気分だ",
+              "cefr": "B1"
             }
           ]
         },
@@ -312,6 +916,72 @@
               "english_sentence": "It's Monday and I really don't want to go to work.",
               "japanese_translation": "月曜でほんとに仕事行きたくない"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "really",
+              "headword": "really",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "本当に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "want",
+              "headword": "want",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜したい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "go",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "work",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -320,8 +990,8 @@
       "type": "phrase",
       "japanese_text": "お疲れさま",
       "tags": [
-        "仕事",
-        "挨拶"
+        "ビジネス",
+        "日常"
       ],
       "expressions": [
         {
@@ -333,6 +1003,40 @@
             {
               "english_sentence": "Good job today, everyone.",
               "japanese_translation": "みなさん今日もお疲れさま"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Good",
+              "headword": "good",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "よい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "job",
+              "headword": "job",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・出来",
+              "cefr": "A1"
+            },
+            {
+              "surface": "today",
+              "headword": "today",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Good job",
+              "headword": "good job",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "よくやった・お疲れさま",
+              "cefr": "A2"
             }
           ]
         },
@@ -346,6 +1050,56 @@
               "english_sentence": "Thanks for your hard work on this project.",
               "japanese_translation": "このプロジェクトお疲れさまでした"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "your",
+              "headword": "your",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "あなたの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hard",
+              "headword": "hard",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "大変な・熱心な",
+              "cefr": "A1"
+            },
+            {
+              "surface": "work",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hard work",
+              "headword": "hard work",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "努力・頑張り",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -354,9 +1108,8 @@
       "type": "phrase",
       "japanese_text": "よろしくお願いします",
       "tags": [
-        "仕事",
-        "挨拶",
-        "メール"
+        "ビジネス",
+        "日常"
       ],
       "expressions": [
         {
@@ -368,6 +1121,72 @@
             {
               "english_sentence": "Nice to meet you. I look forward to working with you.",
               "japanese_translation": "はじめまして。よろしくお願いします"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "look",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "forward",
+              "headword": "forward",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "前へ",
+              "cefr": "A2"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "working",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            },
+            {
+              "surface": "with",
+              "headword": "with",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜と一緒に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "look forward to",
+              "headword": "look forward to",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "〜を楽しみにする",
+              "cefr": "B1"
             }
           ]
         },
@@ -381,6 +1200,40 @@
               "english_sentence": "Could you check this by Friday? Thanks in advance.",
               "japanese_translation": "金曜までに確認お願いできますか。よろしくお願いします"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "advance",
+              "headword": "advance",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "前もって",
+              "cefr": "B2"
+            },
+            {
+              "surface": "in advance",
+              "headword": "in advance",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "前もって",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -389,8 +1242,7 @@
       "type": "phrase",
       "japanese_text": "気にしないで",
       "tags": [
-        "返事",
-        "友達との会話"
+        "日常"
       ],
       "expressions": [
         {
@@ -402,6 +1254,56 @@
             {
               "english_sentence": "Oh, don't worry about it. It happens.",
               "japanese_translation": "気にしないで。よくあることだよ"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worry",
+              "headword": "worry",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "心配する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worry about",
+              "headword": "worry about",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "〜を心配する",
+              "cefr": "A2"
             }
           ]
         },
@@ -415,6 +1317,32 @@
               "english_sentence": "\"Sorry I'm late.\" \"No worries.\"",
               "japanese_translation": "「遅れてごめん」「気にしないで」"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "No",
+              "headword": "no",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "ない・まさか",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worries",
+              "headword": "worry",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "心配する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "No worries",
+              "headword": "no worries",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "気にしないで",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -423,8 +1351,7 @@
       "type": "phrase",
       "japanese_text": "それな",
       "tags": [
-        "相づち",
-        "口ぐせ"
+        "日常"
       ],
       "expressions": [
         {
@@ -436,6 +1363,16 @@
             {
               "english_sentence": "\"This weather is the worst.\" \"Exactly.\"",
               "japanese_translation": "「この天気最悪」「それな」"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Exactly",
+              "headword": "exactly",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "その通り",
+              "cefr": "A2"
             }
           ]
         },
@@ -449,6 +1386,48 @@
               "english_sentence": "\"Mondays are rough.\" \"Tell me about it.\"",
               "japanese_translation": "「月曜きついね」「ほんとそれ」"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Tell",
+              "headword": "tell",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "言う",
+              "cefr": "A1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Tell me about it",
+              "headword": "tell me about it",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "ほんとそれ",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -457,8 +1436,8 @@
       "type": "phrase",
       "japanese_text": "まあいいや",
       "tags": [
-        "口ぐせ",
-        "ぼやき"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -470,6 +1449,32 @@
             {
               "english_sentence": "Missed the train. Oh well, I'll take the next one.",
               "japanese_translation": "電車逃した。まあいいや、次ので行こう"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Oh",
+              "headword": "oh",
+              "kind": "word",
+              "part_of_speech": "exclamation",
+              "meaning_ja": "ああ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "well",
+              "headword": "well",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "まあ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Oh well",
+              "headword": "oh well",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "まあいいか",
+              "cefr": "B1"
             }
           ]
         },
@@ -483,6 +1488,32 @@
               "english_sentence": "Never mind, it's not important.",
               "japanese_translation": "まあいいや、大したことじゃない"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Never",
+              "headword": "never",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "決して〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "mind",
+              "headword": "mind",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "気にする",
+              "cefr": "B1"
+            },
+            {
+              "surface": "Never mind",
+              "headword": "never mind",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "気にしないで・もういいや",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -491,8 +1522,8 @@
       "type": "phrase",
       "japanese_text": "楽しみにしてる",
       "tags": [
-        "予定",
-        "気持ち"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -504,6 +1535,64 @@
             {
               "english_sentence": "See you on Saturday. I'm looking forward to it.",
               "japanese_translation": "土曜ね。楽しみにしてる"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "looking",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "forward",
+              "headword": "forward",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "前へ",
+              "cefr": "A2"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "looking forward to",
+              "headword": "look forward to",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "〜を楽しみにする",
+              "cefr": "B1"
             }
           ]
         },
@@ -517,6 +1606,48 @@
               "english_sentence": "Our trip is next week. I can't wait!",
               "japanese_translation": "旅行来週だね。楽しみすぎる！"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "wait",
+              "headword": "wait",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "待つ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can't wait",
+              "headword": "can't wait",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "待ちきれない",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -525,8 +1656,7 @@
       "type": "phrase",
       "japanese_text": "今日は無理",
       "tags": [
-        "予定",
-        "断り方"
+        "日常"
       ],
       "expressions": [
         {
@@ -538,6 +1668,64 @@
             {
               "english_sentence": "Sorry, I can't make it today. How about tomorrow?",
               "japanese_translation": "ごめん、今日は無理。明日はどう？"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "make",
+              "headword": "make",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "作る・〜にする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "today",
+              "headword": "today",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "make it",
+              "headword": "make it",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "都合がつく・間に合う",
+              "cefr": "B1"
             }
           ]
         },
@@ -551,6 +1739,48 @@
               "english_sentence": "Today's not going to work for me.",
               "japanese_translation": "今日はちょっと無理そう"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Today",
+              "headword": "today",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "going",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "work",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -559,8 +1789,8 @@
       "type": "phrase",
       "japanese_text": "どうしよう",
       "tags": [
-        "トラブル",
-        "気持ち"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -572,6 +1802,40 @@
             {
               "english_sentence": "I lost my wallet. What should I do?",
               "japanese_translation": "財布なくした。どうしよう"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "What",
+              "headword": "what",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "なんて〜",
+              "cefr": "A1"
+            },
+            {
+              "surface": "should",
+              "headword": "should",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜すべき",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
             }
           ]
         },
@@ -585,6 +1849,48 @@
               "english_sentence": "The presentation is in an hour and I'm freaking out.",
               "japanese_translation": "1時間後にプレゼンでどうしようってなってる"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "freaking",
+              "headword": "freak",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "（口語）動揺する",
+              "cefr": "C1"
+            },
+            {
+              "surface": "out",
+              "headword": "out",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "外へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "freaking out",
+              "headword": "freak out",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "パニックになる",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -593,8 +1899,8 @@
       "type": "phrase",
       "japanese_text": "マジで？",
       "tags": [
-        "相づち",
-        "驚き"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -606,6 +1912,16 @@
             {
               "english_sentence": "\"I quit my job.\" \"Seriously?\"",
               "japanese_translation": "「仕事辞めた」「マジで？」"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Seriously",
+              "headword": "seriously",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "本気で・マジで",
+              "cefr": "B1"
             }
           ]
         },
@@ -619,6 +1935,32 @@
               "english_sentence": "No way! You met him in person?",
               "japanese_translation": "マジで！本人に会ったの？"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "No",
+              "headword": "no",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "ない・まさか",
+              "cefr": "A1"
+            },
+            {
+              "surface": "way",
+              "headword": "way",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "方法・道",
+              "cefr": "A1"
+            },
+            {
+              "surface": "No way",
+              "headword": "no way",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "まさか・ありえない",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -627,7 +1969,7 @@
       "type": "phrase",
       "japanese_text": "ありがとう、助かった",
       "tags": [
-        "お礼"
+        "日常"
       ],
       "expressions": [
         {
@@ -639,6 +1981,48 @@
             {
               "english_sentence": "Thanks for the ride. You saved me.",
               "japanese_translation": "送ってくれてありがとう、助かった"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "saved",
+              "headword": "save",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "救う・助ける",
+              "cefr": "A2"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "saved me",
+              "headword": "save someone",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "人を助ける",
+              "cefr": "B1"
             }
           ]
         },
@@ -652,6 +2036,32 @@
               "english_sentence": "Thanks for the advice. That really helped.",
               "japanese_translation": "アドバイスありがとう、本当に助かった"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "really",
+              "headword": "really",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "本当に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "helped",
+              "headword": "help",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "助ける・役に立つ",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -660,9 +2070,7 @@
       "type": "phrase",
       "japanese_text": "ごめん、遅れる",
       "tags": [
-        "謝罪",
-        "予定",
-        "LINE"
+        "日常"
       ],
       "expressions": [
         {
@@ -674,6 +2082,56 @@
             {
               "english_sentence": "Sorry, I'm running late. Be there in ten.",
               "japanese_translation": "ごめん、遅れる。10分で着く"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Sorry",
+              "headword": "sorry",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ごめん",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "running",
+              "headword": "run",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "（〜の状態に）なる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "late",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "running late",
+              "headword": "run late",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "遅れている",
+              "cefr": "B1"
             }
           ]
         },
@@ -687,6 +2145,48 @@
               "english_sentence": "I'm afraid I'll be about fifteen minutes late.",
               "japanese_translation": "申し訳ありませんが15分ほど遅れます"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "afraid",
+              "headword": "afraid",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "残念ながら〜と思う",
+              "cefr": "A2"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "late",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -695,8 +2195,7 @@
       "type": "phrase",
       "japanese_text": "考えとく",
       "tags": [
-        "断り方",
-        "返事"
+        "日常"
       ],
       "expressions": [
         {
@@ -708,6 +2207,48 @@
             {
               "english_sentence": "Sounds interesting. I'll think about it.",
               "japanese_translation": "面白そう。考えとく"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "think",
+              "headword": "think",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "考える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
             }
           ]
         },
@@ -721,6 +2262,56 @@
               "english_sentence": "Can I sleep on it and get back to you?",
               "japanese_translation": "一晩考えて返事してもいい？"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Let",
+              "headword": "let",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜させる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sleep",
+              "headword": "sleep",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "眠る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sleep on it",
+              "headword": "sleep on it",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "一晩考える",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -729,8 +2320,7 @@
       "type": "phrase",
       "japanese_text": "そろそろ帰ろう",
       "tags": [
-        "予定",
-        "友達との会話"
+        "日常"
       ],
       "expressions": [
         {
@@ -742,6 +2332,64 @@
             {
               "english_sentence": "It's late. Let's call it a day.",
               "japanese_translation": "遅いし、そろそろ終わりにしよう"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Let",
+              "headword": "let",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜させる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "us",
+              "headword": "us",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私たちを",
+              "cefr": "A1"
+            },
+            {
+              "surface": "call",
+              "headword": "call",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "呼ぶ・〜とみなす",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "day",
+              "headword": "day",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "日・一日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "call it a day",
+              "headword": "call it a day",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "今日はここまでにする",
+              "cefr": "B2"
             }
           ]
         },
@@ -755,6 +2403,48 @@
               "english_sentence": "It's getting dark. We should get going.",
               "japanese_translation": "暗くなってきた。そろそろ帰ろう"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "We",
+              "headword": "we",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私たち",
+              "cefr": "A1"
+            },
+            {
+              "surface": "should",
+              "headword": "should",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜すべき",
+              "cefr": "A1"
+            },
+            {
+              "surface": "get",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "going",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "get going",
+              "headword": "get going",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "そろそろ行く",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -763,8 +2453,7 @@
       "type": "phrase",
       "japanese_text": "もう限界",
       "tags": [
-        "イライラ",
-        "ぼやき"
+        "感情"
       ],
       "expressions": [
         {
@@ -776,6 +2465,40 @@
             {
               "english_sentence": "I've had enough of this noise.",
               "japanese_translation": "この騒音もう限界"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "have",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "enough",
+              "headword": "enough",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "十分なもの",
+              "cefr": "A2"
+            },
+            {
+              "surface": "had enough",
+              "headword": "have had enough",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "もううんざりだ",
+              "cefr": "B1"
             }
           ]
         },
@@ -789,6 +2512,64 @@
               "english_sentence": "I can't take it anymore. I need a break.",
               "japanese_translation": "もう無理。休みたい"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "take",
+              "headword": "take",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "耐える・受け取る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "anymore",
+              "headword": "anymore",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "もはや〜ない",
+              "cefr": "B1"
+            },
+            {
+              "surface": "take it",
+              "headword": "can't take it",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "もう耐えられない",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -797,8 +2578,8 @@
       "type": "phrase",
       "japanese_text": "いい感じ",
       "tags": [
-        "ほめ言葉",
-        "口ぐせ"
+        "感情",
+        "日常"
       ],
       "expressions": [
         {
@@ -810,6 +2591,24 @@
             {
               "english_sentence": "Your new haircut looks good.",
               "japanese_translation": "新しい髪型いい感じ"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Looks",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "good",
+              "headword": "good",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "よい",
+              "cefr": "A1"
             }
           ]
         },
@@ -823,6 +2622,32 @@
               "english_sentence": "How's the project? It's going well.",
               "japanese_translation": "プロジェクトどう？いい感じだよ"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "It",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "going",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "well",
+              "headword": "well",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "まあ",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -831,7 +2656,7 @@
       "type": "phrase",
       "japanese_text": "雨降りそう",
       "tags": [
-        "天気"
+        "日常"
       ],
       "expressions": [
         {
@@ -843,6 +2668,48 @@
             {
               "english_sentence": "Take an umbrella. It looks like rain.",
               "japanese_translation": "傘持っていきな。雨降りそう"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "It",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "looks",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "like",
+              "headword": "like",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のように",
+              "cefr": "A1"
+            },
+            {
+              "surface": "rain",
+              "headword": "rain",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "雨",
+              "cefr": "A1"
+            },
+            {
+              "surface": "looks like",
+              "headword": "look like",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "〜になりそうだ",
+              "cefr": "A2"
             }
           ]
         },
@@ -856,6 +2723,48 @@
               "english_sentence": "It's about to rain. Let's head inside.",
               "japanese_translation": "今にも降りそう。中入ろう"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "It",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "rain",
+              "headword": "rain",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "雨",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about to",
+              "headword": "be about to",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "まさに〜しようとしている",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -864,8 +2773,7 @@
       "type": "phrase",
       "japanese_text": "またね",
       "tags": [
-        "挨拶",
-        "LINE"
+        "日常"
       ],
       "expressions": [
         {
@@ -877,6 +2785,40 @@
             {
               "english_sentence": "See you later! Take care.",
               "japanese_translation": "またね！気をつけて"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "See",
+              "headword": "see",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "later",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "See you later",
+              "headword": "see you later",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "またね",
+              "cefr": "A1"
             }
           ]
         },
@@ -890,6 +2832,40 @@
               "english_sentence": "I gotta go. Catch you later.",
               "japanese_translation": "行かなきゃ。またね"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Catch",
+              "headword": "catch",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "捕まえる・会う",
+              "cefr": "A2"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "later",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Catch you later",
+              "headword": "catch you later",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "（口語）またね",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -898,8 +2874,8 @@
       "type": "phrase",
       "japanese_text": "お先に失礼します",
       "tags": [
-        "仕事",
-        "挨拶"
+        "ビジネス",
+        "日常"
       ],
       "expressions": [
         {
@@ -911,6 +2887,48 @@
             {
               "english_sentence": "I'm heading out. See you tomorrow.",
               "japanese_translation": "お先に失礼します。また明日"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "heading",
+              "headword": "head",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "向かう",
+              "cefr": "B1"
+            },
+            {
+              "surface": "out",
+              "headword": "out",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "外へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "heading out",
+              "headword": "head out",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "出かける・帰る",
+              "cefr": "B1"
             }
           ]
         },
@@ -924,6 +2942,64 @@
               "english_sentence": "I'm off for the day. Good night!",
               "japanese_translation": "今日はもう上がります。おやすみ！"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "off",
+              "headword": "off",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "離れて",
+              "cefr": "A2"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "day",
+              "headword": "day",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "日・一日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "off for the day",
+              "headword": "be off for the day",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "今日はもう上がる",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -932,8 +3008,7 @@
       "type": "phrase",
       "japanese_text": "確認します",
       "tags": [
-        "仕事",
-        "メール"
+        "ビジネス"
       ],
       "expressions": [
         {
@@ -945,6 +3020,32 @@
             {
               "english_sentence": "Let me check and get back to you.",
               "japanese_translation": "確認して折り返します"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Let",
+              "headword": "let",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜させる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "check",
+              "headword": "check",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "確認する",
+              "cefr": "A2"
             }
           ]
         },
@@ -958,6 +3059,56 @@
               "english_sentence": "Thanks for reporting the bug. I'll look into it.",
               "japanese_translation": "バグ報告ありがとう。確認します"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "look",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "into",
+              "headword": "into",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "look into",
+              "headword": "look into",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "調べる",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -966,7 +3117,7 @@
       "type": "phrase",
       "japanese_text": "手伝おうか？",
       "tags": [
-        "申し出"
+        "日常"
       ],
       "expressions": [
         {
@@ -978,6 +3129,56 @@
             {
               "english_sentence": "That box looks heavy. Do you need a hand?",
               "japanese_translation": "その箱重そう。手伝おうか？"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "need",
+              "headword": "need",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "必要とする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hand",
+              "headword": "hand",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "手・手助け",
+              "cefr": "A1"
+            },
+            {
+              "surface": "need a hand",
+              "headword": "need a hand",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "手伝いが必要",
+              "cefr": "B1"
             }
           ]
         },
@@ -991,6 +3192,56 @@
               "english_sentence": "Can I help you with that?",
               "japanese_translation": "それ手伝いましょうか？"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "help",
+              "headword": "help",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "助ける・役に立つ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "with",
+              "headword": "with",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜と一緒に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "that",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -999,7 +3250,7 @@
       "type": "phrase",
       "japanese_text": "びっくりした",
       "tags": [
-        "驚き"
+        "感情"
       ],
       "expressions": [
         {
@@ -1011,6 +3262,32 @@
             {
               "english_sentence": "Oh, you scared me! I didn't hear you come in.",
               "japanese_translation": "びっくりした！入ってきたの気づかなかった"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "You",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "scared",
+              "headword": "scare",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "怖がらせる・驚かせる",
+              "cefr": "B1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
             }
           ]
         },
@@ -1024,6 +3301,32 @@
               "english_sentence": "I was surprised to see her there.",
               "japanese_translation": "そこで彼女に会ってびっくりした"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "was",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "surprised",
+              "headword": "surprised",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "驚いた",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -1032,7 +3335,7 @@
       "type": "phrase",
       "japanese_text": "恥ずかしい",
       "tags": [
-        "気持ち"
+        "感情"
       ],
       "expressions": [
         {
@@ -1044,6 +3347,32 @@
             {
               "english_sentence": "I tripped in front of everyone. That's so embarrassing.",
               "japanese_translation": "みんなの前で転んだ。恥ずかしすぎる"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "so",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
+            },
+            {
+              "surface": "embarrassing",
+              "headword": "embarrassing",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "恥ずかしい（物事が）",
+              "cefr": "B1"
             }
           ]
         },
@@ -1057,6 +3386,32 @@
               "english_sentence": "I'm embarrassed I forgot your name.",
               "japanese_translation": "名前を忘れてて恥ずかしい"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "embarrassed",
+              "headword": "embarrassed",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "恥ずかしい（人が）",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1065,7 +3420,7 @@
       "type": "phrase",
       "japanese_text": "ほっとした",
       "tags": [
-        "気持ち"
+        "感情"
       ],
       "expressions": [
         {
@@ -1077,6 +3432,40 @@
             {
               "english_sentence": "The test was canceled? What a relief.",
               "japanese_translation": "テスト中止？ほっとした"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "What",
+              "headword": "what",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "なんて〜",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "relief",
+              "headword": "relief",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "安心",
+              "cefr": "B2"
+            },
+            {
+              "surface": "What a relief",
+              "headword": "what a relief",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "ほっとした",
+              "cefr": "B1"
             }
           ]
         },
@@ -1090,6 +3479,32 @@
               "english_sentence": "I'm relieved everyone got home safe.",
               "japanese_translation": "みんな無事に帰れてほっとした"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "relieved",
+              "headword": "relieved",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ほっとした",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1098,7 +3513,7 @@
       "type": "phrase",
       "japanese_text": "適当でいいよ",
       "tags": [
-        "返事",
+        "日常",
         "食事"
       ],
       "expressions": [
@@ -1112,6 +3527,24 @@
               "english_sentence": "\"Where do you want to eat?\" \"Whatever's fine.\"",
               "japanese_translation": "「どこで食べたい？」「適当でいいよ」"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Whatever",
+              "headword": "whatever",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "何でも",
+              "cefr": "B1"
+            },
+            {
+              "surface": "fine",
+              "headword": "fine",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "大丈夫な・問題ない",
+              "cefr": "A1"
+            }
           ]
         },
         {
@@ -1124,6 +3557,40 @@
               "english_sentence": "It's just a casual party. Don't overthink it.",
               "japanese_translation": "ただの気軽なパーティだから適当でいいよ"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "Do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "overthink",
+              "headword": "overthink",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "考えすぎる",
+              "cefr": "C1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -1132,8 +3599,7 @@
       "type": "phrase",
       "japanese_text": "それはひどい",
       "tags": [
-        "相づち",
-        "トラブル"
+        "日常"
       ],
       "expressions": [
         {
@@ -1145,6 +3611,24 @@
             {
               "english_sentence": "Your bike was stolen? That's terrible.",
               "japanese_translation": "自転車盗まれたの？それはひどい"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "terrible",
+              "headword": "terrible",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ひどい",
+              "cefr": "A2"
             }
           ]
         },
@@ -1158,6 +3642,32 @@
               "english_sentence": "They blamed you for it? That's so unfair.",
               "japanese_translation": "あなたのせいにされたの？ひどい"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "so",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
+            },
+            {
+              "surface": "unfair",
+              "headword": "unfair",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "不公平な",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1166,7 +3676,7 @@
       "type": "word",
       "japanese_text": "締め切り",
       "tags": [
-        "仕事"
+        "ビジネス"
       ],
       "expressions": [
         {
@@ -1179,6 +3689,16 @@
               "english_sentence": "The deadline is next Friday.",
               "japanese_translation": "締め切りは来週の金曜"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "deadline",
+              "headword": "deadline",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "締め切り",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1187,8 +3707,8 @@
       "type": "word",
       "japanese_text": "残業",
       "tags": [
-        "仕事",
-        "ぼやき"
+        "ビジネス",
+        "感情"
       ],
       "expressions": [
         {
@@ -1201,6 +3721,16 @@
               "english_sentence": "I worked two hours of overtime yesterday.",
               "japanese_translation": "昨日2時間残業した"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "overtime",
+              "headword": "overtime",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "残業",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1209,8 +3739,8 @@
       "type": "word",
       "japanese_text": "上司",
       "tags": [
-        "仕事",
-        "人間関係"
+        "ビジネス",
+        "日常"
       ],
       "expressions": [
         {
@@ -1222,6 +3752,16 @@
             {
               "english_sentence": "My boss is on vacation this week.",
               "japanese_translation": "上司は今週休暇中"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "boss",
+              "headword": "boss",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "上司",
+              "cefr": "A2"
             }
           ]
         },
@@ -1235,6 +3775,16 @@
               "english_sentence": "I'll ask my manager.",
               "japanese_translation": "上司に聞いてみます"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "manager",
+              "headword": "manager",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "管理職・上司",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -1243,8 +3793,8 @@
       "type": "word",
       "japanese_text": "同僚",
       "tags": [
-        "仕事",
-        "人間関係"
+        "ビジネス",
+        "日常"
       ],
       "expressions": [
         {
@@ -1256,6 +3806,16 @@
             {
               "english_sentence": "I had lunch with a coworker.",
               "japanese_translation": "同僚とランチした"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "coworker",
+              "headword": "coworker",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "同僚",
+              "cefr": "B1"
             }
           ]
         },
@@ -1269,6 +3829,16 @@
               "english_sentence": "She's a colleague from the sales team.",
               "japanese_translation": "彼女は営業チームの同僚です"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "colleague",
+              "headword": "colleague",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "同僚",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1277,7 +3847,7 @@
       "type": "word",
       "japanese_text": "言い訳",
       "tags": [
-        "人間関係"
+        "日常"
       ],
       "expressions": [
         {
@@ -1290,6 +3860,16 @@
               "english_sentence": "Stop making excuses.",
               "japanese_translation": "言い訳はやめて"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "excuse",
+              "headword": "excuse",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "言い訳",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1298,8 +3878,7 @@
       "type": "word",
       "japanese_text": "約束",
       "tags": [
-        "予定",
-        "人間関係"
+        "日常"
       ],
       "expressions": [
         {
@@ -1311,6 +3890,16 @@
             {
               "english_sentence": "I promise I'll be there.",
               "japanese_translation": "絶対行くって約束する"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "promise",
+              "headword": "promise",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "約束",
+              "cefr": "A2"
             }
           ]
         },
@@ -1324,6 +3913,16 @@
               "english_sentence": "Sorry, I already have plans tonight.",
               "japanese_translation": "ごめん、今夜は約束がある"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "plans",
+              "headword": "plan",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "予定",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -1332,7 +3931,7 @@
       "type": "word",
       "japanese_text": "節約",
       "tags": [
-        "お金"
+        "買い物"
       ],
       "expressions": [
         {
@@ -1345,6 +3944,32 @@
               "english_sentence": "I'm cooking at home to save money.",
               "japanese_translation": "節約のために自炊してる"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "saving",
+              "headword": "saving",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "節約",
+              "cefr": "B1"
+            },
+            {
+              "surface": "money",
+              "headword": "money",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "お金",
+              "cefr": "A1"
+            },
+            {
+              "surface": "saving money",
+              "headword": "save money",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "節約する",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -1353,7 +3978,7 @@
       "type": "word",
       "japanese_text": "渋滞",
       "tags": [
-        "移動"
+        "旅行"
       ],
       "expressions": [
         {
@@ -1366,6 +3991,32 @@
               "english_sentence": "We got stuck in a traffic jam.",
               "japanese_translation": "渋滞にはまった"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "traffic",
+              "headword": "traffic",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "交通",
+              "cefr": "A2"
+            },
+            {
+              "surface": "jam",
+              "headword": "jam",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "渋滞",
+              "cefr": "B1"
+            },
+            {
+              "surface": "traffic jam",
+              "headword": "traffic jam",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "渋滞",
+              "cefr": "B1"
+            }
           ]
         }
       ]
@@ -1375,7 +4026,7 @@
       "japanese_text": "二日酔い",
       "tags": [
         "体調",
-        "飲み会"
+        "食事"
       ],
       "expressions": [
         {
@@ -1388,6 +4039,16 @@
               "english_sentence": "I have a terrible hangover.",
               "japanese_translation": "ひどい二日酔い"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "hangover",
+              "headword": "hangover",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "二日酔い",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -1396,8 +4057,7 @@
       "type": "word",
       "japanese_text": "人見知り",
       "tags": [
-        "性格",
-        "人間関係"
+        "日常"
       ],
       "expressions": [
         {
@@ -1410,6 +4070,16 @@
               "english_sentence": "I'm a bit shy around new people.",
               "japanese_translation": "初対面の人には少し人見知りする"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "shy",
+              "headword": "shy",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "人見知りの・内気な",
+              "cefr": "A2"
+            }
           ]
         }
       ]
@@ -1418,8 +4088,8 @@
       "type": "word",
       "japanese_text": "気まずい",
       "tags": [
-        "人間関係",
-        "気持ち"
+        "日常",
+        "感情"
       ],
       "expressions": [
         {
@@ -1432,6 +4102,16 @@
               "english_sentence": "There was an awkward silence.",
               "japanese_translation": "気まずい沈黙が流れた"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "awkward",
+              "headword": "awkward",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "気まずい",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -1440,8 +4120,8 @@
       "type": "word",
       "japanese_text": "懐かしい",
       "tags": [
-        "気持ち",
-        "思い出"
+        "感情",
+        "日常"
       ],
       "expressions": [
         {
@@ -1453,6 +4133,16 @@
             {
               "english_sentence": "This song makes me nostalgic.",
               "japanese_translation": "この曲懐かしい"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "nostalgic",
+              "headword": "nostalgic",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "懐かしい",
+              "cefr": "B2"
             }
           ]
         },
@@ -1466,6 +4156,48 @@
               "english_sentence": "Oh, that brings back memories!",
               "japanese_translation": "うわ、懐かしい！"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "brings",
+              "headword": "bring",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持ってくる・もたらす",
+              "cefr": "A1"
+            },
+            {
+              "surface": "back",
+              "headword": "back",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "元へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "memories",
+              "headword": "memory",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "思い出",
+              "cefr": "A2"
+            },
+            {
+              "surface": "brings back memories",
+              "headword": "bring back memories",
+              "kind": "idiom",
+              "part_of_speech": "phrase",
+              "meaning_ja": "懐かしい・思い出がよみがえる",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -1474,7 +4206,7 @@
       "type": "word",
       "japanese_text": "面白い",
       "tags": [
-        "ほめ言葉"
+        "感情"
       ],
       "expressions": [
         {
@@ -1486,6 +4218,16 @@
             {
               "english_sentence": "That video was so funny.",
               "japanese_translation": "あの動画めっちゃ面白かった"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "funny",
+              "headword": "funny",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "面白い（笑える）",
+              "cefr": "A1"
             }
           ]
         },
@@ -1499,6 +4241,16 @@
               "english_sentence": "That's an interesting idea.",
               "japanese_translation": "それは面白いアイデアだね"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "interesting",
+              "headword": "interesting",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "面白い（興味深い）",
+              "cefr": "A1"
+            }
           ]
         }
       ]
@@ -1507,8 +4259,8 @@
       "type": "word",
       "japanese_text": "もったいない",
       "tags": [
-        "お金",
-        "口ぐせ"
+        "買い物",
+        "日常"
       ],
       "expressions": [
         {
@@ -1520,6 +4272,32 @@
             {
               "english_sentence": "You're throwing that away? What a waste.",
               "japanese_translation": "それ捨てるの？もったいない"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "What",
+              "headword": "what",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "なんて〜",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "waste",
+              "headword": "waste",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "無駄",
+              "cefr": "B1"
             }
           ]
         }
@@ -1543,6 +4321,16 @@
               "english_sentence": "Do you have any recommendations?",
               "japanese_translation": "何かおすすめある？"
             }
+          ],
+          "vocabulary": [
+            {
+              "surface": "recommendation",
+              "headword": "recommendation",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "おすすめ",
+              "cefr": "B2"
+            }
           ]
         }
       ]
@@ -1564,6 +4352,16 @@
             {
               "english_sentence": "I made a reservation for 7 p.m.",
               "japanese_translation": "19時に予約した"
+            }
+          ],
+          "vocabulary": [
+            {
+              "surface": "reservation",
+              "headword": "reservation",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "予約",
+              "cefr": "B1"
             }
           ]
         }
