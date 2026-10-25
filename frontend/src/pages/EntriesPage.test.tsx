@@ -97,18 +97,11 @@ describe('EntriesPage', () => {
     )
   })
 
-  it('shows only the kind given in the URL', async () => {
-    renderWithQuery(<EntriesPage />, { route: '/?type=word' })
+  it('has no word/phrase tabs; phrases are just the translation history', async () => {
+    renderWithQuery(<EntriesPage />, { route: '/entries?type=word' })
 
-    await waitFor(() =>
-      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'word' })),
-    )
-    expect(screen.queryByRole('combobox', { name: '種類' })).not.toBeInTheDocument()
-  })
-
-  it('ignores an unknown kind in the URL', async () => {
-    renderWithQuery(<EntriesPage />, { route: '/?type=bogus' })
-
+    expect(screen.getByRole('heading', { name: '翻訳したフレーズ' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: undefined })),
     )
@@ -127,7 +120,7 @@ describe('EntriesPage', () => {
   })
 
   it('starts filtered by the tag given in the URL', async () => {
-    renderWithQuery(<EntriesPage />, { route: '/?tag_id=3' })
+    renderWithQuery(<EntriesPage />, { route: '/entries?tag_id=3' })
 
     await waitFor(() =>
       expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ tagId: 3 })),

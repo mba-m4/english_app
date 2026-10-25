@@ -29,8 +29,8 @@ describe('TagsPage', () => {
     renderWithQuery(<TagsPage />)
 
     const link = await screen.findByRole('link', { name: '仕事 2件' })
-    expect(link).toHaveAttribute('href', '/?tag_id=3')
-    expect(screen.getByRole('link', { name: '感情 0件' })).toHaveAttribute('href', '/?tag_id=4')
+    expect(link).toHaveAttribute('href', '/vocab?tag_id=3')
+    expect(screen.getByRole('link', { name: '感情 0件' })).toHaveAttribute('href', '/vocab?tag_id=4')
   })
 
   it('creates a tag', async () => {

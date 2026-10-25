@@ -224,7 +224,9 @@ describe('EntryDetailPage', () => {
 
     renderAt('/entries/42')
 
-    expect(await screen.findByRole('link', { name: '← 一覧へ戻る' })).toHaveAttribute('href', '/')
+    expect(
+      await screen.findByRole('link', { name: '← 翻訳したフレーズへ戻る' }),
+    ).toHaveAttribute('href', '/entries')
   })
 
   it('shows not-found message for a missing entry', async () => {

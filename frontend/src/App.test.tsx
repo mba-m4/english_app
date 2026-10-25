@@ -6,21 +6,44 @@ import { getEntry, listEntries } from './api/entries'
 import { getSettings } from './api/settings'
 import { getStudyBoard, getStudyOverview } from './api/study'
 import { listTags } from './api/tags'
+import { getVocab, getVocabOverview } from './api/vocab'
 import { renderWithQuery } from './test/render'
+import { hungryDetail, overview } from './test/vocabFixtures'
 
 vi.mock('./api/entries')
 vi.mock('./api/study')
 vi.mock('./api/settings')
 vi.mock('./api/tags')
+vi.mock('./api/vocab')
 
 describe('App', () => {
-  it('renders the app heading and the entries page', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+  it('opens on the tile home instead of every word', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
 
     renderWithQuery(<App />)
 
     expect(screen.getByRole('heading', { name: '単語帳' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /すべての単語/ })).toBeInTheDocument()
+    expect(listEntries).not.toHaveBeenCalled()
+  })
+
+  it('keeps the translated phrases at /entries', async () => {
+    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+
+    renderWithQuery(<App />, { route: '/entries' })
+
+    expect(screen.getByRole('heading', { name: '翻訳したフレーズ' })).toBeInTheDocument()
     expect(await screen.findByText(/まだ登録がありません/)).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
+  })
+
+  it('renders a word explanation at /vocab/:id', async () => {
+    vi.mocked(getVocab).mockResolvedValue(hungryDetail)
+    vi.mocked(listTags).mockResolvedValue([])
+
+    renderWithQuery(<App />, { route: '/vocab/5' })
+
+    expect(await screen.findByRole('heading', { name: 'hungry' })).toBeInTheDocument()
   })
 
   it('renders the entry detail page at /entries/:id', async () => {
@@ -41,12 +64,12 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: '疲れた' })).toBeInTheDocument()
   })
 
-  it('links to the new entry page from the list', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+  it('opens translation from the home tile', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
     const user = userEvent.setup()
     renderWithQuery(<App />)
 
-    await user.click(screen.getByRole('link', { name: 'フレーズを登録' }))
+    await user.click(screen.getByRole('link', { name: /翻訳する/ }))
 
     expect(await screen.findByRole('heading', { name: '新規登録' })).toBeInTheDocument()
   })
@@ -54,14 +77,14 @@ describe('App', () => {
   it('does not show the registration form on the list page', async () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
 
-    renderWithQuery(<App />)
+    renderWithQuery(<App />, { route: '/entries' })
 
     await screen.findByText(/まだ登録がありません/)
     expect(screen.queryByLabelText('日本語')).not.toBeInTheDocument()
   })
 
   it('links to the study page from the bottom tabs', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
     vi.mocked(getStudyOverview).mockResolvedValue({
       total: 1,
       due_count: 0,
@@ -98,37 +121,11 @@ describe('App', () => {
     vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     vi.mocked(listTags).mockResolvedValue([])
     const user = userEvent.setup()
-    renderWithQuery(<App />)
+    renderWithQuery(<App />, { route: '/entries' })
 
     await user.click(screen.getByRole('link', { name: 'タグを管理' }))
 
     expect(await screen.findByRole('heading', { name: 'タグ' })).toBeInTheDocument()
-  })
-
-  it('switches the list between everything, phrases and words', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
-    const user = userEvent.setup()
-    renderWithQuery(<App />)
-    const kinds = within(screen.getByRole('navigation', { name: '種類' }))
-
-    expect(kinds.getByRole('link', { name: 'すべて' })).toHaveAttribute('aria-current', 'page')
-
-    await user.click(kinds.getByRole('link', { name: 'フレーズ' }))
-    await waitFor(() =>
-      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'phrase' })),
-    )
-    expect(kinds.getByRole('link', { name: 'フレーズ' })).toHaveAttribute('aria-current', 'page')
-    expect(kinds.getByRole('link', { name: 'すべて' })).not.toHaveAttribute('aria-current')
-
-    await user.click(kinds.getByRole('link', { name: '単語' }))
-    await waitFor(() =>
-      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'word' })),
-    )
-
-    await user.click(kinds.getByRole('link', { name: 'すべて' }))
-    await waitFor(() =>
-      expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ type: undefined })),
-    )
   })
 
   it('marks the current bottom tab', async () => {
@@ -140,12 +137,12 @@ describe('App', () => {
 
     const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
     expect(tabs.getByRole('link', { name: 'ボード' })).toHaveAttribute('aria-current', 'page')
-    expect(tabs.getByRole('link', { name: '単語帳' })).not.toHaveAttribute('aria-current')
+    expect(tabs.getByRole('link', { name: 'ホーム' })).not.toHaveAttribute('aria-current')
     expect(screen.queryByRole('navigation', { name: '種類' })).not.toBeInTheDocument()
   })
 
   it('links to the kanban board from the bottom tabs', async () => {
-    vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
     vi.mocked(listTags).mockResolvedValue([])
     vi.mocked(getStudyBoard).mockResolvedValue({
       columns: { not_yet: [], learning: [], remembered: [] },
