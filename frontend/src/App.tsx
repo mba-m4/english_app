@@ -6,7 +6,7 @@ import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
-import { NewEntryPage } from './pages/NewEntryPage'
+import { TranslatePage } from './pages/TranslatePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { StudyPage } from './pages/StudyPage'
@@ -62,7 +62,7 @@ function App() {
           <Route path="/vocab/:id" element={<VocabDetailPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="/entries" element={<EntriesPage />} />
-          <Route path="/new" element={<NewEntryPage />} />
+          <Route path="/new" element={<TranslatePage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/board" element={<BoardPage />} />

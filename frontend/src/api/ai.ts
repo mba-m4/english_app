@@ -1,9 +1,10 @@
 import type { SuggestResponse } from '../types/ai'
 import { buildUrl, request } from './client'
 
-export function suggestExpressions(japaneseText: string): Promise<SuggestResponse> {
+/** Translate Japanese or English text into English expressions. */
+export function suggestExpressions(text: string): Promise<SuggestResponse> {
   return request(buildUrl('/api/ai/suggest'), {
     method: 'POST',
-    body: JSON.stringify({ japanese_text: japaneseText }),
+    body: JSON.stringify({ text }),
   })
 }

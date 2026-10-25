@@ -18,15 +18,33 @@ const word = (
 // lookup this handler uses so duplicate warnings still reflect real data.
 export const handlers = [
   http.post('*/api/ai/suggest', async ({ request }) => {
-    const { japanese_text: text } = (await request.json()) as { japanese_text: string }
+    const { text } = (await request.json()) as { text: string }
+    const japanese = /[\u3040-\u30ff\u3400-\u9fff]/.test(text)
+    const japaneseText = japanese ? text : `【モック】「${text}」の日本語訳`
     await delay(600)
-    const duplicates: SimilarEntry[] = await findDuplicates(text).catch(() => [])
+    const duplicates: SimilarEntry[] = await findDuplicates(japaneseText).catch(() => [])
     const tags: TagWithCount[] = await listTags().catch(() => [])
     // A real AI picks the fitting scenes; the mock just takes the first tag.
     const scenes = tags.slice(0, 1)
 
+    // English input comes back as the first expression, as the real AI is asked to do.
+    const inputExpression = {
+      english_text: text,
+      formality: 'neutral' as const,
+      nuance: '【モック】入力した英語そのもの',
+      example_sentence: text,
+      example_translation: japaneseText,
+      vocabulary: text
+        .split(/\s+/)
+        .map((w) => w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''))
+        .filter((w) => /^[A-Za-z-]+$/.test(w))
+        .map((w) => word(w, w.toLowerCase(), 'word', `【モック】${w}の意味`, 'A2')),
+    }
+
     const body: SuggestResponse = {
+      japanese_text: japaneseText,
       expressions: [
+        ...(japanese ? [] : [inputExpression]),
         {
           english_text: "He's getting on my nerves.",
           formality: 'casual',
