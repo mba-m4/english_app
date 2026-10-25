@@ -18,8 +18,8 @@ const word = (
 // lookup this handler uses so duplicate warnings still reflect real data.
 export const handlers = [
   http.post('*/api/ai/suggest', async ({ request }) => {
-    const { text } = (await request.json()) as { text: string }
-    const japanese = /[\u3040-\u30ff\u3400-\u9fff]/.test(text)
+    const { text, source_lang } = (await request.json()) as { text: string; source_lang?: string }
+    const japanese = source_lang ? source_lang === 'ja' : /[\u3040-\u30ff\u3400-\u9fff]/.test(text)
     const japaneseText = japanese ? text : `【モック】「${text}」の日本語訳`
     await delay(600)
     const duplicates: SimilarEntry[] = await findDuplicates(japaneseText).catch(() => [])

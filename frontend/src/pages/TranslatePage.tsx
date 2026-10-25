@@ -10,9 +10,16 @@ import { SuggestionList } from '../components/SuggestionList'
 import { TagPicker } from '../components/TagPicker'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { fromSuggestion } from '../lib/suggestions'
+import type { SourceLang } from '../types/ai'
 import type { EntryCreate, ExpressionCreate, SimilarEntry } from '../types/entry'
 
 const HISTORY_SIZE = 10
+
+const DIRECTIONS: { value: SourceLang | undefined; label: string }[] = [
+  { value: undefined, label: '自動' },
+  { value: 'ja', label: '日本語 → 英語' },
+  { value: 'en', label: '英語 → 日本語' },
+]
 
 function TranslationHistory() {
   const history = useQuery({
@@ -52,13 +59,16 @@ function TranslationHistory() {
 export function TranslatePage() {
   const queryClient = useQueryClient()
   const [text, setText] = useState('')
+  // undefined: let the server guess from the text.
+  const [sourceLang, setSourceLang] = useState<SourceLang>()
   const [missingText, setMissingText] = useState(false)
   const [tagIds, setTagIds] = useState<number[]>([])
   const [pending, setPending] = useState<{ entry: EntryCreate; duplicates: SimilarEntry[] }>()
   const [savedId, setSavedId] = useState<number>()
 
   const generate = useMutation({
-    mutationFn: (input: string) => suggestExpressions(input),
+    mutationFn: ({ input, lang }: { input: string; lang?: SourceLang }) =>
+      suggestExpressions(input, lang),
     onMutate: () => setSavedId(undefined),
     // Preselect the AI's scenes; the picker still lets the user change them.
     onSuccess: (data) => setTagIds(data.suggested_tag_ids),
@@ -84,7 +94,7 @@ export function TranslatePage() {
     e.preventDefault()
     const input = text.trim()
     setMissingText(!input)
-    if (input) generate.mutate(input)
+    if (input) generate.mutate({ input, lang: sourceLang })
   }
 
   const save = async () => {
@@ -108,14 +118,18 @@ export function TranslatePage() {
   }
 
   const result = generate.data
-  const inputWasEnglish = result !== undefined && result.japanese_text !== generate.variables
+  const inputWasEnglish = result !== undefined && result.japanese_text !== generate.variables?.input
   // Japanese input: the first English expression is the translation, the rest are
   // alternatives. English input: the Japanese is the translation, every expression an
   // alternative way to say it.
   const mainText =
     result && (inputWasEnglish ? result.japanese_text : result.expressions[0]?.english_text)
   const others = result ? (inputWasEnglish ? result.expressions : result.expressions.slice(1)) : []
-  const direction = !result ? '自動検出' : inputWasEnglish ? '英語 → 日本語' : '日本語 → 英語'
+  // Only an automatic run says what it guessed; a chosen direction is already on screen.
+  const detected =
+    result && !generate.variables?.lang
+      ? `検出: ${inputWasEnglish ? '英語 → 日本語' : '日本語 → 英語'}`
+      : undefined
   const error = generate.error ?? checkDuplicates.error ?? create.error ?? merge.error
 
   return (
@@ -124,9 +138,27 @@ export function TranslatePage() {
 
       <form onSubmit={submitGenerate} noValidate>
         <div className="overflow-hidden rounded-2xl border border-line">
-          <p className="border-b border-line bg-white px-4 py-2 text-sm font-bold text-accent">
-            {direction}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-white px-3 py-2">
+            <div role="radiogroup" aria-label="翻訳の方向" className="flex gap-1">
+              {DIRECTIONS.map((d) => (
+                <button
+                  key={d.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={sourceLang === d.value}
+                  onClick={() => setSourceLang(d.value)}
+                  className={`rounded-full px-3 py-1 text-sm ${
+                    sourceLang === d.value
+                      ? 'bg-accent-soft font-bold text-accent-strong'
+                      : 'text-muted hover:bg-line-soft'
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+            {detected && <span className="text-xs text-muted">{detected}</span>}
+          </div>
           <div className="grid md:grid-cols-2">
             <div className="flex min-h-44 flex-col bg-white">
               <textarea

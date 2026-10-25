@@ -1,6 +1,8 @@
 import type { Formality, SimilarEntry } from './entry'
 import type { SuggestedVocab } from './vocab'
 
+export type SourceLang = 'ja' | 'en'
+
 export interface SuggestedExpression {
   english_text: string
   formality: Formality
