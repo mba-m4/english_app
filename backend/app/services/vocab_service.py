@@ -14,6 +14,7 @@ from app.schemas.vocab import (
     SuggestedVocab,
     TagCount,
     VocabDetail,
+    VocabExample,
     VocabKind,
     VocabList,
     VocabMeaningRead,
@@ -213,6 +214,13 @@ def detail(db: Session, vocab_id: int) -> VocabDetail:
                 entry_id=o.expression.entry_id,
                 japanese_text=o.expression.entry.japanese_text,
                 meaning_ja=o.meaning.meaning_ja if o.meaning else None,
+                examples=[
+                    VocabExample(
+                        english_sentence=e.english_sentence,
+                        japanese_translation=e.japanese_translation,
+                    )
+                    for e in o.expression.example_sentences
+                ],
             )
             for o in occurrences
         ],

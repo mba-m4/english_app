@@ -48,6 +48,11 @@ class VocabMeaningRead(BaseModel):
     part_of_speech: str | None
 
 
+class VocabExample(BaseModel):
+    english_sentence: str
+    japanese_translation: str
+
+
 class VocabOccurrenceRead(BaseModel):
     """A phrase the item came from, so its explanation can recall the lookup."""
 
@@ -56,6 +61,8 @@ class VocabOccurrenceRead(BaseModel):
     entry_id: int
     japanese_text: str
     meaning_ja: str | None
+    # The phrase's example sentences, so a single-word lookup still has context.
+    examples: list[VocabExample] = []
 
 
 class VocabDetail(BaseModel):
