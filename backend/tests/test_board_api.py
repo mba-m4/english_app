@@ -1,110 +1,89 @@
-from collections.abc import Generator
 from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.clock import get_today
-from app.main import app
-from app.models import StudyItem
+from tests.study_helpers import save, seed_feelings, study_items, vocab
 
-TODAY = date(2026, 10, 20)
+pytestmark = pytest.mark.usefixtures("fixed_today")
 
 
-@pytest.fixture(autouse=True)
-def fixed_today() -> Generator[None, None, None]:
-    app.dependency_overrides[get_today] = lambda: TODAY
-    yield
-    app.dependency_overrides.pop(get_today, None)
+def _headwords(column: list[dict[str, object]]) -> list[object]:
+    return [card["headword"] for card in column]
 
 
-def _entry(client: TestClient, text: str, *english: str, kind: str = "phrase") -> int:
-    body = {
-        "type": kind,
-        "japanese_text": text,
-        "expressions": [
-            {"english_text": e, "formality": "casual", "source": "ai"} for e in english
-        ],
-    }
-    entry_id: int = client.post("/api/entries", json=body).json()["id"]
-    return entry_id
-
-
-def _item(db: Session, english: str) -> StudyItem:
-    items = db.scalars(select(StudyItem)).all()
-    return next(i for i in items if i.expression.english_text == english)
-
-
-def _reviewed(db: Session, english: str, reps: int, interval: int, on: datetime) -> None:
-    item = _item(db, english)
-    item.repetitions, item.interval_days, item.last_reviewed_at = reps, interval, on
-    db.commit()
-
-
-def _columns(client: TestClient, **params: str | int) -> dict[str, list[str]]:
-    body = client.get("/api/study/board", params=params).json()
-    return {name: [c["japanese_text"] for c in cards] for name, cards in body["columns"].items()}
-
-
-def test_board_places_entries_by_their_estimated_recall(
+def test_board_lists_every_word_and_places_it_by_estimated_recall(
     client: TestClient, db_session: Session
 ) -> None:
-    _entry(client, "おすすめ", "recommendation", kind="word")
-    _entry(client, "疲れた", "I'm tired.")
-    _entry(client, "それな", "Exactly.")
-    _entry(client, "二日酔い", "hangover", kind="word")
-    client.get("/api/study/overview")
-    # Times are UTC; 2026-10-19T15:00Z is 2026-10-20 00:00 in Tokyo.
-    _reviewed(db_session, "I'm tired.", 2, 3, datetime(2026, 10, 18, 3))
-    _reviewed(db_session, "Exactly.", 5, 30, datetime(2026, 10, 10, 3))
-    _reviewed(db_session, "hangover", 4, 21, datetime(2026, 6, 1, 3))  # long overdue
+    seed_feelings(client)
+    items = study_items(client, db_session)
+    # Remembered: long interval, reviewed recently.
+    items["sleepy"].repetitions, items["sleepy"].interval_days = 4, 30
+    items["sleepy"].last_reviewed_at = datetime(2026, 10, 5, 3)
+    items["sleepy"].due_date = date(2026, 11, 4)
+    # Learning: short interval, still fresh.
+    items["hungry"].repetitions, items["hungry"].interval_days = 2, 3
+    items["hungry"].last_reviewed_at = datetime(2026, 10, 9, 3)
+    items["hungry"].due_date = date(2026, 10, 12)
+    db_session.commit()
 
-    assert _columns(client) == {
-        "not_yet": ["おすすめ", "二日酔い"],
-        "learning": ["疲れた"],
-        "remembered": ["それな"],
-    }
+    columns = client.get("/api/study/board").json()["columns"]
+
+    assert _headwords(columns["remembered"]) == ["sleepy"]
+    assert _headwords(columns["learning"]) == ["hungry"]
+    # Never studied, including words without a meaning yet ("I", "be").
+    assert set(_headwords(columns["not_yet"])) == {"exhausted", "beat", "I", "be"}
 
 
-def test_board_cards_show_the_best_remembered_expression_with_its_recall(
+def test_board_cards_show_the_word_level_meaning_and_recall(
     client: TestClient, db_session: Session
 ) -> None:
-    entry_id = _entry(client, "疲れた", "I'm tired.", "I'm beat.")
-    client.get("/api/study/overview")
-    _reviewed(db_session, "I'm beat.", 5, 30, datetime(2026, 10, 10, 3))
+    seed_feelings(client)
+    hungry = study_items(client, db_session)["hungry"]
+    hungry.repetitions, hungry.interval_days = 2, 3
+    hungry.last_reviewed_at = datetime(2026, 10, 9, 3)
+    hungry.due_date = date(2026, 10, 12)
+    db_session.commit()
 
-    card = client.get("/api/study/board").json()["columns"]["remembered"][0]
+    [card] = client.get("/api/study/board").json()["columns"]["learning"]
 
-    assert card["entry_id"] == entry_id
-    assert card["type"] == "phrase"
-    assert card["english_text"] == "I'm beat."
-    assert card["retention"] == pytest.approx(1 / (1 + 10 / 270), abs=0.001)
-    assert card["expression_count"] == 2
+    assert card == {
+        "vocab_id": hungry.vocab_item_id,
+        "kind": "word",
+        "headword": "hungry",
+        "cefr": "A1",
+        "meanings": ["おなかがすいた"],
+        "retention": pytest.approx(1 / (1 + 1 / 27)),
+        "due_date": "2026-10-12",
+    }
 
 
 def test_never_studied_cards_have_no_recall(client: TestClient) -> None:
-    _entry(client, "おすすめ", "recommendation", kind="word")
+    save(client, "眠い", "Sleepy.", vocab("sleepy", "眠い"))
 
-    card = client.get("/api/study/board").json()["columns"]["not_yet"][0]
+    [card] = client.get("/api/study/board").json()["columns"]["not_yet"]
 
     assert card["retention"] is None
-    assert card["english_text"] == "recommendation"
+    assert card["due_date"] is None
 
 
-def test_board_can_be_limited_to_a_kind_and_a_tag(client: TestClient) -> None:
-    work = client.post("/api/tags", json={"name": "仕事"}).json()["id"]
-    _entry(client, "おすすめ", "recommendation", kind="word")
-    _entry(client, "疲れた", "I'm tired.")
-    body = {
-        "type": "word",
-        "japanese_text": "残業",
-        "tag_ids": [work],
-        "expressions": [{"english_text": "overtime", "formality": "neutral", "source": "ai"}],
-    }
-    client.post("/api/entries", json=body)
+def test_board_can_be_limited_like_the_tiles(client: TestClient) -> None:
+    travel = client.post("/api/tags", json={"name": "旅行"}).json()["id"]
+    save(client, "空港", "Airport.", vocab("airport", "空港", "A2"), tag_ids=[travel])
+    save(client, "眠い", "Sleepy.", vocab("sleepy", "眠い", "A2"))
+    save(
+        client,
+        "今日はここまで",
+        "Let's call it a day.",
+        vocab("call it a day", "今日はここまでにする", "B2", "idiom"),
+    )
 
-    assert _columns(client, type="word")["not_yet"] == ["おすすめ", "残業"]
-    assert _columns(client, tag_id=work)["not_yet"] == ["残業"]
-    assert client.get("/api/study/board", params={"tag_id": 999}).status_code == 404
+    def headwords(**params: object) -> set[object]:
+        columns = client.get("/api/study/board", params=params).json()["columns"]
+        return {card["headword"] for column in columns.values() for card in column}
+
+    assert headwords(tag_id=travel) == {"airport"}
+    assert headwords(cefr="A2") == {"airport", "sleepy"}
+    assert headwords(kind="idiom") == {"call it a day"}
+    assert "let" in headwords(cefr="none")

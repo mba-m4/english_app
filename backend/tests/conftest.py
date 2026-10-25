@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401  (registers models on Base.metadata)
+from app.core.clock import get_today
 from app.core.db import Base, enable_sqlite_foreign_keys, get_db
 from app.main import app
 from app.services.embedding_service import get_embedder
 from tests.fakes import FakeEmbedder
+from tests.study_helpers import TODAY
 
 
 @pytest.fixture
@@ -43,3 +45,11 @@ def client(db_session: Session, embedder: FakeEmbedder) -> Generator[TestClient,
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def fixed_today() -> Generator[None, None, None]:
+    """Pin "today" for the study endpoints."""
+    app.dependency_overrides[get_today] = lambda: TODAY
+    yield
+    app.dependency_overrides.pop(get_today, None)

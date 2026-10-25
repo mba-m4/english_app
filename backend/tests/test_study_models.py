@@ -3,18 +3,18 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Entry, Expression, StudyItem, StudyLog
+from app.models import StudyItem, StudyLog, VocabItem
 
 
-def _expression(db: Session) -> Expression:
-    expression = Expression(english_text="I'm beat.", formality="slang", source="ai")
-    db.add(Entry(type="phrase", japanese_text="疲れた", expressions=[expression]))
+def _word(db: Session) -> VocabItem:
+    item = VocabItem(kind="word", headword="beat")
+    db.add(item)
     db.commit()
-    return expression
+    return item
 
 
 def test_study_item_starts_new_and_due_today(db_session: Session) -> None:
-    item = StudyItem(expression=_expression(db_session))
+    item = StudyItem(vocab_item=_word(db_session))
     db_session.add(item)
     db_session.commit()
     db_session.refresh(item)
@@ -24,16 +24,16 @@ def test_study_item_starts_new_and_due_today(db_session: Session) -> None:
     assert item.last_reviewed_at is None
 
 
-def test_one_study_item_per_expression(db_session: Session) -> None:
-    expression = _expression(db_session)
-    db_session.add_all([StudyItem(expression=expression), StudyItem(expression=expression)])
+def test_one_study_item_per_word(db_session: Session) -> None:
+    word = _word(db_session)
+    db_session.add_all([StudyItem(vocab_item=word), StudyItem(vocab_item=word)])
 
     with pytest.raises(IntegrityError):
         db_session.commit()
 
 
 def test_study_log_rejects_unknown_result(db_session: Session) -> None:
-    item = StudyItem(expression=_expression(db_session))
+    item = StudyItem(vocab_item=_word(db_session))
     item.logs.append(StudyLog(result="maybe", quiz_type="ja_to_en"))
     db_session.add(item)
 
@@ -41,13 +41,13 @@ def test_study_log_rejects_unknown_result(db_session: Session) -> None:
         db_session.commit()
 
 
-def test_deleting_expression_cascades_to_study_item_and_logs(db_session: Session) -> None:
-    item = StudyItem(expression=_expression(db_session))
+def test_deleting_the_word_cascades_to_study_item_and_logs(db_session: Session) -> None:
+    item = StudyItem(vocab_item=_word(db_session))
     item.logs.append(StudyLog(result="correct", quiz_type="ja_to_en", response_time_ms=1200))
     db_session.add(item)
     db_session.commit()
 
-    db_session.execute(delete(Expression))
+    db_session.execute(delete(VocabItem))
     db_session.commit()
 
     assert db_session.scalar(select(func.count()).select_from(StudyItem)) == 0

@@ -1,33 +1,24 @@
-from collections.abc import Generator
 from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.clock import get_today
-from app.main import app
-from tests.test_study_stats_api import _log, _seed
+from tests.study_helpers import seed_feelings, study_items
+from tests.test_study_stats_api import log
 
-TODAY = date(2026, 10, 10)
-
-
-@pytest.fixture(autouse=True)
-def fixed_today() -> Generator[None, None, None]:
-    app.dependency_overrides[get_today] = lambda: TODAY
-    yield
-    app.dependency_overrides.pop(get_today, None)
+pytestmark = pytest.mark.usefixtures("fixed_today")
 
 
 def test_calendar_counts_reviews_per_local_day_for_twelve_weeks(
     client: TestClient, db_session: Session
 ) -> None:
-    items = _seed(client, db_session)
-    tired = items["I'm tired."]
-    _log(tired, "correct", datetime(2026, 10, 9, 16))  # 10/10 01:00 in Tokyo
-    _log(tired, "incorrect", datetime(2026, 10, 10, 2))  # 10/10 11:00
-    _log(tired, "correct", datetime(2026, 10, 8, 3))  # 10/8
-    _log(tired, "correct", datetime(2026, 7, 1, 3))  # before the window
+    seed_feelings(client)
+    sleepy = study_items(client, db_session)["sleepy"]
+    log(sleepy, "correct", datetime(2026, 10, 9, 16))  # 10/10 01:00 in Tokyo
+    log(sleepy, "incorrect", datetime(2026, 10, 10, 2))
+    log(sleepy, "correct", datetime(2026, 10, 8, 3))
+    log(sleepy, "correct", datetime(2026, 7, 1, 3))  # before the window
     db_session.commit()
 
     days = client.get("/api/study/calendar").json()["days"]
@@ -42,12 +33,13 @@ def test_calendar_counts_reviews_per_local_day_for_twelve_weeks(
 def test_calendar_forecasts_due_reviews_for_two_weeks(
     client: TestClient, db_session: Session
 ) -> None:
-    items = _seed(client, db_session)
-    tired, annoying = items["I'm tired."], items["He's so annoying."]
-    tired.repetitions, tired.interval_days, tired.due_date = 1, 1, date(2026, 10, 7)  # overdue
-    tired.last_reviewed_at = datetime(2026, 10, 6, 3)
-    annoying.repetitions, annoying.interval_days, annoying.due_date = 2, 3, date(2026, 10, 13)
-    annoying.last_reviewed_at = datetime(2026, 10, 10, 3)
+    seed_feelings(client)
+    items = study_items(client, db_session)
+    sleepy, beat = items["sleepy"], items["beat"]
+    sleepy.repetitions, sleepy.interval_days, sleepy.due_date = 1, 1, date(2026, 10, 7)
+    sleepy.last_reviewed_at = datetime(2026, 10, 6, 3)
+    beat.repetitions, beat.interval_days, beat.due_date = 2, 3, date(2026, 10, 13)
+    beat.last_reviewed_at = datetime(2026, 10, 10, 3)
     db_session.commit()
 
     forecast = client.get("/api/study/calendar").json()["forecast"]
@@ -58,8 +50,8 @@ def test_calendar_forecasts_due_reviews_for_two_weeks(
     assert sum(d["due"] for d in forecast) == 2
 
 
-def test_never_studied_items_are_not_forecast(client: TestClient, db_session: Session) -> None:
-    _seed(client, db_session)
+def test_never_studied_words_are_not_forecast(client: TestClient) -> None:
+    seed_feelings(client)
 
     forecast = client.get("/api/study/calendar").json()["forecast"]
 
