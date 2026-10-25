@@ -9,6 +9,7 @@ from app.schemas.wordbook import ImportResult, Wordbook, WordbookEntry
 from app.services.embedding_service import Embedder, embed_entries
 from app.services.entry_service import build_expression
 from app.services.text_similarity import same_text_key
+from app.services.vocab_service import register_vocabulary
 
 
 def export_wordbook(db: Session) -> Wordbook:
@@ -67,6 +68,13 @@ def import_wordbook(db: Session, embedder: Embedder, wordbook: Wordbook) -> Impo
             expressions=[build_expression(e) for e in item.expressions],
         )
         db.add(entry)
+        register_vocabulary(
+            db,
+            [(e, d.vocabulary) for e, d in zip(entry.expressions, item.expressions, strict=True)],
+            entry.tags,
+        )
+        # Flush so later entries find the words this one registered.
+        db.flush()
         created.append(entry)
     if created:
         embed_entries(db, embedder, created)
