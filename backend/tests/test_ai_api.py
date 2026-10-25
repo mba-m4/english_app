@@ -40,6 +40,8 @@ def test_suggest_without_api_key_returns_provider_error(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr("app.core.config.settings.anthropic_api_key", "")
+    # Development answers from the mock instead (test_mock_ai).
+    monkeypatch.setattr("app.core.config.settings.app_env", "production")
 
     response = client.post("/api/ai/suggest", json={"text": "疲れた"})
 
