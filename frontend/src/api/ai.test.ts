@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { suggestExpressions } from './ai'
+import { lookUpWord, suggestExpressions } from './ai'
 
 const fetchMock = vi.fn()
 
@@ -45,5 +45,20 @@ describe('ai api', () => {
       text: 'I went to 渋谷.',
       source_lang: 'en',
     })
+  })
+
+  it('lookUpWord POSTs the word to describe', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ headword: 'reservation' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    expect(await lookUpWord('予約')).toEqual({ headword: 'reservation' })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/ai/word')
+    expect(JSON.parse(init.body)).toEqual({ text: '予約' })
   })
 })

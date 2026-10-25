@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { suggestExpressions } from '../api/ai'
+import { lookUpWord, suggestExpressions } from '../api/ai'
 import { handlers } from './handlers'
 
 const server = setupServer(...handlers)
@@ -123,5 +123,17 @@ describe('dev mock handlers', () => {
     const result = await suggestExpressions('疲れたー')
 
     expect(result.duplicate_candidates).toEqual([])
+  })
+
+  it('describes a looked-up word with meanings and example phrases', async () => {
+    server.use(http.get('*/api/vocab', () => HttpResponse.json({ items: [], total: 0 })))
+
+    const word = await lookUpWord('reservation')
+
+    expect(word.headword).toBe('reservation')
+    expect(word.meanings.length).toBeGreaterThan(0)
+    expect(word.examples).toHaveLength(3)
+    for (const e of word.examples) expect(e.english_sentence).toContain('reservation')
+    expect(word.vocab_id).toBeNull()
   })
 })

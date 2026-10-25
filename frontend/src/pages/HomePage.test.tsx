@@ -1,4 +1,6 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getVocabOverview } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
@@ -41,5 +43,20 @@ describe('HomePage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('サーバーに接続できません')
     expect(tile('翻訳する')).toHaveAttribute('href', '/new')
+  })
+
+  it('searches words from the box at the top', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    const user = userEvent.setup()
+    renderWithQuery(
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<p>search page</p>} />
+      </Routes>,
+    )
+
+    await user.type(screen.getByRole('searchbox', { name: '単語を検索' }), 'airport{Enter}')
+
+    expect(await screen.findByText('search page')).toBeInTheDocument()
   })
 })
