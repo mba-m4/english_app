@@ -1,7 +1,8 @@
 import { delay, http, HttpResponse } from 'msw'
 import { findDuplicates } from '../api/entries'
 import { listTags } from '../api/tags'
-import type { SuggestResponse } from '../types/ai'
+import { listVocab } from '../api/vocab'
+import type { SuggestResponse, WordDescription } from '../types/ai'
 import type { SimilarEntry, TagWithCount } from '../types/entry'
 import type { SuggestedVocab } from '../types/vocab'
 
@@ -100,6 +101,41 @@ export const handlers = [
       usage: { input_tokens: 0, output_tokens: 0 },
       scene_tags: scenes.map((t) => t.name),
       suggested_tag_ids: scenes.map((t) => t.id),
+    }
+    return HttpResponse.json(body)
+  }),
+  http.post('*/api/ai/word', async ({ request }) => {
+    const { text } = (await request.json()) as { text: string }
+    await delay(600)
+    const japanese = /[\u3040-\u30ff\u3400-\u9fff]/.test(text)
+    // A real AI picks the natural English for Japanese input; the mock just makes one up.
+    const headword = japanese ? 'mockword' : text.trim().toLowerCase()
+    const known = await listVocab({ query: headword }).catch(() => undefined)
+    const body: WordDescription = {
+      headword,
+      kind: headword.includes(' ') ? 'idiom' : 'word',
+      cefr: 'B1',
+      japanese_text: japanese ? text.trim() : `【モック】${headword}の意味`,
+      meanings: [
+        { part_of_speech: 'noun', meaning_ja: `【モック】${headword}の意味` },
+        { part_of_speech: 'verb', meaning_ja: `【モック】${headword}の別の意味` },
+      ],
+      explanation: `【モック】「${headword}」の使い方とニュアンスの説明`,
+      examples: [
+        {
+          english_sentence: `I need a ${headword} today.`,
+          japanese_translation: '【モック】例文1',
+        },
+        { english_sentence: `Is the ${headword} ready?`, japanese_translation: '【モック】例文2' },
+        {
+          english_sentence: `That ${headword} was great.`,
+          japanese_translation: '【モック】例文3',
+        },
+      ],
+      vocabulary: [],
+      model: 'mock',
+      usage: { input_tokens: 0, output_tokens: 0 },
+      vocab_id: known?.items.find((i) => i.headword === headword)?.id ?? null,
     }
     return HttpResponse.json(body)
   }),

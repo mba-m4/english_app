@@ -1,4 +1,4 @@
-import type { SourceLang, SuggestResponse } from '../types/ai'
+import type { SourceLang, SuggestResponse, WordDescription } from '../types/ai'
 import { buildUrl, request } from './client'
 
 /** Translate Japanese or English text into English expressions. Without `sourceLang`
@@ -11,4 +11,9 @@ export function suggestExpressions(
     method: 'POST',
     body: JSON.stringify({ text, source_lang: sourceLang }),
   })
+}
+
+/** Describe one word like a dictionary entry, without saving it. */
+export function lookUpWord(text: string): Promise<WordDescription> {
+  return request(buildUrl('/api/ai/word'), { method: 'POST', body: JSON.stringify({ text }) })
 }

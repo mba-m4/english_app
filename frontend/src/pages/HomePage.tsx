@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getVocabOverview } from '../api/vocab'
 import { ErrorAlert, TileGrid, type Tile } from '../components/TileGrid'
+import { WordSearchBox } from '../components/WordSearchBox'
 
 export function HomePage() {
   const overview = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview })
@@ -22,6 +23,7 @@ export function HomePage() {
         <h2 className="text-[26px] font-bold tracking-wide">単語帳</h2>
         {data && <p className="text-sm text-muted">{data.total}件の単語と熟語</p>}
       </header>
+      <WordSearchBox />
       {overview.isError && <ErrorAlert error={overview.error} />}
       <TileGrid tiles={tiles} />
     </div>
