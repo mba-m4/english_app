@@ -36,11 +36,11 @@ def normalize_headword(headword: str) -> str:
 
 def _wanted(
     expression: Expression, vocabulary: list[SuggestedVocab]
-) -> list[tuple[Key, SuggestedVocab | None]]:
-    """Every (kind, headword) in the expression, with the AI's info when it gave any."""
-    info: dict[Key, SuggestedVocab] = {}
+) -> list[tuple[Key, list[SuggestedVocab]]]:
+    """Every (kind, headword) in the expression, with the AI's info (one per meaning)."""
+    info: dict[Key, list[SuggestedVocab]] = {}
     for v in vocabulary:
-        info.setdefault((v.kind, normalize_headword(v.headword)), v)
+        info.setdefault((v.kind, normalize_headword(v.headword)), []).append(v)
     headwords = {v.surface: normalize_headword(v.headword) for v in vocabulary if v.kind == "word"}
     # The phrase and its example sentences: every new word in either is registered.
     texts = [expression.english_text, *(e.english_sentence for e in expression.example_sentences)]
@@ -51,7 +51,7 @@ def _wanted(
                 keys.append(("word", lemma))
     # The AI may list words the splitter missed, and idioms it can't find at all.
     keys += [key for key in info if key not in keys]
-    return [(key, info.get(key)) for key in keys]
+    return [(key, info.get(key, [])) for key in keys]
 
 
 def register_vocabulary(
@@ -78,23 +78,22 @@ def register_vocabulary(
     }
 
     for expression, pairs in wanted:
-        for key, info in pairs:
+        for key, infos in pairs:
             item = items.get(key)
             if item is None:
                 item = VocabItem(kind=key[0], headword=key[1])
                 db.add(item)
                 items[key] = item
-            meaning = _meaning(item, info)
-            if info is not None and item.cefr is None:
-                item.cefr = info.cefr
+            # The occurrence keeps the first meaning: the one the phrase uses.
+            meaning = next(iter([_meaning(item, info) for info in infos]), None)
+            if infos and item.cefr is None:
+                item.cefr = infos[0].cefr
             if not any(o.expression is expression for o in item.occurrences):
                 item.occurrences.append(VocabOccurrence(expression=expression, meaning=meaning))
             item.tags.extend(tag for tag in tags if tag not in item.tags)
 
 
-def _meaning(item: VocabItem, info: SuggestedVocab | None) -> VocabMeaning | None:
-    if info is None:
-        return None
+def _meaning(item: VocabItem, info: SuggestedVocab) -> VocabMeaning:
     text = info.meaning_ja.strip()
     for meaning in item.meanings:
         if meaning.meaning_ja == text:
