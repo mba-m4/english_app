@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -16,10 +16,15 @@ class SuggestedExpression(BaseModel):
     vocabulary: list[SuggestedVocab] = []
 
 
+SourceLang = Literal["ja", "en"]
+
+
 class SuggestRequest(BaseModel):
     """Japanese or English, like a translator's input box."""
 
     text: Annotated[NonEmptyStr, StringConstraints(max_length=500)]
+    # Chosen by hand when the automatic guess (any kana/kanji = Japanese) is wrong.
+    source_lang: SourceLang | None = None
 
 
 class AiUsage(BaseModel):

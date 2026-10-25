@@ -31,9 +31,12 @@ def suggest(
 ) -> SuggestResponse:
     model = settings_service.get_settings(db).ai_model
     tag_ids = {tag.name: tag.id for tag in db.scalars(select(Tag).order_by(Tag.id))}
-    suggestion = suggest_expressions(client, data.text, model=model, scene_tags=list(tag_ids))
+    suggestion = suggest_expressions(
+        client, data.text, model=model, scene_tags=list(tag_ids), source_lang=data.source_lang
+    )
     # Japanese input is kept as written; English input needs the AI's translation.
-    japanese_text = data.text if contains_japanese(data.text) else suggestion.japanese_text
+    is_japanese = data.source_lang == "ja" if data.source_lang else contains_japanese(data.text)
+    japanese_text = data.text if is_japanese else suggestion.japanese_text
     if not japanese_text:
         raise AiProviderError("AIから日本語訳を取得できませんでした")
     duplicates = entry_service.find_duplicates(db, embedder, japanese_text)

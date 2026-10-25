@@ -112,9 +112,18 @@ SCENE_PROMPT = """
 - scene_tags に、このフレーズを使う場面として当てはまるタグを次の中から1〜2個選ぶこと: {names}"""
 
 
-def _tool_and_prompt(scene_tags: list[str]) -> tuple[dict[str, Any], str]:
+SOURCE_PROMPTS = {
+    "ja": "\n- 入力は日本語です（ローマ字で書かれていても日本語として扱う）",
+    "en": "\n- 入力は英語です（日本語の固有名詞が混ざっていても英語の文として扱う）",
+}
+
+
+def _tool_and_prompt(
+    scene_tags: list[str], source_lang: str | None = None
+) -> tuple[dict[str, Any], str]:
+    prompt = SYSTEM_PROMPT + (SOURCE_PROMPTS[source_lang] if source_lang else "")
     if not scene_tags:
-        return PROPOSE_EXPRESSIONS_TOOL, SYSTEM_PROMPT
+        return PROPOSE_EXPRESSIONS_TOOL, prompt
     tool = copy.deepcopy(PROPOSE_EXPRESSIONS_TOOL)
     schema = tool["input_schema"]
     # The enum keeps the AI to existing tags instead of inventing new ones.
@@ -123,7 +132,7 @@ def _tool_and_prompt(scene_tags: list[str]) -> tuple[dict[str, Any], str]:
         "items": {"type": "string", "enum": scene_tags},
     }
     schema["required"] = [*schema["required"], "scene_tags"]
-    return tool, SYSTEM_PROMPT + SCENE_PROMPT.format(names="、".join(scene_tags))
+    return tool, prompt + SCENE_PROMPT.format(names="、".join(scene_tags))
 
 
 class AiProviderError(AppError):
@@ -136,8 +145,9 @@ def suggest_expressions(
     japanese_text: str,
     model: str,
     scene_tags: list[str] | None = None,
+    source_lang: str | None = None,
 ) -> AiSuggestion:
-    tool, system = _tool_and_prompt(scene_tags or [])
+    tool, system = _tool_and_prompt(scene_tags or [], source_lang)
     # tool_choice stays "auto": forced tool use is rejected by newer models, so the
     # system prompt asks for the tool and strict mode keeps its input schema-valid.
     try:
