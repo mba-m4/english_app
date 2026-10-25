@@ -12,6 +12,7 @@ from pydantic import (
 
 from app.schemas.common import NonEmptyStr
 from app.schemas.tag import TagRead
+from app.schemas.vocab import SuggestedVocab
 
 EntryType = Literal["word", "phrase"]
 Formality = Literal["casual", "neutral", "formal", "slang"]
@@ -40,6 +41,9 @@ class ExpressionCreate(BaseModel):
     nuance: str | None = None
     source: Source
     example_sentences: list[ExampleSentenceCreate] = []
+    # From the AI suggestion; words without AI info are still registered, undetermined.
+    # Input only, so it stays out of the word book export.
+    vocabulary: list[SuggestedVocab] = Field(default=[], exclude=True)
 
 
 class EntryCreate(BaseModel):

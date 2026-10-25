@@ -26,6 +26,7 @@ from app.services.text_similarity import (
     is_kana_only,
     same_text_key,
 )
+from app.services.vocab_service import register_vocabulary
 
 
 def build_expression(data: ExpressionCreate) -> Expression:
@@ -71,6 +72,11 @@ def create_entry(db: Session, data: EntryCreate, embedder: Embedder) -> Entry:
         expressions=[build_expression(e) for e in data.expressions],
     )
     db.add(entry)
+    register_vocabulary(
+        db,
+        [(e, d.vocabulary) for e, d in zip(entry.expressions, data.expressions, strict=True)],
+        entry.tags,
+    )
     embed_entries(db, embedder, [entry])
     db.commit()
     db.refresh(entry)
@@ -261,7 +267,11 @@ def _plausibly_related(text: str, candidate: SimilarEntry) -> bool:
 
 def add_expressions(db: Session, entry_id: int, expressions: list[ExpressionCreate]) -> Entry:
     entry = get_entry(db, entry_id)
-    entry.expressions.extend(build_expression(e) for e in expressions)
+    added = [build_expression(e) for e in expressions]
+    entry.expressions.extend(added)
+    register_vocabulary(
+        db, [(e, d.vocabulary) for e, d in zip(added, expressions, strict=True)], entry.tags
+    )
     db.commit()
     db.refresh(entry)
     return entry
