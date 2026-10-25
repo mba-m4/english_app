@@ -11,6 +11,8 @@ export interface SuggestedExpression {
 }
 
 export interface SuggestResponse {
+  /** The input if it was Japanese, otherwise the AI's Japanese translation. */
+  japanese_text: string
   expressions: SuggestedExpression[]
   duplicate_candidates: SimilarEntry[]
   model: string

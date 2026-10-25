@@ -72,6 +72,28 @@ describe('dev mock handlers', () => {
     expect((await suggestExpressions('疲れた')).suggested_tag_ids).toEqual([])
   })
 
+  it('keeps Japanese input as the Japanese text', async () => {
+    server.use(
+      http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () => HttpResponse.json([])),
+    )
+
+    expect((await suggestExpressions('疲れた')).japanese_text).toBe('疲れた')
+  })
+
+  it('gives English input a mock Japanese translation and keeps it as an expression', async () => {
+    server.use(
+      http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () => HttpResponse.json([])),
+    )
+
+    const result = await suggestExpressions("I'm exhausted.")
+
+    expect(result.japanese_text).toContain('モック')
+    expect(result.expressions[0].english_text).toBe("I'm exhausted.")
+    expect(result.expressions[0].vocabulary.map((v) => v.headword)).toContain('exhausted')
+  })
+
   it('fills duplicate candidates from the real duplicates endpoint', async () => {
     const candidates = [{ entry_id: 5, japanese_text: '疲れた', similarity: 0.95 }]
     server.use(

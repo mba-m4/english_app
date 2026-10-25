@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 describe('ai api', () => {
-  it('suggestExpressions POSTs the japanese text', async () => {
+  it('suggestExpressions POSTs the Japanese or English text', async () => {
     const body = { expressions: [], duplicate_candidates: [], model: 'm', usage: {} }
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify(body), {
@@ -28,6 +28,6 @@ describe('ai api', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(new URL(url).pathname).toBe('/api/ai/suggest')
     expect(init.method).toBe('POST')
-    expect(JSON.parse(init.body)).toEqual({ japanese_text: 'むかつく' })
+    expect(JSON.parse(init.body)).toEqual({ text: 'むかつく' })
   })
 })

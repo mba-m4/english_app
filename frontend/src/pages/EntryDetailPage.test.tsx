@@ -403,6 +403,7 @@ describe('EntryDetailPage', () => {
   })
 
   const moreSuggestions: SuggestResponse = {
+    japanese_text: 'あいつマジむかつくんだよねー',
     expressions: [
       {
         english_text: "He's so annoying.",

@@ -71,7 +71,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('link', { name: /翻訳する/ }))
 
-    expect(await screen.findByRole('heading', { name: '新規登録' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '翻訳' })).toBeInTheDocument()
   })
 
   it('does not show the registration form on the list page', async () => {
@@ -80,7 +80,7 @@ describe('App', () => {
     renderWithQuery(<App />, { route: '/entries' })
 
     await screen.findByText(/まだ登録がありません/)
-    expect(screen.queryByLabelText('日本語')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('翻訳する文')).not.toBeInTheDocument()
   })
 
   it('links to the study page from the bottom tabs', async () => {
