@@ -10,6 +10,7 @@ const suggestions: SuggestedExpression[] = [
     nuance: '苛立ちが蓄積している感じ',
     example_sentence: 'That guy is really getting on my nerves lately.',
     example_translation: 'あいつ最近マジでむかつくんだよね',
+    vocabulary: [],
   },
   {
     english_text: "He's so annoying.",
@@ -17,6 +18,7 @@ const suggestions: SuggestedExpression[] = [
     nuance: '角が立ちにくい言い方',
     example_sentence: "Honestly, he's so annoying.",
     example_translation: '正直、マジでむかつく',
+    vocabulary: [],
   },
 ]
 

@@ -23,6 +23,16 @@ const suggestion: SuggestResponse = {
       nuance: '苛立ちが蓄積している感じ',
       example_sentence: 'That guy is really getting on my nerves lately.',
       example_translation: 'あいつ最近マジでむかつくんだよね',
+      vocabulary: [
+        {
+          surface: 'getting on my nerves',
+          headword: "get on someone's nerves",
+          kind: 'idiom',
+          part_of_speech: 'phrase',
+          meaning_ja: 'イライラさせる',
+          cefr: 'B2',
+        },
+      ],
     },
     {
       english_text: "He's so annoying.",
@@ -30,11 +40,14 @@ const suggestion: SuggestResponse = {
       nuance: '角が立ちにくい言い方',
       example_sentence: "Honestly, he's so annoying.",
       example_translation: '正直、マジでむかつく',
+      vocabulary: [],
     },
   ],
   duplicate_candidates: [],
   model: 'claude-haiku-4-5',
   usage: { input_tokens: 1, output_tokens: 1 },
+  scene_tags: [],
+  suggested_tag_ids: [],
 }
 
 function setup() {
@@ -115,6 +128,7 @@ describe('NewEntryPage', () => {
                 japanese_translation: 'あいつ最近マジでむかつくんだよね',
               },
             ],
+            vocabulary: suggestion.expressions[0].vocabulary,
           },
           {
             english_text: "He's so annoying.",
@@ -127,11 +141,31 @@ describe('NewEntryPage', () => {
                 japanese_translation: '正直、マジでむかつく',
               },
             ],
+            vocabulary: [],
           },
         ],
       }),
     )
     expect(await screen.findByText('detail page')).toBeInTheDocument()
+  })
+
+  it('preselects the scene tags the AI chose, which can still be changed', async () => {
+    vi.mocked(suggestExpressions).mockResolvedValue({ ...suggestion, suggested_tag_ids: [3] })
+    vi.mocked(createEntry).mockResolvedValue({ id: 42 } as EntryDetail)
+    const user = setup()
+
+    await user.type(screen.getByLabelText('日本語'), 'あいつマジむかつく')
+    await user.click(screen.getByRole('button', { name: 'AIに提案してもらう' }))
+    const chip = await screen.findByRole('button', { name: '感情', pressed: true })
+
+    await user.click(chip)
+    expect(screen.getByRole('button', { name: '感情', pressed: false })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '感情' }))
+    await user.click(screen.getByRole('button', { name: '登録する' }))
+
+    await waitFor(() =>
+      expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({ tag_ids: [3] })),
+    )
   })
 
   it('saves the selected tags with the entry', async () => {

@@ -14,6 +14,7 @@ describe('dev mock handlers', () => {
   it('returns fake AI suggestions that mention the input text', async () => {
     server.use(
       http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () => HttpResponse.json([])),
     )
     const result = await suggestExpressions('あいつマジむかつく')
 
@@ -27,6 +28,48 @@ describe('dev mock handlers', () => {
     expect(result.expressions[0].nuance).toContain('あいつマジむかつく')
     expect(result.duplicate_candidates).toEqual([])
     expect(result.model).toBe('mock')
+  })
+
+  it('lists the words of each fake expression for the word book', async () => {
+    server.use(
+      http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () => HttpResponse.json([])),
+    )
+
+    const result = await suggestExpressions('あいつマジむかつく')
+
+    for (const e of result.expressions) {
+      expect(e.vocabulary.length).toBeGreaterThan(0)
+      for (const v of e.vocabulary) {
+        expect(e.english_text.toLowerCase()).toContain(v.surface.toLowerCase())
+      }
+    }
+    expect(result.expressions.flatMap((e) => e.vocabulary).some((v) => v.kind === 'idiom')).toBe(
+      true,
+    )
+  })
+
+  it('picks a scene from the existing tags', async () => {
+    server.use(
+      http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () =>
+        HttpResponse.json([{ id: 7, name: '日常', color: '#2F6E58', entry_count: 0 }]),
+      ),
+    )
+
+    const result = await suggestExpressions('疲れた')
+
+    expect(result.suggested_tag_ids).toEqual([7])
+    expect(result.scene_tags).toEqual(['日常'])
+  })
+
+  it('suggests no scene when there are no tags', async () => {
+    server.use(
+      http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
+      http.get('*/api/tags', () => HttpResponse.json([])),
+    )
+
+    expect((await suggestExpressions('疲れた')).suggested_tag_ids).toEqual([])
   })
 
   it('fills duplicate candidates from the real duplicates endpoint', async () => {

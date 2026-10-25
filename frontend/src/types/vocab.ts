@@ -1,0 +1,57 @@
+import type { Tag } from './entry'
+
+export type VocabKind = 'word' | 'idiom'
+export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+export const CEFR_LEVELS: Cefr[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+
+/** A word or idiom the AI found in a suggested expression. */
+export interface SuggestedVocab {
+  surface: string
+  headword: string
+  kind: VocabKind
+  part_of_speech: string
+  meaning_ja: string
+  cefr: Cefr
+}
+
+export interface VocabSummary {
+  id: number
+  kind: VocabKind
+  headword: string
+  cefr: Cefr | null
+  meanings: string[]
+  occurrence_count: number
+  tags: Tag[]
+}
+
+export interface VocabList {
+  items: VocabSummary[]
+  total: number
+  page: number
+  page_size: number
+}
+
+export interface VocabOccurrence {
+  expression_id: number
+  english_text: string
+  entry_id: number
+  japanese_text: string
+  meaning_ja: string | null
+}
+
+export interface VocabDetail {
+  id: number
+  kind: VocabKind
+  headword: string
+  cefr: Cefr | null
+  meanings: { id: number; meaning_ja: string; part_of_speech: string | null }[]
+  tags: Tag[]
+  occurrences: VocabOccurrence[]
+}
+
+export interface VocabOverview {
+  total: number
+  kinds: Record<VocabKind, number>
+  cefr: Record<Cefr | 'none', number>
+  tags: (Tag & { count: number })[]
+}

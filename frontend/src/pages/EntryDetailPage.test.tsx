@@ -407,6 +407,7 @@ describe('EntryDetailPage', () => {
         nuance: '既にある表現',
         example_sentence: "He's so annoying.",
         example_translation: 'マジむかつく',
+        vocabulary: [],
       },
       {
         english_text: 'He drives me up the wall.',
@@ -414,11 +415,14 @@ describe('EntryDetailPage', () => {
         nuance: 'イライラさせられる',
         example_sentence: 'He really drives me up the wall.',
         example_translation: 'あいつにはほんとイライラさせられる',
+        vocabulary: [],
       },
     ],
     duplicate_candidates: [],
     model: 'claude-haiku-4-5',
     usage: { input_tokens: 1, output_tokens: 1 },
+    scene_tags: [],
+    suggested_tag_ids: [],
   }
 
   it('adds AI-suggested expressions it does not already have', async () => {
@@ -450,6 +454,7 @@ describe('EntryDetailPage', () => {
               japanese_translation: 'あいつにはほんとイライラさせられる',
             },
           ],
+          vocabulary: [],
         },
       ]),
     )

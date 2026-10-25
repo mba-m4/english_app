@@ -1,4 +1,5 @@
 import type { Formality, SimilarEntry } from './entry'
+import type { SuggestedVocab } from './vocab'
 
 export interface SuggestedExpression {
   english_text: string
@@ -6,6 +7,7 @@ export interface SuggestedExpression {
   nuance: string
   example_sentence: string
   example_translation: string
+  vocabulary: SuggestedVocab[]
 }
 
 export interface SuggestResponse {
@@ -13,4 +15,7 @@ export interface SuggestResponse {
   duplicate_candidates: SimilarEntry[]
   model: string
   usage: { input_tokens: number; output_tokens: number }
+  scene_tags: string[]
+  /** Existing tags the AI picked as scenes for the phrase. */
+  suggested_tag_ids: number[]
 }

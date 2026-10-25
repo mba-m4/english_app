@@ -1,3 +1,4 @@
+import type { SuggestedVocab } from './vocab'
 export type EntryType = 'word' | 'phrase'
 export type Formality = 'casual' | 'neutral' | 'formal' | 'slang'
 export type ExpressionSource = 'ai' | 'manual'
@@ -82,6 +83,8 @@ export interface ExpressionCreate {
   nuance?: string | null
   source: ExpressionSource
   example_sentences?: ExampleSentenceInput[]
+  /** From the AI suggestion; the backend registers these words in the word book. */
+  vocabulary?: SuggestedVocab[]
 }
 
 export interface EntryUpdate {
