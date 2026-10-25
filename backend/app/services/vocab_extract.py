@@ -40,7 +40,9 @@ def _expand(word: str) -> list[str]:
 
 def tokenize(text: str) -> list[str]:
     text = text.replace("’", "'").replace("‘", "'")
-    return [part for word in _WORD.findall(text) for part in _expand(word)]
+    parts = [part for word in _WORD.findall(text) for part in _expand(word)]
+    # Stray letters such as the "p" and "m" of "p.m." are not words.
+    return [p for p in parts if len(p) > 1 or p.lower() in ("a", "i")]
 
 
 def _lemma(token: str) -> str:
