@@ -1,3 +1,4 @@
+import copy
 import logging
 from typing import Any
 
@@ -6,6 +7,7 @@ from fastapi import status
 from pydantic import ValidationError
 
 from app.core.errors import AppError
+from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.ai import AiSuggestion, AiUsage
 
 logger = logging.getLogger(__name__)
@@ -37,6 +39,39 @@ PROPOSE_EXPRESSIONS_TOOL: dict[str, Any] = {
                         },
                         "example_sentence": {"type": "string"},
                         "example_translation": {"type": "string"},
+                        "vocabulary": {
+                            "type": "array",
+                            "description": "この表現に含まれるすべての単語と熟語・句動詞",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "surface": {
+                                        "type": "string",
+                                        "description": "表現の中での書かれ方",
+                                    },
+                                    "headword": {
+                                        "type": "string",
+                                        "description": "辞書の見出し語（原形）",
+                                    },
+                                    "kind": {"type": "string", "enum": list(VOCAB_KINDS)},
+                                    "part_of_speech": {"type": "string"},
+                                    "meaning_ja": {
+                                        "type": "string",
+                                        "description": "この表現の中での意味を日本語で",
+                                    },
+                                    "cefr": {"type": "string", "enum": list(CEFR_LEVELS)},
+                                },
+                                "required": [
+                                    "surface",
+                                    "headword",
+                                    "kind",
+                                    "part_of_speech",
+                                    "meaning_ja",
+                                    "cefr",
+                                ],
+                                "additionalProperties": False,
+                            },
+                        },
                     },
                     "required": [
                         "english_text",
@@ -44,6 +79,7 @@ PROPOSE_EXPRESSIONS_TOOL: dict[str, Any] = {
                         "nuance",
                         "example_sentence",
                         "example_translation",
+                        "vocabulary",
                     ],
                     "additionalProperties": False,
                 },
@@ -61,7 +97,27 @@ SYSTEM_PROMPT = f"""あなたは日本語の口語表現を自然な英語表現
 - フォーマル度が重複しないように選ぶ（casual/neutral/formal/slangから）
 - ネイティブが実際に使う自然な言い回しであること
 - 各表現のニュアンスの違いと使用場面を日本語で説明すること
-- 例文と日本語訳を付けること"""
+- 例文と日本語訳を付けること
+- 各表現の vocabulary に、表現に含まれるすべての単語（冠詞・代名詞も含む）と
+  熟語・句動詞を挙げ、見出し語（原形。分詞形容詞は tired のようにそのまま）・品詞・
+  その表現での意味・CEFRレベルを付けること"""
+
+SCENE_PROMPT = """
+- scene_tags に、このフレーズを使う場面として当てはまるタグを次の中から1〜2個選ぶこと: {names}"""
+
+
+def _tool_and_prompt(scene_tags: list[str]) -> tuple[dict[str, Any], str]:
+    if not scene_tags:
+        return PROPOSE_EXPRESSIONS_TOOL, SYSTEM_PROMPT
+    tool = copy.deepcopy(PROPOSE_EXPRESSIONS_TOOL)
+    schema = tool["input_schema"]
+    # The enum keeps the AI to existing tags instead of inventing new ones.
+    schema["properties"]["scene_tags"] = {
+        "type": "array",
+        "items": {"type": "string", "enum": scene_tags},
+    }
+    schema["required"] = [*schema["required"], "scene_tags"]
+    return tool, SYSTEM_PROMPT + SCENE_PROMPT.format(names="、".join(scene_tags))
 
 
 class AiProviderError(AppError):
@@ -70,16 +126,20 @@ class AiProviderError(AppError):
 
 
 def suggest_expressions(
-    client: anthropic.Anthropic, japanese_text: str, model: str
+    client: anthropic.Anthropic,
+    japanese_text: str,
+    model: str,
+    scene_tags: list[str] | None = None,
 ) -> AiSuggestion:
+    tool, system = _tool_and_prompt(scene_tags or [])
     # tool_choice stays "auto": forced tool use is rejected by newer models, so the
     # system prompt asks for the tool and strict mode keeps its input schema-valid.
     try:
         response = client.messages.create(
             model=model,
             max_tokens=4096,
-            system=SYSTEM_PROMPT,
-            tools=[PROPOSE_EXPRESSIONS_TOOL],  # type: ignore[list-item]
+            system=system,
+            tools=[tool],  # type: ignore[list-item]
             messages=[{"role": "user", "content": japanese_text}],
         )
     except anthropic.APIError as exc:
@@ -105,11 +165,16 @@ def suggest_expressions(
         usage.output_tokens,
     )
 
+    chosen = tool_input.get("scene_tags") if isinstance(tool_input, dict) else None
+    known = set(scene_tags or [])
+    picked = [t for t in chosen if t in known] if isinstance(chosen, list) else []
+
     try:
         return AiSuggestion(
             expressions=expressions[:MAX_EXPRESSIONS],
             model=model,
             usage=usage,
+            scene_tags=picked,
         )
     except ValidationError as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc

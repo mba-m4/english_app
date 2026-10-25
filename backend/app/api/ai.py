@@ -2,9 +2,11 @@ from typing import Annotated
 
 import anthropic
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 
 from app.api.entries import DbSession, EmbedderDep
 from app.core.config import settings
+from app.models import Tag
 from app.schemas.ai import SuggestResponse
 from app.schemas.entry import JapaneseTextRequest, SimilarEntryRead
 from app.services import entry_service, settings_service
@@ -28,8 +30,12 @@ def suggest(
 ) -> SuggestResponse:
     duplicates = entry_service.find_duplicates(db, embedder, data.japanese_text)
     model = settings_service.get_settings(db).ai_model
-    suggestion = suggest_expressions(client, data.japanese_text, model=model)
+    tag_ids = {tag.name: tag.id for tag in db.scalars(select(Tag).order_by(Tag.id))}
+    suggestion = suggest_expressions(
+        client, data.japanese_text, model=model, scene_tags=list(tag_ids)
+    )
     return SuggestResponse(
         **suggestion.model_dump(),
         duplicate_candidates=[SimilarEntryRead.model_validate(d) for d in duplicates],
+        suggested_tag_ids=[tag_ids[name] for name in suggestion.scene_tags],
     )
