@@ -44,6 +44,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "疲れ切った",
               "cefr": "B1"
+            },
+            {
+              "surface": "after",
+              "headword": "after",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の後で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "that",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "long",
+              "headword": "long",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "長い",
+              "cefr": "A1"
+            },
+            {
+              "surface": "meeting",
+              "headword": "meeting",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "会議",
+              "cefr": "A2"
             }
           ]
         },
@@ -82,6 +114,46 @@
               "part_of_speech": "adjective",
               "meaning_ja": "（口語）くたくたの",
               "cefr": "B2"
+            },
+            {
+              "surface": "Let",
+              "headword": "let",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜させる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "us",
+              "headword": "us",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私たちを",
+              "cefr": "A1"
+            },
+            {
+              "surface": "just",
+              "headword": "just",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "ちょっと・ただ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "order",
+              "headword": "order",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "注文する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "pizza",
+              "headword": "pizza",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ピザ",
+              "cefr": "A1"
             }
           ]
         },
@@ -127,6 +199,70 @@
               "kind": "word",
               "part_of_speech": "adverb",
               "meaning_ja": "外へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Taking",
+              "headword": "take",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "耐える・受け取る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "care",
+              "headword": "care",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "注意・世話",
+              "cefr": "A2"
+            },
+            {
+              "surface": "of",
+              "headword": "of",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "kids",
+              "headword": "kid",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "子ども",
+              "cefr": "A2"
+            },
+            {
+              "surface": "all",
+              "headword": "all",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "すべての",
+              "cefr": "A1"
+            },
+            {
+              "surface": "day",
+              "headword": "day",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "日・一日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
               "cefr": "A1"
             },
             {
@@ -184,6 +320,30 @@
               "part_of_speech": "adjective",
               "meaning_ja": "おなかがペコペコの",
               "cefr": "B1"
+            },
+            {
+              "surface": "What",
+              "headword": "what",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "なんて〜",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "dinner",
+              "headword": "dinner",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "夕食",
+              "cefr": "A1"
             }
           ]
         },
@@ -221,6 +381,46 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "おなかがすいた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "getting",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Want",
+              "headword": "want",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜したい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "grab",
+              "headword": "grab",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "（口語）さっと取る・食べる",
+              "cefr": "B1"
+            },
+            {
+              "surface": "lunch",
+              "headword": "lunch",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "昼食",
               "cefr": "A1"
             }
           ]
@@ -269,6 +469,62 @@
               "part_of_speech": "adjective",
               "meaning_ja": "眠い",
               "cefr": "A2"
+            },
+            {
+              "surface": "so",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
+            },
+            {
+              "surface": "can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "barely",
+              "headword": "barely",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "ほとんど〜ない",
+              "cefr": "B2"
+            },
+            {
+              "surface": "keep",
+              "headword": "keep",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "保つ・ずっと〜する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "eyes",
+              "headword": "eye",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "目",
+              "cefr": "A1"
+            },
+            {
+              "surface": "open",
+              "headword": "open",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "開いている",
+              "cefr": "A1"
             }
           ]
         },
@@ -306,6 +562,46 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "疲れた・眠い",
+              "cefr": "A1"
+            },
+            {
+              "surface": "going",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "bed",
+              "headword": "bed",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ベッド",
+              "cefr": "A1"
+            },
+            {
+              "surface": "early",
+              "headword": "early",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "早く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tonight",
+              "headword": "tonight",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今夜",
               "cefr": "A1"
             }
           ]
@@ -355,6 +651,62 @@
               "part_of_speech": "noun",
               "meaning_ja": "面倒なこと",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "have",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "redo",
+              "headword": "redo",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "やり直す",
+              "cefr": "B2"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "whole",
+              "headword": "whole",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "まるごとの",
+              "cefr": "A2"
+            },
+            {
+              "surface": "report",
+              "headword": "report",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "報告書",
+              "cefr": "A2"
             },
             {
               "surface": "What a pain",
@@ -417,6 +769,30 @@
               "part_of_speech": "verb",
               "meaning_ja": "わざわざ〜する",
               "cefr": "B1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "cook",
+              "headword": "cook",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "料理する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tonight",
+              "headword": "tonight",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今夜",
+              "cefr": "A1"
             },
             {
               "surface": "can't be bothered",
@@ -499,6 +875,30 @@
               "cefr": "B1"
             },
             {
+              "surface": "when",
+              "headword": "when",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "いつ・〜とき",
+              "cefr": "A1"
+            },
+            {
+              "surface": "interrupts",
+              "headword": "interrupt",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "話をさえぎる",
+              "cefr": "B1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
+            },
+            {
               "surface": "gets on my nerves",
               "headword": "get on someone's nerves",
               "kind": "idiom",
@@ -543,6 +943,22 @@
               "part_of_speech": "adjective",
               "meaning_ja": "うっとうしい・むかつく",
               "cefr": "B1"
+            },
+            {
+              "surface": "never",
+              "headword": "never",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "決して〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "listens",
+              "headword": "listen",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "聞く",
+              "cefr": "A1"
             }
           ]
         }
@@ -583,6 +999,30 @@
               "part_of_speech": "adjective",
               "meaning_ja": "（口語）やばい・すごい",
               "cefr": "B2"
+            },
+            {
+              "surface": "This",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "view",
+              "headword": "view",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "眺め",
+              "cefr": "A2"
+            },
+            {
+              "surface": "is",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
             }
           ]
         },
@@ -613,6 +1053,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "すごい・最高の",
               "cefr": "B1"
+            },
+            {
+              "surface": "You",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "got",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tickets",
+              "headword": "ticket",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "チケット",
+              "cefr": "A1"
             }
           ]
         }
@@ -670,6 +1142,54 @@
               "cefr": "B1"
             },
             {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "need",
+              "headword": "need",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "必要とする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "grab",
+              "headword": "grab",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "（口語）さっと取る・食べる",
+              "cefr": "B1"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "keys",
+              "headword": "key",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "鍵",
+              "cefr": "A1"
+            },
+            {
               "surface": "Hold on",
               "headword": "hold on",
               "kind": "idiom",
@@ -722,6 +1242,46 @@
               "part_of_speech": "adverb",
               "meaning_ja": "どうぞ・お願い",
               "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "check",
+              "headword": "check",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "確認する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
             }
           ]
         }
@@ -771,6 +1331,38 @@
               "cefr": "B1"
             },
             {
+              "surface": "Oh",
+              "headword": "oh",
+              "kind": "word",
+              "part_of_speech": "exclamation",
+              "meaning_ja": "ああ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "explaining",
+              "headword": "explain",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "説明する",
+              "cefr": "A2"
+            },
+            {
               "surface": "makes sense",
               "headword": "make sense",
               "kind": "idiom",
@@ -806,6 +1398,54 @@
               "kind": "word",
               "part_of_speech": "verb",
               "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "So",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "meeting",
+              "headword": "meeting",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "会議",
+              "cefr": "A2"
+            },
+            {
+              "surface": "moved",
+              "headword": "move",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "引っ越す・動く",
+              "cefr": "A2"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Friday",
+              "headword": "friday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "金曜日",
               "cefr": "A1"
             }
           ]
@@ -897,6 +1537,14 @@
               "cefr": "A1"
             },
             {
+              "surface": "today",
+              "headword": "today",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今日",
+              "cefr": "A1"
+            },
+            {
               "surface": "feel like going",
               "headword": "feel like doing",
               "kind": "idiom",
@@ -981,6 +1629,30 @@
               "part_of_speech": "noun",
               "meaning_ja": "仕事・職場",
               "cefr": "A1"
+            },
+            {
+              "surface": "It",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Monday",
+              "headword": "monday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "月曜日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "and",
+              "headword": "and",
+              "kind": "word",
+              "part_of_speech": "conjunction",
+              "meaning_ja": "そして",
+              "cefr": "A1"
             }
           ]
         }
@@ -1028,6 +1700,14 @@
               "kind": "word",
               "part_of_speech": "adverb",
               "meaning_ja": "今日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "everyone",
+              "headword": "everyone",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "みんな",
               "cefr": "A1"
             },
             {
@@ -1091,6 +1771,30 @@
               "part_of_speech": "noun",
               "meaning_ja": "仕事・職場",
               "cefr": "A1"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "this",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "project",
+              "headword": "project",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "プロジェクト",
+              "cefr": "A2"
             },
             {
               "surface": "hard work",
@@ -1181,6 +1885,22 @@
               "cefr": "A1"
             },
             {
+              "surface": "Nice",
+              "headword": "nice",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "いい・すてきな",
+              "cefr": "A1"
+            },
+            {
+              "surface": "meet",
+              "headword": "meet",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "会う",
+              "cefr": "A1"
+            },
+            {
               "surface": "look forward to",
               "headword": "look forward to",
               "kind": "idiom",
@@ -1225,6 +1945,54 @@
               "part_of_speech": "noun",
               "meaning_ja": "前もって",
               "cefr": "B2"
+            },
+            {
+              "surface": "Could",
+              "headword": "could",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜してもらえますか",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "check",
+              "headword": "check",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "確認する",
+              "cefr": "A2"
+            },
+            {
+              "surface": "this",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "by",
+              "headword": "by",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜までに・〜によって",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Friday",
+              "headword": "friday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "金曜日",
+              "cefr": "A1"
             },
             {
               "surface": "in advance",
@@ -1298,6 +2066,22 @@
               "cefr": "A1"
             },
             {
+              "surface": "Oh",
+              "headword": "oh",
+              "kind": "word",
+              "part_of_speech": "exclamation",
+              "meaning_ja": "ああ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "happens",
+              "headword": "happen",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "起こる",
+              "cefr": "A2"
+            },
+            {
               "surface": "worry about",
               "headword": "worry about",
               "kind": "idiom",
@@ -1334,6 +2118,38 @@
               "part_of_speech": "verb",
               "meaning_ja": "心配する",
               "cefr": "A2"
+            },
+            {
+              "surface": "Sorry",
+              "headword": "sorry",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ごめん",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "late",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
             },
             {
               "surface": "No worries",
@@ -1373,6 +2189,46 @@
               "part_of_speech": "adverb",
               "meaning_ja": "その通り",
               "cefr": "A2"
+            },
+            {
+              "surface": "This",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "weather",
+              "headword": "weather",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "天気",
+              "cefr": "A1"
+            },
+            {
+              "surface": "is",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worst",
+              "headword": "bad",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "悪い",
+              "cefr": "A1"
             }
           ]
         },
@@ -1419,6 +2275,30 @@
               "part_of_speech": "pronoun",
               "meaning_ja": "それ",
               "cefr": "A1"
+            },
+            {
+              "surface": "Mondays",
+              "headword": "monday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "月曜日",
+              "cefr": "A1"
+            },
+            {
+              "surface": "are",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "rough",
+              "headword": "rough",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "大変な・つらい",
+              "cefr": "B2"
             },
             {
               "surface": "Tell me about it",
@@ -1469,6 +2349,70 @@
               "cefr": "A1"
             },
             {
+              "surface": "Missed",
+              "headword": "miss",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "乗り遅れる・逃す",
+              "cefr": "A2"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "train",
+              "headword": "train",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "電車",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "take",
+              "headword": "take",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "耐える・受け取る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "next",
+              "headword": "next",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "次の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "one",
+              "headword": "one",
+              "kind": "word",
+              "part_of_speech": "number",
+              "meaning_ja": "1・ひとつ",
+              "cefr": "A1"
+            },
+            {
               "surface": "Oh well",
               "headword": "oh well",
               "kind": "idiom",
@@ -1505,6 +2449,30 @@
               "part_of_speech": "verb",
               "meaning_ja": "気にする",
               "cefr": "B1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "important",
+              "headword": "important",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "大切な",
+              "cefr": "A1"
             },
             {
               "surface": "Never mind",
@@ -1587,6 +2555,38 @@
               "cefr": "A1"
             },
             {
+              "surface": "See",
+              "headword": "see",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Saturday",
+              "headword": "saturday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "土曜日",
+              "cefr": "A1"
+            },
+            {
               "surface": "looking forward to",
               "headword": "look forward to",
               "kind": "idiom",
@@ -1638,6 +2638,46 @@
               "kind": "word",
               "part_of_speech": "verb",
               "meaning_ja": "待つ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Our",
+              "headword": "our",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私たちの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "trip",
+              "headword": "trip",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "つまずく",
+              "cefr": "B1"
+            },
+            {
+              "surface": "is",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "next",
+              "headword": "next",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "次の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "week",
+              "headword": "week",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "週",
               "cefr": "A1"
             },
             {
@@ -1720,6 +2760,38 @@
               "cefr": "A1"
             },
             {
+              "surface": "Sorry",
+              "headword": "sorry",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ごめん",
+              "cefr": "A1"
+            },
+            {
+              "surface": "How",
+              "headword": "how",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "どうやって・どれくらい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tomorrow",
+              "headword": "tomorrow",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "明日",
+              "cefr": "A1"
+            },
+            {
               "surface": "make it",
               "headword": "make it",
               "kind": "idiom",
@@ -1780,6 +2852,22 @@
               "part_of_speech": "noun",
               "meaning_ja": "仕事・職場",
               "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
             }
           ]
         }
@@ -1836,6 +2924,30 @@
               "part_of_speech": "verb",
               "meaning_ja": "する",
               "cefr": "A1"
+            },
+            {
+              "surface": "lost",
+              "headword": "lose",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "なくす",
+              "cefr": "A2"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "wallet",
+              "headword": "wallet",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "財布",
+              "cefr": "A2"
             }
           ]
         },
@@ -1884,6 +2996,54 @@
               "cefr": "A1"
             },
             {
+              "surface": "The",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "presentation",
+              "headword": "presentation",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "発表",
+              "cefr": "B1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "an",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hour",
+              "headword": "hour",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "時間",
+              "cefr": "A1"
+            },
+            {
+              "surface": "and",
+              "headword": "and",
+              "kind": "word",
+              "part_of_speech": "conjunction",
+              "meaning_ja": "そして",
+              "cefr": "A1"
+            },
+            {
               "surface": "freaking out",
               "headword": "freak out",
               "kind": "idiom",
@@ -1922,6 +3082,38 @@
               "part_of_speech": "adverb",
               "meaning_ja": "本気で・マジで",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "quit",
+              "headword": "quit",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "辞める",
+              "cefr": "B1"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "job",
+              "headword": "job",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・出来",
+              "cefr": "A1"
             }
           ]
         },
@@ -1951,6 +3143,46 @@
               "kind": "word",
               "part_of_speech": "noun",
               "meaning_ja": "方法・道",
+              "cefr": "A1"
+            },
+            {
+              "surface": "You",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "met",
+              "headword": "meet",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "会う",
+              "cefr": "A1"
+            },
+            {
+              "surface": "him",
+              "headword": "him",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼を",
+              "cefr": "A1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "person",
+              "headword": "person",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "人",
               "cefr": "A1"
             },
             {
@@ -2017,6 +3249,30 @@
               "cefr": "A1"
             },
             {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "ride",
+              "headword": "ride",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "乗せること・乗ること",
+              "cefr": "A2"
+            },
+            {
               "surface": "saved me",
               "headword": "save someone",
               "kind": "idiom",
@@ -2061,6 +3317,38 @@
               "part_of_speech": "verb",
               "meaning_ja": "助ける・役に立つ",
               "cefr": "A1"
+            },
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "advice",
+              "headword": "advice",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "アドバイス",
+              "cefr": "A2"
             }
           ]
         }
@@ -2126,6 +3414,30 @@
               "cefr": "A1"
             },
             {
+              "surface": "there",
+              "headword": "there",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "そこに",
+              "cefr": "A1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "ten",
+              "headword": "ten",
+              "kind": "word",
+              "part_of_speech": "number",
+              "meaning_ja": "10",
+              "cefr": "A1"
+            },
+            {
               "surface": "running late",
               "headword": "run late",
               "kind": "idiom",
@@ -2185,6 +3497,30 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "about",
+              "headword": "about",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜について",
+              "cefr": "A1"
+            },
+            {
+              "surface": "fifteen",
+              "headword": "fifteen",
+              "kind": "word",
+              "part_of_speech": "number",
+              "meaning_ja": "15",
+              "cefr": "A1"
+            },
+            {
+              "surface": "minutes",
+              "headword": "minute",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "分",
               "cefr": "A1"
             }
           ]
@@ -2249,6 +3585,22 @@
               "part_of_speech": "pronoun",
               "meaning_ja": "それ",
               "cefr": "A1"
+            },
+            {
+              "surface": "Sounds",
+              "headword": "sound",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜に聞こえる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "interesting",
+              "headword": "interesting",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "面白い（興味深い）",
+              "cefr": "A1"
             }
           ]
         },
@@ -2302,6 +3654,62 @@
               "kind": "word",
               "part_of_speech": "pronoun",
               "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Can",
+              "headword": "can",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜できる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "and",
+              "headword": "and",
+              "kind": "word",
+              "part_of_speech": "conjunction",
+              "meaning_ja": "そして",
+              "cefr": "A1"
+            },
+            {
+              "surface": "get",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "back",
+              "headword": "back",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "元へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
               "cefr": "A1"
             },
             {
@@ -2384,6 +3792,14 @@
               "cefr": "A1"
             },
             {
+              "surface": "late",
+              "headword": "late",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
               "surface": "call it a day",
               "headword": "call it a day",
               "kind": "idiom",
@@ -2435,6 +3851,22 @@
               "kind": "word",
               "part_of_speech": "verb",
               "meaning_ja": "行く",
+              "cefr": "A1"
+            },
+            {
+              "surface": "It",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "dark",
+              "headword": "dark",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "暗い",
               "cefr": "A1"
             },
             {
@@ -2490,6 +3922,30 @@
               "kind": "word",
               "part_of_speech": "pronoun",
               "meaning_ja": "十分なもの",
+              "cefr": "A2"
+            },
+            {
+              "surface": "of",
+              "headword": "of",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "this",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "noise",
+              "headword": "noise",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "騒音",
               "cefr": "A2"
             },
             {
@@ -2563,6 +4019,30 @@
               "cefr": "B1"
             },
             {
+              "surface": "need",
+              "headword": "need",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "必要とする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "break",
+              "headword": "break",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "休憩",
+              "cefr": "A2"
+            },
+            {
               "surface": "take it",
               "headword": "can't take it",
               "kind": "idiom",
@@ -2609,6 +4089,30 @@
               "part_of_speech": "adjective",
               "meaning_ja": "よい",
               "cefr": "A1"
+            },
+            {
+              "surface": "Your",
+              "headword": "your",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "あなたの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "new",
+              "headword": "new",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "新しい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "haircut",
+              "headword": "haircut",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "散髪",
+              "cefr": "A2"
             }
           ]
         },
@@ -2647,6 +4151,30 @@
               "part_of_speech": "adverb",
               "meaning_ja": "まあ",
               "cefr": "A1"
+            },
+            {
+              "surface": "How",
+              "headword": "how",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "どうやって・どれくらい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "project",
+              "headword": "project",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "プロジェクト",
+              "cefr": "A2"
             }
           ]
         }
@@ -2704,6 +4232,30 @@
               "cefr": "A1"
             },
             {
+              "surface": "Take",
+              "headword": "take",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "耐える・受け取る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "an",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "umbrella",
+              "headword": "umbrella",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "傘",
+              "cefr": "A2"
+            },
+            {
               "surface": "looks like",
               "headword": "look like",
               "kind": "idiom",
@@ -2756,6 +4308,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "雨",
               "cefr": "A1"
+            },
+            {
+              "surface": "Let",
+              "headword": "let",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜させる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "us",
+              "headword": "us",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私たちを",
+              "cefr": "A1"
+            },
+            {
+              "surface": "head",
+              "headword": "head",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "向かう",
+              "cefr": "B1"
+            },
+            {
+              "surface": "inside",
+              "headword": "inside",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "中で",
+              "cefr": "A2"
             },
             {
               "surface": "about to",
@@ -2813,6 +4397,22 @@
               "cefr": "A1"
             },
             {
+              "surface": "Take",
+              "headword": "take",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "耐える・受け取る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "care",
+              "headword": "care",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "注意・世話",
+              "cefr": "A2"
+            },
+            {
               "surface": "See you later",
               "headword": "see you later",
               "kind": "idiom",
@@ -2856,6 +4456,30 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "遅れた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "gotta",
+              "headword": "gotta",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "（口語）〜しなきゃ",
+              "cefr": "B2"
+            },
+            {
+              "surface": "go",
+              "headword": "go",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "行く",
               "cefr": "A1"
             },
             {
@@ -2920,6 +4544,30 @@
               "kind": "word",
               "part_of_speech": "adverb",
               "meaning_ja": "外へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "See",
+              "headword": "see",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tomorrow",
+              "headword": "tomorrow",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "明日",
               "cefr": "A1"
             },
             {
@@ -2993,6 +4641,22 @@
               "cefr": "A1"
             },
             {
+              "surface": "Good",
+              "headword": "good",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "よい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "night",
+              "headword": "night",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "夜",
+              "cefr": "A1"
+            },
+            {
               "surface": "off for the day",
               "headword": "be off for the day",
               "kind": "idiom",
@@ -3046,6 +4710,46 @@
               "part_of_speech": "verb",
               "meaning_ja": "確認する",
               "cefr": "A2"
+            },
+            {
+              "surface": "and",
+              "headword": "and",
+              "kind": "word",
+              "part_of_speech": "conjunction",
+              "meaning_ja": "そして",
+              "cefr": "A1"
+            },
+            {
+              "surface": "get",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "back",
+              "headword": "back",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "元へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
             }
           ]
         },
@@ -3100,6 +4804,46 @@
               "part_of_speech": "pronoun",
               "meaning_ja": "それ",
               "cefr": "A1"
+            },
+            {
+              "surface": "Thanks",
+              "headword": "thanks",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "ありがとう",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "reporting",
+              "headword": "report",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "報告書",
+              "cefr": "A2"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "bug",
+              "headword": "bug",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "（プログラムの）不具合",
+              "cefr": "B1"
             },
             {
               "surface": "look into",
@@ -3171,6 +4915,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "手・手助け",
               "cefr": "A1"
+            },
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "box",
+              "headword": "box",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "箱",
+              "cefr": "A1"
+            },
+            {
+              "surface": "looks",
+              "headword": "look",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "見る・〜に見える",
+              "cefr": "A1"
+            },
+            {
+              "surface": "heavy",
+              "headword": "heavy",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "重い・激しい",
+              "cefr": "A2"
             },
             {
               "surface": "need a hand",
@@ -3288,6 +5064,62 @@
               "part_of_speech": "pronoun",
               "meaning_ja": "私を・私に",
               "cefr": "A1"
+            },
+            {
+              "surface": "Oh",
+              "headword": "oh",
+              "kind": "word",
+              "part_of_speech": "exclamation",
+              "meaning_ja": "ああ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "did",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "not",
+              "headword": "not",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "〜ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hear",
+              "headword": "hear",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "聞こえる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "come",
+              "headword": "come",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "来る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
             }
           ]
         },
@@ -3326,6 +5158,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "驚いた",
               "cefr": "A2"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "see",
+              "headword": "see",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "分かる・見る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "her",
+              "headword": "her",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼女の・彼女を",
+              "cefr": "A1"
+            },
+            {
+              "surface": "there",
+              "headword": "there",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "そこに",
+              "cefr": "A1"
             }
           ]
         }
@@ -3373,6 +5237,54 @@
               "part_of_speech": "adjective",
               "meaning_ja": "恥ずかしい（物事が）",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tripped",
+              "headword": "trip",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "つまずく",
+              "cefr": "B1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "front",
+              "headword": "front",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "前",
+              "cefr": "A1"
+            },
+            {
+              "surface": "of",
+              "headword": "of",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "everyone",
+              "headword": "everyone",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "みんな",
+              "cefr": "A1"
             }
           ]
         },
@@ -3411,6 +5323,30 @@
               "part_of_speech": "adjective",
               "meaning_ja": "恥ずかしい（人が）",
               "cefr": "B1"
+            },
+            {
+              "surface": "forgot",
+              "headword": "forget",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "忘れる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "your",
+              "headword": "your",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "あなたの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "name",
+              "headword": "name",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "名前",
+              "cefr": "A1"
             }
           ]
         }
@@ -3460,6 +5396,38 @@
               "cefr": "B2"
             },
             {
+              "surface": "The",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "test",
+              "headword": "test",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "テスト",
+              "cefr": "A1"
+            },
+            {
+              "surface": "was",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "canceled",
+              "headword": "cancel",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "取り消す",
+              "cefr": "A2"
+            },
+            {
               "surface": "What a relief",
               "headword": "what a relief",
               "kind": "idiom",
@@ -3504,6 +5472,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "ほっとした",
               "cefr": "B1"
+            },
+            {
+              "surface": "everyone",
+              "headword": "everyone",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "みんな",
+              "cefr": "A1"
+            },
+            {
+              "surface": "got",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "home",
+              "headword": "home",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "家へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "safe",
+              "headword": "safe",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "安全な",
+              "cefr": "A2"
             }
           ]
         }
@@ -3543,6 +5543,54 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "大丈夫な・問題ない",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Where",
+              "headword": "where",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "どこ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "want",
+              "headword": "want",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜したい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "eat",
+              "headword": "eat",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "食べる",
               "cefr": "A1"
             }
           ]
@@ -3590,6 +5638,38 @@
               "part_of_speech": "pronoun",
               "meaning_ja": "それ",
               "cefr": "A1"
+            },
+            {
+              "surface": "just",
+              "headword": "just",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "ちょっと・ただ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "casual",
+              "headword": "casual",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "気軽な",
+              "cefr": "B1"
+            },
+            {
+              "surface": "party",
+              "headword": "party",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "パーティー",
+              "cefr": "A1"
             }
           ]
         }
@@ -3629,6 +5709,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "ひどい",
               "cefr": "A2"
+            },
+            {
+              "surface": "Your",
+              "headword": "your",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "あなたの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "bike",
+              "headword": "bike",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "自転車",
+              "cefr": "A1"
+            },
+            {
+              "surface": "was",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "stolen",
+              "headword": "steal",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "盗む",
+              "cefr": "B1"
             }
           ]
         },
@@ -3667,6 +5779,46 @@
               "part_of_speech": "adjective",
               "meaning_ja": "不公平な",
               "cefr": "B1"
+            },
+            {
+              "surface": "They",
+              "headword": "they",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼ら",
+              "cefr": "A1"
+            },
+            {
+              "surface": "blamed",
+              "headword": "blame",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜のせいにする",
+              "cefr": "B1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
+            },
+            {
+              "surface": "it",
+              "headword": "it",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ",
+              "cefr": "A1"
             }
           ]
         }
@@ -3698,6 +5850,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "締め切り",
               "cefr": "B1"
+            },
+            {
+              "surface": "The",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "is",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "next",
+              "headword": "next",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "次の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Friday",
+              "headword": "friday",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "金曜日",
+              "cefr": "A1"
             }
           ]
         }
@@ -3730,6 +5914,54 @@
               "part_of_speech": "noun",
               "meaning_ja": "残業",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "worked",
+              "headword": "work",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "仕事・職場",
+              "cefr": "A1"
+            },
+            {
+              "surface": "two",
+              "headword": "two",
+              "kind": "word",
+              "part_of_speech": "number",
+              "meaning_ja": "2",
+              "cefr": "A1"
+            },
+            {
+              "surface": "hours",
+              "headword": "hour",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "時間",
+              "cefr": "A1"
+            },
+            {
+              "surface": "of",
+              "headword": "of",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "yesterday",
+              "headword": "yesterday",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "昨日",
+              "cefr": "A1"
             }
           ]
         }
@@ -3762,6 +5994,54 @@
               "part_of_speech": "noun",
               "meaning_ja": "上司",
               "cefr": "A2"
+            },
+            {
+              "surface": "My",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
+            },
+            {
+              "surface": "is",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "on",
+              "headword": "on",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の上に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "vacation",
+              "headword": "vacation",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "休暇",
+              "cefr": "A2"
+            },
+            {
+              "surface": "this",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "week",
+              "headword": "week",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "週",
+              "cefr": "A1"
             }
           ]
         },
@@ -3784,6 +6064,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "管理職・上司",
               "cefr": "A2"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "ask",
+              "headword": "ask",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "尋ねる・頼む",
+              "cefr": "A1"
+            },
+            {
+              "surface": "my",
+              "headword": "my",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "私の",
+              "cefr": "A1"
             }
           ]
         }
@@ -3816,6 +6128,46 @@
               "part_of_speech": "noun",
               "meaning_ja": "同僚",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "had",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "lunch",
+              "headword": "lunch",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "昼食",
+              "cefr": "A1"
+            },
+            {
+              "surface": "with",
+              "headword": "with",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜と一緒に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
             }
           ]
         },
@@ -3838,6 +6190,54 @@
               "part_of_speech": "noun",
               "meaning_ja": "同僚",
               "cefr": "B1"
+            },
+            {
+              "surface": "She",
+              "headword": "she",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "彼女",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "from",
+              "headword": "from",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜から",
+              "cefr": "A1"
+            },
+            {
+              "surface": "the",
+              "headword": "the",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "その",
+              "cefr": "A1"
+            },
+            {
+              "surface": "sales",
+              "headword": "sales",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "売上・営業",
+              "cefr": "B1"
+            },
+            {
+              "surface": "team",
+              "headword": "team",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "チーム",
+              "cefr": "A1"
             }
           ]
         }
@@ -3869,6 +6269,22 @@
               "part_of_speech": "noun",
               "meaning_ja": "言い訳",
               "cefr": "B1"
+            },
+            {
+              "surface": "Stop",
+              "headword": "stop",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "やめる",
+              "cefr": "A1"
+            },
+            {
+              "surface": "making",
+              "headword": "make",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "作る・〜にする",
+              "cefr": "A1"
             }
           ]
         }
@@ -3900,6 +6316,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "約束",
               "cefr": "A2"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "will",
+              "headword": "will",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜するつもり",
+              "cefr": "A1"
+            },
+            {
+              "surface": "be",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "there",
+              "headword": "there",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "そこに",
+              "cefr": "A1"
             }
           ]
         },
@@ -3921,6 +6369,46 @@
               "kind": "word",
               "part_of_speech": "noun",
               "meaning_ja": "予定",
+              "cefr": "A1"
+            },
+            {
+              "surface": "Sorry",
+              "headword": "sorry",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ごめん",
+              "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "already",
+              "headword": "already",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "もう・すでに",
+              "cefr": "A2"
+            },
+            {
+              "surface": "have",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "tonight",
+              "headword": "tonight",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "今夜",
               "cefr": "A1"
             }
           ]
@@ -3961,6 +6449,62 @@
               "part_of_speech": "noun",
               "meaning_ja": "お金",
               "cefr": "A1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "cooking",
+              "headword": "cook",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "料理する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "at",
+              "headword": "at",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜で・〜に",
+              "cefr": "A1"
+            },
+            {
+              "surface": "home",
+              "headword": "home",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "家へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "to",
+              "headword": "to",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜へ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "save",
+              "headword": "save",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "救う・助ける",
+              "cefr": "A2"
             },
             {
               "surface": "saving money",
@@ -4010,6 +6554,46 @@
               "cefr": "B1"
             },
             {
+              "surface": "We",
+              "headword": "we",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私たち",
+              "cefr": "A1"
+            },
+            {
+              "surface": "got",
+              "headword": "get",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜になる・得る",
+              "cefr": "A1"
+            },
+            {
+              "surface": "stuck",
+              "headword": "stuck",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "動けない・はまった",
+              "cefr": "B1"
+            },
+            {
+              "surface": "in",
+              "headword": "in",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜の中で",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
               "surface": "traffic jam",
               "headword": "traffic jam",
               "kind": "idiom",
@@ -4048,6 +6632,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "二日酔い",
               "cefr": "B2"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "have",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "terrible",
+              "headword": "terrible",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "ひどい",
+              "cefr": "A2"
             }
           ]
         }
@@ -4079,6 +6695,62 @@
               "part_of_speech": "adjective",
               "meaning_ja": "人見知りの・内気な",
               "cefr": "A2"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "am",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "bit",
+              "headword": "bit",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "少し",
+              "cefr": "A2"
+            },
+            {
+              "surface": "around",
+              "headword": "around",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のあたりに",
+              "cefr": "A1"
+            },
+            {
+              "surface": "new",
+              "headword": "new",
+              "kind": "word",
+              "part_of_speech": "adjective",
+              "meaning_ja": "新しい",
+              "cefr": "A1"
+            },
+            {
+              "surface": "people",
+              "headword": "people",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "人々",
+              "cefr": "A1"
             }
           ]
         }
@@ -4111,6 +6783,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "気まずい",
               "cefr": "B2"
+            },
+            {
+              "surface": "There",
+              "headword": "there",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "そこに",
+              "cefr": "A1"
+            },
+            {
+              "surface": "was",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "an",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "silence",
+              "headword": "silence",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "沈黙",
+              "cefr": "B1"
             }
           ]
         }
@@ -4143,6 +6847,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "懐かしい",
               "cefr": "B2"
+            },
+            {
+              "surface": "This",
+              "headword": "this",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "これ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "song",
+              "headword": "song",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "歌",
+              "cefr": "A1"
+            },
+            {
+              "surface": "makes",
+              "headword": "make",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "作る・〜にする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "me",
+              "headword": "me",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私を・私に",
+              "cefr": "A1"
             }
           ]
         },
@@ -4191,6 +6927,14 @@
               "cefr": "A2"
             },
             {
+              "surface": "Oh",
+              "headword": "oh",
+              "kind": "word",
+              "part_of_speech": "exclamation",
+              "meaning_ja": "ああ",
+              "cefr": "A1"
+            },
+            {
               "surface": "brings back memories",
               "headword": "bring back memories",
               "kind": "idiom",
@@ -4228,6 +6972,38 @@
               "part_of_speech": "adjective",
               "meaning_ja": "面白い（笑える）",
               "cefr": "A1"
+            },
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "video",
+              "headword": "video",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "動画",
+              "cefr": "A1"
+            },
+            {
+              "surface": "was",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "so",
+              "headword": "so",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "とても",
+              "cefr": "A1"
             }
           ]
         },
@@ -4249,6 +7025,30 @@
               "kind": "word",
               "part_of_speech": "adjective",
               "meaning_ja": "面白い（興味深い）",
+              "cefr": "A1"
+            },
+            {
+              "surface": "That",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "an",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "idea",
+              "headword": "idea",
+              "kind": "word",
+              "part_of_speech": "noun",
+              "meaning_ja": "考え",
               "cefr": "A1"
             }
           ]
@@ -4298,6 +7098,46 @@
               "part_of_speech": "noun",
               "meaning_ja": "無駄",
               "cefr": "B1"
+            },
+            {
+              "surface": "You",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "are",
+              "headword": "be",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "〜である",
+              "cefr": "A1"
+            },
+            {
+              "surface": "throwing",
+              "headword": "throw",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "投げる・捨てる",
+              "cefr": "A2"
+            },
+            {
+              "surface": "that",
+              "headword": "that",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "それ・あれ",
+              "cefr": "A1"
+            },
+            {
+              "surface": "away",
+              "headword": "away",
+              "kind": "word",
+              "part_of_speech": "adverb",
+              "meaning_ja": "離れて",
+              "cefr": "A2"
             }
           ]
         }
@@ -4330,6 +7170,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "おすすめ",
               "cefr": "B2"
+            },
+            {
+              "surface": "Do",
+              "headword": "do",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "you",
+              "headword": "you",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "あなた",
+              "cefr": "A1"
+            },
+            {
+              "surface": "have",
+              "headword": "have",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "持つ・経験する",
+              "cefr": "A1"
+            },
+            {
+              "surface": "any",
+              "headword": "any",
+              "kind": "word",
+              "part_of_speech": "determiner",
+              "meaning_ja": "何か・どれでも",
+              "cefr": "A1"
             }
           ]
         }
@@ -4362,6 +7234,38 @@
               "part_of_speech": "noun",
               "meaning_ja": "予約",
               "cefr": "B1"
+            },
+            {
+              "surface": "I",
+              "headword": "I",
+              "kind": "word",
+              "part_of_speech": "pronoun",
+              "meaning_ja": "私",
+              "cefr": "A1"
+            },
+            {
+              "surface": "made",
+              "headword": "make",
+              "kind": "word",
+              "part_of_speech": "verb",
+              "meaning_ja": "作る・〜にする",
+              "cefr": "A1"
+            },
+            {
+              "surface": "a",
+              "headword": "a",
+              "kind": "word",
+              "part_of_speech": "article",
+              "meaning_ja": "ひとつの",
+              "cefr": "A1"
+            },
+            {
+              "surface": "for",
+              "headword": "for",
+              "kind": "word",
+              "part_of_speech": "preposition",
+              "meaning_ja": "〜のために",
+              "cefr": "A1"
             }
           ]
         }
