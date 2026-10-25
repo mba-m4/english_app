@@ -1,6 +1,7 @@
 import random
 import re
 from collections import Counter
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import get_args
 from zoneinfo import ZoneInfo
@@ -11,8 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import Expression, StudyItem, StudyLog
-from app.schemas.entry import ExpressionRead
+from app.models import StudyItem, StudyLog, VocabItem
 from app.schemas.study import (
     BoardCard,
     BoardResponse,
@@ -28,9 +28,10 @@ from app.schemas.study import (
     StudyCalendar,
     StudyOverview,
     StudyStats,
-    WeakExpression,
+    WeakWord,
 )
-from app.services import settings_service
+from app.schemas.vocab import CefrFilter, VocabKind
+from app.services import settings_service, vocab_service
 from app.services.answer_check import answers_match, phrase_core, straighten_quotes
 from app.services.srs import (
     BoardColumn,
@@ -47,14 +48,14 @@ from app.services.tag_service import resolve_tags
 
 
 def ensure_study_items(db: Session, today: date) -> list[StudyItem]:
-    """Every expression is studied: create missing SRS rows, then return all of them."""
+    """Every word and idiom is studied: create missing SRS rows, then return all of them."""
     missing = db.scalars(
-        select(Expression).where(
-            ~select(StudyItem.id).where(StudyItem.expression_id == Expression.id).exists()
+        select(VocabItem).where(
+            ~select(StudyItem.id).where(StudyItem.vocab_item_id == VocabItem.id).exists()
         )
     ).all()
-    for expression in missing:
-        db.add(StudyItem(expression=expression, due_date=today))
+    for vocab in missing:
+        db.add(StudyItem(vocab_item=vocab, due_date=today))
     if missing:
         db.commit()
     return list(db.scalars(select(StudyItem).order_by(StudyItem.id)))
@@ -64,21 +65,44 @@ def status_of(item: StudyItem) -> MasteryStatus:
     return mastery_status(item.repetitions, item.interval_days)
 
 
-def _with_tag(db: Session, items: list[StudyItem], tag_id: int | None) -> list[StudyItem]:
-    if tag_id is None:
-        return items
-    resolve_tags(db, [tag_id])
-    return [i for i in items if any(t.id == tag_id for t in i.expression.entry.tags)]
+@dataclass(frozen=True)
+class Slice:
+    """The part of the word book being studied, as chosen on the home tiles."""
+
+    kind: VocabKind | None = None
+    cefr: CefrFilter | None = None
+    tag_id: int | None = None
+
+    def keep(self, db: Session, items: list[StudyItem]) -> list[StudyItem]:
+        if self.tag_id is not None:
+            resolve_tags(db, [self.tag_id])
+        return [i for i in items if self._matches(i.vocab_item)]
+
+    def _matches(self, vocab: VocabItem) -> bool:
+        if self.kind is not None and vocab.kind != self.kind:
+            return False
+        if self.cefr is not None and vocab.cefr != (None if self.cefr == "none" else self.cefr):
+            return False
+        return self.tag_id is None or any(t.id == self.tag_id for t in vocab.tags)
 
 
-def get_overview(db: Session, today: date, tag_id: int | None = None) -> StudyOverview:
+def meanings_of(item: StudyItem) -> list[str]:
+    return [m.meaning_ja for m in item.vocab_item.meanings]
+
+
+def _studyable(item: StudyItem) -> bool:
+    # A word can only be quizzed once it has a meaning (AI info or the user's edit).
+    return bool(item.vocab_item.meanings)
+
+
+def get_overview(db: Session, today: date, part: Slice | None = None) -> StudyOverview:
     all_items = ensure_study_items(db, today)
-    items = _with_tag(db, all_items, tag_id)
+    items = [i for i in (part or Slice()).keep(db, all_items) if _studyable(i)]
     counts = dict.fromkeys(get_args(MasteryStatus), 0)
     for item in items:
         counts[status_of(item)] += 1
     due = sum(1 for i in items if status_of(i) != "new" and i.due_date <= today)
-    # The daily goal counts every review, whatever the tag.
+    # The daily goal counts every review, whatever the slice.
     reviews_today = sum(
         1 for item in all_items for log in item.logs if _local_date(log.answered_at) == today
     )
@@ -110,15 +134,16 @@ def _priority(item: StudyItem, today: date) -> tuple[int, date, int]:
 
 
 CLOZE_BLANK = "_____"
+MEANING_SEPARATOR = "／"
 
 
-def cloze_of(english_text: str, examples: list[tuple[str, str]]) -> tuple[str, str] | None:
-    """The first example with the expression blanked out, and its translation."""
-    core = phrase_core(english_text)
+def cloze_of(headword: str, phrases: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """The first phrase with the word blanked out, and the phrase's Japanese."""
+    core = phrase_core(headword)
     if not core:
         return None
     pattern = re.compile(rf"(?<!\w){re.escape(core)}(?!\w)", re.IGNORECASE)
-    for sentence, translation in examples:
+    for sentence, translation in phrases:
         blanked, found = pattern.subn(CLOZE_BLANK, straighten_quotes(sentence), count=1)
         if found:
             return blanked, translation
@@ -126,82 +151,78 @@ def cloze_of(english_text: str, examples: list[tuple[str, str]]) -> tuple[str, s
 
 
 def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
-    expression = item.expression
-    examples = [(e.english_sentence, e.japanese_translation) for e in expression.example_sentences]
-    return cloze_of(expression.english_text, examples)
+    phrases = [
+        (o.expression.english_text, o.expression.entry.japanese_text)
+        for o in sorted(item.vocab_item.occurrences, key=lambda o: o.expression_id)
+    ]
+    return cloze_of(item.vocab_item.headword, phrases)
 
 
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
-    expression = item.expression
     if quiz_type == "en_to_ja":
-        return expression.entry.japanese_text
-    if quiz_type == "cloze":
-        return phrase_core(expression.english_text)
-    return expression.english_text
+        return meanings_of(item)[0]
+    if quiz_type == "flashcard":
+        return MEANING_SEPARATOR.join(meanings_of(item))
+    return item.vocab_item.headword
 
 
-def _quiz_item(item: StudyItem, quiz_type: QuizType, all_items: list[StudyItem]) -> QuizItem:
-    entry = item.expression.entry
+def _quiz_item(item: StudyItem, quiz_type: QuizType, studyable: list[StudyItem]) -> QuizItem:
+    vocab = item.vocab_item
+    meanings = MEANING_SEPARATOR.join(meanings_of(item))
     answer = answer_of(item, quiz_type)
-    if quiz_type in ("ja_to_en_input", "speaking", "flashcard"):
+
+    def quiz(
+        prompt: str, choices: list[str], answer: str | None = None, hint: str | None = None
+    ) -> QuizItem:
         return QuizItem(
             study_item_id=item.id,
-            expression_id=item.expression_id,
-            entry_id=entry.id,
+            vocab_id=vocab.id,
             quiz_type=quiz_type,
             status=status_of(item),
-            prompt=entry.japanese_text,
-            choices=[],
-            answer=answer if quiz_type == "flashcard" else None,
+            prompt=prompt,
+            choices=choices,
+            answer=answer,
+            hint=hint,
         )
+
+    if quiz_type in ("ja_to_en_input", "speaking"):
+        return quiz(meanings, [])
+    if quiz_type == "flashcard":
+        return quiz(vocab.headword, [], answer=answer)
+
     hint = None
-    if quiz_type in ("ja_to_en", "cloze"):
+    others = [i for i in studyable if i.id != item.id]
+    if quiz_type == "en_to_ja":
+        prompt = vocab.headword
+        # Every meaning of the word is right, so none can be a distractor.
+        own = set(meanings_of(item))
+        pool = {meanings_of(i)[0] for i in others} - own
+    else:
         if quiz_type == "cloze":
             cloze = _cloze_for(item)
             assert cloze is not None, "build_session only asks items that have a cloze"
             prompt, hint = cloze
         else:
-            prompt = entry.japanese_text
-        # Every expression of the same entry is a valid answer, so none can be a distractor.
-        own = {answer_of(i, quiz_type) for i in all_items if i.expression.entry_id == entry.id}
-        pool = {
-            answer_of(i, quiz_type)
-            for i in all_items
-            if i.expression.entry_id != entry.id and answer_of(i, quiz_type) not in own
-        }
-    else:
-        prompt = item.expression.english_text
-        pool = {
-            i.expression.entry.japanese_text
-            for i in all_items
-            if i.expression.entry_id != entry.id and i.expression.entry.japanese_text != answer
-        }
+            prompt = meanings
+        pool = {i.vocab_item.headword for i in others} - {vocab.headword}
     distractors = _rng.sample(sorted(pool), min(MAX_DISTRACTORS, len(pool)))
     choices = [answer, *distractors]
     _rng.shuffle(choices)
-    return QuizItem(
-        study_item_id=item.id,
-        expression_id=item.expression_id,
-        entry_id=entry.id,
-        quiz_type=quiz_type,
-        status=status_of(item),
-        prompt=prompt,
-        choices=choices,
-        hint=hint,
-    )
+    return quiz(prompt, choices, hint=hint)
 
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
-    items = ensure_study_items(db, today)
+    studyable = [i for i in ensure_study_items(db, today) if _studyable(i)]
+    part = Slice(request.kind, request.cefr, request.tag_id)
     candidates = [
         i
-        for i in _with_tag(db, items, request.tag_id)
+        for i in part.keep(db, studyable)
         if request.status in ("all", status_of(i))
         and (request.quiz_type != "cloze" or _cloze_for(i) is not None)
     ]
     candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(
-        items=[_quiz_item(i, request.quiz_type, items) for i in candidates[: request.limit]]
+        items=[_quiz_item(i, request.quiz_type, studyable) for i in candidates[: request.limit]]
     )
 
 
@@ -226,11 +247,11 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
     elif data.selected_answer is None:
         result = "skip"
     elif data.quiz_type in ("ja_to_en_input", "speaking"):
-        # Any expression of the entry is a right translation of the prompt.
-        expressions = item.expression.entry.expressions
-        typed = data.selected_answer
-        matched = any(answers_match(typed, e.english_text) for e in expressions)
+        matched = answers_match(data.selected_answer, item.vocab_item.headword)
         result = "correct" if matched else "incorrect"
+    elif data.quiz_type == "en_to_ja":
+        # Any meaning of the word is a right answer.
+        result = "correct" if data.selected_answer in meanings_of(item) else "incorrect"
     elif data.selected_answer == answer:
         result = "correct"
     else:
@@ -261,13 +282,11 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         interval_days=item.interval_days,
         due_date=item.due_date,
         status=status_of(item),
-        entry_id=item.expression.entry_id,
-        japanese_text=item.expression.entry.japanese_text,
-        expression=ExpressionRead.model_validate(item.expression),
+        vocab=vocab_service.detail(db, item.vocab_item_id),
     )
 
 
-WEAK_EXPRESSION_LIMIT = 5
+WEAK_WORD_LIMIT = 5
 
 
 def _local_date(utc_naive: datetime) -> date:
@@ -291,29 +310,29 @@ def get_stats(db: Session, today: date) -> StudyStats:
     correct = sum(1 for log in logs if log.result == "correct")
     misses = Counter(log.study_item_id for log in logs if log.result != "correct")
     by_id = {item.id: item for item in items}
-    ranked = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:WEAK_EXPRESSION_LIMIT]
+    ranked = sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))[:WEAK_WORD_LIMIT]
+    studyable = [i for i in items if _studyable(i)]
     return StudyStats(
         total_reviews=len(logs),
         reviews_today=days.count(today),
         accuracy=correct / len(logs) if logs else None,
         streak_days=_streak(set(days), today),
         mastered_ratio=(
-            sum(1 for i in items if status_of(i) == "mastered") / len(items) if items else 0.0
+            sum(1 for i in studyable if status_of(i) == "mastered") / len(studyable)
+            if studyable
+            else 0.0
         ),
-        weak_expressions=[
-            WeakExpression(
+        weak_words=[
+            WeakWord(
                 study_item_id=item_id,
-                entry_id=by_id[item_id].expression.entry_id,
-                english_text=by_id[item_id].expression.english_text,
-                japanese_text=by_id[item_id].expression.entry.japanese_text,
+                vocab_id=by_id[item_id].vocab_item_id,
+                headword=by_id[item_id].vocab_item.headword,
+                meaning_ja=next(iter(meanings_of(by_id[item_id])), None),
                 miss_count=count,
             )
             for item_id, count in ranked
         ],
     )
-
-
-_COLUMN_RANK: dict[BoardColumn, int] = {"not_yet": 0, "learning": 1, "remembered": 2}
 
 
 def _placement(item: StudyItem, today: date) -> tuple[BoardColumn, float | None]:
@@ -324,37 +343,25 @@ def _placement(item: StudyItem, today: date) -> tuple[BoardColumn, float | None]
     return column, retention(item.interval_days, days)
 
 
-def _strength(column: BoardColumn, recall: float | None) -> tuple[int, float]:
-    return _COLUMN_RANK[column], -1.0 if recall is None else recall
-
-
-def get_board(
-    db: Session, today: date, entry_type: str | None = None, tag_id: int | None = None
-) -> BoardResponse:
-    # Each entry is placed by its best-remembered expression: knowing any one way to say
-    # it is enough. Within a column the weakest recall comes first, never-studied before all.
-    placed: dict[int, tuple[StudyItem, BoardColumn, float | None]] = {}
-    for item in _with_tag(db, ensure_study_items(db, today), tag_id):
-        if entry_type is not None and item.expression.entry.type != entry_type:
-            continue
-        column, recall = _placement(item, today)
-        current = placed.get(item.expression.entry_id)
-        if current is None or _strength(column, recall) > _strength(current[1], current[2]):
-            placed[item.expression.entry_id] = (item, column, recall)
-
-    columns: dict[BoardColumn, list[BoardCard]] = {c: [] for c in _COLUMN_RANK}
+def get_board(db: Session, today: date, part: Slice | None = None) -> BoardResponse:
+    """Every word of the slice by estimated recall; the weakest recall comes first in
+    each column, never-studied before all."""
+    columns: dict[BoardColumn, list[BoardCard]] = {c: [] for c in get_args(BoardColumn)}
+    placed = [
+        (i, *_placement(i, today))
+        for i in (part or Slice()).keep(db, ensure_study_items(db, today))
+    ]
     for item, column, recall in sorted(
-        placed.values(),
-        key=lambda p: (-1.0 if p[2] is None else p[2], p[0].expression.entry_id),
+        placed, key=lambda p: (-1.0 if p[2] is None else p[2], p[0].vocab_item_id)
     ):
-        entry = item.expression.entry
+        vocab = item.vocab_item
         columns[column].append(
             BoardCard(
-                entry_id=entry.id,
-                type=entry.type,  # type: ignore[arg-type]
-                japanese_text=entry.japanese_text,
-                english_text=item.expression.english_text,
-                expression_count=len(entry.expressions),
+                vocab_id=vocab.id,
+                kind=vocab.kind,  # type: ignore[arg-type]
+                headword=vocab.headword,
+                cefr=vocab.cefr,  # type: ignore[arg-type]
+                meanings=meanings_of(item),
                 retention=recall,
                 due_date=None if item.last_reviewed_at is None else item.due_date,
             )

@@ -3,12 +3,12 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.schemas.entry import EntryType, ExpressionRead
+from app.schemas.vocab import Cefr, CefrFilter, VocabDetail, VocabKind
 from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
 # flashcard: the learner flips the card and grades their own recall.
-# cloze: pick the expression that fills the blank in its example sentence.
+# cloze: pick the word that fills the blank in a phrase it was looked up in.
 # speaking: say the English; the browser's transcript is graded like typed input.
 QuizType = Literal["ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze", "speaking"]
 ReviewResult = Literal["correct", "incorrect", "skip"]
@@ -27,20 +27,22 @@ class SessionRequest(BaseModel):
     status: MasteryStatus | Literal["all"] = "all"
     limit: Annotated[int, Field(ge=1, le=100)] = 20
     quiz_type: QuizType = "ja_to_en"
+    # The same slices as the home tiles.
+    kind: VocabKind | None = None
+    cefr: CefrFilter | None = None
     tag_id: int | None = None
 
 
 class QuizItem(BaseModel):
     study_item_id: int
-    expression_id: int
-    entry_id: int
+    vocab_id: int
     quiz_type: QuizType
     status: MasteryStatus
     prompt: str
     choices: list[str]
     # Only flashcards carry the answer, for the back of the card.
     answer: str | None = None
-    # Cloze items carry the example's Japanese translation.
+    # Cloze items carry the Japanese of the phrase.
     hint: str | None = None
 
 
@@ -69,17 +71,15 @@ class ReviewResponse(BaseModel):
     interval_days: int
     due_date: date
     status: MasteryStatus
-    # The studied expression with its nuance and examples, for the answer explanation.
-    entry_id: int
-    japanese_text: str
-    expression: ExpressionRead
+    # The studied word with its meanings and the phrases it came from, for the explanation.
+    vocab: VocabDetail
 
 
-class WeakExpression(BaseModel):
+class WeakWord(BaseModel):
     study_item_id: int
-    entry_id: int
-    english_text: str
-    japanese_text: str
+    vocab_id: int
+    headword: str
+    meaning_ja: str | None
     miss_count: int
 
 
@@ -89,16 +89,15 @@ class StudyStats(BaseModel):
     accuracy: float | None
     streak_days: int
     mastered_ratio: float
-    weak_expressions: list[WeakExpression]
+    weak_words: list[WeakWord]
 
 
 class BoardCard(BaseModel):
-    entry_id: int
-    type: EntryType
-    japanese_text: str
-    # The entry's best-remembered expression decides its column.
-    english_text: str
-    expression_count: int
+    vocab_id: int
+    kind: VocabKind
+    headword: str
+    cefr: Cefr | None
+    meanings: list[str]
     retention: float | None
     due_date: date | None
 

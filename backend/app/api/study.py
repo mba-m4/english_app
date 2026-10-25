@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import get_today
 from app.core.db import get_db
-from app.schemas.entry import EntryType
 from app.schemas.study import (
     BoardResponse,
     ReviewRequest,
@@ -17,6 +16,7 @@ from app.schemas.study import (
     StudyOverview,
     StudyStats,
 )
+from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import study_service
 
 router = APIRouter(prefix="/api/study", tags=["study"])
@@ -26,8 +26,14 @@ Today = Annotated[date, Depends(get_today)]
 
 
 @router.get("/overview", response_model=StudyOverview)
-def get_overview(db: DbSession, today: Today, tag_id: int | None = None) -> StudyOverview:
-    return study_service.get_overview(db, today, tag_id)
+def get_overview(
+    db: DbSession,
+    today: Today,
+    kind: VocabKind | None = None,
+    cefr: CefrFilter | None = None,
+    tag_id: int | None = None,
+) -> StudyOverview:
+    return study_service.get_overview(db, today, study_service.Slice(kind, cefr, tag_id))
 
 
 @router.get("/stats", response_model=StudyStats)
@@ -47,9 +53,13 @@ def review(study_item_id: int, data: ReviewRequest, db: DbSession, today: Today)
 
 @router.get("/board", response_model=BoardResponse)
 def get_board(
-    db: DbSession, today: Today, type: EntryType | None = None, tag_id: int | None = None
+    db: DbSession,
+    today: Today,
+    kind: VocabKind | None = None,
+    cefr: CefrFilter | None = None,
+    tag_id: int | None = None,
 ) -> BoardResponse:
-    return study_service.get_board(db, today, type, tag_id)
+    return study_service.get_board(db, today, study_service.Slice(kind, cefr, tag_id))
 
 
 @router.get("/calendar", response_model=StudyCalendar)

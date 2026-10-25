@@ -4,20 +4,21 @@ from sqlalchemy import CheckConstraint, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-from app.models.entry import Expression, _in
+from app.models.entry import _in
+from app.models.vocab import VocabItem
 
 RESULTS = ("correct", "incorrect", "skip")
 QUIZ_TYPES = ("ja_to_en", "en_to_ja", "ja_to_en_input", "flashcard", "cloze", "speaking")
 
 
 class StudyItem(Base):
-    """SRS state for one expression (design §07, §11)."""
+    """SRS state for one word or idiom of the word book (design §07, §11)."""
 
     __tablename__ = "study_items"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    expression_id: Mapped[int] = mapped_column(
-        ForeignKey("expressions.id", ondelete="CASCADE"), unique=True
+    vocab_item_id: Mapped[int] = mapped_column(
+        ForeignKey("vocab_items.id", ondelete="CASCADE"), unique=True
     )
     interval_days: Mapped[int] = mapped_column(default=0, server_default="0")
     ease_factor: Mapped[float] = mapped_column(default=2.5, server_default="2.5")
@@ -25,7 +26,7 @@ class StudyItem(Base):
     due_date: Mapped[date] = mapped_column(server_default=func.current_date(), index=True)
     last_reviewed_at: Mapped[datetime | None]
 
-    expression: Mapped[Expression] = relationship()
+    vocab_item: Mapped[VocabItem] = relationship()
     logs: Mapped[list["StudyLog"]] = relationship(
         back_populates="study_item",
         cascade="all, delete-orphan",
