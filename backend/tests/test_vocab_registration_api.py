@@ -248,3 +248,19 @@ def test_backfill_also_picks_up_example_words_of_phrases_already_split(
     assert backfill_from_entries(db_session) == 4  # let, us, eat, lunch
 
     assert {"let", "eat", "lunch"} <= {h for _, h in _items(db_session)}
+
+
+def test_several_meanings_of_one_word_in_a_single_save_are_all_kept(
+    client: TestClient, db_session: Session
+) -> None:
+    _create(
+        client,
+        "beat",
+        [_vocab("beat", "beat", "打ち負かす", "A2"), _vocab("beat", "beat", "くたくたの", "B2")],
+    )
+
+    beat = _items(db_session)[("word", "beat")]
+    assert [m.meaning_ja for m in beat.meanings] == ["打ち負かす", "くたくたの"]
+    assert beat.cefr == "A2"
+    assert beat.occurrences[0].meaning is not None
+    assert beat.occurrences[0].meaning.meaning_ja == "打ち負かす"
