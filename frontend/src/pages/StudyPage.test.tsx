@@ -614,7 +614,7 @@ describe('StudyPage cloze quiz', () => {
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
 
-    await user.click(await screen.findByRole('radio', { name: '穴埋め（例文）' }))
+    await user.click(await screen.findByRole('radio', { name: '穴埋め（フレーズ）' }))
     await user.click(screen.getByRole('button', { name: '学習を始める' }))
 
     expect(await screen.findByText("_____, let's go home.")).toBeInTheDocument()

@@ -1,11 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { getStudyOverview, startStudySession } from '../api/study'
 import { listTags } from '../api/tags'
 import { QuizRunner, type AnsweredItem } from '../components/study/QuizRunner'
 import { SessionSummary } from '../components/study/SessionSummary'
 import { StudyHome } from '../components/study/StudyHome'
+import { isWholeBook, parseSlice, sliceTitle } from '../lib/slice'
 import type { QuizItem, SessionRequest } from '../types/study'
 
 type Phase =
@@ -16,10 +17,12 @@ type Phase =
 export function StudyPage() {
   const queryClient = useQueryClient()
   const [phase, setPhase] = useState<Phase>({ name: 'home' })
-  const [tagId, setTagId] = useState<number>()
+  // Which words to study comes from the URL, e.g. /study?cefr=B1 from a word list.
+  const [searchParams] = useSearchParams()
+  const slice = parseSlice(searchParams)
   const overview = useQuery({
-    queryKey: ['study-overview', tagId],
-    queryFn: () => getStudyOverview(tagId),
+    queryKey: ['study-overview', slice],
+    queryFn: () => getStudyOverview(slice),
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
@@ -52,6 +55,16 @@ export function StudyPage() {
   return (
     <div className="space-y-4">
       <h2 className="text-[26px] font-bold tracking-wide">学習</h2>
+      {!isWholeBook(slice) && phase.name === 'home' && (
+        <p className="flex items-center gap-3 text-sm">
+          <span className="font-bold">
+            範囲: {sliceTitle(slice, tags.data?.find((t) => t.id === slice.tagId)?.name)}
+          </span>
+          <Link to="/study" className="text-accent hover:underline">
+            すべての単語にする
+          </Link>
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -75,27 +88,24 @@ export function StudyPage() {
         />
       ) : !overview.data ? (
         !overview.isError && <p className="text-muted">読み込み中…</p>
-      ) : overview.data.total === 0 && tagId === undefined ? (
+      ) : overview.data.total === 0 && isWholeBook(slice) ? (
         <p className="rounded-lg border border-dashed border-line p-8 text-center text-muted">
-          まだ学習できるフレーズがありません。
+          まだ学習できる単語がありません。
           <Link to="/new" className="text-accent underline">
-            新規登録
+            翻訳
           </Link>
-          から追加しましょう。
+          して単語帳に追加しましょう。
         </p>
       ) : (
         <>
           <StudyHome
             overview={overview.data}
-            tags={tags.data ?? []}
-            tagId={tagId}
-            onTagChange={(id) => {
-              start.reset()
-              setTagId(id)
-            }}
             starting={start.isPending}
             onStart={(request, listening) =>
-              start.mutate({ request: { ...request, tag_id: tagId }, listening })
+              start.mutate({
+                request: { ...request, kind: slice.kind, cefr: slice.cefr, tag_id: slice.tagId },
+                listening,
+              })
             }
           />
           {start.data && start.data.length === 0 && (

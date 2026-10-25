@@ -1,12 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { deleteEntry, listEntries } from '../api/entries'
-import { getStudyBoard, getStudyOverview } from '../api/study'
+import { getStudyOverview } from '../api/study'
 import { addTagToEntries, listTags, removeTagFromEntries } from '../api/tags'
 import { BulkTagBar } from '../components/BulkTagBar'
 import { PlusIcon } from '../components/icons'
-import type { Recall } from '../lib/recall'
 import { EntryList } from '../components/EntryList'
 import type { AddedWithin, EntrySort, EntrySummary } from '../types/entry'
 
@@ -44,19 +43,6 @@ export function EntriesPage() {
     queryFn: () => getStudyOverview(),
   })
   const dueCount = overview.data?.due_count ?? 0
-  const board = useQuery({ queryKey: ['study-board', {}], queryFn: () => getStudyBoard() })
-  const recall = useMemo(() => {
-    const byEntry = new Map<number, Recall>()
-    for (const [column, cards] of Object.entries(board.data?.columns ?? {})) {
-      for (const card of cards) {
-        byEntry.set(card.entry_id, {
-          column: column as Recall['column'],
-          retention: card.retention,
-        })
-      }
-    }
-    return byEntry
-  }, [board.data])
 
   const invalidateEntries = () => queryClient.invalidateQueries({ queryKey: ['entries'] })
   const remove = useMutation({
@@ -235,7 +221,6 @@ export function EntriesPage() {
             onDelete={handleDelete}
             filtered={Boolean(query || tagId || added)}
             selectedIds={selectedIds}
-            recall={recall}
             onToggleSelect={selectedIds && toggleSelected}
           />
         ) : (

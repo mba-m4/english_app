@@ -11,16 +11,14 @@ interface SessionSummaryProps {
 }
 
 function AnswerRow({ answer, missed }: { answer: AnsweredItem; missed: boolean }) {
-  const { item, review } = answer
+  const { vocab } = answer.review
   return (
     <li className="flex items-center gap-3 border-b border-line-soft py-3">
-      <SpeakButton text={review.expression.english_text} />
-      <Link to={`/entries/${item.entry_id}`} className="min-w-0 flex-1 hover:text-accent">
-        <span className="block font-serif text-base break-words">{review.correct_answer}</span>
+      <SpeakButton text={vocab.headword} />
+      <Link to={`/vocab/${vocab.id}`} className="min-w-0 flex-1 hover:text-accent">
+        <span className="block font-serif text-base break-words">{vocab.headword}</span>
         <span className="block text-[13px] text-muted">
-          <span aria-hidden="true">「</span>
-          {review.japanese_text}
-          <span aria-hidden="true">」</span>
+          {vocab.meanings.map((m) => m.meaning_ja).join('・')}
         </span>
       </Link>
       {missed && <span className="text-[11px] font-bold text-forgetting">要復習</span>}

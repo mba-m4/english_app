@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { Tag } from '../../types/entry'
 import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
 import { canListen, canSpeak } from '../../lib/speech'
 import { STATUS_LABELS } from './labels'
@@ -8,22 +7,12 @@ const SESSION_SIZE = 20
 
 interface StudyHomeProps {
   overview: StudyOverview
-  tags: Tag[]
-  tagId: number | undefined
-  onTagChange: (tagId: number | undefined) => void
   starting: boolean
   /** listening: play the English of an en_to_ja quiz instead of showing it. */
   onStart: (request: SessionRequest, listening: boolean) => void
 }
 
-export function StudyHome({
-  overview,
-  tags,
-  tagId,
-  onTagChange,
-  starting,
-  onStart,
-}: StudyHomeProps) {
+export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
   const [status, setStatus] = useState<MasteryStatus | 'all'>('all')
   const [quizType, setQuizType] = useState<QuizType | 'listening'>('ja_to_en')
 
@@ -44,7 +33,7 @@ export function StudyHome({
     ['en_to_ja', '英語 → 日本語', '英語を見て、4つの日本語から選びます'],
     ['ja_to_en_input', '日本語 → 英語（入力）', '英語をタイプして答えます'],
     ['flashcard', 'フラッシュカード（自己採点）', 'カードをめくって、覚えていたか自分で答えます'],
-    ['cloze', '穴埋め（例文）', '例文の空欄に入る表現を選びます'],
+    ['cloze', '穴埋め（フレーズ）', '調べたフレーズの空欄に入る単語を選びます'],
     ...(canListen()
       ? [['speaking', '発話（英語で話す）', 'マイクに向かって英語で答えます'] as const]
       : []),
@@ -92,27 +81,6 @@ export function StudyHome({
           </p>
         </div>
       </section>
-
-      {tags.length > 0 && (
-        <div className="flex items-center gap-2">
-          <label htmlFor="study-tag" className="text-sm font-bold">
-            タグ
-          </label>
-          <select
-            id="study-tag"
-            value={tagId ?? ''}
-            onChange={(e) => onTagChange(e.target.value ? Number(e.target.value) : undefined)}
-            className="rounded-full border border-line bg-white px-3 py-1.5 text-sm"
-          >
-            <option value="">すべてのタグ</option>
-            {tags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
 
       <fieldset className="space-y-2.5">
         <legend className="mb-2.5 text-[15px] font-bold">何を学習する？</legend>

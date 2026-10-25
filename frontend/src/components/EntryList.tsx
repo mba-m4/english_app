@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { formatJapanDate } from '../lib/date'
-import { COLUMN_BG, COLUMN_TEXT, type Recall, recallLabel } from '../lib/recall'
 import type { EntrySummary, EntryType } from '../types/entry'
 
 const TYPE_LABELS: Record<EntryType, string> = { word: '単語', phrase: 'フレーズ' }
@@ -11,36 +10,6 @@ interface EntryListProps {
   filtered?: boolean
   selectedIds?: ReadonlySet<number>
   onToggleSelect?: (id: number) => void
-  /** Recall per entry id, from the board; rows without one show no recall. */
-  recall?: ReadonlyMap<number, Recall>
-}
-
-function RecallBadge({ recall }: { recall: Recall }) {
-  const percent = recall.retention === null ? null : Math.round(recall.retention * 100)
-  return (
-    <div className="flex w-16 flex-col items-end gap-1.5">
-      <span
-        className={`text-[11px] font-bold ${percent === null ? 'text-muted' : COLUMN_TEXT[recall.column]}`}
-      >
-        {recallLabel(recall)}
-      </span>
-      {percent !== null && (
-        <span
-          role="meter"
-          aria-label={`記憶 ${percent}%`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="block h-1 w-14 overflow-hidden rounded-full bg-line-soft"
-        >
-          <span
-            className={`block h-full ${COLUMN_BG[recall.column]}`}
-            style={{ width: `${percent}%` }}
-          />
-        </span>
-      )}
-    </div>
-  )
 }
 
 export function EntryList({
@@ -49,7 +18,6 @@ export function EntryList({
   filtered = false,
   selectedIds,
   onToggleSelect,
-  recall,
 }: EntryListProps) {
   if (entries.length === 0) {
     return (
@@ -64,7 +32,6 @@ export function EntryList({
   return (
     <ul>
       {entries.map((entry) => {
-        const entryRecall = recall?.get(entry.id)
         return (
           <li key={entry.id} className="flex items-center gap-3 border-b border-line-soft py-3.5">
             {selectedIds && onToggleSelect && (
@@ -110,7 +77,6 @@ export function EntryList({
                 <span>{formatJapanDate(entry.created_at)} 追加</span>
               </div>
             </div>
-            {entryRecall && <RecallBadge recall={entryRecall} />}
             <button
               type="button"
               onClick={() => onDelete(entry.id)}

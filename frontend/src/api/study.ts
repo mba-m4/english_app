@@ -1,4 +1,3 @@
-import type { EntryType } from '../types/entry'
 import type {
   QuizItem,
   ReviewRequest,
@@ -7,12 +6,13 @@ import type {
   StudyBoard,
   StudyCalendar,
   StudyOverview,
+  StudySlice,
   StudyStats,
 } from '../types/study'
 import { buildUrl, request } from './client'
 
-export function getStudyOverview(tagId?: number): Promise<StudyOverview> {
-  return request(buildUrl('/api/study/overview', { tag_id: tagId }))
+export function getStudyOverview({ kind, cefr, tagId }: StudySlice = {}): Promise<StudyOverview> {
+  return request(buildUrl('/api/study/overview', { kind, cefr, tag_id: tagId }))
 }
 
 export async function startStudySession(data: SessionRequest): Promise<QuizItem[]> {
@@ -34,11 +34,8 @@ export function getStudyStats(): Promise<StudyStats> {
   return request(buildUrl('/api/study/stats'))
 }
 
-export function getStudyBoard({
-  type,
-  tagId,
-}: { type?: EntryType; tagId?: number } = {}): Promise<StudyBoard> {
-  return request(buildUrl('/api/study/board', { type, tag_id: tagId }))
+export function getStudyBoard({ kind, cefr, tagId }: StudySlice = {}): Promise<StudyBoard> {
+  return request(buildUrl('/api/study/board', { kind, cefr, tag_id: tagId }))
 }
 
 export function getStudyCalendar(): Promise<StudyCalendar> {

@@ -1,7 +1,6 @@
 import type { ComponentType, SVGProps } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
-import { BoardIcon, ChartIcon, HomeIcon, PlayIcon } from './components/icons'
-import { BoardPage } from './pages/BoardPage'
+import { ChartIcon, HomeIcon, PlayIcon } from './components/icons'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
@@ -19,7 +18,6 @@ import { VocabScenesPage } from './pages/VocabScenesPage'
 const TABS: { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { to: '/', label: 'ホーム', Icon: HomeIcon },
   { to: '/study', label: '学習', Icon: PlayIcon },
-  { to: '/board', label: 'ボード', Icon: BoardIcon },
   { to: '/stats', label: '統計', Icon: ChartIcon },
 ]
 
@@ -29,7 +27,7 @@ function BottomTabs() {
       aria-label="メイン"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <div className="mx-auto grid max-w-3xl grid-cols-4">
+      <div className="mx-auto grid max-w-3xl grid-cols-3">
         {TABS.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
@@ -65,7 +63,6 @@ function App() {
           <Route path="/new" element={<TranslatePage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
-          <Route path="/board" element={<BoardPage />} />
           <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />

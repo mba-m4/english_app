@@ -41,7 +41,7 @@ export function StatsPage() {
     )
   }
 
-  const { accuracy, streak_days, reviews_today, mastered_ratio, weak_expressions } = stats.data
+  const { accuracy, streak_days, reviews_today, mastered_ratio, weak_words } = stats.data
   const figures = [
     { label: '正答率', value: accuracy === null ? '—' : percent(accuracy) },
     { label: '今日の解答', value: `${reviews_today}問` },
@@ -70,21 +70,21 @@ export function StatsPage() {
 
       <StudyCalendarSection />
 
-      {weak_expressions.length > 0 && (
+      {weak_words.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-medium text-ink-soft">よく間違える表現</h3>
-          <ul aria-label="よく間違える表現">
-            {weak_expressions.map((w) => (
+          <h3 className="text-sm font-medium text-ink-soft">よく間違える単語</h3>
+          <ul aria-label="よく間違える単語">
+            {weak_words.map((w) => (
               <li
                 key={w.study_item_id}
                 className="flex items-center gap-3 border-b border-line-soft py-3"
               >
                 <Link
-                  to={`/entries/${w.entry_id}`}
+                  to={`/vocab/${w.vocab_id}`}
                   className="min-w-0 flex-1 break-words hover:text-accent hover:underline"
                 >
-                  {w.japanese_text}
-                  <span className="block text-sm text-muted">{w.english_text}</span>
+                  <span className="font-serif">{w.headword}</span>
+                  {w.meaning_ja && <span className="block text-sm text-muted">{w.meaning_ja}</span>}
                 </Link>
                 <span className="shrink-0 text-sm text-red-700 tabular-nums">{w.miss_count}回</span>
               </li>

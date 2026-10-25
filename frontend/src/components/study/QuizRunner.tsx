@@ -23,7 +23,8 @@ interface QuizRunnerProps {
 }
 
 // Prompts in Japanese are shown as a spoken line in 「」.
-const JAPANESE_PROMPTS = new Set(['ja_to_en', 'ja_to_en_input', 'flashcard', 'speaking'])
+// Flashcards show the English word on the front; the meaning is on the back.
+const JAPANESE_PROMPTS = new Set(['ja_to_en', 'ja_to_en_input', 'speaking'])
 // Choices that are English get the serif face.
 const ENGLISH_CHOICES = new Set(['ja_to_en', 'cloze'])
 
