@@ -76,6 +76,15 @@ export function VocabDetailPage() {
                   {o.meaning_ja && <span className="ml-2">… {o.meaning_ja}</span>}
                 </span>
               </Link>
+              {o.examples.map((e) => (
+                <div key={e.english_sentence} className="mb-3 flex items-start gap-2 pl-3">
+                  <SpeakButton text={e.english_sentence} />
+                  <div className="min-w-0 flex-1 border-l-2 border-accent-soft pl-3 text-sm">
+                    <p className="font-serif italic">{e.english_sentence}</p>
+                    <p className="text-muted">{e.japanese_translation}</p>
+                  </div>
+                </div>
+              ))}
             </li>
           ))}
         </ul>

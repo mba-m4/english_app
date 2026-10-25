@@ -42,6 +42,15 @@ export function AnswerExplanation({ review }: AnswerExplanationProps) {
                 <div className="min-w-0 flex-1">
                   <p className="font-serif text-[15px]">{o.english_text}</p>
                   <p className="text-xs text-muted">「{o.japanese_text}」</p>
+                  {o.examples.map((e) => (
+                    <p
+                      key={e.english_sentence}
+                      className="mt-1 border-l-2 border-accent-soft pl-2 text-sm"
+                    >
+                      <span className="block font-serif italic">{e.english_sentence}</span>
+                      <span className="block text-xs text-muted">{e.japanese_translation}</span>
+                    </p>
+                  ))}
                 </div>
               </li>
             ))}
