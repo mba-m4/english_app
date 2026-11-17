@@ -26,8 +26,8 @@ beforeEach(() => {
   vi.mocked(getVocab).mockResolvedValue(hungryDetail)
   vi.mocked(updateVocab).mockResolvedValue(hungryDetail)
   vi.mocked(listTags).mockResolvedValue([
-    { id: 1, name: '日常', color: '#2F6E58', entry_count: 3 },
-    { id: 2, name: '旅行', color: '#2F6E58', entry_count: 0 },
+    { id: 1, name: '日常', color: '#2F6E58', entry_count: 3, vocab_count: 0 },
+    { id: 2, name: '旅行', color: '#2F6E58', entry_count: 0, vocab_count: 0 },
   ])
 })
 

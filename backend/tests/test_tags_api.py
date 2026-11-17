@@ -111,3 +111,34 @@ def test_patch_or_delete_missing_tag_returns_tag_not_found(client: TestClient) -
     response = client.delete("/api/tags/999")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "TAG_NOT_FOUND"
+
+
+def test_list_tags_counts_tagged_words_separately_from_phrases(client: TestClient) -> None:
+    # The tags screen links to the word list, so it needs the number of words too.
+    travel = client.post("/api/tags", json={"name": "旅行"}).json()["id"]
+    word = {"kind": "word", "part_of_speech": "noun", "cefr": "A1"}
+    client.post(
+        "/api/entries",
+        json={
+            "type": "phrase",
+            "japanese_text": "空港で傘を買った",
+            "tag_ids": [travel],
+            "expressions": [
+                {
+                    "english_text": "I bought an umbrella at the airport.",
+                    "formality": "neutral",
+                    "source": "ai",
+                    "vocabulary": [
+                        {**word, "surface": "umbrella", "headword": "umbrella", "meaning_ja": "傘"},
+                        {**word, "surface": "airport", "headword": "airport", "meaning_ja": "空港"},
+                    ],
+                }
+            ],
+        },
+    )
+
+    (tag,) = client.get("/api/tags").json()
+    words = client.get("/api/vocab", params={"tag_id": travel}).json()
+
+    assert tag["entry_count"] == 1
+    assert tag["vocab_count"] == words["total"] >= 2

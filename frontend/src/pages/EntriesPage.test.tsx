@@ -34,7 +34,9 @@ beforeEach(() => {
       },
     ]),
   )
-  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58', entry_count: 1 }])
+  vi.mocked(listTags).mockResolvedValue([
+    { id: 3, name: '感情', color: '#2F6E58', entry_count: 1, vocab_count: 0 },
+  ])
 })
 
 afterEach(() => {
@@ -253,6 +255,7 @@ describe('EntriesPage bulk tagging', () => {
       name: '感情',
       color: '#2F6E58',
       entry_count: 2,
+      vocab_count: 0,
     })
     const user = await startSelecting()
 
@@ -275,6 +278,7 @@ describe('EntriesPage bulk tagging', () => {
       name: '感情',
       color: '#2F6E58',
       entry_count: 0,
+      vocab_count: 0,
     })
     const user = await startSelecting()
 

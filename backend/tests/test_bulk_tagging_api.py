@@ -22,7 +22,13 @@ def test_add_tag_to_several_entries_keeps_their_other_tags(client: TestClient) -
     response = client.post(f"/api/tags/{work}/entries", json={"entry_ids": [tired, meeting]})
 
     assert response.status_code == 200
-    assert response.json() == {"id": work, "name": "仕事", "color": "#2F6E58", "entry_count": 2}
+    assert response.json() == {
+        "id": work,
+        "name": "仕事",
+        "color": "#2F6E58",
+        "entry_count": 2,
+        "vocab_count": 0,
+    }
     assert _tag_names(client, tired) == ["仕事", "感情"]
     assert _tag_names(client, meeting) == ["仕事"]
     assert _tag_names(client, untouched) == []

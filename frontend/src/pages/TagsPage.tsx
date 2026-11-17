@@ -42,7 +42,7 @@ export function TagsPage() {
   const handleDelete = (tag: TagWithCount) => {
     if (
       window.confirm(
-        `タグ「${tag.name}」を削除しますか？付いているフレーズは削除されません（タグだけ外れます）。`,
+        `タグ「${tag.name}」を削除しますか？付いている単語やフレーズは削除されません（タグだけ外れます）。`,
       )
     ) {
       remove.mutate(tag.id)
@@ -168,11 +168,11 @@ function TagRow({ tag, onDelete, deleting }: TagRowProps) {
         <div className="flex items-center gap-3">
           <Link
             to={`/vocab?tag_id=${tag.id}`}
-            aria-label={`${tag.name} ${tag.entry_count}件`}
+            aria-label={`${tag.name} ${tag.vocab_count}語`}
             className="flex min-w-0 flex-1 items-baseline gap-2 hover:text-accent hover:underline"
           >
             <span className="break-words">{tag.name}</span>
-            <span className="shrink-0 text-sm text-muted">{tag.entry_count}件</span>
+            <span className="shrink-0 text-sm text-muted">{tag.vocab_count}語</span>
           </Link>
           <button
             type="button"

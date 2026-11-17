@@ -72,7 +72,9 @@ beforeEach(() => {
   vi.mocked(listEntries).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 10 })
   vi.mocked(suggestExpressions).mockResolvedValue(suggestion)
   vi.mocked(findDuplicates).mockResolvedValue([])
-  vi.mocked(listTags).mockResolvedValue([{ id: 3, name: '感情', color: '#2F6E58', entry_count: 1 }])
+  vi.mocked(listTags).mockResolvedValue([
+    { id: 3, name: '感情', color: '#2F6E58', entry_count: 1, vocab_count: 0 },
+  ])
 })
 
 afterEach(() => {

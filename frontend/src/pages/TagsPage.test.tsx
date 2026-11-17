@@ -10,8 +10,8 @@ vi.mock('../api/tags')
 
 beforeEach(() => {
   vi.mocked(listTags).mockResolvedValue([
-    { id: 3, name: '仕事', color: '#2F6E58', entry_count: 2 },
-    { id: 4, name: '感情', color: '#2F6E58', entry_count: 0 },
+    { id: 3, name: '仕事', color: '#2F6E58', entry_count: 2, vocab_count: 5 },
+    { id: 4, name: '感情', color: '#2F6E58', entry_count: 0, vocab_count: 0 },
   ])
 })
 
@@ -25,12 +25,12 @@ function row(name: string) {
 }
 
 describe('TagsPage', () => {
-  it('lists tags with entry counts linking to the filtered list', async () => {
+  it('lists tags with word counts linking to the filtered word list', async () => {
     renderWithQuery(<TagsPage />)
 
-    const link = await screen.findByRole('link', { name: '仕事 2件' })
+    const link = await screen.findByRole('link', { name: '仕事 5語' })
     expect(link).toHaveAttribute('href', '/vocab?tag_id=3')
-    expect(screen.getByRole('link', { name: '感情 0件' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '感情 0語' })).toHaveAttribute(
       'href',
       '/vocab?tag_id=4',
     )
@@ -96,7 +96,7 @@ describe('TagsPage', () => {
 
     await user.click(within(row('仕事')).getByRole('button', { name: '削除' }))
 
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('フレーズは削除されません'))
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('単語やフレーズは削除されません'))
     await waitFor(() => expect(deleteTag).toHaveBeenCalledWith(3))
   })
 

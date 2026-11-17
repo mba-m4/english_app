@@ -53,7 +53,9 @@ describe('dev mock handlers', () => {
     server.use(
       http.post('*/api/entries/duplicates', () => HttpResponse.json({ duplicate_candidates: [] })),
       http.get('*/api/tags', () =>
-        HttpResponse.json([{ id: 7, name: '日常', color: '#2F6E58', entry_count: 0 }]),
+        HttpResponse.json([
+          { id: 7, name: '日常', color: '#2F6E58', entry_count: 0, vocab_count: 0 },
+        ]),
       ),
     )
 

@@ -70,7 +70,7 @@ describe('tags api', () => {
   })
 
   it('addTagToEntries POSTs the entry ids and returns the counted tag', async () => {
-    const tag = { id: 3, name: '仕事', color: '#2F6E58', entry_count: 2 }
+    const tag = { id: 3, name: '仕事', color: '#2F6E58', entry_count: 2, vocab_count: 0 }
     fetchMock.mockResolvedValue(jsonResponse(200, tag))
 
     await expect(addTagToEntries(3, [1, 2])).resolves.toEqual(tag)
@@ -83,7 +83,7 @@ describe('tags api', () => {
 
   it('removeTagFromEntries POSTs the entry ids to the remove endpoint', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(200, { id: 3, name: '仕事', color: '#2F6E58', entry_count: 0 }),
+      jsonResponse(200, { id: 3, name: '仕事', color: '#2F6E58', entry_count: 0, vocab_count: 0 }),
     )
 
     await removeTagFromEntries(3, [1, 2])

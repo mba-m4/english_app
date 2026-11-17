@@ -34,6 +34,7 @@ export interface Tag {
 
 export interface TagWithCount extends Tag {
   entry_count: number
+  vocab_count: number
 }
 
 export type TagUpdate = Partial<Pick<Tag, 'name' | 'color'>>

@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import Entry, Tag, entry_tags
+from app.models import Entry, Tag, entry_tags, vocab_tags
 from app.schemas.tag import TagCreate, TagEntriesChange, TagUpdate, TagWithCount
 
 
@@ -49,23 +49,27 @@ def resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
     return tags
 
 
-def _entry_count_of(tag_column: Any) -> Any:
+def _tagged_count_of(link: Any, tag_column: Any) -> Any:
     return (
-        select(func.count())
-        .select_from(entry_tags)
-        .where(entry_tags.c.tag_id == tag_column)
-        .scalar_subquery()
+        select(func.count()).select_from(link).where(link.c.tag_id == tag_column).scalar_subquery()
     )
 
 
-def _with_count(tag: Tag, count: int) -> TagWithCount:
-    return TagWithCount(id=tag.id, name=tag.name, color=tag.color, entry_count=count)
+def _with_count(tag: Tag, entry_count: int, vocab_count: int) -> TagWithCount:
+    return TagWithCount(
+        id=tag.id,
+        name=tag.name,
+        color=tag.color,
+        entry_count=entry_count,
+        vocab_count=vocab_count,
+    )
 
 
 def list_tags(db: Session) -> list[TagWithCount]:
-    entry_count = _entry_count_of(Tag.id).correlate(Tag)
-    rows = db.execute(select(Tag, entry_count).order_by(Tag.name)).all()
-    return [_with_count(tag, count) for tag, count in rows]
+    entry_count = _tagged_count_of(entry_tags, Tag.id).correlate(Tag)
+    vocab_count = _tagged_count_of(vocab_tags, Tag.id).correlate(Tag)
+    rows = db.execute(select(Tag, entry_count, vocab_count).order_by(Tag.name)).all()
+    return [_with_count(tag, entries, words) for tag, entries, words in rows]
 
 
 def get_tag(db: Session, tag_id: int) -> Tag:
@@ -119,8 +123,9 @@ def _resolve_entries(db: Session, entry_ids: list[int]) -> list[Entry]:
 
 
 def _counted(db: Session, tag: Tag) -> TagWithCount:
-    count = db.scalar(select(_entry_count_of(tag.id))) or 0
-    return _with_count(tag, count)
+    entry_count = db.scalar(select(_tagged_count_of(entry_tags, tag.id))) or 0
+    vocab_count = db.scalar(select(_tagged_count_of(vocab_tags, tag.id))) or 0
+    return _with_count(tag, entry_count, vocab_count)
 
 
 def add_tag_to_entries(db: Session, tag_id: int, data: TagEntriesChange) -> TagWithCount:

@@ -22,6 +22,7 @@ class TagRead(BaseModel):
 
 class TagWithCount(TagRead):
     entry_count: int
+    vocab_count: int
 
 
 class TagUpdate(BaseModel):
