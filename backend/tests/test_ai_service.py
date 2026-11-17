@@ -163,3 +163,45 @@ def test_drops_scene_tags_that_are_not_existing_tags() -> None:
     )
 
     assert result.scene_tags == ["日常"]
+
+
+def test_newer_models_answer_at_low_effort_with_room_for_thinking() -> None:
+    # Haiku 5.5 / Sonnet 5.5 always think; low effort keeps a translation quick, and a
+    # roomy max_tokens keeps the thinking from cutting the tool call short.
+    fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
+
+    suggest_expressions(cast(anthropic.Anthropic, fake), "疲れた", model="claude-haiku-5-5")
+
+    [call] = fake.calls
+    assert call["output_config"] == {"effort": "low"}
+    assert call["max_tokens"] >= 16000
+
+
+def test_haiku_4_5_is_sent_without_effort() -> None:
+    # Haiku 4.5 rejects the effort parameter.
+    fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
+
+    _suggest(fake)
+
+    assert "output_config" not in fake.calls[0]
+
+
+def _stopped(stop_reason: str) -> Any:
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        content=[],
+        stop_reason=stop_reason,
+        usage=SimpleNamespace(input_tokens=10, output_tokens=0),
+    )
+
+
+@pytest.mark.parametrize(
+    ("stop_reason", "message"),
+    [("refusal", "AIが回答を控えました"), ("max_tokens", "AIの回答が長すぎて途中で切れました")],
+)
+def test_explains_why_there_is_no_tool_call(stop_reason: str, message: str) -> None:
+    with pytest.raises(AiProviderError) as exc_info:
+        _suggest(FakeAnthropic(_stopped(stop_reason)))
+
+    assert message in exc_info.value.message

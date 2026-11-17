@@ -13,6 +13,11 @@ from app.schemas.ai import AiSuggestion, AiUsage, WordDescription
 logger = logging.getLogger(__name__)
 
 MAX_EXPRESSIONS = 5
+# Room for the newer models' thinking as well as a long tool call; non-streaming
+# requests stay well under the SDK's timeout at this size.
+MAX_TOKENS = 16000
+# Haiku 4.5 rejects the effort parameter; the newer models think by default.
+MODELS_WITHOUT_EFFORT = {"claude-haiku-4-5"}
 
 TOOL_NAME = "propose_expressions"
 
@@ -146,13 +151,18 @@ def _call_tool(
     """Ask the model to answer through `tool`; return the tool input and token usage."""
     # tool_choice stays "auto": forced tool use is rejected by newer models, so the
     # system prompt asks for the tool and strict mode keeps its input schema-valid.
+    # Translating is simple work: low effort keeps it quick and cheap.
+    options: dict[str, Any] = (
+        {} if model in MODELS_WITHOUT_EFFORT else {"output_config": {"effort": "low"}}
+    )
     try:
         response = client.messages.create(
             model=model,
-            max_tokens=4096,
+            max_tokens=MAX_TOKENS,
             system=system,
             tools=[tool],  # type: ignore[list-item]
             messages=[{"role": "user", "content": text}],
+            **options,
         )
     except anthropic.APIError as exc:
         logger.warning("AI %s failed: %s", tool["name"], exc)
@@ -163,6 +173,12 @@ def _call_tool(
         None,
     )
     if not isinstance(tool_input, dict):
+        stop_reason = getattr(response, "stop_reason", None)
+        logger.warning("AI %s gave no tool call (stop_reason=%s)", tool["name"], stop_reason)
+        if stop_reason == "refusal":
+            raise AiProviderError("AIが回答を控えました。言い回しを変えて試してください")
+        if stop_reason == "max_tokens":
+            raise AiProviderError("AIの回答が長すぎて途中で切れました。短い文で試してください")
         raise AiProviderError("AIから回答を取得できませんでした")
     usage = AiUsage(
         input_tokens=response.usage.input_tokens, output_tokens=response.usage.output_tokens
