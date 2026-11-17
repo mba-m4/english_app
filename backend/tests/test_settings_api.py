@@ -11,11 +11,12 @@ def test_get_settings_returns_defaults_and_model_choices(client: TestClient) -> 
 
     assert response.status_code == 200
     body = response.json()
-    assert body["ai_model"] == "claude-haiku-4-5"
+    assert body["ai_model"] == "claude-haiku-5-5"
     assert body["daily_goal"] == 20
     assert [m["id"] for m in body["available_models"]] == [
-        "claude-haiku-4-5",
+        "claude-haiku-5-5",
         "claude-sonnet-5-5",
+        "claude-haiku-4-5",
     ]
     assert all(m["label"] for m in body["available_models"])
 
@@ -25,7 +26,7 @@ def test_patch_settings_persists_partial_updates(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["daily_goal"] == 30
-    assert response.json()["ai_model"] == "claude-haiku-4-5"
+    assert response.json()["ai_model"] == "claude-haiku-5-5"
 
     client.patch("/api/settings", json={"ai_model": "claude-sonnet-5-5"})
 

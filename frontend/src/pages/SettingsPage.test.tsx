@@ -13,8 +13,9 @@ const SETTINGS: AppSettings = {
   daily_goal: 20,
   time_limit_seconds: null,
   available_models: [
-    { id: 'claude-haiku-4-5', label: 'Haiku（速い・低コスト）' },
-    { id: 'claude-sonnet-5-5', label: 'Sonnet（高品質・高コスト）' },
+    { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）' },
+    { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）' },
+    { id: 'claude-haiku-4-5', label: 'Haiku 4.5（旧モデル）' },
   ],
 }
 
@@ -31,7 +32,7 @@ describe('SettingsPage', () => {
   it('shows the current model and daily goal', async () => {
     renderWithQuery(<SettingsPage />)
 
-    expect(await screen.findByRole('radio', { name: /Haiku/ })).toBeChecked()
+    expect(await screen.findByRole('radio', { name: /Haiku 4\.5/ })).toBeChecked()
     expect(screen.getByRole('radio', { name: /Sonnet/ })).not.toBeChecked()
     expect(screen.getByLabelText('1日の学習目標（問）')).toHaveValue(20)
   })
@@ -59,6 +60,21 @@ describe('SettingsPage', () => {
       }),
     )
     expect(await screen.findByText('保存しました')).toBeInTheDocument()
+  })
+
+  it('saves Haiku 5.5', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'claude-haiku-5-5' })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    await user.click(await screen.findByRole('radio', { name: /Haiku 5\.5/ }))
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ ai_model: 'claude-haiku-5-5' }),
+      ),
+    )
   })
 
   it('shows and saves the per-question time limit', async () => {

@@ -24,7 +24,7 @@ def test_suggest_returns_expressions_without_saving(
     body = response.json()
     assert body["expressions"] == SUGGESTED_EXPRESSIONS
     assert body["duplicate_candidates"] == []
-    assert body["model"] == "claude-haiku-4-5"
+    assert body["model"] == "claude-haiku-5-5"
     assert body["usage"] == {"input_tokens": 180, "output_tokens": 240}
     assert client.get("/api/entries").json()["total"] == 0
 

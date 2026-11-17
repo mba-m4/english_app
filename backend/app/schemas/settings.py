@@ -2,7 +2,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-AiModel = Literal["claude-haiku-4-5", "claude-sonnet-5-5"]
+AiModel = Literal["claude-haiku-5-5", "claude-sonnet-5-5", "claude-haiku-4-5"]
 DailyGoal = Annotated[int, Field(ge=1, le=1000)]
 TimeLimit = Literal[3, 5, 7, 10]
 
@@ -13,8 +13,10 @@ class AiModelOption(BaseModel):
 
 
 AI_MODEL_OPTIONS = [
-    AiModelOption(id="claude-haiku-4-5", label="Haiku（速い・低コスト）"),
-    AiModelOption(id="claude-sonnet-5-5", label="Sonnet（高品質・高コスト）"),
+    AiModelOption(id="claude-haiku-5-5", label="Haiku 5.5（速い・低コスト）"),
+    AiModelOption(id="claude-sonnet-5-5", label="Sonnet 5.5（高品質・高コスト）"),
+    # Kept so a setting saved before Haiku 5.5 stays valid.
+    AiModelOption(id="claude-haiku-4-5", label="Haiku 4.5（旧モデル）"),
 ]
 
 

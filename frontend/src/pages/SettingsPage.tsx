@@ -9,7 +9,7 @@ import type { AppSettings, SettingsUpdate, TimeLimit } from '../types/settings'
 const TIME_LIMITS: TimeLimit[] = [3, 5, 7, 10]
 
 const schema = z.object({
-  ai_model: z.enum(['claude-haiku-4-5', 'claude-sonnet-5-5']),
+  ai_model: z.enum(['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5']),
   daily_goal: z.coerce
     .number<string>()
     .int('1〜1000の整数を入力してください')

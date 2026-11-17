@@ -1,4 +1,4 @@
-export type AiModel = 'claude-haiku-4-5' | 'claude-sonnet-5-5'
+export type AiModel = 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-4-5'
 export type TimeLimit = 3 | 5 | 7 | 10
 
 export interface AiModelOption {
