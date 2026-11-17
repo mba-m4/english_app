@@ -1,0 +1,77 @@
+# english_app
+
+自分がふだん使う日本語を英語にして、出てきた単語を自動で単語帳にためていく個人用の英語学習アプリです。
+
+- **翻訳**：日本語（または英語）を入れると、AIがニュアンスや丁寧さの違う英語表現をいくつか提案し、そのまま保存します
+- **単語帳**：保存した英文の単語・熟語を自動で抜き出し、CEFRレベルやシーン（タグ）ごとにタイルで表示します
+- **学習**：間隔反復（SM-2ベース）で、4択・入力・フラッシュカード・穴埋め・聞き取り・発話のクイズを出します
+- **統計**：連続学習日数、正答率、カレンダー、今後の復習予定
+
+設計の詳細は [docs/design.html](docs/design.html) にあります。
+
+## 構成
+
+| | 技術 |
+|---|---|
+| backend | Python 3.12 / FastAPI / SQLAlchemy / Alembic / SQLite、uv で管理 |
+| frontend | React 19 / TypeScript / Vite / TanStack Query / Tailwind CSS v4、pnpm で管理 |
+| AI | Anthropic Claude API（設定画面でモデルを選択） |
+
+## 起動（Docker）
+
+```sh
+colima start          # Docker が動いていなければ
+docker compose up --build
+```
+
+- アプリ：http://localhost:5173
+- API：http://localhost:8000（起動時に DB マイグレーションも実行されます）
+
+依存パッケージを変えたあとは、古い依存が残らないようにボリュームを消してから起動し直してください。
+
+```sh
+docker compose down
+docker volume rm english_app_frontend-node-modules english_app_backend-venv
+docker compose up --build
+```
+
+## AI と API キー
+
+`ANTHROPIC_API_KEY` が空のあいだ（開発時）は、バックエンドがサンプル単語帳（`backend/app/mock_data/sample_wordbook.json`）を使った**モックAI**で答えます。モックの答えには「【モック】」が付きます。本番相当の環境（`APP_ENV` が development 以外）では、キーがないとエラーになります。
+
+本物の AI を使うには `backend/.env` を作ってキーを入れ、バックエンドを再起動します（`.env` は Git に入りません）。
+
+```sh
+cp backend/.env.example backend/.env   # ANTHROPIC_API_KEY= にキーを書く
+docker compose restart backend
+```
+
+ブラウザ側だけで AI をモックしたいときは `frontend/.env.development` の `VITE_MOCK_AI=true` にします（MSW）。
+
+## 開発コマンド
+
+backend（`backend/` で実行）
+
+```sh
+uv run pytest -q        # テスト
+uv run ruff check .     # lint
+uv run mypy app         # 型チェック
+uv run alembic upgrade head   # マイグレーション（新しいリビジョンを追加したら）
+```
+
+frontend（`frontend/` で実行）
+
+```sh
+pnpm test               # テスト
+pnpm test:coverage      # カバレッジ（frontend/coverage/ に出力）
+pnpm lint
+pnpm typecheck
+```
+
+GitHub Actions（`.github/workflows/ci.yml`）で、push のたびに両方の lint・型チェック・テストが走ります。
+
+## データ
+
+- データはすべて `backend/dev.db`（SQLite）に入っています。Git には入りません。
+- 設定画面の「バックアップをダウンロード」で DB ファイルを丸ごと保存できます。復元は、そのファイルを `backend/dev.db` と差し替えるだけです。
+- 設定画面から単語帳を JSON で書き出し・読み込みできます（学習履歴は含みません）。

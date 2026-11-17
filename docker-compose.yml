@@ -9,7 +9,7 @@ services:
     environment:
       - APP_ENV=development
       - DATABASE_URL=sqlite:////app/dev.db
-    # Phase 2 adds `env_file: ./backend/.env` once ANTHROPIC_API_KEY exists
+    # ANTHROPIC_API_KEY is read from backend/.env (mounted at /app) when it exists.
 
   frontend:
     build: ./frontend
