@@ -27,7 +27,11 @@ export function wordEntry(word: WordDescription, input: string): EntryCreate {
             meaning_ja: m.meaning_ja,
             cefr: word.cefr,
           })),
-          ...word.vocabulary,
+          // The meanings above describe the word itself; the examples' word list must
+          // not add a second, context-only meaning for it.
+          ...word.vocabulary.filter(
+            (v) => v.kind !== word.kind || v.headword.toLowerCase() !== word.headword.toLowerCase(),
+          ),
         ],
       },
     ],

@@ -71,6 +71,14 @@ def test_unknown_word_gets_mock_meaning_and_example_sentences(client: TestClient
     assert body["vocabulary"]
 
 
+def test_unknown_word_is_not_given_a_second_meaning_by_its_examples(client: TestClient) -> None:
+    # The examples contain the word itself; its meaning comes from `meanings` only, so
+    # saving the lookup must not register a second 【モック】 meaning for it.
+    body = client.post("/api/ai/word", json={"text": "serendipity"}).json()
+
+    assert [v for v in body["vocabulary"] if v["headword"] == "serendipity"] == []
+
+
 def test_japanese_word_is_looked_up_by_meaning(client: TestClient) -> None:
     body = client.post("/api/ai/word", json={"text": "会議"}).json()
 

@@ -73,6 +73,28 @@ describe('wordEntry', () => {
     })
   })
 
+  it("does not let the examples' word list add another meaning for the word itself", () => {
+    const word: WordDescription = {
+      ...reservation,
+      vocabulary: [
+        ...reservation.vocabulary,
+        {
+          ...reservation.vocabulary[0],
+          surface: 'Reservation',
+          headword: 'Reservation',
+          meaning_ja: '予約（例文）',
+        },
+      ],
+    }
+
+    const meanings = wordEntry(word, 'reservation')
+      .expressions?.flatMap((e) => e.vocabulary ?? [])
+      .filter((v) => v.headword.toLowerCase() === 'reservation')
+      .map((v) => v.meaning_ja)
+
+    expect(meanings).toEqual(['予約', '懸念'])
+  })
+
   it('keeps Japanese input as the Japanese text', () => {
     expect(wordEntry(reservation, ' 予約する ').japanese_text).toBe('予約する')
   })

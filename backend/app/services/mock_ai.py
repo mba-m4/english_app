@@ -210,7 +210,13 @@ def describe_word(text: str) -> dict[str, Any]:
         "meanings": meanings,
         "explanation": explanation,
         "examples": [{"english_sentence": e, "japanese_translation": j} for e, j in examples],
-        "vocabulary": _vocabulary(" ".join(e for e, _ in examples)),
+        # The word itself is described by `meanings`; listing it again would add the
+        # examples' guess as a second meaning when the lookup is saved.
+        "vocabulary": [
+            v
+            for v in _vocabulary(" ".join(e for e, _ in examples))
+            if v["headword"].lower() != headword.lower()
+        ],
     }
 
 
