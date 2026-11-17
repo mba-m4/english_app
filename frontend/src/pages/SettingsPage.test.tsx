@@ -29,6 +29,12 @@ afterEach(() => {
 })
 
 describe('SettingsPage', () => {
+  it('links back to the その他 menu', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    expect(await screen.findByRole('link', { name: /その他/ })).toHaveAttribute('href', '/more')
+  })
+
   it('shows the current model and daily goal', async () => {
     renderWithQuery(<SettingsPage />)
 

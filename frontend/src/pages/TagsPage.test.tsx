@@ -25,6 +25,12 @@ function row(name: string) {
 }
 
 describe('TagsPage', () => {
+  it('links back to the その他 menu', () => {
+    renderWithQuery(<TagsPage />)
+
+    expect(screen.getByRole('link', { name: /その他/ })).toHaveAttribute('href', '/more')
+  })
+
   it('lists tags with word counts linking to the filtered word list', async () => {
     renderWithQuery(<TagsPage />)
 

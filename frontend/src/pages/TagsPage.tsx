@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { createTag, deleteTag, listTags, updateTag } from '../api/tags'
+import { PageHeader } from '../components/TileGrid'
 import type { TagWithCount } from '../types/entry'
 
 const inputClass =
@@ -53,7 +54,7 @@ export function TagsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-[26px] font-bold tracking-wide">タグ</h2>
+      <PageHeader title="タグ" back={{ to: '/more', label: 'その他' }} />
 
       <form onSubmit={submit} className="flex gap-2">
         <input

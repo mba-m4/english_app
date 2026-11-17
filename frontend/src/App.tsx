@@ -5,6 +5,7 @@ import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { SearchPage } from './pages/SearchPage'
 import { TranslatePage } from './pages/TranslatePage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -68,6 +69,7 @@ function App() {
           <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <BottomTabs />

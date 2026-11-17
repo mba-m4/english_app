@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { backupUrl, getSettings, updateSettings } from '../api/settings'
+import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { WordbookSection } from '../components/WordbookSection'
 import type { AppSettings, SettingsUpdate, TimeLimit } from '../types/settings'
 
@@ -26,19 +27,24 @@ type FormValues = z.output<typeof schema>
 export function SettingsPage() {
   const settings = useQuery({ queryKey: ['settings'], queryFn: getSettings })
 
-  if (settings.isError) {
-    return (
-      <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
-        {settings.error.message}
-      </p>
-    )
-  }
-  if (!settings.data) return <p className="text-muted">読み込み中…</p>
-
   return (
     <div className="space-y-8">
-      <h2 className="text-[26px] font-bold tracking-wide">設定</h2>
-      <SettingsForm settings={settings.data} />
+      <PageHeader title="設定" back={{ to: '/more', label: 'その他' }} />
+      {settings.isError ? (
+        <ErrorAlert error={settings.error} />
+      ) : settings.data ? (
+        <SettingsBody settings={settings.data} />
+      ) : (
+        <p className="text-muted">読み込み中…</p>
+      )}
+    </div>
+  )
+}
+
+function SettingsBody({ settings }: { settings: AppSettings }) {
+  return (
+    <>
+      <SettingsForm settings={settings} />
       <section className="space-y-2">
         <h3 className="font-medium">データのバックアップ</h3>
         <p className="text-sm text-muted">
@@ -54,7 +60,7 @@ export function SettingsPage() {
         </a>
       </section>
       <WordbookSection />
-    </div>
+    </>
   )
 }
 

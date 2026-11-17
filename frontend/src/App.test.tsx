@@ -17,6 +17,13 @@ vi.mock('./api/tags')
 vi.mock('./api/vocab')
 
 describe('App', () => {
+  it('tells the user when a page does not exist and links home', () => {
+    renderWithQuery(<App />, { route: '/no-such-page' })
+
+    expect(screen.getByRole('heading', { name: 'ページが見つかりません' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/')
+  })
+
   it('opens on the tile home instead of every word', async () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
 
