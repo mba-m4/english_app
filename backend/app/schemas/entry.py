@@ -148,7 +148,6 @@ class EntrySummary(BaseModel):
 
 
 EntrySort = Literal["newest", "oldest"]
-AddedWithin = Literal["today", "week"]
 
 
 class EntryList(BaseModel):

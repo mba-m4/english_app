@@ -4,11 +4,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.core.clock import get_today
+from app.core.clock import AddedWithin, get_today
 from app.core.db import get_db
 from app.models import Entry
 from app.schemas.entry import (
-    AddedWithin,
     DuplicatesResponse,
     EntryCreate,
     EntryDetail,

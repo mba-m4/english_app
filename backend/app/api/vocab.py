@@ -1,8 +1,10 @@
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.api.entries import DbSession
+from app.core.clock import AddedWithin, added_since, get_today
 from app.schemas.vocab import (
     CefrFilter,
     VocabDetail,
@@ -19,15 +21,24 @@ router = APIRouter(prefix="/api/vocab", tags=["vocab"])
 @router.get("", response_model=VocabList)
 def list_vocab(
     db: DbSession,
+    today: Annotated[date, Depends(get_today)],
     kind: VocabKind | None = None,
     cefr: CefrFilter | None = None,
     tag_id: int | None = None,
     query: Annotated[str | None, Query(max_length=200)] = None,
+    added: AddedWithin | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> VocabList:
     return vocab_service.list_items(
-        db, kind=kind, cefr=cefr, tag_id=tag_id, query=query, page=page, page_size=page_size
+        db,
+        kind=kind,
+        cefr=cefr,
+        tag_id=tag_id,
+        query=query,
+        since=added_since(added, today),
+        page=page,
+        page_size=page_size,
     )
 
 

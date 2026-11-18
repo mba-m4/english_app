@@ -10,6 +10,7 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.clock import added_since
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import StudyItem, StudyLog, VocabItem
@@ -72,6 +73,8 @@ class Slice:
     kind: VocabKind | None = None
     cefr: CefrFilter | None = None
     tag_id: int | None = None
+    # Only words registered at or after this naive-UTC time ("today", "this week").
+    since: datetime | None = None
 
     def keep(self, db: Session, items: list[StudyItem]) -> list[StudyItem]:
         if self.tag_id is not None:
@@ -82,6 +85,8 @@ class Slice:
         if self.kind is not None and vocab.kind != self.kind:
             return False
         if self.cefr is not None and vocab.cefr != (None if self.cefr == "none" else self.cefr):
+            return False
+        if self.since is not None and vocab.created_at < self.since:
             return False
         return self.tag_id is None or any(t.id == self.tag_id for t in vocab.tags)
 
@@ -213,7 +218,7 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, studyable: list[StudyItem])
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
     studyable = [i for i in ensure_study_items(db, today) if _studyable(i)]
-    part = Slice(request.kind, request.cefr, request.tag_id)
+    part = Slice(request.kind, request.cefr, request.tag_id, added_since(request.added, today))
     candidates = [
         i
         for i in part.keep(db, studyable)

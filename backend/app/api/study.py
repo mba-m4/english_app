@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.core.clock import get_today
+from app.core.clock import AddedWithin, added_since, get_today
 from app.core.db import get_db
 from app.schemas.study import (
     BoardResponse,
@@ -32,8 +32,10 @@ def get_overview(
     kind: VocabKind | None = None,
     cefr: CefrFilter | None = None,
     tag_id: int | None = None,
+    added: AddedWithin | None = None,
 ) -> StudyOverview:
-    return study_service.get_overview(db, today, study_service.Slice(kind, cefr, tag_id))
+    part = study_service.Slice(kind, cefr, tag_id, added_since(added, today))
+    return study_service.get_overview(db, today, part)
 
 
 @router.get("/stats", response_model=StudyStats)
@@ -58,8 +60,10 @@ def get_board(
     kind: VocabKind | None = None,
     cefr: CefrFilter | None = None,
     tag_id: int | None = None,
+    added: AddedWithin | None = None,
 ) -> BoardResponse:
-    return study_service.get_board(db, today, study_service.Slice(kind, cefr, tag_id))
+    part = study_service.Slice(kind, cefr, tag_id, added_since(added, today))
+    return study_service.get_board(db, today, part)
 
 
 @router.get("/calendar", response_model=StudyCalendar)

@@ -3,6 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.clock import AddedWithin
 from app.schemas.vocab import Cefr, CefrFilter, VocabDetail, VocabKind
 from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
 
@@ -31,6 +32,7 @@ class SessionRequest(BaseModel):
     kind: VocabKind | None = None
     cefr: CefrFilter | None = None
     tag_id: int | None = None
+    added: AddedWithin | None = None
 
 
 class QuizItem(BaseModel):

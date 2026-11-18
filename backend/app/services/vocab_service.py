@@ -1,5 +1,7 @@
 """Register the words and idioms of saved phrases in the word book."""
 
+from datetime import datetime
+
 from fastapi import status
 from sqlalchemy import ColumnElement, func, or_, select, tuple_
 from sqlalchemy.orm import Session
@@ -128,9 +130,15 @@ def get_item(db: Session, vocab_id: int) -> VocabItem:
 
 
 def _conditions(
-    kind: VocabKind | None, cefr: CefrFilter | None, tag_id: int | None, query: str | None
+    kind: VocabKind | None,
+    cefr: CefrFilter | None,
+    tag_id: int | None,
+    query: str | None,
+    since: datetime | None,
 ) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
+    if since is not None:
+        conditions.append(VocabItem.created_at >= since)
     if kind is not None:
         conditions.append(VocabItem.kind == kind)
     if cefr == "none":
@@ -157,10 +165,11 @@ def list_items(
     cefr: CefrFilter | None = None,
     tag_id: int | None = None,
     query: str | None = None,
+    since: datetime | None = None,
     page: int = 1,
     page_size: int = 50,
 ) -> VocabList:
-    conditions = _conditions(kind, cefr, tag_id, query)
+    conditions = _conditions(kind, cefr, tag_id, query, since)
     total = db.scalar(select(func.count()).select_from(VocabItem).where(*conditions)) or 0
     items = db.scalars(
         select(VocabItem)

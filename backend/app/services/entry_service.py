@@ -1,16 +1,15 @@
-from datetime import date, timedelta
+from datetime import date
 
 from fastapi import status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.clock import local_midnight_utc
+from app.core.clock import AddedWithin, added_since
 from app.core.config import settings
 from app.core.db import escape_like
 from app.core.errors import AppError
 from app.models import Entry, ExampleSentence, Expression, Tag, entry_tags
 from app.schemas.entry import (
-    AddedWithin,
     EntryCreate,
     EntryList,
     EntrySort,
@@ -101,9 +100,6 @@ def get_entry(db: Session, entry_id: int) -> Entry:
     return entry
 
 
-WEEK_DAYS = 7
-
-
 def list_entries(
     db: Session,
     query: str | None,
@@ -119,9 +115,9 @@ def list_entries(
     conditions = []
     if entry_type is not None:
         conditions.append(Entry.type == entry_type)
-    if added is not None:
-        first_day = today if added == "today" else today - timedelta(days=WEEK_DAYS - 1)
-        conditions.append(Entry.created_at >= local_midnight_utc(first_day))
+    since = added_since(added, today)
+    if since is not None:
+        conditions.append(Entry.created_at >= since)
     if tag_id is not None:
         conditions.append(Entry.tags.any(Tag.id == tag_id))
     if query:
