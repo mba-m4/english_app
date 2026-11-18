@@ -100,6 +100,13 @@ describe('EntriesPage', () => {
     )
   })
 
+  it('opens with the added date given in the URL', async () => {
+    renderWithQuery(<EntriesPage />, { route: '/entries?added=today' })
+
+    expect(await screen.findByLabelText('追加日')).toHaveDisplayValue('今日')
+    expect(listEntries).toHaveBeenLastCalledWith(expect.objectContaining({ added: 'today' }))
+  })
+
   it('has no word/phrase tabs; phrases are just the translation history', async () => {
     renderWithQuery(<EntriesPage />, { route: '/entries?type=word' })
 

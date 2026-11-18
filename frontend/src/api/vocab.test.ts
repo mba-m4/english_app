@@ -24,7 +24,14 @@ describe('vocab api', () => {
     const body = { items: [], total: 0, page: 1, page_size: 50 }
     fetchMock.mockResolvedValue(jsonResponse(200, body))
 
-    const result = await listVocab({ kind: 'word', cefr: 'none', tagId: 3, query: 'air', page: 2 })
+    const result = await listVocab({
+      kind: 'word',
+      cefr: 'none',
+      tagId: 3,
+      query: 'air',
+      added: 'today',
+      page: 2,
+    })
 
     expect(result).toEqual(body)
     const parsed = new URL(fetchMock.mock.calls[0][0])
@@ -34,6 +41,7 @@ describe('vocab api', () => {
       cefr: 'none',
       tag_id: '3',
       query: 'air',
+      added: 'today',
       page: '2',
     })
   })

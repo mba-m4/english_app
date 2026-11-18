@@ -1,3 +1,4 @@
+import type { AddedWithin } from '../types/entry'
 import type { Cefr, VocabDetail, VocabKind, VocabList, VocabOverview } from '../types/vocab'
 import { buildUrl, request } from './client'
 
@@ -7,6 +8,7 @@ export interface ListVocabParams {
   cefr?: Cefr | 'none'
   tagId?: number
   query?: string
+  added?: AddedWithin
   page?: number
   pageSize?: number
 }
@@ -16,11 +18,12 @@ export function listVocab({
   cefr,
   tagId,
   query,
+  added,
   page,
   pageSize,
 }: ListVocabParams = {}): Promise<VocabList> {
   return request(
-    buildUrl('/api/vocab', { kind, cefr, tag_id: tagId, query, page, page_size: pageSize }),
+    buildUrl('/api/vocab', { kind, cefr, tag_id: tagId, query, added, page, page_size: pageSize }),
   )
 }
 

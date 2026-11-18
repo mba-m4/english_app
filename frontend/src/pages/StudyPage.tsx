@@ -103,7 +103,13 @@ export function StudyPage() {
             starting={start.isPending}
             onStart={(request, listening) =>
               start.mutate({
-                request: { ...request, kind: slice.kind, cefr: slice.cefr, tag_id: slice.tagId },
+                request: {
+                  ...request,
+                  kind: slice.kind,
+                  cefr: slice.cefr,
+                  tag_id: slice.tagId,
+                  added: slice.added,
+                },
                 listening,
               })
             }

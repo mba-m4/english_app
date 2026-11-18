@@ -5,7 +5,7 @@ import { getStudyBoard } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { COLUMN_BG, COLUMN_LABELS } from '../lib/recall'
-import { parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
+import { ADDED_LABELS, parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
 import type { BoardCard, BoardColumn, StudySlice } from '../types/study'
 import type { Cefr } from '../types/vocab'
 
@@ -205,6 +205,36 @@ function WordList({ slice }: { slice: StudySlice }) {
   )
 }
 
+/** 今日 / 7日以内 switch, plus the phrases those words were registered from. */
+function AddedNav({ slice, listView }: { slice: StudySlice; listView: boolean }) {
+  const periods = Object.keys(ADDED_LABELS) as (keyof typeof ADDED_LABELS)[]
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <nav aria-label="期間" className="flex rounded-full bg-line-soft p-1">
+        {periods.map((added) => {
+          const query = sliceQuery({ ...slice, added })
+          return (
+            <Link
+              key={added}
+              to={`/vocab?${query}${listView ? '&view=list' : ''}`}
+              replace
+              aria-current={slice.added === added ? 'page' : undefined}
+              className={`rounded-full px-4 py-1.5 ${
+                slice.added === added ? 'bg-white font-bold shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {ADDED_LABELS[added]}
+            </Link>
+          )
+        })}
+      </nav>
+      <Link to={`/entries?added=${slice.added}`} className="text-accent hover:underline">
+        {ADDED_LABELS[slice.added!]}翻訳したフレーズ →
+      </Link>
+    </div>
+  )
+}
+
 export function VocabListPage() {
   const [searchParams] = useSearchParams()
   const slice = parseSlice(searchParams)
@@ -244,6 +274,8 @@ export function VocabListPage() {
           この単語を学習する
         </Link>
       </div>
+
+      {slice.added && <AddedNav slice={slice} listView={listView} />}
 
       {listView ? <WordList slice={slice} /> : <WordBoard slice={slice} />}
     </div>

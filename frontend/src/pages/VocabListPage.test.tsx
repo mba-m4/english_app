@@ -62,6 +62,28 @@ describe('VocabListPage board', () => {
     expect(listVocab).not.toHaveBeenCalled()
   })
 
+  it('shows the words registered today or in the last 7 days, and the phrases they came from', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<VocabListPage />, { route: '/vocab?added=today&view=list' })
+
+    expect(screen.getByRole('heading', { name: '今日登録した単語' })).toBeInTheDocument()
+    expect(await screen.findByText('hungry')).toBeInTheDocument()
+    expect(listVocab).toHaveBeenLastCalledWith(expect.objectContaining({ added: 'today' }))
+    expect(screen.getByRole('link', { name: 'この単語を学習する' })).toHaveAttribute(
+      'href',
+      '/study?added=today',
+    )
+    expect(screen.getByRole('link', { name: /今日翻訳したフレーズ/ })).toHaveAttribute(
+      'href',
+      '/entries?added=today',
+    )
+
+    await user.click(screen.getByRole('link', { name: '7日以内' }))
+    expect(
+      await screen.findByRole('heading', { name: '7日以内に登録した単語' }),
+    ).toBeInTheDocument()
+  })
+
   it('switches between the board and a searchable list', async () => {
     renderWithQuery(<VocabListPage />, { route: '/vocab?kind=word' })
 

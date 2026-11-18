@@ -1,3 +1,4 @@
+import type { AddedWithin } from './entry'
 import type { Cefr, VocabDetail, VocabKind } from './vocab'
 export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
 /**
@@ -26,6 +27,8 @@ export interface StudySlice {
   /** 'none' is the words whose level is not judged yet. */
   cefr?: Cefr | 'none'
   tagId?: number
+  /** Only the words registered today / in the last 7 days. */
+  added?: AddedWithin
 }
 
 export interface SessionRequest {
@@ -35,6 +38,7 @@ export interface SessionRequest {
   kind?: VocabKind
   cefr?: Cefr | 'none'
   tag_id?: number
+  added?: AddedWithin
 }
 
 export interface QuizItem {

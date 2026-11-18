@@ -30,7 +30,11 @@ export function EntriesPage() {
       { replace: true },
     )
   const [sort, setSort] = useState<EntrySort>('newest')
-  const [added, setAdded] = useState<AddedWithin>()
+  // Opened from 「今日登録した単語」 as /entries?added=today.
+  const [added, setAdded] = useState<AddedWithin | undefined>(() => {
+    const value = searchParams.get('added')
+    return value === 'today' || value === 'week' ? value : undefined
+  })
 
   const entries = useQuery({
     queryKey: ['entries', { query, tagId, sort, added }],

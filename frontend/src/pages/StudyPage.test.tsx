@@ -145,6 +145,17 @@ describe('StudyPage', () => {
     )
   })
 
+  it('studies the words registered today', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />, { route: '/study?added=today' })
+
+    expect(await screen.findByText(/範囲: 今日登録した単語/)).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: '学習を始める' }))
+    await waitFor(() =>
+      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ added: 'today' })),
+    )
+  })
+
   it('names the slice being studied and links back to the whole word book', async () => {
     renderWithQuery(<StudyPage />, { route: '/study?cefr=B1' })
 

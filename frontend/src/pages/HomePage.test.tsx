@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getVocabOverview } from '../api/vocab'
+import { getVocabOverview, listVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import { overview } from '../test/vocabFixtures'
 import { HomePage } from './HomePage'
@@ -35,6 +35,17 @@ describe('HomePage', () => {
     expect(tile('翻訳する')).toHaveAttribute('href', '/new')
     expect(tile('その他')).toHaveAttribute('href', '/more')
     expect(screen.queryByText('hungry')).not.toBeInTheDocument()
+  })
+
+  it('links to the words registered today with their count', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    vi.mocked(listVocab).mockResolvedValue({ items: [], total: 4, page: 1, page_size: 1 })
+    renderWithQuery(<HomePage />)
+
+    const today = await screen.findByRole('link', { name: /今日登録した単語/ })
+    expect(today).toHaveAttribute('href', '/vocab?added=today')
+    expect(await within(today).findByText('4語')).toBeInTheDocument()
+    expect(listVocab).toHaveBeenCalledWith(expect.objectContaining({ added: 'today' }))
   })
 
   it('still offers translating while the counts load or fail', async () => {

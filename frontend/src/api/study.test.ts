@@ -38,10 +38,10 @@ describe('study api', () => {
   it('getStudyOverview sends the slice of the word book', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}))
 
-    await getStudyOverview({ kind: 'idiom', cefr: 'B2', tagId: 3 })
+    await getStudyOverview({ kind: 'idiom', cefr: 'B2', tagId: 3, added: 'week' })
 
     const params = Object.fromEntries(new URL(fetchMock.mock.calls[0][0]).searchParams)
-    expect(params).toEqual({ kind: 'idiom', cefr: 'B2', tag_id: '3' })
+    expect(params).toEqual({ kind: 'idiom', cefr: 'B2', tag_id: '3', added: 'week' })
   })
 
   it('startStudySession POSTs the filter', async () => {
