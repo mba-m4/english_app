@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./dev.db"
     anthropic_api_key: str = ""
     ai_model: str = "claude-haiku-5-5"
+    # Per request; the newer models think before answering, so allow more than a chat reply.
+    ai_timeout_seconds: float = 30.0
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     embedding_cache_dir: str = ".cache/fastembed"
     # Calibrated on Japanese samples with the model above (spelling variants >= 0.92,

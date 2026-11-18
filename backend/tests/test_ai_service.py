@@ -5,11 +5,11 @@ import httpx2
 import pytest
 
 from app.services.ai_service import AiProviderError, suggest_expressions
-from tests.fakes import SUGGESTED_EXPRESSIONS, FakeAnthropic, tool_use_response
+from tests.fakes import SUGGESTED_EXPRESSIONS, FakeAnthropic, claude, tool_use_response
 
 
 def _suggest(fake: FakeAnthropic, text: str = "あいつマジむかつくんだよねー") -> Any:
-    return suggest_expressions(cast(anthropic.Anthropic, fake), text, model="claude-haiku-4-5")
+    return suggest_expressions(claude(fake), text, model="claude-haiku-4-5")
 
 
 def test_returns_expressions_model_and_usage_from_tool_call() -> None:
@@ -141,9 +141,7 @@ def test_scene_tags_can_only_be_chosen_from_existing_tags() -> None:
         tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常"]})
     )
 
-    result = suggest_expressions(
-        cast(anthropic.Anthropic, fake), "疲れた", model="m", scene_tags=["日常", "旅行"]
-    )
+    result = suggest_expressions(claude(fake), "疲れた", model="m", scene_tags=["日常", "旅行"])
 
     [tool] = fake.calls[0]["tools"]
     schema = tool["input_schema"]
@@ -158,9 +156,7 @@ def test_drops_scene_tags_that_are_not_existing_tags() -> None:
         tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常", "LINE"]})
     )
 
-    result = suggest_expressions(
-        cast(anthropic.Anthropic, fake), "疲れた", model="m", scene_tags=["日常"]
-    )
+    result = suggest_expressions(claude(fake), "疲れた", model="m", scene_tags=["日常"])
 
     assert result.scene_tags == ["日常"]
 
@@ -170,7 +166,7 @@ def test_newer_models_answer_at_low_effort_with_room_for_thinking() -> None:
     # roomy max_tokens keeps the thinking from cutting the tool call short.
     fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
 
-    suggest_expressions(cast(anthropic.Anthropic, fake), "疲れた", model="claude-haiku-5-5")
+    suggest_expressions(claude(fake), "疲れた", model="claude-haiku-5-5")
 
     [call] = fake.calls
     assert call["output_config"] == {"effort": "low"}

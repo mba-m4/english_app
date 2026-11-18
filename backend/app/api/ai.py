@@ -1,7 +1,5 @@
-import logging
-from typing import Annotated, cast
+from typing import Annotated
 
-import anthropic
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 
@@ -12,34 +10,34 @@ from app.schemas.ai import SuggestRequest, SuggestResponse, WordLookupRequest, W
 from app.schemas.entry import SimilarEntryRead
 from app.services import entry_service, settings_service, vocab_service
 from app.services.ai_service import AiProviderError, describe_word, suggest_expressions
-from app.services.mock_ai import MockAnthropic
+from app.services.llm.factory import ConfiguredLlmFactory, LlmFactory
 from app.services.text_similarity import contains_japanese
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
-def get_anthropic_client() -> anthropic.Anthropic:
-    if not settings.anthropic_api_key:
-        if settings.app_env == "development":
-            logger.info("ANTHROPIC_API_KEY is not set: answering with the mock AI")
-            return cast(anthropic.Anthropic, MockAnthropic())
-        raise AiProviderError("ANTHROPIC_API_KEY が設定されていません")
-    return anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=30.0)
+def get_llm_factory() -> LlmFactory:
+    return ConfiguredLlmFactory(settings)
+
+
+LlmFactoryDep = Annotated[LlmFactory, Depends(get_llm_factory)]
 
 
 @router.post("/suggest", response_model=SuggestResponse)
 def suggest(
     data: SuggestRequest,
-    client: Annotated[anthropic.Anthropic, Depends(get_anthropic_client)],
+    llms: LlmFactoryDep,
     db: DbSession,
     embedder: EmbedderDep,
 ) -> SuggestResponse:
     model = settings_service.get_settings(db).ai_model
     tag_ids = {tag.name: tag.id for tag in db.scalars(select(Tag).order_by(Tag.id))}
     suggestion = suggest_expressions(
-        client, data.text, model=model, scene_tags=list(tag_ids), source_lang=data.source_lang
+        llms.for_model(model),
+        data.text,
+        model=model,
+        scene_tags=list(tag_ids),
+        source_lang=data.source_lang,
     )
     # Japanese input is kept as written; English input needs the AI's translation.
     is_japanese = data.source_lang == "ja" if data.source_lang else contains_japanese(data.text)
@@ -58,10 +56,10 @@ def suggest(
 @router.post("/word", response_model=WordLookupResponse)
 def look_up_word(
     data: WordLookupRequest,
-    client: Annotated[anthropic.Anthropic, Depends(get_anthropic_client)],
+    llms: LlmFactoryDep,
     db: DbSession,
 ) -> WordLookupResponse:
     model = settings_service.get_settings(db).ai_model
-    word = describe_word(client, data.text, model=model)
+    word = describe_word(llms.for_model(model), data.text, model=model)
     known = vocab_service.find_item(db, word.kind, word.headword)
     return WordLookupResponse(**word.model_dump(), vocab_id=known.id if known else None)

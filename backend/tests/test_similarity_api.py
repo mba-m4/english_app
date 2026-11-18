@@ -1,12 +1,14 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.ai import get_anthropic_client
+from app.api.ai import get_llm_factory
 from app.main import app
 from tests.fakes import (
     SUGGESTED_EXPRESSIONS,
     FakeAnthropic,
     FakeEmbedder,
+    FixedLlmFactory,
+    claude,
     tool_use_response,
     unit_at,
 )
@@ -46,7 +48,7 @@ def test_duplicates_endpoint_returns_only_near_identical_entries(
 
 def test_suggest_includes_duplicate_candidates(client: TestClient, entries: dict[str, int]) -> None:
     fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
 
     body = client.post("/api/ai/suggest", json={"text": "疲れたー"}).json()
 

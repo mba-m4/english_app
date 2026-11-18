@@ -1,8 +1,12 @@
 import hashlib
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
+import anthropic
 import numpy as np
+
+from app.services.llm.anthropic_llm import AnthropicLlm
+from app.services.llm.base import LlmClient
 
 SUGGESTED_EXPRESSIONS: list[dict[str, Any]] = [
     {
@@ -48,6 +52,23 @@ class FakeAnthropic:
         if isinstance(self._result, Exception):
             raise self._result
         return self._result
+
+
+def claude(fake: "FakeAnthropic") -> AnthropicLlm:
+    """The real Anthropic adapter on top of a fake SDK client."""
+    return AnthropicLlm(cast(anthropic.Anthropic, fake))
+
+
+class FixedLlmFactory:
+    """An LlmFactory that hands out the same client for every model."""
+
+    def __init__(self, llm: LlmClient) -> None:
+        self.llm = llm
+        self.models: list[str] = []
+
+    def for_model(self, model: str) -> LlmClient:
+        self.models.append(model)
+        return self.llm
 
 
 class FakeEmbedder:

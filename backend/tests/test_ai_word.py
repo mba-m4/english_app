@@ -1,14 +1,13 @@
 from collections.abc import Generator
-from typing import Any, cast
+from typing import Any
 
-import anthropic
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.ai import get_anthropic_client
+from app.api.ai import get_llm_factory
 from app.main import app
 from app.services.ai_service import AiProviderError, describe_word
-from tests.fakes import FakeAnthropic, tool_use_response
+from tests.fakes import FakeAnthropic, FixedLlmFactory, claude, tool_use_response
 
 RESERVATION: dict[str, Any] = {
     "headword": "reservation",
@@ -40,7 +39,7 @@ RESERVATION: dict[str, Any] = {
 
 
 def _describe(fake: FakeAnthropic, text: str = "予約") -> Any:
-    return describe_word(cast(anthropic.Anthropic, fake), text, model="claude-haiku-4-5")
+    return describe_word(claude(fake), text, model="claude-haiku-4-5")
 
 
 def test_describe_word_asks_with_a_strict_tool_and_parses_it() -> None:
@@ -86,7 +85,7 @@ def test_unusable_word_description_is_a_provider_error(response: Any) -> None:
 @pytest.fixture
 def fake_word_ai(client: TestClient) -> Generator[FakeAnthropic, None, None]:
     fake = FakeAnthropic(tool_use_response(RESERVATION, name="describe_word"))
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
     yield fake
 
 

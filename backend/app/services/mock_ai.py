@@ -1,6 +1,6 @@
-"""A stand-in for the Anthropic client while developing without an API key.
+"""The answers `MockLlm` gives while developing without an API key.
 
-It answers the same tools as Claude from the sample word book: a phrase in the sample
+It answers the same JSON tasks as a real model from the sample word book: a phrase in the sample
 gets its expressions, other text gets random sample phrases, and words get the
 sample's meanings. Anything the sample doesn't know is marked 【モック】.
 """
@@ -10,13 +10,14 @@ import random
 import re
 from functools import cache
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 from app.services.text_similarity import contains_japanese, same_text_key
 from app.services.vocab_extract import _lemma, tokenize
 
 MOCK = "【モック】"
+# The task name `ai_service` uses for a word lookup; every other task is a translation.
+WORD_TASK = "describe_word"
 SAMPLE = Path(__file__).parent.parent / "mock_data" / "sample_wordbook.json"
 RANDOM_PHRASES = 3
 EXAMPLES = 3
@@ -99,16 +100,16 @@ def _tool_expression(expression: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _scene_tags(tool: dict[str, Any], preferred: list[str]) -> list[str] | None:
-    schema = tool["input_schema"]["properties"].get("scene_tags")
-    if schema is None:
+def _scene_tags(schema: dict[str, Any], preferred: list[str]) -> list[str] | None:
+    field = schema["properties"].get("scene_tags")
+    if field is None:
         return None
-    names: list[str] = schema["items"]["enum"]
+    names: list[str] = field["items"]["enum"]
     picked = [name for name in preferred if name in names]
     return picked or [_rng.choice(names)]
 
 
-def propose_expressions(text: str, tool: dict[str, Any]) -> dict[str, Any]:
+def propose_expressions(text: str, schema: dict[str, Any]) -> dict[str, Any]:
     key = same_text_key(text)
     match = next((e for e in _entries() if same_text_key(e["japanese_text"]) == key), None)
     if match is not None:
@@ -144,7 +145,7 @@ def propose_expressions(text: str, tool: dict[str, Any]) -> dict[str, Any]:
             "expressions": [first, *_random_expressions(RANDOM_PHRASES - 1)],
         }
         tags = same.get("tags", []) if same else []
-    scenes = _scene_tags(tool, tags)
+    scenes = _scene_tags(schema, tags)
     if scenes is not None:
         result["scene_tags"] = scenes
     return result
@@ -218,25 +219,3 @@ def describe_word(text: str) -> dict[str, Any]:
             if v["headword"].lower() != headword.lower()
         ],
     }
-
-
-class _Messages:
-    def create(self, *, tools: list[dict[str, Any]], messages: list[Any], **_: Any) -> Any:
-        tool = tools[0]
-        text = messages[-1]["content"]
-        answer = (
-            describe_word(text)
-            if tool["name"] == "describe_word"
-            else propose_expressions(text, tool)
-        )
-        block = SimpleNamespace(type="tool_use", name=tool["name"], input=answer)
-        return SimpleNamespace(
-            content=[block], usage=SimpleNamespace(input_tokens=0, output_tokens=0)
-        )
-
-
-class MockAnthropic:
-    """Duck-types the part of `anthropic.Anthropic` that ai_service uses."""
-
-    def __init__(self) -> None:
-        self.messages = _Messages()

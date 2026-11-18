@@ -3,15 +3,21 @@ from collections.abc import Generator
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.ai import get_anthropic_client
+from app.api.ai import get_llm_factory
 from app.main import app
-from tests.fakes import SUGGESTED_EXPRESSIONS, FakeAnthropic, tool_use_response
+from tests.fakes import (
+    SUGGESTED_EXPRESSIONS,
+    FakeAnthropic,
+    FixedLlmFactory,
+    claude,
+    tool_use_response,
+)
 
 
 @pytest.fixture
 def fake_ai(client: TestClient) -> Generator[FakeAnthropic, None, None]:
     fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
     yield fake
 
 
@@ -66,7 +72,7 @@ def test_suggest_returns_the_ids_of_the_scene_tags_the_ai_chose(client: TestClie
     fake = FakeAnthropic(
         tool_use_response({"expressions": SUGGESTED_EXPRESSIONS, "scene_tags": ["日常"]})
     )
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
 
     body = client.post("/api/ai/suggest", json={"text": "疲れた"}).json()
 
@@ -88,7 +94,7 @@ def test_english_input_gets_a_japanese_translation_from_the_ai(client: TestClien
     fake = FakeAnthropic(
         tool_use_response({"japanese_text": "疲れ切った", "expressions": SUGGESTED_EXPRESSIONS})
     )
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
 
     body = client.post("/api/ai/suggest", json={"text": "I'm exhausted."}).json()
 
@@ -111,7 +117,7 @@ def test_english_chosen_by_hand_wins_over_kanji_in_the_text(client: TestClient) 
     fake = FakeAnthropic(
         tool_use_response({"japanese_text": "渋谷に行った", "expressions": SUGGESTED_EXPRESSIONS})
     )
-    app.dependency_overrides[get_anthropic_client] = lambda: fake
+    app.dependency_overrides[get_llm_factory] = lambda: FixedLlmFactory(claude(fake))
 
     body = client.post(
         "/api/ai/suggest", json={"text": "I went to 渋谷.", "source_lang": "en"}
