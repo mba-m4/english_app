@@ -6,8 +6,75 @@ import { listTags } from '../api/tags'
 import { QuizRunner, type AnsweredItem } from '../components/study/QuizRunner'
 import { SessionSummary } from '../components/study/SessionSummary'
 import { StudyHome } from '../components/study/StudyHome'
-import { isWholeBook, parseSlice, sliceTitle } from '../lib/slice'
-import type { QuizItem, SessionRequest } from '../types/study'
+import { isWholeBook, parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
+import type { TagWithCount } from '../types/entry'
+import type { QuizItem, SessionRequest, StudySlice } from '../types/study'
+import { CEFR_LEVELS } from '../types/vocab'
+
+/** The sections of the word book, as on the home tiles, to pick what to study. */
+function RangePicker({ slice, tags }: { slice: StudySlice; tags: TagWithCount[] }) {
+  const [, setSearchParams] = useSearchParams()
+  const current = sliceQuery(slice)
+  const groups: { label?: string; options: { value: string; label: string }[] }[] = [
+    {
+      options: [
+        { value: '', label: 'すべて（単語と熟語）' },
+        { value: 'kind=word', label: '単語だけ' },
+        { value: 'kind=idiom', label: '熟語・句動詞' },
+        { value: 'added=today', label: '今日登録した単語' },
+        { value: 'added=week', label: '7日以内に登録した単語' },
+      ],
+    },
+    {
+      label: 'CEFR別',
+      options: [...CEFR_LEVELS, 'none' as const].map((cefr) => ({
+        value: sliceQuery({ cefr }),
+        label: sliceTitle({ cefr }),
+      })),
+    },
+    {
+      label: 'シーン別',
+      options: tags.map((tag) => ({ value: sliceQuery({ tagId: tag.id }), label: tag.name })),
+    },
+  ]
+  const known = groups.some((g) => g.options.some((o) => o.value === current))
+
+  return (
+    <label className="flex items-center gap-3 text-sm">
+      <span className="shrink-0 font-bold">範囲</span>
+      <select
+        aria-label="学習する範囲"
+        value={current}
+        onChange={(e) => setSearchParams(new URLSearchParams(e.target.value), { replace: true })}
+        className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2"
+      >
+        {/* A combination opened from a word list, e.g. a level within a scene. */}
+        {!known && (
+          <option value={current}>
+            {sliceTitle(slice, tags.find((t) => t.id === slice.tagId)?.name)}
+          </option>
+        )}
+        {groups.map((group, i) =>
+          group.label
+            ? group.options.length > 0 && (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )
+            : group.options.map((o) => (
+                <option key={`${i}-${o.value}`} value={o.value}>
+                  {o.label}
+                </option>
+              )),
+        )}
+      </select>
+    </label>
+  )
+}
 
 type Phase =
   | { name: 'home' }
@@ -56,16 +123,7 @@ export function StudyPage() {
   return (
     <div className="space-y-4">
       <h2 className="text-[26px] font-bold tracking-wide">学習</h2>
-      {!isWholeBook(slice) && phase.name === 'home' && (
-        <p className="flex items-center gap-3 text-sm">
-          <span className="font-bold">
-            範囲: {sliceTitle(slice, tags.data?.find((t) => t.id === slice.tagId)?.name)}
-          </span>
-          <Link to="/study" className="text-accent hover:underline">
-            すべての単語にする
-          </Link>
-        </p>
-      )}
+      {phase.name === 'home' && <RangePicker slice={slice} tags={tags.data ?? []} />}
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">

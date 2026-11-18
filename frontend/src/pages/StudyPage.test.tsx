@@ -157,21 +157,17 @@ describe('StudyPage', () => {
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />, { route: '/study?added=today' })
 
-    expect(await screen.findByText(/範囲: 今日登録した単語/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('学習する範囲')).toHaveDisplayValue('今日登録した単語')
     await user.click(await screen.findByRole('button', { name: '学習を始める' }))
     await waitFor(() =>
       expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ added: 'today' })),
     )
   })
 
-  it('names the slice being studied and links back to the whole word book', async () => {
+  it('shows the range from the URL in the range picker', async () => {
     renderWithQuery(<StudyPage />, { route: '/study?cefr=B1' })
 
-    expect(await screen.findByText('範囲: CEFR B1')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'すべての単語にする' })).toHaveAttribute(
-      'href',
-      '/study',
-    )
+    expect(await screen.findByLabelText('学習する範囲')).toHaveDisplayValue('CEFR B1')
   })
 
   it('studies the whole word book without a slice', async () => {
@@ -179,7 +175,29 @@ describe('StudyPage', () => {
 
     await screen.findByText('今日の復習 2件')
     expect(getStudyOverview).toHaveBeenLastCalledWith({})
-    expect(screen.queryByText(/範囲:/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('学習する範囲')).toHaveDisplayValue('すべて（単語と熟語）')
+  })
+
+  it('picks the range on the study page itself: a level, a scene or today', async () => {
+    vi.mocked(listTags).mockResolvedValue([
+      { id: 3, name: '旅行', color: '#2F6E58', entry_count: 0, vocab_count: 5 },
+    ])
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    const picker = await screen.findByLabelText('学習する範囲')
+
+    await user.selectOptions(picker, 'CEFR A2')
+    await waitFor(() => expect(getStudyOverview).toHaveBeenLastCalledWith({ cefr: 'A2' }))
+
+    await user.selectOptions(picker, await screen.findByRole('option', { name: '旅行' }))
+    await waitFor(() => expect(getStudyOverview).toHaveBeenLastCalledWith({ tagId: 3 }))
+
+    await user.selectOptions(picker, '今日登録した単語')
+    await waitFor(() => expect(getStudyOverview).toHaveBeenLastCalledWith({ added: 'today' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+    await waitFor(() =>
+      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ added: 'today' })),
+    )
   })
 
   it('keeps the study home when the slice has nothing to study', async () => {
