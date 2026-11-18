@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { MasteryStatus, QuizType, SessionRequest, StudyOverview } from '../../types/study'
+import type { QuizType, RecallState, SessionRequest, StudyOverview } from '../../types/study'
 import { canListen, canSpeak } from '../../lib/speech'
-import { STATUS_LABELS } from './labels'
+import { RECALL_LABELS, RECALL_STATES } from '../../lib/recall'
 
 const SESSION_SIZE = 20
 
@@ -13,14 +13,14 @@ interface StudyHomeProps {
 }
 
 export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
-  const [status, setStatus] = useState<MasteryStatus | 'all'>('all')
+  const [status, setStatus] = useState<RecallState | 'all'>('all')
   const [quizType, setQuizType] = useState<QuizType | 'listening'>('ja_to_en')
 
-  const ranges: { value: MasteryStatus | 'all'; label: string; count: number }[] = [
+  const ranges: { value: RecallState | 'all'; label: string; count: number }[] = [
     { value: 'all', label: 'すべて', count: overview.total },
-    ...(Object.keys(STATUS_LABELS) as MasteryStatus[]).map((s) => ({
+    ...RECALL_STATES.map((s) => ({
       value: s,
-      label: STATUS_LABELS[s],
+      label: RECALL_LABELS[s],
       count: overview.status_counts[s],
     })),
   ]

@@ -35,7 +35,9 @@ def test_stats_summarise_logs_in_local_days(client: TestClient, db_session: Sess
     log(beat, "incorrect", datetime(2026, 10, 10, 2))
     log(beat, "skip", datetime(2026, 10, 9, 2))  # 10/9
     log(sleepy, "incorrect", datetime(2026, 10, 8, 2))  # 10/8
-    beat.interval_days = 30
+    # Remembered: a long interval, reviewed today.
+    beat.repetitions, beat.interval_days = 4, 30
+    beat.last_reviewed_at = datetime(2026, 10, 10, 2)
     db_session.commit()
 
     body = client.get("/api/study/stats").json()

@@ -188,7 +188,7 @@ describe('EntriesPage review reminder', () => {
   const overview = {
     total: 10,
     due_count: 3,
-    status_counts: { new: 4, weak: 3, learning: 2, almost: 1, mastered: 0 },
+    status_counts: { new: 4, forgotten: 3, learning: 3, remembered: 0 },
     reviews_today: 0,
     daily_goal: 20,
     time_limit_seconds: null,

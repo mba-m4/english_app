@@ -47,12 +47,12 @@ describe('study api', () => {
   it('startStudySession POSTs the filter', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ items: [] }))
 
-    await startStudySession({ status: 'weak', limit: 10, quiz_type: 'en_to_ja' })
+    await startStudySession({ status: 'forgotten', limit: 10, quiz_type: 'en_to_ja' })
 
     const [url, init] = fetchMock.mock.calls[0]
     expect(new URL(url).pathname).toBe('/api/study/session')
     expect(init.method).toBe('POST')
-    expect(JSON.parse(init.body)).toEqual({ status: 'weak', limit: 10, quiz_type: 'en_to_ja' })
+    expect(JSON.parse(init.body)).toEqual({ status: 'forgotten', limit: 10, quiz_type: 'en_to_ja' })
   })
 
   it('reviewStudyItem POSTs the answer for the item', async () => {
@@ -82,7 +82,7 @@ describe('study api', () => {
   })
 
   it('getStudyBoard GETs the words of a slice by recall', async () => {
-    const board = { columns: { not_yet: [], learning: [], remembered: [] } }
+    const board = { columns: { new: [], forgotten: [], learning: [], remembered: [] } }
     fetchMock.mockResolvedValue(jsonResponse(board))
 
     await expect(getStudyBoard({ kind: 'word', cefr: 'none', tagId: 3 })).resolves.toEqual(board)

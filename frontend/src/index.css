@@ -16,6 +16,7 @@
   --color-accent-soft: #eaf4ef;
 
   /* Recall states, told apart by lightness as well as hue. */
+  --color-unstudied: #9aa5a0;
   --color-forgetting: #c2410c;
   --color-learning: #b45309;
   --color-remembered: #0f7a5c;

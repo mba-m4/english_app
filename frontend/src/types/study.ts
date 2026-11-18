@@ -1,6 +1,7 @@
 import type { AddedWithin } from './entry'
 import type { Cefr, VocabDetail, VocabKind } from './vocab'
-export type MasteryStatus = 'new' | 'weak' | 'learning' | 'almost' | 'mastered'
+/** The one learning state of a word, the same on every screen (it fades without review). */
+export type RecallState = 'new' | 'forgotten' | 'learning' | 'remembered'
 /**
  * ja_to_en_input: the learner types the English instead of picking a choice.
  * flashcard: the learner flips the card and grades their own recall.
@@ -15,7 +16,7 @@ export type ReviewResult = 'correct' | 'incorrect' | 'skip'
 export interface StudyOverview {
   total: number
   due_count: number
-  status_counts: Record<MasteryStatus, number>
+  status_counts: Record<RecallState, number>
   reviews_today: number
   daily_goal: number
   time_limit_seconds: number | null
@@ -32,7 +33,7 @@ export interface StudySlice {
 }
 
 export interface SessionRequest {
-  status?: MasteryStatus | 'all'
+  status?: RecallState | 'all'
   limit?: number
   quiz_type?: QuizType
   kind?: VocabKind
@@ -45,7 +46,7 @@ export interface QuizItem {
   study_item_id: number
   vocab_id: number
   quiz_type: QuizType
-  status: MasteryStatus
+  status: RecallState
   prompt: string
   choices: string[]
   /** Only flashcards carry the answer, for the back of the card. */
@@ -67,7 +68,7 @@ export interface ReviewResponse {
   correct_answer: string
   interval_days: number
   due_date: string
-  status: MasteryStatus
+  status: RecallState
   /** The studied word with its meanings and the phrases it came from. */
   vocab: VocabDetail
 }
@@ -89,8 +90,6 @@ export interface StudyStats {
   weak_words: WeakWord[]
 }
 
-export type BoardColumn = 'not_yet' | 'learning' | 'remembered'
-
 export interface BoardCard {
   vocab_id: number
   kind: VocabKind
@@ -103,7 +102,7 @@ export interface BoardCard {
 }
 
 export interface StudyBoard {
-  columns: Record<BoardColumn, BoardCard[]>
+  columns: Record<RecallState, BoardCard[]>
 }
 
 export interface StudyCalendar {

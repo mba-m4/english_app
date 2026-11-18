@@ -57,7 +57,7 @@ describe('StudyCalendarSection', () => {
     vi.mocked(getStudyOverview).mockResolvedValue({
       total: 51,
       due_count: 0,
-      status_counts: { new: 51, weak: 0, learning: 0, almost: 0, mastered: 0 },
+      status_counts: { new: 51, forgotten: 0, learning: 0, remembered: 0 },
       reviews_today: 12,
       daily_goal: 20,
       time_limit_seconds: null,

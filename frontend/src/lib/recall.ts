@@ -1,20 +1,19 @@
-import type { BoardColumn } from '../types/study'
+import type { RecallState } from '../types/study'
 
-export const COLUMN_LABELS: Record<BoardColumn, string> = {
-  not_yet: '覚えていない',
+/** Display order: from untouched to remembered, like reading through a book. */
+export const RECALL_STATES: RecallState[] = ['new', 'forgotten', 'learning', 'remembered']
+
+export const RECALL_LABELS: Record<RecallState, string> = {
+  new: '未学習',
+  forgotten: '覚えていない',
   learning: '覚えかけ',
   remembered: '覚えた',
 }
 
-/** Tailwind color classes per column, from the design tokens. */
-export const COLUMN_TEXT: Record<BoardColumn, string> = {
-  not_yet: 'text-forgetting',
-  learning: 'text-learning',
-  remembered: 'text-remembered',
-}
-
-export const COLUMN_BG: Record<BoardColumn, string> = {
-  not_yet: 'bg-forgetting',
+/** Tailwind fill classes per state, from the design tokens. */
+export const RECALL_BG: Record<RecallState, string> = {
+  new: 'bg-unstudied',
+  forgotten: 'bg-forgetting',
   learning: 'bg-learning',
   remembered: 'bg-remembered',
 }

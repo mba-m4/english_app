@@ -33,7 +33,8 @@ def test_board_lists_every_word_and_places_it_by_estimated_recall(
     assert _headwords(columns["remembered"]) == ["sleepy"]
     assert _headwords(columns["learning"]) == ["hungry"]
     # Never studied, including words without a meaning yet ("I", "be").
-    assert set(_headwords(columns["not_yet"])) == {"exhausted", "beat", "I", "be"}
+    assert set(_headwords(columns["new"])) == {"exhausted", "beat", "I", "be"}
+    assert columns["forgotten"] == []
 
 
 def test_board_cards_show_the_word_level_meaning_and_recall(
@@ -62,7 +63,7 @@ def test_board_cards_show_the_word_level_meaning_and_recall(
 def test_never_studied_cards_have_no_recall(client: TestClient) -> None:
     save(client, "眠い", "Sleepy.", vocab("sleepy", "眠い"))
 
-    [card] = client.get("/api/study/board").json()["columns"]["not_yet"]
+    [card] = client.get("/api/study/board").json()["columns"]["new"]
 
     assert card["retention"] is None
     assert card["due_date"] is None

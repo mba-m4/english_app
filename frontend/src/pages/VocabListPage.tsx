@@ -4,9 +4,9 @@ import { Link, useSearchParams } from 'react-router'
 import { getStudyBoard } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
-import { COLUMN_BG, COLUMN_LABELS } from '../lib/recall'
+import { RECALL_BG, RECALL_LABELS, RECALL_STATES } from '../lib/recall'
 import { ADDED_LABELS, parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
-import type { BoardCard, BoardColumn, StudySlice } from '../types/study'
+import type { BoardCard, RecallState, StudySlice } from '../types/study'
 import type { Cefr } from '../types/vocab'
 
 const PAGE_SIZE = 50
@@ -29,7 +29,7 @@ export function CefrBadge({ cefr }: { cefr: Cefr | null }) {
   )
 }
 
-const COLUMNS: BoardColumn[] = ['not_yet', 'learning', 'remembered']
+const COLUMNS = RECALL_STATES
 
 /** "2026-11-09" → "11/9" */
 function monthDay(isoDate: string): string {
@@ -37,7 +37,7 @@ function monthDay(isoDate: string): string {
   return `${month}/${day}`
 }
 
-function BoardCardLink({ card, column }: { card: BoardCard; column: BoardColumn }) {
+function BoardCardLink({ card, column }: { card: BoardCard; column: RecallState }) {
   const percent = card.retention === null ? null : Math.round(card.retention * 100)
   return (
     <li>
@@ -63,7 +63,7 @@ function BoardCardLink({ card, column }: { card: BoardCard; column: BoardColumn 
               className="h-1 flex-1 overflow-hidden rounded-full bg-line-soft"
             >
               <span
-                className={`block h-full ${COLUMN_BG[column]}`}
+                className={`block h-full ${RECALL_BG[column]}`}
                 style={{ width: `${percent}%` }}
               />
             </span>
@@ -94,22 +94,22 @@ function WordBoard({ slice }: { slice: StudySlice }) {
         {COLUMNS.map((column) => (
           <span
             key={column}
-            className={COLUMN_BG[column]}
+            className={RECALL_BG[column]}
             style={{ flexGrow: columns[column].length }}
           />
         ))}
       </div>
       {/* On a phone the columns scroll sideways with the next one peeking in. */}
-      <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+      <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
         {COLUMNS.map((column) => (
           <section
             key={column}
-            aria-label={COLUMN_LABELS[column]}
+            aria-label={RECALL_LABELS[column]}
             className="w-[78%] shrink-0 snap-start space-y-2.5 rounded-2xl bg-paper-dim p-3 md:w-auto"
           >
             <h3 className="flex items-center gap-2 text-[15px] font-bold">
-              <span aria-hidden="true" className={`size-2.5 rounded-full ${COLUMN_BG[column]}`} />
-              {COLUMN_LABELS[column]}
+              <span aria-hidden="true" className={`size-2.5 rounded-full ${RECALL_BG[column]}`} />
+              {RECALL_LABELS[column]}
               <span className="text-[13px] font-normal text-muted">{columns[column].length}件</span>
             </h3>
             <ul className="space-y-2">

@@ -35,14 +35,12 @@ from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
 from app.services.answer_check import answers_match, phrase_core, straighten_quotes
 from app.services.srs import (
-    BoardColumn,
-    MasteryStatus,
+    RecallState,
     SrsState,
     apply_review,
-    board_column,
-    mastery_status,
     quality_from,
     quality_from_self_grade,
+    recall_state,
     retention,
 )
 from app.services.tag_service import resolve_tags
@@ -62,8 +60,14 @@ def ensure_study_items(db: Session, today: date) -> list[StudyItem]:
     return list(db.scalars(select(StudyItem).order_by(StudyItem.id)))
 
 
-def status_of(item: StudyItem) -> MasteryStatus:
-    return mastery_status(item.repetitions, item.interval_days)
+def _days_since_review(item: StudyItem, today: date) -> int | None:
+    if item.last_reviewed_at is None:
+        return None
+    return (today - _local_date(item.last_reviewed_at)).days
+
+
+def status_of(item: StudyItem, today: date) -> RecallState:
+    return recall_state(item.repetitions, item.interval_days, _days_since_review(item, today))
 
 
 @dataclass(frozen=True)
@@ -103,10 +107,10 @@ def _studyable(item: StudyItem) -> bool:
 def get_overview(db: Session, today: date, part: Slice | None = None) -> StudyOverview:
     all_items = ensure_study_items(db, today)
     items = [i for i in (part or Slice()).keep(db, all_items) if _studyable(i)]
-    counts = dict.fromkeys(get_args(MasteryStatus), 0)
+    counts = dict.fromkeys(get_args(RecallState), 0)
     for item in items:
-        counts[status_of(item)] += 1
-    due = sum(1 for i in items if status_of(i) != "new" and i.due_date <= today)
+        counts[status_of(item, today)] += 1
+    due = sum(1 for i in items if status_of(i, today) != "new" and i.due_date <= today)
     # The daily goal counts every review, whatever the slice.
     reviews_today = sum(
         1 for item in all_items for log in item.logs if _local_date(log.answered_at) == today
@@ -128,8 +132,7 @@ _rng = random.Random()
 
 def _priority(item: StudyItem, today: date) -> tuple[int, date, int]:
     # Reviews that are due come first, then new items, then reviews not due yet.
-    status = status_of(item)
-    if status == "new":
+    if status_of(item, today) == "new":
         bucket = 1
     elif item.due_date <= today:
         bucket = 0
@@ -171,7 +174,9 @@ def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
     return item.vocab_item.headword
 
 
-def _quiz_item(item: StudyItem, quiz_type: QuizType, studyable: list[StudyItem]) -> QuizItem:
+def _quiz_item(
+    item: StudyItem, quiz_type: QuizType, studyable: list[StudyItem], today: date
+) -> QuizItem:
     vocab = item.vocab_item
     meanings = MEANING_SEPARATOR.join(meanings_of(item))
     answer = answer_of(item, quiz_type)
@@ -183,7 +188,7 @@ def _quiz_item(item: StudyItem, quiz_type: QuizType, studyable: list[StudyItem])
             study_item_id=item.id,
             vocab_id=vocab.id,
             quiz_type=quiz_type,
-            status=status_of(item),
+            status=status_of(item, today),
             prompt=prompt,
             choices=choices,
             answer=answer,
@@ -222,12 +227,14 @@ def build_session(db: Session, request: SessionRequest, today: date) -> SessionR
     candidates = [
         i
         for i in part.keep(db, studyable)
-        if request.status in ("all", status_of(i))
+        if request.status in ("all", status_of(i, today))
         and (request.quiz_type != "cloze" or _cloze_for(i) is not None)
     ]
     candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(
-        items=[_quiz_item(i, request.quiz_type, studyable) for i in candidates[: request.limit]]
+        items=[
+            _quiz_item(i, request.quiz_type, studyable, today) for i in candidates[: request.limit]
+        ]
     )
 
 
@@ -286,7 +293,7 @@ def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) ->
         correct_answer=answer,
         interval_days=item.interval_days,
         due_date=item.due_date,
-        status=status_of(item),
+        status=status_of(item, today),
         vocab=vocab_service.detail(db, item.vocab_item_id),
     )
 
@@ -323,7 +330,7 @@ def get_stats(db: Session, today: date) -> StudyStats:
         accuracy=correct / len(logs) if logs else None,
         streak_days=_streak(set(days), today),
         mastered_ratio=(
-            sum(1 for i in studyable if status_of(i) == "mastered") / len(studyable)
+            sum(1 for i in studyable if status_of(i, today) == "remembered") / len(studyable)
             if studyable
             else 0.0
         ),
@@ -340,18 +347,17 @@ def get_stats(db: Session, today: date) -> StudyStats:
     )
 
 
-def _placement(item: StudyItem, today: date) -> tuple[BoardColumn, float | None]:
-    if item.last_reviewed_at is None:
-        return "not_yet", None
-    days = (today - _local_date(item.last_reviewed_at)).days
-    column = board_column(item.repetitions, item.interval_days, days)
-    return column, retention(item.interval_days, days)
+def _placement(item: StudyItem, today: date) -> tuple[RecallState, float | None]:
+    days = _days_since_review(item, today)
+    if days is None:
+        return "new", None
+    return status_of(item, today), retention(item.interval_days, days)
 
 
 def get_board(db: Session, today: date, part: Slice | None = None) -> BoardResponse:
     """Every word of the slice by estimated recall; the weakest recall comes first in
     each column, never-studied before all."""
-    columns: dict[BoardColumn, list[BoardCard]] = {c: [] for c in get_args(BoardColumn)}
+    columns: dict[RecallState, list[BoardCard]] = {c: [] for c in get_args(RecallState)}
     placed = [
         (i, *_placement(i, today))
         for i in (part or Slice()).keep(db, ensure_study_items(db, today))

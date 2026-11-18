@@ -14,7 +14,7 @@ const review: ReviewResponse = {
   correct_answer: 'beat',
   interval_days: 1,
   due_date: '2026-10-20',
-  status: 'weak',
+  status: 'forgotten',
   vocab: beatDetail,
 }
 

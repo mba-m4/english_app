@@ -15,7 +15,8 @@ beforeEach(() => {
   vi.mocked(listVocab).mockResolvedValue({ items: [hungry], total: 1, page: 1, page_size: 50 })
   vi.mocked(getStudyBoard).mockResolvedValue({
     columns: {
-      not_yet: [
+      forgotten: [],
+      new: [
         {
           vocab_id: 5,
           kind: 'word',
@@ -52,8 +53,9 @@ describe('VocabListPage board', () => {
 
     expect(await screen.findByRole('heading', { name: '日常' })).toBeInTheDocument()
     expect(getStudyBoard).toHaveBeenCalledWith({ kind: undefined, cefr: 'A1', tagId: 1 })
-    const notYet = await screen.findByRole('region', { name: '覚えていない' })
-    const card = within(notYet).getByRole('link', { name: /hungry/ })
+    const unstudied = await screen.findByRole('region', { name: '未学習' })
+    const card = within(unstudied).getByRole('link', { name: /hungry/ })
+    expect(screen.getByRole('region', { name: '覚えていない' })).toHaveTextContent('0件')
     expect(card).toHaveAttribute('href', '/vocab/5')
     expect(card).toHaveTextContent('おなかがすいた')
     const learning = screen.getByRole('region', { name: '覚えかけ' })

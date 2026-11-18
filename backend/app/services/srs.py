@@ -5,8 +5,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal
 
-MasteryStatus = Literal["new", "weak", "learning", "almost", "mastered"]
-
 MIN_EASE_FACTOR = 1.3
 FAST_ANSWER_MS = 3000
 SLOW_ANSWER_MS = 10000
@@ -60,21 +58,11 @@ def apply_review(state: SrsState, quality: int, today: date) -> tuple[SrsState, 
     return SrsState(interval, ease, repetitions), today + timedelta(days=interval)
 
 
-def mastery_status(repetitions: int, interval_days: int) -> MasteryStatus:
-    if repetitions == 0 and interval_days == 0:
-        return "new"
-    if interval_days < 3:
-        return "weak"
-    if interval_days < 7:
-        return "learning"
-    if interval_days < 21:
-        return "almost"
-    return "mastered"
+# The one learning state of a word, shown everywhere (study ranges, stats, the board,
+# the progress charts). It follows the estimated recall, so it fades without review.
+RecallState = Literal["new", "forgotten", "learning", "remembered"]
 
-
-BoardColumn = Literal["not_yet", "learning", "remembered"]
-
-# Below this estimated recall an item counts as forgotten again.
+# Below this estimated recall a word counts as forgotten again.
 LEARNING_RETENTION = 0.7
 REMEMBERED_INTERVAL_DAYS = 21
 
@@ -85,15 +73,15 @@ def retention(interval_days: int, days_since_review: int) -> float:
     return 1 / (1 + max(days_since_review, 0) / (9 * stability))
 
 
-def board_column(
-    repetitions: int | None, interval_days: int, days_since_review: int | None
-) -> BoardColumn:
-    """Kanban column; items slide left as their estimated recall fades without review."""
-    if repetitions is None or days_since_review is None or repetitions == 0:
-        return "not_yet"
-    recall = retention(interval_days, days_since_review)
-    if recall < LEARNING_RETENTION:
-        return "not_yet"
+def recall_state(
+    repetitions: int, interval_days: int, days_since_review: int | None
+) -> RecallState:
+    """new: never answered; forgotten: last answer wrong or recall below 70%;
+    remembered: a 21-day+ interval that is not overdue; learning: everything between."""
+    if days_since_review is None:
+        return "new"
+    if repetitions == 0 or retention(interval_days, days_since_review) < LEARNING_RETENTION:
+        return "forgotten"
     # Recall stays at or above 90% until the interval has passed, i.e. while not overdue.
     if interval_days >= REMEMBERED_INTERVAL_DAYS and days_since_review <= interval_days:
         return "remembered"

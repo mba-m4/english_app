@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.core.clock import AddedWithin
 from app.schemas.vocab import Cefr, CefrFilter, VocabDetail, VocabKind
-from app.services.srs import BoardColumn, MasteryStatus, SelfGrade
+from app.services.srs import RecallState, SelfGrade
 
 # ja_to_en_input: the learner types the English instead of picking a choice.
 # flashcard: the learner flips the card and grades their own recall.
@@ -18,14 +18,14 @@ ReviewResult = Literal["correct", "incorrect", "skip"]
 class StudyOverview(BaseModel):
     total: int
     due_count: int
-    status_counts: dict[MasteryStatus, int]
+    status_counts: dict[RecallState, int]
     reviews_today: int
     daily_goal: int
     time_limit_seconds: int | None
 
 
 class SessionRequest(BaseModel):
-    status: MasteryStatus | Literal["all"] = "all"
+    status: RecallState | Literal["all"] = "all"
     limit: Annotated[int, Field(ge=1, le=100)] = 20
     quiz_type: QuizType = "ja_to_en"
     # The same slices as the home tiles.
@@ -39,7 +39,7 @@ class QuizItem(BaseModel):
     study_item_id: int
     vocab_id: int
     quiz_type: QuizType
-    status: MasteryStatus
+    status: RecallState
     prompt: str
     choices: list[str]
     # Only flashcards carry the answer, for the back of the card.
@@ -72,7 +72,7 @@ class ReviewResponse(BaseModel):
     correct_answer: str
     interval_days: int
     due_date: date
-    status: MasteryStatus
+    status: RecallState
     # The studied word with its meanings and the phrases it came from, for the explanation.
     vocab: VocabDetail
 
@@ -105,7 +105,7 @@ class BoardCard(BaseModel):
 
 
 class BoardResponse(BaseModel):
-    columns: dict[BoardColumn, list[BoardCard]]
+    columns: dict[RecallState, list[BoardCard]]
 
 
 class CalendarDay(BaseModel):

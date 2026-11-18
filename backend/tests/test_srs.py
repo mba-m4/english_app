@@ -5,9 +5,8 @@ import pytest
 from app.services.srs import (
     SrsState,
     apply_review,
-    board_column,
-    mastery_status,
     quality_from,
+    recall_state,
     retention,
 )
 
@@ -74,23 +73,6 @@ def test_incorrect_answer_resets_to_one_day() -> None:
     assert due == date(2026, 10, 11)
 
 
-@pytest.mark.parametrize(
-    ("repetitions", "interval_days", "expected"),
-    [
-        (0, 0, "new"),
-        (0, 1, "weak"),  # answered wrong at least once: reset but no longer new
-        (1, 1, "weak"),
-        (2, 3, "learning"),
-        (3, 6, "learning"),
-        (3, 7, "almost"),
-        (4, 20, "almost"),
-        (5, 21, "mastered"),
-    ],
-)
-def test_mastery_status(repetitions: int, interval_days: int, expected: str) -> None:
-    assert mastery_status(repetitions, interval_days) == expected
-
-
 def test_retention_is_full_right_after_a_review_and_90_percent_at_the_interval() -> None:
     assert retention(interval_days=10, days_since_review=0) == 1.0
     assert retention(interval_days=10, days_since_review=10) == pytest.approx(0.9)
@@ -104,20 +86,20 @@ def test_retention_fades_slower_for_longer_intervals() -> None:
 
 
 @pytest.mark.parametrize(
-    ("repetitions", "interval_days", "days_since_review", "column"),
+    ("repetitions", "interval_days", "days_since_review", "state"),
     [
-        (None, 0, None, "not_yet"),  # never reviewed
-        (0, 1, 0, "not_yet"),  # last answer was wrong
+        (0, 0, None, "new"),  # never answered
+        (0, 1, 0, "forgotten"),  # last answer was wrong
         (1, 1, 0, "learning"),
         (3, 7, 3, "learning"),
         (4, 21, 0, "remembered"),
         (4, 21, 21, "remembered"),  # still 90% recall at the interval
-        (4, 21, 22, "learning"),  # overdue: slides left
-        (4, 21, 90, "not_yet"),  # long forgotten: slides further left
-        (1, 1, 4, "not_yet"),
+        (4, 21, 22, "learning"),  # overdue: slides back
+        (4, 21, 90, "forgotten"),  # long unreviewed: forgotten again
+        (1, 1, 4, "forgotten"),
     ],
 )
-def test_board_column_follows_the_forgetting_curve(
-    repetitions: int | None, interval_days: int, days_since_review: int | None, column: str
+def test_recall_state_is_the_one_learning_state_and_fades_with_time(
+    repetitions: int, interval_days: int, days_since_review: int | None, state: str
 ) -> None:
-    assert board_column(repetitions, interval_days, days_since_review) == column
+    assert recall_state(repetitions, interval_days, days_since_review) == state

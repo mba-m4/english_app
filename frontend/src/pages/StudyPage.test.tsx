@@ -14,7 +14,7 @@ vi.mock('../api/tags')
 const overview: StudyOverview = {
   total: 5,
   due_count: 2,
-  status_counts: { new: 1, weak: 2, learning: 1, almost: 1, mastered: 0 },
+  status_counts: { new: 1, forgotten: 2, learning: 2, remembered: 0 },
   reviews_today: 7,
   daily_goal: 20,
   time_limit_seconds: null,
@@ -25,7 +25,7 @@ const quiz: QuizItem[] = [
     study_item_id: 1,
     vocab_id: 101,
     quiz_type: 'ja_to_en',
-    status: 'weak',
+    status: 'forgotten',
     prompt: '疲れた',
     choices: ["I'm starving.", "I'm tired.", "He's so annoying.", 'This is awesome.'],
   },
@@ -81,12 +81,20 @@ afterEach(() => {
 })
 
 describe('StudyPage', () => {
-  it('shows due reviews and counts per mastery level', async () => {
+  it('offers the same four learning states as the word board', async () => {
     renderWithQuery(<StudyPage />)
 
     expect(await screen.findByText('今日の復習 2件')).toBeInTheDocument()
-    const weak = screen.getByRole('radio', { name: /苦手/ })
-    expect(weak.closest('label')).toHaveTextContent('2')
+    const labels = screen.getAllByRole('radio').map((r) => r.closest('label')?.textContent ?? '')
+    expect(labels.slice(0, 5).map((l) => l.replace(/\d+/g, '').trim())).toEqual([
+      'すべて',
+      '未学習',
+      '覚えていない',
+      '覚えかけ',
+      '覚えた',
+    ])
+    const forgotten = screen.getByRole('radio', { name: /覚えていない/ })
+    expect(forgotten.closest('label')).toHaveTextContent('2')
     expect(screen.getByRole('radio', { name: /すべて/ })).toBeChecked()
   })
 
@@ -116,13 +124,13 @@ describe('StudyPage', () => {
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
 
-    await user.click(await screen.findByRole('radio', { name: /苦手/ }))
+    await user.click(await screen.findByRole('radio', { name: /覚えていない/ }))
     await user.click(screen.getByRole('radio', { name: '英語 → 日本語' }))
     await user.click(screen.getByRole('button', { name: '学習を始める' }))
 
     await waitFor(() =>
       expect(startStudySession).toHaveBeenCalledWith({
-        status: 'weak',
+        status: 'forgotten',
         limit: 20,
         quiz_type: 'en_to_ja',
         tag_id: undefined,
@@ -179,7 +187,7 @@ describe('StudyPage', () => {
       ...overview,
       total: 0,
       due_count: 0,
-      status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
+      status_counts: { new: 0, forgotten: 0, learning: 0, remembered: 0 },
     })
     renderWithQuery(<StudyPage />, { route: '/study?cefr=C2' })
 
@@ -279,7 +287,7 @@ describe('StudyPage', () => {
 
   it('shows the correct answer after a wrong one', async () => {
     vi.mocked(reviewStudyItem).mockResolvedValue(
-      reviewed({ result: 'incorrect', interval_days: 1, status: 'weak' }),
+      reviewed({ result: 'incorrect', interval_days: 1, status: 'forgotten' }),
     )
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
@@ -453,7 +461,7 @@ describe('StudyPage', () => {
     vi.mocked(getStudyOverview).mockResolvedValue({
       total: 0,
       due_count: 0,
-      status_counts: { new: 0, weak: 0, learning: 0, almost: 0, mastered: 0 },
+      status_counts: { new: 0, forgotten: 0, learning: 0, remembered: 0 },
       reviews_today: 0,
       daily_goal: 20,
       time_limit_seconds: null,

@@ -34,7 +34,7 @@ def test_overview_counts_the_words_that_have_a_meaning(
     assert body == {
         "total": 4,
         "due_count": 0,
-        "status_counts": {"new": 4, "weak": 0, "learning": 0, "almost": 0, "mastered": 0},
+        "status_counts": {"new": 4, "forgotten": 0, "learning": 0, "remembered": 0},
         "reviews_today": 0,
         "daily_goal": 20,
         "time_limit_seconds": None,
@@ -50,6 +50,8 @@ def test_overview_counts_reviewed_words_due_today_or_earlier(
     overdue, later = items["sleepy"], items["hungry"]
     overdue.repetitions, overdue.interval_days, overdue.due_date = 1, 1, date(2026, 10, 9)
     later.repetitions, later.interval_days, later.due_date = 3, 8, date(2026, 10, 15)
+    overdue.last_reviewed_at = datetime(2026, 10, 8, 3)
+    later.last_reviewed_at = datetime(2026, 10, 7, 3)
     db_session.commit()
 
     body = client.get("/api/study/overview").json()
@@ -178,10 +180,13 @@ def test_session_filters_by_status_and_respects_limit(
 ) -> None:
     seed_feelings(client)
     items = study_items(client, db_session)
-    items["beat"].repetitions, items["beat"].interval_days = 0, 1  # missed → weak
+    # Answered wrong today: forgotten.
+    items["beat"].repetitions, items["beat"].interval_days = 0, 1
+    items["beat"].last_reviewed_at = datetime(2026, 10, 10, 1)
     db_session.commit()
 
-    assert [i["prompt"] for i in _session(client, quiz_type="en_to_ja", status="weak")] == ["beat"]
+    forgotten = _session(client, quiz_type="en_to_ja", status="forgotten")
+    assert [i["prompt"] for i in forgotten] == ["beat"]
     assert len(_session(client, quiz_type="en_to_ja", status="new", limit=2)) == 2
 
 
@@ -215,7 +220,7 @@ def test_correct_answer_advances_the_schedule_and_logs(
     assert body["correct_answer"] == "眠い"
     assert body["interval_days"] == 1
     assert body["due_date"] == "2026-10-11"
-    assert body["status"] == "weak"
+    assert body["status"] == "learning"
     db_session.refresh(item)
     assert item.repetitions == 1
     assert isinstance(item.last_reviewed_at, datetime)
