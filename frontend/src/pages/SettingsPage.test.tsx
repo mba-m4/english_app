@@ -15,6 +15,7 @@ const SETTINGS: AppSettings = {
   available_models: [
     { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）' },
     { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）' },
+    { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite（Google・低コスト）' },
     { id: 'claude-haiku-4-5', label: 'Haiku 4.5（旧モデル）' },
   ],
 }
@@ -66,6 +67,21 @@ describe('SettingsPage', () => {
       }),
     )
     expect(await screen.findByText('保存しました')).toBeInTheDocument()
+  })
+
+  it('saves any model the backend offers, such as Gemini', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'gemini-3.1-flash-lite' })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    await user.click(await screen.findByRole('radio', { name: /Gemini 3\.1 Flash-Lite/ }))
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() =>
+      expect(updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ ai_model: 'gemini-3.1-flash-lite' }),
+      ),
+    )
   })
 
   it('saves Haiku 5.5', async () => {

@@ -15,7 +15,7 @@
 |---|---|
 | backend | Python 3.12 / FastAPI / SQLAlchemy / Alembic / SQLite、uv で管理 |
 | frontend | React 19 / TypeScript / Vite / TanStack Query / Tailwind CSS v4、pnpm で管理 |
-| AI | Anthropic Claude API（設定画面でモデルを選択） |
+| AI | Anthropic Claude / Google Gemini（設定画面でモデルを選択） |
 
 ## 起動（Docker）
 
@@ -37,14 +37,16 @@ docker compose up --build
 
 ## AI と API キー
 
-`ANTHROPIC_API_KEY` が空のあいだ（開発時）は、バックエンドがサンプル単語帳（`backend/app/mock_data/sample_wordbook.json`）を使った**モックAI**で答えます。モックの答えには「【モック】」が付きます。本番相当の環境（`APP_ENV` が development 以外）では、キーがないとエラーになります。
+設定画面で選んだモデルに応じて、Claude（`ANTHROPIC_API_KEY`）か Gemini（`GEMINI_API_KEY`）を呼びます。選んだモデルのキーが空のあいだ（開発時）は、バックエンドがサンプル単語帳（`backend/app/mock_data/sample_wordbook.json`）を使った**モックAI**で答えます。モックの答えには「【モック】」が付きます。本番相当の環境（`APP_ENV` が development 以外）では、キーがないとエラーになります。
 
 本物の AI を使うには `backend/.env` を作ってキーを入れ、バックエンドを再起動します（`.env` は Git に入りません）。
 
 ```sh
-cp backend/.env.example backend/.env   # ANTHROPIC_API_KEY= にキーを書く
+cp backend/.env.example backend/.env   # 使うほうの ANTHROPIC_API_KEY= / GEMINI_API_KEY= にキーを書く
 docker compose restart backend
 ```
+
+AI の呼び出しは `backend/app/services/llm/` にまとまっています。機能側（`ai_service.py`）は「プロンプトと JSON スキーマ」を `LlmClient` に渡すだけで、各社の違いはアダプタ（`anthropic_llm.py` / `gemini_llm.py` / `mock_llm.py`）が吸収します。どのアダプタを使うかは `factory.py` がモデル名から決めます。別の会社の AI を足すときは、アダプタを1つ書いて `factory.py` と設定のモデル一覧（`app/schemas/settings.py`）に加えます。
 
 ブラウザ側だけで AI をモックしたいときは `frontend/.env.development` の `VITE_MOCK_AI=true` にします（MSW）。
 

@@ -1,4 +1,5 @@
-export type AiModel = 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-4-5'
+/** A model id from `available_models`; the backend decides which ones exist. */
+export type AiModel = string
 export type TimeLimit = 3 | 5 | 7 | 10
 
 export interface AiModelOption {

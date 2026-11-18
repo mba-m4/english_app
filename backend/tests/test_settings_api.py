@@ -16,9 +16,18 @@ def test_get_settings_returns_defaults_and_model_choices(client: TestClient) -> 
     assert [m["id"] for m in body["available_models"]] == [
         "claude-haiku-5-5",
         "claude-sonnet-5-5",
+        "gemini-3.1-flash-lite",
+        "gemini-3.8-flash",
         "claude-haiku-4-5",
     ]
     assert all(m["label"] for m in body["available_models"])
+
+
+def test_a_gemini_model_can_be_chosen(client: TestClient) -> None:
+    response = client.patch("/api/settings", json={"ai_model": "gemini-3.1-flash-lite"})
+
+    assert response.status_code == 200
+    assert client.get("/api/settings").json()["ai_model"] == "gemini-3.1-flash-lite"
 
 
 def test_patch_settings_persists_partial_updates(client: TestClient) -> None:
