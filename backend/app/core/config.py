@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "sqlite:///./dev.db"
     anthropic_api_key: str = ""
+    gemini_api_key: str = ""
     ai_model: str = "claude-haiku-5-5"
     # Per request; the newer models think before answering, so allow more than a chat reply.
     ai_timeout_seconds: float = 30.0

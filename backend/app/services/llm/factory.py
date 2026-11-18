@@ -4,10 +4,13 @@ import logging
 from typing import Protocol
 
 import anthropic
+from google import genai
+from google.genai import types
 
 from app.core.config import Settings
 from app.services.llm.anthropic_llm import AnthropicLlm
 from app.services.llm.base import AiProviderError, LlmClient
+from app.services.llm.gemini_llm import GeminiLlm
 from app.services.llm.mock_llm import MockLlm
 
 logger = logging.getLogger(__name__)
@@ -28,11 +31,20 @@ class ConfiguredLlmFactory:
         self._config = config
 
     def for_model(self, model: str) -> LlmClient:
-        key = self._config.anthropic_api_key
-        if not key:
+        timeout = self._config.ai_timeout_seconds
+        if model.startswith("gemini-"):
+            if not self._config.gemini_api_key:
+                return self._missing_key("GEMINI_API_KEY")
+            client = genai.Client(
+                api_key=self._config.gemini_api_key,
+                # The Gemini SDK takes the timeout in milliseconds.
+                http_options=types.HttpOptions(timeout=int(timeout * 1000)),
+            )
+            return GeminiLlm(client)
+        if not self._config.anthropic_api_key:
             return self._missing_key("ANTHROPIC_API_KEY")
         return AnthropicLlm(
-            anthropic.Anthropic(api_key=key, timeout=self._config.ai_timeout_seconds)
+            anthropic.Anthropic(api_key=self._config.anthropic_api_key, timeout=timeout)
         )
 
     def _missing_key(self, name: str) -> LlmClient:
