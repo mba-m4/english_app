@@ -50,6 +50,8 @@ def test_progress_counts_the_learning_states_of_every_section(
     assert body["cefr"]["C2"] == NONE
     assert body["cefr"]["none"] == {**NONE, "new": 1}
     assert body["tags"] == {str(seeded): {**NONE, "remembered": 1}}
+    # Words with at least one scene, for the シーン別 tile (each word counted once).
+    assert body["tagged"] == {**NONE, "remembered": 1}
 
 
 def test_progress_of_the_words_registered_today(
@@ -69,3 +71,4 @@ def test_progress_of_an_empty_word_book(client: TestClient) -> None:
 
     assert body["all"] == NONE
     assert body["tags"] == {}
+    assert body["tagged"] == NONE

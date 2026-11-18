@@ -140,4 +140,6 @@ class StudyProgress(BaseModel):
     cefr: dict[CefrFilter, RecallCounts]
     # Keyed by tag id; only tags that have words.
     tags: dict[int, RecallCounts]
+    # Words with at least one scene, each counted once (the シーン別 tile).
+    tagged: RecallCounts
     added_today: RecallCounts

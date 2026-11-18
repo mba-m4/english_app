@@ -428,6 +428,7 @@ def get_progress(db: Session, today: date) -> StudyProgress:
     kinds = {kind: _no_counts() for kind in VOCAB_KINDS}
     cefr = {level: _no_counts() for level in [*CEFR_LEVELS, "none"]}
     tags: dict[int, dict[RecallState, int]] = {}
+    tagged = _no_counts()
     added_today = _no_counts()
     since = added_since("today", today)
     for item in ensure_study_items(db, today):
@@ -438,6 +439,8 @@ def get_progress(db: Session, today: date) -> StudyProgress:
         cefr[vocab.cefr or "none"][state] += 1
         for tag in vocab.tags:
             tags.setdefault(tag.id, _no_counts())[state] += 1
+        if vocab.tags:
+            tagged[state] += 1
         if since is not None and vocab.created_at >= since:
             added_today[state] += 1
     return StudyProgress(
@@ -445,6 +448,7 @@ def get_progress(db: Session, today: date) -> StudyProgress:
         kinds=kinds,  # type: ignore[arg-type]
         cefr=cefr,  # type: ignore[arg-type]
         tags=tags,
+        tagged=tagged,
         added_today=added_today,
     )
 
