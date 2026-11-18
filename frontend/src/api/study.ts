@@ -1,5 +1,7 @@
 import type {
+  BoardCard,
   QuizItem,
+  RecallState,
   ReviewRequest,
   ReviewResponse,
   SessionRequest,
@@ -42,6 +44,14 @@ export function getStudyStats(): Promise<StudyStats> {
 
 export function getStudyBoard({ kind, cefr, tagId, added }: StudySlice = {}): Promise<StudyBoard> {
   return request(buildUrl('/api/study/board', { kind, cefr, tag_id: tagId, added }))
+}
+
+/** Reschedule a word so it stays in the board column it was dropped on. */
+export function moveBoardCard(vocabId: number, state: RecallState): Promise<BoardCard> {
+  return request(buildUrl(`/api/study/board/${vocabId}`), {
+    method: 'PUT',
+    body: JSON.stringify({ state }),
+  })
 }
 
 export function getStudyProgress(): Promise<StudyProgress> {

@@ -9,7 +9,7 @@ import { WordSearchBox } from '../components/WordSearchBox'
 import { sameTextKey } from '../lib/text'
 import { wordEntry } from '../lib/wordEntry'
 import type { WordDescription } from '../types/ai'
-import { CefrBadge } from './VocabListPage'
+import { CefrBadge } from '../components/CefrBadge'
 
 const RESULT_SIZE = 20
 

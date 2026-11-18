@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  moveBoardCard,
   getStudyBoard,
   getStudyOverview,
   getStudyStats,
@@ -94,5 +95,16 @@ describe('study api', () => {
       cefr: 'none',
       tag_id: '3',
     })
+  })
+
+  it('moveBoardCard PUTs the column the card was dropped on', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ vocab_id: 5 }))
+
+    await moveBoardCard(5, 'remembered')
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/study/board/5')
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(init.body)).toEqual({ state: 'remembered' })
   })
 })

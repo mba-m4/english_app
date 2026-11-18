@@ -1,13 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { getStudyBoard } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
+import { CefrBadge } from '../components/CefrBadge'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
-import { RECALL_BG, RECALL_LABELS, RECALL_STATES } from '../lib/recall'
+import { WordBoard } from '../components/WordBoard'
 import { ADDED_LABELS, parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
-import type { BoardCard, RecallState, StudySlice } from '../types/study'
-import type { Cefr } from '../types/vocab'
+import type { StudySlice } from '../types/study'
 
 const PAGE_SIZE = 50
 
@@ -15,113 +14,6 @@ function backOf(filters: StudySlice) {
   if (filters.tagId !== undefined) return { to: '/vocab/scenes', label: 'シーン別' }
   if (filters.cefr) return { to: '/vocab/cefr', label: 'CEFR別' }
   return { to: '/', label: 'ホーム' }
-}
-
-export function CefrBadge({ cefr }: { cefr: Cefr | null }) {
-  return (
-    <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
-        cefr ? 'bg-accent-soft text-accent-strong' : 'bg-line-soft text-muted'
-      }`}
-    >
-      {cefr ?? '未判定'}
-    </span>
-  )
-}
-
-const COLUMNS = RECALL_STATES
-
-/** "2026-11-09" → "11/9" */
-function monthDay(isoDate: string): string {
-  const [, month, day] = isoDate.split('-').map(Number)
-  return `${month}/${day}`
-}
-
-function BoardCardLink({ card, column }: { card: BoardCard; column: RecallState }) {
-  const percent = card.retention === null ? null : Math.round(card.retention * 100)
-  return (
-    <li>
-      <Link
-        to={`/vocab/${card.vocab_id}`}
-        className="block space-y-1.5 rounded-2xl border border-line bg-white px-3.5 py-3 hover:border-accent"
-      >
-        <span className="flex items-start gap-2">
-          <span className="min-w-0 flex-1 font-serif text-[17px] break-words">{card.headword}</span>
-          <CefrBadge cefr={card.cefr} />
-        </span>
-        <span className="block text-sm break-words text-muted">
-          {card.meanings.length > 0 ? card.meanings.join('・') : '意味は未登録'}
-        </span>
-        {percent !== null && (
-          <span className="flex items-center gap-2">
-            <span
-              role="meter"
-              aria-label={`記憶 ${percent}%`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              className="h-1 flex-1 overflow-hidden rounded-full bg-line-soft"
-            >
-              <span
-                className={`block h-full ${RECALL_BG[column]}`}
-                style={{ width: `${percent}%` }}
-              />
-            </span>
-            {card.due_date && (
-              <span className="text-[11px] text-muted tabular-nums">
-                次の復習 {monthDay(card.due_date)}
-              </span>
-            )}
-          </span>
-        )}
-      </Link>
-    </li>
-  )
-}
-
-function WordBoard({ slice }: { slice: StudySlice }) {
-  const board = useQuery({
-    queryKey: ['study-board', slice],
-    queryFn: () => getStudyBoard(slice),
-    placeholderData: keepPreviousData,
-  })
-  if (board.isError) return <ErrorAlert error={board.error} />
-  if (!board.data) return <p className="text-muted">読み込み中…</p>
-  const { columns } = board.data
-  return (
-    <>
-      <div aria-hidden="true" className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
-        {COLUMNS.map((column) => (
-          <span
-            key={column}
-            className={RECALL_BG[column]}
-            style={{ flexGrow: columns[column].length }}
-          />
-        ))}
-      </div>
-      {/* On a phone the columns scroll sideways with the next one peeking in. */}
-      <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
-        {COLUMNS.map((column) => (
-          <section
-            key={column}
-            aria-label={RECALL_LABELS[column]}
-            className="w-[78%] shrink-0 snap-start space-y-2.5 rounded-2xl bg-paper-dim p-3 md:w-auto"
-          >
-            <h3 className="flex items-center gap-2 text-[15px] font-bold">
-              <span aria-hidden="true" className={`size-2.5 rounded-full ${RECALL_BG[column]}`} />
-              {RECALL_LABELS[column]}
-              <span className="text-[13px] font-normal text-muted">{columns[column].length}件</span>
-            </h3>
-            <ul className="space-y-2">
-              {columns[column].map((card) => (
-                <BoardCardLink key={card.vocab_id} card={card} column={column} />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </>
-  )
 }
 
 function WordList({ slice }: { slice: StudySlice }) {
