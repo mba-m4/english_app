@@ -104,6 +104,12 @@ class BoardCard(BaseModel):
     due_date: date | None
 
 
+class BoardMove(BaseModel):
+    """Drop a card into a board column: the word is rescheduled to match it."""
+
+    state: RecallState
+
+
 class BoardResponse(BaseModel):
     columns: dict[RecallState, list[BoardCard]]
 

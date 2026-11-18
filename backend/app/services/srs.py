@@ -6,6 +6,8 @@ from datetime import date, timedelta
 from typing import Literal
 
 MIN_EASE_FACTOR = 1.3
+# SM-2's starting ease, which a word gets again when it is reset to new.
+DEFAULT_EASE_FACTOR = 2.5
 FAST_ANSWER_MS = 3000
 SLOW_ANSWER_MS = 10000
 

@@ -88,3 +88,56 @@ def test_board_can_be_limited_like_the_tiles(client: TestClient) -> None:
     assert headwords(cefr="A2") == {"airport", "sleepy"}
     assert headwords(kind="idiom") == {"call it a day"}
     assert "let" in headwords(cefr="none")
+
+
+@pytest.mark.parametrize("state", ["remembered", "learning", "forgotten", "new"])
+def test_moving_a_card_reschedules_the_word_so_it_stays_in_that_column(
+    client: TestClient, db_session: Session, state: str
+) -> None:
+    seed_feelings(client)
+    sleepy = study_items(client, db_session)["sleepy"]
+
+    response = client.put(f"/api/study/board/{sleepy.vocab_item_id}", json={"state": state})
+
+    assert response.status_code == 200
+    assert response.json()["headword"] == "sleepy"
+    columns = client.get("/api/study/board").json()["columns"]
+    assert "sleepy" in _headwords(columns[state])
+    # Moving a card is not a quiz answer: no log, so the daily goal is unchanged.
+    assert client.get("/api/study/overview").json()["reviews_today"] == 0
+
+
+def test_a_card_moved_to_remembered_is_not_quizzed_for_three_weeks(
+    client: TestClient, db_session: Session
+) -> None:
+    seed_feelings(client)
+    sleepy = study_items(client, db_session)["sleepy"]
+
+    client.put(f"/api/study/board/{sleepy.vocab_item_id}", json={"state": "remembered"})
+
+    db_session.refresh(sleepy)
+    assert (sleepy.due_date - date(2026, 10, 10)).days >= 21
+
+
+def test_a_card_moved_back_to_new_keeps_its_answer_history(
+    client: TestClient, db_session: Session
+) -> None:
+    seed_feelings(client)
+    sleepy = study_items(client, db_session)["sleepy"]
+    client.post(
+        f"/api/study/{sleepy.id}/review",
+        json={"quiz_type": "en_to_ja", "selected_answer": "眠い", "response_time_ms": 1000},
+    )
+
+    client.put(f"/api/study/board/{sleepy.vocab_item_id}", json={"state": "new"})
+
+    db_session.refresh(sleepy)
+    assert (sleepy.repetitions, sleepy.last_reviewed_at) == (0, None)
+    assert len(sleepy.logs) == 1
+
+
+def test_moving_an_unknown_word_or_to_an_unknown_column_fails(client: TestClient) -> None:
+    assert client.put("/api/study/board/999", json={"state": "new"}).status_code == 404
+    save(client, "眠い", "Sleepy.", vocab("sleepy", "眠い"))
+    vocab_id = client.get("/api/vocab").json()["items"][0]["id"]
+    assert client.put(f"/api/study/board/{vocab_id}", json={"state": "done"}).status_code == 422

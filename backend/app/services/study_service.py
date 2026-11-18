@@ -10,7 +10,7 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.clock import added_since
+from app.core.clock import added_since, local_midnight_utc
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import StudyItem, StudyLog, VocabItem
@@ -37,6 +37,8 @@ from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
 from app.services.answer_check import answers_match, phrase_core, straighten_quotes
 from app.services.srs import (
+    DEFAULT_EASE_FACTOR,
+    REMEMBERED_INTERVAL_DAYS,
     RecallState,
     SrsState,
     apply_review,
@@ -367,19 +369,53 @@ def get_board(db: Session, today: date, part: Slice | None = None) -> BoardRespo
     for item, column, recall in sorted(
         placed, key=lambda p: (-1.0 if p[2] is None else p[2], p[0].vocab_item_id)
     ):
-        vocab = item.vocab_item
-        columns[column].append(
-            BoardCard(
-                vocab_id=vocab.id,
-                kind=vocab.kind,  # type: ignore[arg-type]
-                headword=vocab.headword,
-                cefr=vocab.cefr,  # type: ignore[arg-type]
-                meanings=meanings_of(item),
-                retention=recall,
-                due_date=None if item.last_reviewed_at is None else item.due_date,
-            )
-        )
+        columns[column].append(_card(item, recall))
     return BoardResponse(columns=columns)
+
+
+def _card(item: StudyItem, recall: float | None) -> BoardCard:
+    vocab = item.vocab_item
+    return BoardCard(
+        vocab_id=vocab.id,
+        kind=vocab.kind,  # type: ignore[arg-type]
+        headword=vocab.headword,
+        cefr=vocab.cefr,  # type: ignore[arg-type]
+        meanings=meanings_of(item),
+        retention=recall,
+        due_date=None if item.last_reviewed_at is None else item.due_date,
+    )
+
+
+# Schedules that put a word in each column, as if the learner had answered that way.
+_MOVED_INTERVALS: dict[RecallState, tuple[int, int]] = {  # (repetitions, interval_days)
+    "forgotten": (0, 1),
+    "learning": (2, 3),
+    "remembered": (3, REMEMBERED_INTERVAL_DAYS),
+}
+
+
+def move_card(db: Session, vocab_id: int, state: RecallState, today: date) -> BoardCard:
+    """Reschedule a word so it lands in the board column it was dropped on.
+
+    No StudyLog is written: moving a card is not an answer, so stats and the daily
+    goal are untouched, and the answer history is kept even when moved back to new.
+    """
+    vocab_service.get_item(db, vocab_id)
+    ensure_study_items(db, today)
+    item = db.scalars(select(StudyItem).where(StudyItem.vocab_item_id == vocab_id)).one()
+    if state == "new":
+        item.repetitions, item.interval_days, item.ease_factor = 0, 0, DEFAULT_EASE_FACTOR
+        item.last_reviewed_at = None
+        item.due_date = today
+    else:
+        repetitions, interval = _MOVED_INTERVALS[state]
+        item.repetitions, item.interval_days = repetitions, interval
+        # A forgotten word comes back in the next session; the others after their interval.
+        item.due_date = today if state == "forgotten" else today + timedelta(days=interval)
+        item.last_reviewed_at = local_midnight_utc(today)
+    db.commit()
+    _, recall = _placement(item, today)
+    return _card(item, recall)
 
 
 def _no_counts() -> dict[RecallState, int]:

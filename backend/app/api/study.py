@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.clock import AddedWithin, added_since, get_today
 from app.core.db import get_db
 from app.schemas.study import (
+    BoardCard,
+    BoardMove,
     BoardResponse,
     ReviewRequest,
     ReviewResponse,
@@ -65,6 +67,11 @@ def get_board(
 ) -> BoardResponse:
     part = study_service.Slice(kind, cefr, tag_id, added_since(added, today))
     return study_service.get_board(db, today, part)
+
+
+@router.put("/board/{vocab_id}", response_model=BoardCard)
+def move_board_card(vocab_id: int, data: BoardMove, db: DbSession, today: Today) -> BoardCard:
+    return study_service.move_card(db, vocab_id, data.state, today)
 
 
 @router.get("/progress", response_model=StudyProgress)
