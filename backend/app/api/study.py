@@ -14,6 +14,7 @@ from app.schemas.study import (
     SessionResponse,
     StudyCalendar,
     StudyOverview,
+    StudyProgress,
     StudyStats,
 )
 from app.schemas.vocab import CefrFilter, VocabKind
@@ -64,6 +65,11 @@ def get_board(
 ) -> BoardResponse:
     part = study_service.Slice(kind, cefr, tag_id, added_since(added, today))
     return study_service.get_board(db, today, part)
+
+
+@router.get("/progress", response_model=StudyProgress)
+def get_progress(db: DbSession, today: Today) -> StudyProgress:
+    return study_service.get_progress(db, today)
 
 
 @router.get("/calendar", response_model=StudyCalendar)

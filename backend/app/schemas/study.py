@@ -121,3 +121,17 @@ class ForecastDay(BaseModel):
 class StudyCalendar(BaseModel):
     days: list[CalendarDay]
     forecast: list[ForecastDay]
+
+
+RecallCounts = dict[RecallState, int]
+
+
+class StudyProgress(BaseModel):
+    """Learning states per section of the word book (each a "book" or "chapter")."""
+
+    all: RecallCounts
+    kinds: dict[VocabKind, RecallCounts]
+    cefr: dict[CefrFilter, RecallCounts]
+    # Keyed by tag id; only tags that have words.
+    tags: dict[int, RecallCounts]
+    added_today: RecallCounts

@@ -14,6 +14,7 @@ from app.core.clock import added_since
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import StudyItem, StudyLog, VocabItem
+from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.study import (
     BoardCard,
     BoardResponse,
@@ -28,6 +29,7 @@ from app.schemas.study import (
     SessionResponse,
     StudyCalendar,
     StudyOverview,
+    StudyProgress,
     StudyStats,
     WeakWord,
 )
@@ -378,6 +380,37 @@ def get_board(db: Session, today: date, part: Slice | None = None) -> BoardRespo
             )
         )
     return BoardResponse(columns=columns)
+
+
+def _no_counts() -> dict[RecallState, int]:
+    return dict.fromkeys(get_args(RecallState), 0)
+
+
+def get_progress(db: Session, today: date) -> StudyProgress:
+    """Every word's state, counted per home tile: whole book, kind, level, scene, today."""
+    total = _no_counts()
+    kinds = {kind: _no_counts() for kind in VOCAB_KINDS}
+    cefr = {level: _no_counts() for level in [*CEFR_LEVELS, "none"]}
+    tags: dict[int, dict[RecallState, int]] = {}
+    added_today = _no_counts()
+    since = added_since("today", today)
+    for item in ensure_study_items(db, today):
+        state = status_of(item, today)
+        vocab = item.vocab_item
+        total[state] += 1
+        kinds[vocab.kind][state] += 1
+        cefr[vocab.cefr or "none"][state] += 1
+        for tag in vocab.tags:
+            tags.setdefault(tag.id, _no_counts())[state] += 1
+        if since is not None and vocab.created_at >= since:
+            added_today[state] += 1
+    return StudyProgress(
+        all=total,
+        kinds=kinds,  # type: ignore[arg-type]
+        cefr=cefr,  # type: ignore[arg-type]
+        tags=tags,
+        added_today=added_today,
+    )
 
 
 CALENDAR_DAYS = 84  # twelve weeks, so the heatmap is a whole number of weeks
