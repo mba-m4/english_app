@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { getStudyProgress } from '../api/study'
 import { getVocabOverview } from '../api/vocab'
 import { ProgressLegend } from '../components/ProgressRing'
+import { NO_WORDS } from '../lib/recall'
 import { ErrorAlert, PageHeader, TileGrid } from '../components/TileGrid'
 
 export function VocabScenesPage() {
@@ -26,7 +27,7 @@ export function VocabScenesPage() {
             to: `/vocab?tag_id=${tag.id}`,
             title: tag.name,
             detail: `${tag.count}件`,
-            progress: progress?.tags[tag.id],
+            progress: progress && (progress.tags[tag.id] ?? NO_WORDS),
           }))}
         />
       )}

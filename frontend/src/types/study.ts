@@ -121,5 +121,7 @@ export interface StudyProgress {
   cefr: Record<Cefr | 'none', RecallCounts>
   /** Keyed by tag id; tags without words are missing. */
   tags: Record<number, RecallCounts>
+  /** Words with at least one scene, each counted once. */
+  tagged: RecallCounts
   added_today: RecallCounts
 }

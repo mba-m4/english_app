@@ -42,6 +42,10 @@ export function TileGrid({ tiles }: { tiles: Tile[] }) {
                   className={`block text-xs tabular-nums ${tile.accent ? 'text-white/85' : 'text-muted'}`}
                 >
                   {tile.detail}
+                  {/* The exact count, since one word is a sliver of a big ring. */}
+                  {tile.progress && tile.progress.remembered > 0 && (
+                    <span>・覚えた {tile.progress.remembered}</span>
+                  )}
                 </span>
               )}
             </span>

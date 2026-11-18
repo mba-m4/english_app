@@ -35,7 +35,10 @@ describe('VocabScenesPage', () => {
 
     const daily = await screen.findByRole('link', { name: /日常/ })
     expect(await within(daily).findByRole('img', { name: /^覚えた 57%/ })).toBeInTheDocument()
-    expect(within(screen.getByRole('link', { name: /旅行/ })).queryByRole('img')).toBeNull()
+    // No words with this scene yet: missing from the progress, shown as 未登録.
+    expect(
+      within(screen.getByRole('link', { name: /旅行/ })).getByRole('img'),
+    ).toHaveAccessibleName(/^未登録/)
   })
 
   it('points to tag management when there are no scenes yet', async () => {

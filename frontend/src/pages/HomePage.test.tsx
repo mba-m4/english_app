@@ -63,6 +63,9 @@ describe('HomePage', () => {
     expect(await within(all).findByRole('img', { name: /^覚えた 40%/ })).toBeInTheDocument()
     expect(within(tile('熟語・句動詞')).getByRole('img')).toHaveAccessibleName(/^覚えた 0%/)
     expect(within(tile('今日登録した単語')).getByRole('img')).toHaveAccessibleName(/未学習 4/)
+    // The shelves of levels and scenes show the whole of what they hold.
+    expect(within(tile('CEFR別')).getByRole('img')).toHaveAccessibleName(/^覚えた 33%/)
+    expect(within(tile('シーン別')).getByRole('img')).toHaveAccessibleName(/^覚えた 57%/)
   })
 
   it('still offers translating while the counts load or fail', async () => {

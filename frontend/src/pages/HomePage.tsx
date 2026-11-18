@@ -29,8 +29,13 @@ export function HomePage() {
       detail: count(today.data?.total, '語'),
       progress: progress?.added_today,
     },
-    { to: '/vocab/cefr', title: 'CEFR別', detail: 'A1〜C2' },
-    { to: '/vocab/scenes', title: 'シーン別', detail: count(data?.tags.length, 'シーン') },
+    { to: '/vocab/cefr', title: 'CEFR別', detail: 'A1〜C2', progress: progress?.all },
+    {
+      to: '/vocab/scenes',
+      title: 'シーン別',
+      detail: count(data?.tags.length, 'シーン'),
+      progress: progress?.tagged,
+    },
     {
       to: '/vocab?kind=idiom',
       title: '熟語・句動詞',

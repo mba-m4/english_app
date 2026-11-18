@@ -1,4 +1,4 @@
-import type { RecallState } from '../types/study'
+import type { RecallCounts, RecallState } from '../types/study'
 
 /** Display order: from untouched to remembered, like reading through a book. */
 export const RECALL_STATES: RecallState[] = ['new', 'forgotten', 'learning', 'remembered']
@@ -17,3 +17,6 @@ export const RECALL_BG: Record<RecallState, string> = {
   learning: 'bg-learning',
   remembered: 'bg-remembered',
 }
+
+/** Empty counts, for a section that has no words yet. */
+export const NO_WORDS: RecallCounts = { new: 0, forgotten: 0, learning: 0, remembered: 0 }

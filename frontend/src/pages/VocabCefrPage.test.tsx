@@ -46,6 +46,8 @@ describe('VocabCefrPage', () => {
     expect(within(screen.getByRole('link', { name: /A2/ })).getByRole('img')).toHaveAccessibleName(
       /^覚えた 0%（未学習 3/,
     )
-    expect(within(screen.getByRole('link', { name: /C1/ })).queryByRole('img')).toBeNull()
+    expect(within(screen.getByRole('link', { name: /C1/ })).getByRole('img')).toHaveAccessibleName(
+      /^未登録/,
+    )
   })
 })

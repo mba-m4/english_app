@@ -21,6 +21,7 @@ export const progress: StudyProgress = {
     none: counts(1, 1, 0, 1),
   },
   tags: { 1: counts(1, 1, 1, 4) },
+  tagged: counts(1, 1, 1, 4),
   added_today: counts(4, 0, 0, 0),
 }
 
