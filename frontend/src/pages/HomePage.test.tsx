@@ -1,13 +1,19 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getStudyProgress } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
-import { overview } from '../test/vocabFixtures'
+import { overview, progress } from '../test/vocabFixtures'
 import { HomePage } from './HomePage'
 
 vi.mock('../api/vocab')
+vi.mock('../api/study')
+
+beforeEach(() => {
+  vi.mocked(getStudyProgress).mockResolvedValue(progress)
+})
 
 afterEach(() => {
   vi.resetAllMocks()
@@ -46,6 +52,17 @@ describe('HomePage', () => {
     expect(today).toHaveAttribute('href', '/vocab?added=today')
     expect(await within(today).findByText('4語')).toBeInTheDocument()
     expect(listVocab).toHaveBeenCalledWith(expect.objectContaining({ added: 'today' }))
+  })
+
+  it("shows how far the whole book, idioms and today's words are learned", async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    vi.mocked(listVocab).mockResolvedValue({ items: [], total: 4, page: 1, page_size: 1 })
+    renderWithQuery(<HomePage />)
+
+    const all = await screen.findByRole('link', { name: /すべての単語/ })
+    expect(await within(all).findByRole('img', { name: /^覚えた 40%/ })).toBeInTheDocument()
+    expect(within(tile('熟語・句動詞')).getByRole('img')).toHaveAccessibleName(/^覚えた 0%/)
+    expect(within(tile('今日登録した単語')).getByRole('img')).toHaveAccessibleName(/未学習 4/)
   })
 
   it('still offers translating while the counts load or fail', async () => {

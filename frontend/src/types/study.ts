@@ -111,3 +111,15 @@ export interface StudyCalendar {
   /** Due reviews for the next 14 days, today first (overdue ones count as today). */
   forecast: { date: string; due: number }[]
 }
+
+export type RecallCounts = Record<RecallState, number>
+
+/** Learning states per word book section (each home tile is a "book" or "chapter"). */
+export interface StudyProgress {
+  all: RecallCounts
+  kinds: Record<VocabKind, RecallCounts>
+  cefr: Record<Cefr | 'none', RecallCounts>
+  /** Keyed by tag id; tags without words are missing. */
+  tags: Record<number, RecallCounts>
+  added_today: RecallCounts
+}

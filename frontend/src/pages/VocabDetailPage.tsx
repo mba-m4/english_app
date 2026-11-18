@@ -16,6 +16,7 @@ export function VocabDetailPage() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['vocab'] })
     queryClient.invalidateQueries({ queryKey: ['vocab-overview'] })
+    queryClient.invalidateQueries({ queryKey: ['study-progress'] })
   }
   const update = useMutation({
     mutationFn: (data: VocabUpdate) => updateVocab(id, data),

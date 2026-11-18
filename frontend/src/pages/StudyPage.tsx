@@ -38,6 +38,7 @@ export function StudyPage() {
     queryClient.invalidateQueries({ queryKey: ['study-overview'] })
     queryClient.invalidateQueries({ queryKey: ['study-stats'] })
     queryClient.invalidateQueries({ queryKey: ['study-board'] })
+    queryClient.invalidateQueries({ queryKey: ['study-progress'] })
     queryClient.invalidateQueries({ queryKey: ['study-calendar'] })
     setPhase((prev) => ({
       name: 'summary',

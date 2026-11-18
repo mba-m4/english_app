@@ -1,11 +1,17 @@
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getStudyProgress } from '../api/study'
 import { getVocabOverview } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
-import { overview } from '../test/vocabFixtures'
+import { overview, progress } from '../test/vocabFixtures'
 import { VocabScenesPage } from './VocabScenesPage'
 
 vi.mock('../api/vocab')
+vi.mock('../api/study')
+
+beforeEach(() => {
+  vi.mocked(getStudyProgress).mockResolvedValue(progress)
+})
 
 afterEach(() => {
   vi.resetAllMocks()
@@ -21,6 +27,15 @@ describe('VocabScenesPage', () => {
     expect(within(daily).getByText('7件')).toBeInTheDocument()
     expect(within(screen.getByRole('link', { name: /旅行/ })).getByText('0件')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'シーンを管理' })).toHaveAttribute('href', '/tags')
+  })
+
+  it('shows how far each scene is learned', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    renderWithQuery(<VocabScenesPage />)
+
+    const daily = await screen.findByRole('link', { name: /日常/ })
+    expect(await within(daily).findByRole('img', { name: /^覚えた 57%/ })).toBeInTheDocument()
+    expect(within(screen.getByRole('link', { name: /旅行/ })).queryByRole('img')).toBeNull()
   })
 
   it('points to tag management when there are no scenes yet', async () => {

@@ -1,4 +1,28 @@
+import type { StudyProgress } from '../types/study'
 import type { VocabDetail, VocabOverview, VocabSummary } from '../types/vocab'
+
+const counts = (newCount: number, forgotten: number, learning: number, remembered: number) => ({
+  new: newCount,
+  forgotten,
+  learning,
+  remembered,
+})
+
+export const progress: StudyProgress = {
+  all: counts(4, 2, 2, 4),
+  kinds: { word: counts(3, 1, 2, 4), idiom: counts(1, 1, 0, 0) },
+  cefr: {
+    A1: counts(0, 1, 1, 2),
+    A2: counts(3, 0, 0, 0),
+    B1: counts(0, 0, 1, 0),
+    B2: counts(0, 0, 0, 1),
+    C1: counts(0, 0, 0, 0),
+    C2: counts(0, 0, 0, 0),
+    none: counts(1, 1, 0, 1),
+  },
+  tags: { 1: counts(1, 1, 1, 4) },
+  added_today: counts(4, 0, 0, 0),
+}
 
 export const overview: VocabOverview = {
   total: 12,

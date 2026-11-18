@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import type { RecallCounts } from '../types/study'
+import { ProgressRing } from './ProgressRing'
 
 export interface Tile {
   to: string
@@ -8,6 +10,8 @@ export interface Tile {
   detail?: ReactNode
   /** Large mark at the top left, e.g. a level. */
   mark?: ReactNode
+  /** Learning states of the section, drawn as a ring at the top right. */
+  progress?: RecallCounts
   accent?: boolean
 }
 
@@ -25,8 +29,11 @@ export function TileGrid({ tiles }: { tiles: Tile[] }) {
                 : 'border-line bg-white hover:border-accent'
             }`}
           >
-            {tile.mark && (
-              <span className="font-serif text-3xl leading-none font-bold">{tile.mark}</span>
+            {(tile.mark || tile.progress) && (
+              <span className="flex items-start justify-between gap-2">
+                <span className="font-serif text-3xl leading-none font-bold">{tile.mark}</span>
+                {tile.progress && <ProgressRing counts={tile.progress} />}
+              </span>
             )}
             <span className="block">
               <span className="block text-[15px] font-bold">{tile.title}</span>

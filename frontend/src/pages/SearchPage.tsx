@@ -103,7 +103,7 @@ export function SearchPage() {
       return saved.items.find((i) => i.headword === word.headword.toLowerCase())?.id
     },
     onSuccess: (vocabId) => {
-      for (const key of ['entries', 'vocab', 'vocab-overview', 'study-board']) {
+      for (const key of ['entries', 'vocab', 'vocab-overview', 'study-board', 'study-progress']) {
         queryClient.invalidateQueries({ queryKey: [key] })
       }
       if (vocabId !== undefined) navigate(`/vocab/${vocabId}`)

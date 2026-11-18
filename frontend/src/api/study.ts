@@ -6,6 +6,7 @@ import type {
   StudyBoard,
   StudyCalendar,
   StudyOverview,
+  StudyProgress,
   StudySlice,
   StudyStats,
 } from '../types/study'
@@ -41,6 +42,10 @@ export function getStudyStats(): Promise<StudyStats> {
 
 export function getStudyBoard({ kind, cefr, tagId, added }: StudySlice = {}): Promise<StudyBoard> {
   return request(buildUrl('/api/study/board', { kind, cefr, tag_id: tagId, added }))
+}
+
+export function getStudyProgress(): Promise<StudyProgress> {
+  return request(buildUrl('/api/study/progress'))
 }
 
 export function getStudyCalendar(): Promise<StudyCalendar> {

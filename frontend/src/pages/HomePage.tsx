@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
+import { getStudyProgress } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
+import { ProgressLegend } from '../components/ProgressRing'
 import { ErrorAlert, TileGrid, type Tile } from '../components/TileGrid'
 import { WordSearchBox } from '../components/WordSearchBox'
 
 export function HomePage() {
   const overview = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview })
   const data = overview.data
+  const progress = useQuery({ queryKey: ['study-progress'], queryFn: getStudyProgress }).data
   // Only the count is needed; the list itself opens from the tile.
   const today = useQuery({
     queryKey: ['vocab', { added: 'today', pageSize: 1 }],
@@ -14,15 +17,26 @@ export function HomePage() {
   const count = (n: number | undefined, unit: string) => (n === undefined ? '' : `${n}${unit}`)
 
   const tiles: Tile[] = [
-    { to: '/vocab?kind=word', title: 'すべての単語', detail: count(data?.kinds.word, '語') },
+    {
+      to: '/vocab?kind=word',
+      title: 'すべての単語',
+      detail: count(data?.kinds.word, '語'),
+      progress: progress?.kinds.word,
+    },
     {
       to: '/vocab?added=today',
       title: '今日登録した単語',
       detail: count(today.data?.total, '語'),
+      progress: progress?.added_today,
     },
     { to: '/vocab/cefr', title: 'CEFR別', detail: 'A1〜C2' },
     { to: '/vocab/scenes', title: 'シーン別', detail: count(data?.tags.length, 'シーン') },
-    { to: '/vocab?kind=idiom', title: '熟語・句動詞', detail: count(data?.kinds.idiom, '件') },
+    {
+      to: '/vocab?kind=idiom',
+      title: '熟語・句動詞',
+      detail: count(data?.kinds.idiom, '件'),
+      progress: progress?.kinds.idiom,
+    },
     { to: '/new', title: '翻訳する', detail: '調べた英語を単語帳に', accent: true },
     { to: '/more', title: 'その他', detail: '履歴・シーン管理・設定' },
   ]
@@ -35,6 +49,7 @@ export function HomePage() {
       </header>
       <WordSearchBox />
       {overview.isError && <ErrorAlert error={overview.error} />}
+      <ProgressLegend />
       <TileGrid tiles={tiles} />
     </div>
   )

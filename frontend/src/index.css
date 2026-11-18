@@ -17,7 +17,7 @@
 
   /* Recall states, told apart by lightness as well as hue. */
   --color-unstudied: #9aa5a0;
-  --color-forgetting: #c2410c;
+  --color-forgetting: #b91c1c;
   --color-learning: #b45309;
   --color-remembered: #0f7a5c;
 }

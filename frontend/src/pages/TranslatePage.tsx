@@ -80,7 +80,7 @@ export function TranslatePage() {
     onSuccess: (data) => setTagIds(data.suggested_tag_ids),
   })
   const onSaved = (entryId: number) => {
-    for (const key of ['entries', 'vocab', 'vocab-overview']) {
+    for (const key of ['entries', 'vocab', 'vocab-overview', 'study-board', 'study-progress']) {
       queryClient.invalidateQueries({ queryKey: [key] })
     }
     setSavedId(entryId)
