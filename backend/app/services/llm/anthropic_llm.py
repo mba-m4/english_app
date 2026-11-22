@@ -11,6 +11,8 @@ from app.services.llm.base import (
     REFUSED,
     TRUNCATED,
     AiProviderError,
+    ChatReply,
+    ChatRequest,
     StructuredRequest,
     StructuredResult,
 )
@@ -19,6 +21,23 @@ logger = logging.getLogger(__name__)
 
 # Haiku 4.5 rejects the effort parameter; the newer models think by default.
 MODELS_WITHOUT_EFFORT = {"claude-haiku-4-5"}
+
+# A reply may call the tool, see its result and go on; this caps the round trips.
+MAX_TOOL_ROUNDS = 3
+TOOL_RESULT = "登録候補カードとしてユーザーに表示しました。登録するかはユーザーが選びます。"
+
+
+def _effort(model: str) -> dict[str, Any]:
+    # The tasks are simple: low effort keeps them quick and cheap.
+    return {} if model in MODELS_WITHOUT_EFFORT else {"output_config": {"effort": "low"}}
+
+
+def _no_answer(stop_reason: object) -> AiProviderError:
+    if stop_reason == "refusal":
+        return AiProviderError(REFUSED)
+    if stop_reason == "max_tokens":
+        return AiProviderError(TRUNCATED)
+    return AiProviderError(NO_ANSWER)
 
 
 class AnthropicLlm:
@@ -37,10 +56,7 @@ class AnthropicLlm:
         # tool_choice stays "auto": forced tool use is rejected by newer models, so the
         # system prompt asks for the tool and strict mode keeps its input schema-valid.
         system = f"{request.system}\n必ず {request.name} ツールを呼び出して答えてください。"
-        # The tasks are simple: low effort keeps them quick and cheap.
-        options: dict[str, Any] = (
-            {} if request.model in MODELS_WITHOUT_EFFORT else {"output_config": {"effort": "low"}}
-        )
+        options = _effort(request.model)
         try:
             response = self._client.messages.create(
                 model=request.model,
@@ -63,12 +79,66 @@ class AnthropicLlm:
             logger.warning(
                 "Anthropic %s gave no tool call (stop_reason=%s)", request.name, stop_reason
             )
-            if stop_reason == "refusal":
-                raise AiProviderError(REFUSED)
-            if stop_reason == "max_tokens":
-                raise AiProviderError(TRUNCATED)
-            raise AiProviderError(NO_ANSWER)
+            raise _no_answer(stop_reason)
         usage = AiUsage(
             input_tokens=response.usage.input_tokens, output_tokens=response.usage.output_tokens
         )
         return StructuredResult(data=tool_input, usage=usage)
+
+    def chat(self, request: ChatRequest) -> ChatReply:
+        tool = {
+            "name": request.tool.name,
+            "description": request.tool.description,
+            "strict": True,
+            "input_schema": request.tool.schema,
+        }
+        messages: list[Any] = [{"role": t.role, "content": t.text} for t in request.history]
+        texts: list[str] = []
+        tool_inputs: list[dict[str, Any]] = []
+        input_tokens = output_tokens = 0
+        stop_reason: object = None
+        for _ in range(MAX_TOOL_ROUNDS):
+            try:
+                response = self._client.messages.create(
+                    model=request.model,
+                    max_tokens=MAX_OUTPUT_TOKENS,
+                    system=request.system,
+                    tools=[tool],  # type: ignore[list-item]
+                    messages=messages,
+                    **_effort(request.model),
+                )
+            except anthropic.APIError as exc:
+                logger.warning("Anthropic chat failed: %s", exc)
+                raise AiProviderError(CALL_FAILED) from exc
+            input_tokens += response.usage.input_tokens
+            output_tokens += response.usage.output_tokens
+            stop_reason = getattr(response, "stop_reason", None)
+            texts += [
+                b.text.strip() for b in response.content if b.type == "text" and b.text.strip()
+            ]
+            uses = [
+                b for b in response.content if b.type == "tool_use" and b.name == request.tool.name
+            ]
+            tool_inputs += [b.input for b in uses if isinstance(b.input, dict)]
+            if stop_reason != "tool_use" or not uses:
+                break
+            # The thinking and tool blocks go back as they came, then the tool's result.
+            messages = [
+                *messages,
+                {"role": "assistant", "content": response.content},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "tool_result", "tool_use_id": b.id, "content": TOOL_RESULT}
+                        for b in uses
+                    ],
+                },
+            ]
+        if not texts and not tool_inputs:
+            logger.warning("Anthropic chat gave no reply (stop_reason=%s)", stop_reason)
+            raise _no_answer(stop_reason)
+        return ChatReply(
+            text="\n\n".join(texts),
+            tool_inputs=tool_inputs,
+            usage=AiUsage(input_tokens=input_tokens, output_tokens=output_tokens),
+        )

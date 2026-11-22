@@ -13,6 +13,8 @@ from app.services.llm.base import (
     REFUSED,
     TRUNCATED,
     AiProviderError,
+    ChatReply,
+    ChatRequest,
     StructuredRequest,
     StructuredResult,
 )
@@ -73,6 +75,11 @@ class GeminiLlm:
             + ((meta and meta.thoughts_token_count) or 0),
         )
         return StructuredResult(data=data, usage=usage)
+
+    def chat(self, request: ChatRequest) -> ChatReply:
+        raise AiProviderError(
+            "Geminiのモデルはまだ会話に対応していません。設定でClaudeのモデルを選んでください"
+        )
 
 
 def _parse(text: str | None) -> dict[str, Any] | None:

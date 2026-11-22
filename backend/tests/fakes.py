@@ -39,19 +39,30 @@ def tool_use_response(tool_input: dict[str, Any], name: str = "propose_expressio
     )
 
 
+def text_response(text: str, stop_reason: str = "end_turn") -> Any:
+    return SimpleNamespace(
+        content=[SimpleNamespace(type="text", text=text)],
+        stop_reason=stop_reason,
+        usage=SimpleNamespace(input_tokens=50, output_tokens=20),
+    )
+
+
 class FakeAnthropic:
     """Stands in for anthropic.Anthropic: records create() kwargs, returns or raises."""
 
-    def __init__(self, result: Any) -> None:
+    def __init__(self, result: Any, *more: Any) -> None:
         self.calls: list[dict[str, Any]] = []
-        self._result = result
+        # One result per call, the last one repeating.
+        self._results = [result, *more]
         self.messages = SimpleNamespace(create=self._create)
 
     def _create(self, **kwargs: Any) -> Any:
-        self.calls.append(kwargs)
-        if isinstance(self._result, Exception):
-            raise self._result
-        return self._result
+        # Snapshot the messages: the caller may append to the same list afterwards.
+        self.calls.append({**kwargs, "messages": list(kwargs.get("messages", []))})
+        result = self._results[min(len(self.calls), len(self._results)) - 1]
+        if isinstance(result, Exception):
+            raise result
+        return result
 
 
 def claude(fake: "FakeAnthropic") -> AnthropicLlm:

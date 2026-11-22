@@ -6,7 +6,7 @@ features in `ai_service` never see a provider SDK.
 """
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from fastapi import status
 
@@ -47,7 +47,44 @@ class StructuredResult:
     usage: AiUsage
 
 
+@dataclass(frozen=True)
+class ChatTurn:
+    role: Literal["user", "assistant"]
+    text: str
+
+
+@dataclass(frozen=True)
+class ChatTool:
+    """The one tool the chat AI may call; its input must match `schema`."""
+
+    name: str
+    description: str
+    schema: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ChatRequest:
+    """The next reply in a conversation, given everything said so far."""
+
+    system: str
+    history: list[ChatTurn]
+    tool: ChatTool
+    model: str
+
+
+@dataclass(frozen=True)
+class ChatReply:
+    text: str
+    # Every input the AI called the tool with, in order.
+    tool_inputs: list[dict[str, Any]]
+    usage: AiUsage
+
+
 class LlmClient(Protocol):
     def generate(self, request: StructuredRequest) -> StructuredResult:
         """Answer `request`; raise AiProviderError when no usable JSON comes back."""
+        ...
+
+    def chat(self, request: ChatRequest) -> ChatReply:
+        """Reply to the conversation; raise AiProviderError when no reply comes back."""
         ...
