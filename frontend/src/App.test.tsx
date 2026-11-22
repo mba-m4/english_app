@@ -147,7 +147,12 @@ describe('App', () => {
     renderWithQuery(<App />, { route: '/stats' })
 
     const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
-    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual(['ホーム', '学習', '統計'])
+    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'ホーム',
+      'AIと話す',
+      '学習',
+      '統計',
+    ])
     expect(tabs.getByRole('link', { name: '統計' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('link', { name: 'ホーム' })).not.toHaveAttribute('aria-current')
   })

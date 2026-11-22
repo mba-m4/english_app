@@ -50,8 +50,18 @@ export interface VocabDetail {
   meanings: { id: number; meaning_ja: string; part_of_speech: string | null }[]
   tags: Tag[]
   occurrences: VocabOccurrence[]
+  /** Sentences the word was met in while chatting (in the app, or with Claude via MCP). */
+  contexts: VocabContext[]
   /** The board column the word sits in. */
   recall_state: RecallState
+}
+
+export interface VocabContext {
+  english_sentence: string
+  japanese_translation: string
+  source: 'chat' | 'mcp'
+  /** The in-app conversation it came from, while that still exists. */
+  conversation_id: number | null
 }
 
 export interface VocabOverview {

@@ -53,6 +53,7 @@ export const hungryDetail: VocabDetail = {
   meanings: [{ id: 9, meaning_ja: 'おなかがすいた', part_of_speech: 'adjective' }],
   tags: [{ id: 1, name: '日常', color: '#2F6E58' }],
   recall_state: 'new',
+  contexts: [],
   occurrences: [
     {
       expression_id: 31,
@@ -76,6 +77,7 @@ export const beatDetail: VocabDetail = {
   headword: 'beat',
   cefr: 'B2',
   recall_state: 'new',
+  contexts: [],
   meanings: [
     { id: 1, meaning_ja: '打ち負かす', part_of_speech: 'verb' },
     { id: 2, meaning_ja: 'くたくたの', part_of_speech: 'adjective' },

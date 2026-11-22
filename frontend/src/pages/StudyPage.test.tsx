@@ -49,6 +49,7 @@ function word(id: number, headword: string, meaning: string): VocabDetail {
     tags: [],
     occurrences: [],
     recall_state: 'new',
+    contexts: [],
   }
 }
 

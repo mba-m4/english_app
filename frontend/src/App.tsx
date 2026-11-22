@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router'
-import { ChartIcon, HomeIcon, PlayIcon } from './components/icons'
+import { ChartIcon, ChatIcon, HomeIcon, PlayIcon } from './components/icons'
+import { ChatPage } from './pages/ChatPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
@@ -19,6 +20,7 @@ import { VocabScenesPage } from './pages/VocabScenesPage'
 
 const TABS: { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { to: '/', label: 'ホーム', Icon: HomeIcon },
+  { to: '/chat', label: 'AIと話す', Icon: ChatIcon },
   { to: '/study', label: '学習', Icon: PlayIcon },
   { to: '/stats', label: '統計', Icon: ChartIcon },
 ]
@@ -29,7 +31,7 @@ function BottomTabs() {
       aria-label="メイン"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <div className="mx-auto grid max-w-3xl grid-cols-3">
+      <div className="mx-auto grid max-w-3xl grid-cols-4">
         {TABS.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
@@ -50,8 +52,12 @@ function BottomTabs() {
   )
 }
 
-/** The word board spreads its four columns over a wide screen; other pages stay readable. */
+/**
+ * The word board spreads its four columns over a wide screen and the chat puts its list
+ * beside the conversation; other pages stay readable.
+ */
 function isWidePage(pathname: string, search: string): boolean {
+  if (pathname === '/chat' || pathname.startsWith('/chat/')) return true
   return pathname === '/vocab' && new URLSearchParams(search).get('view') !== 'list'
 }
 
@@ -73,6 +79,8 @@ function App() {
           <Route path="/new" element={<TranslatePage />} />
           <Route path="/entries/:id" element={<EntryDetailPage />} />
           <Route path="/study" element={<StudyPage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/chat/:id" element={<ChatPage />} />
           <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
