@@ -1,0 +1,134 @@
+"""MCP server (stdio) that lets Claude Desktop add words to the english_app word book."""
+
+import logging
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from typing import Annotated, Literal
+
+import httpx
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
+
+from english_app_mcp import tools
+from english_app_mcp.client import VocabApi, api_base_url
+from english_app_mcp.tools import Cefr, WordInput
+
+ApiFactory = Callable[[], AbstractAsyncContextManager[VocabApi]]
+
+REQUEST_TIMEOUT_SECONDS = 15.0
+
+INSTRUCTIONS = """\
+ユーザーの英単語アプリ（個人用の単語帳）に、会話中に出てきた英単語・熟語を登録するためのツールです。
+登録は、ユーザーが頼んだとき（「この単語登録して」など）か、提案に同意したときだけ行ってください。
+登録済みか確かめたいときは search_words を使います。"""
+
+REGISTER_RULES = """\
+- ユーザーが頼んだとき（「この単語登録して」「今の単語、単語帳に入れて」など）か、\
+あなたの提案にユーザーが同意したときだけ登録してください。勝手に登録しないこと。
+- headword は辞書形にする（went→go, dogs→dog）。ただし tired・interested・broken のような\
+分詞形容詞は形容詞としてそのまま登録する。
+- 2語以上の熟語・句動詞・決まり文句（give up, look forward to, by the way など）は\
+kind を "idiom" にする。
+- a, the, I, be, and のような基本的な機能語は、ユーザーが明示的に頼まない限り登録しない。
+- meaning_ja はこの会話での意味、part_of_speech は日本語の品詞\
+（名詞, 動詞, 形容詞, 副詞, 句動詞 など）、cefr は A1〜C2 の見立て。
+- example_sentence には、この会話でその単語が実際に出てきた英文をそのまま入れ、\
+example_translation にその自然な日本語訳を入れる。\
+アプリではこの文が単語の例文として表示されるので、作った文より会話中の実際の文を優先すること。
+- すでに登録済みの単語は重複せず、違う意味や新しい例文だけが追加されます。"""
+
+REGISTER_WORD_DESCRIPTION = f"""\
+英単語・熟語を1つ、ユーザーの英単語アプリの単語帳に登録します。
+
+{REGISTER_RULES}
+
+結果として「新規登録」か「既存の単語に意味/例文を追加」か、意味・CEFR・学習状態・id を返します。\
+結果はユーザーに短く伝えてください。"""
+
+REGISTER_WORDS_DESCRIPTION = f"""\
+複数の英単語・熟語をまとめて単語帳に登録します（各要素は register_word と同じ項目）。\
+1つが失敗しても残りは登録し、1語につき1行で結果を返します。
+
+{REGISTER_RULES}"""
+
+SEARCH_WORDS_DESCRIPTION = """\
+ユーザーの単語帳にすでに登録されている単語・熟語を探します。英語の見出し語か日本語の意味の\
+一部で検索でき（部分一致）、見出し語・意味・CEFR・学習状態（未学習/覚えていない/覚えかけ/覚えた）を返します。\
+「それはもう登録済みです」と伝えたり、登録前に重複を確かめたりするときに使います。"""
+
+
+def _desc(field: str) -> str | None:
+    return WordInput.model_fields[field].description
+
+
+@asynccontextmanager
+async def backend_api() -> AsyncIterator[VocabApi]:
+    async with httpx.AsyncClient(base_url=api_base_url(), timeout=REQUEST_TIMEOUT_SECONDS) as http:
+        yield VocabApi(http)
+
+
+def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
+    server = MCPServer(name="english-app", instructions=INSTRUCTIONS)
+    writes = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True)
+
+    @server.tool(title="単語帳に登録", description=REGISTER_WORD_DESCRIPTION, annotations=writes)
+    async def register_word(
+        headword: Annotated[str, Field(min_length=1, description=_desc("headword"))],
+        meaning_ja: Annotated[str, Field(min_length=1, description=_desc("meaning_ja"))],
+        kind: Annotated[Literal["word", "idiom"], Field(description=_desc("kind"))] = "word",
+        part_of_speech: Annotated[str | None, Field(description=_desc("part_of_speech"))] = None,
+        cefr: Annotated[Cefr | None, Field(description=_desc("cefr"))] = None,
+        example_sentence: Annotated[
+            str | None, Field(description=_desc("example_sentence"))
+        ] = None,
+        example_translation: Annotated[
+            str | None, Field(description=_desc("example_translation"))
+        ] = None,
+    ) -> str:
+        word = WordInput(
+            headword=headword,
+            meaning_ja=meaning_ja,
+            kind=kind,
+            part_of_speech=part_of_speech,
+            cefr=cefr,
+            example_sentence=example_sentence,
+            example_translation=example_translation,
+        )
+        async with make_api() as api:
+            return await tools.register_word(api, word)
+
+    @server.tool(
+        title="単語帳にまとめて登録", description=REGISTER_WORDS_DESCRIPTION, annotations=writes
+    )
+    async def register_words(
+        words: Annotated[list[WordInput], Field(min_length=1, description="登録する単語のリスト")],
+    ) -> str:
+        async with make_api() as api:
+            return await tools.register_words(api, words)
+
+    @server.tool(
+        title="単語帳を検索",
+        description=SEARCH_WORDS_DESCRIPTION,
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def search_words(
+        query: Annotated[
+            str,
+            Field(min_length=1, max_length=200, description="英語の見出し語か日本語の意味の一部"),
+        ],
+    ) -> str:
+        async with make_api() as api:
+            return await tools.search_words(api, query)
+
+    return server
+
+
+def main() -> None:
+    # httpx logs every request at INFO; keep Claude Desktop's server log readable.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    build_server().run("stdio")
+
+
+if __name__ == "__main__":
+    main()
