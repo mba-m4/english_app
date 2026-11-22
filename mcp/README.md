@@ -1,0 +1,97 @@
+# english-app-mcp
+
+Claude Desktop と話しながら「この単語登録して」と言うだけで、英単語アプリの単語帳に単語を登録できるようにする MCP サーバーです。
+
+Claude Desktop がこのサーバーを（stdio で）起動し、サーバーが Mac 上で動いている英単語アプリのバックエンド（`http://localhost:8000` の `/api/vocab`）を呼びます。
+
+## できること
+
+| ツール | 内容 |
+|---|---|
+| `register_word` | 単語・熟語を1つ登録します。日本語の意味・品詞・CEFR レベルに加えて、**会話の中でその単語が出てきた英文と和訳**を一緒に保存し、アプリではそれが例文として表示されます |
+| `register_words` | 複数の単語をまとめて登録します。1語ずつ結果を返し、途中で失敗した単語があっても残りは登録します |
+| `search_words` | 単語帳にすでにある単語を探します（英語の見出し語・日本語の意味の部分一致）。意味・CEFR・学習状態を返します |
+
+- 登録済みの単語は重複しません。違う意味なら意味が追加され、新しい英文なら例文が追加されます（CEFR はすでに判定済みならそのまま）。
+- 結果は「新規登録しました」「既存の単語に意味と例文を追加しました」「既に登録済みです」のどれかと、意味・CEFR・学習状態（未学習／覚えていない／覚えかけ／覚えた）・id で返ります。
+- Claude からの登録は、例文の出どころが `mcp` として保存されます。
+- Claude には「ユーザーが頼んだときだけ登録する」「辞書形で登録する（tired などの分詞形容詞はそのまま）」「2語以上の表現や句動詞は熟語にする」「a / the / I / be のような基本語は頼まれない限り登録しない」と指示してあります。
+
+## 使えるところ（制限）
+
+- **アプリが動いている Mac の Claude Desktop だけ**で使えます。Claude Desktop がこの Mac 上でサーバーを起動し、`localhost` のアプリにつなぐためです。
+- claude.ai（ブラウザ版）やスマホの Claude アプリからは使えません。
+- 英単語アプリ（Docker）が起動していないと、「英単語アプリのサーバーに接続できません。Docker でアプリが起動しているか確認してください」と返ります。
+
+## セットアップ
+
+1. 英単語アプリを起動しておきます（リポジトリのルートで `docker compose up`）。
+2. `uv` の場所を確認します。Claude Desktop はターミナルの PATH を引き継がないので、**絶対パス**で指定します。
+
+   ```sh
+   which uv    # 例: /Users/administrator/.local/bin/uv
+   ```
+
+3. Claude Desktop の設定ファイルを開きます。Claude Desktop の「設定 → 開発者 → 構成を編集（Edit Config）」から開けます。ファイルは `~/Library/Application Support/Claude/claude_desktop_config.json` です（なければ作ります）。
+4. `mcpServers` に次を追加します（すでに他のサーバーがあれば、その中に `"english-app": {...}` を足します）。
+
+   ```json
+   {
+     "mcpServers": {
+       "english-app": {
+         "command": "/Users/administrator/.local/bin/uv",
+         "args": [
+           "--directory",
+           "/Users/administrator/Projects/english_app/mcp",
+           "run",
+           "english-app-mcp"
+         ],
+         "env": {
+           "ENGLISH_APP_API_URL": "http://localhost:8000"
+         }
+       }
+     }
+   }
+   ```
+
+   - `command` は手順 2 で調べた `uv` のパスにします。
+   - `ENGLISH_APP_API_URL` はバックエンドの URL です（省略時は `http://localhost:8000`）。
+   - 初回起動時に `uv` が依存パッケージを自動で入れます。
+
+5. **Claude Desktop を完全に終了して起動し直します**（ウィンドウを閉じるだけでは不十分です。メニューの「Claude → Claude を終了」か ⌘Q）。
+6. 新しいチャットの入力欄にあるツールのメニューに `english-app`（3つのツール）が出ていれば準備完了です。初めてツールを使うときは、Claude Desktop が実行の許可を求めてきます。
+
+うまく動かないときは、Claude Desktop のログ `~/Library/Logs/Claude/mcp-server-english-app.log` を見てください。
+
+## 話しかけ方の例
+
+- 「今の文の *exhausted* を単語帳に登録して」
+- 「この単語登録して」（直前に話題にした単語を登録します）
+- 「さっきの文に出てきた知らない単語をまとめて登録して」
+- 「*give up on* って登録してあったっけ？」
+- 「この会話で出てきた B2 以上の単語を登録しておいて」
+- 「単語帳に『疲れ』って意味の単語、何がある？」
+
+## 開発
+
+`mcp/` で実行します（バックエンドとは別の uv プロジェクトです）。
+
+```sh
+uv run pytest -q          # テスト（httpx.MockTransport を使い、実際のサーバーには接続しません）
+uv run ruff check .       # lint
+uv run ruff format .      # 整形
+uv run mypy src tests     # 型チェック
+```
+
+構成:
+
+- `src/english_app_mcp/client.py` — バックエンドの `/api/vocab` を呼ぶクライアント。接続できないときやエラーのときは日本語のメッセージにします
+- `src/english_app_mcp/tools.py` — 各ツールの処理と、Claude に返す日本語の要約
+- `src/english_app_mcp/server.py` — MCP サーバー本体（ツールの名前・説明・引数）。`english-app-mcp` コマンドの入口
+- `tests/fake_backend.py` — テスト用の、メモリ上で動く `/api/vocab` の代役
+
+動作確認には [MCP Inspector](https://github.com/modelcontextprotocol/inspector) も使えます。
+
+```sh
+npx @modelcontextprotocol/inspector uv --directory "$PWD" run english-app-mcp
+```

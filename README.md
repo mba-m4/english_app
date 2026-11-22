@@ -51,6 +51,12 @@ AI の呼び出しは `backend/app/services/llm/` にまとまっています。
 
 ブラウザ側だけで AI をモックしたいときは `frontend/.env.development` の `VITE_MOCK_AI=true` にします（MSW）。
 
+## Claude Desktop から単語を登録する（MCP サーバー）
+
+`mcp/` に、Claude Desktop と話しながら「この単語登録して」と言うだけで単語帳に登録できる MCP サーバーがあります。会話に出てきた英文が、そのまま単語の例文として保存されます。登録済みの単語を探すこともできます。
+
+アプリが動いている Mac の Claude Desktop でだけ使えます（claude.ai のブラウザ版・スマホアプリからは使えません）。設定方法と話しかけ方の例は [mcp/README.md](mcp/README.md) を見てください。
+
 ## 開発コマンド
 
 backend（`backend/` で実行）
