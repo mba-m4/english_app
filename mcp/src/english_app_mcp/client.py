@@ -6,6 +6,8 @@ from typing import Any, Literal, NotRequired, TypedDict, cast
 import httpx
 
 DEFAULT_API_URL = "http://localhost:8000"
+FIND_PAGE_SIZE = 100  # the backend's maximum page size
+FIND_MAX_PAGES = 20
 
 VocabKind = Literal["word", "idiom"]
 RecallState = Literal["new", "forgotten", "learning", "remembered"]
@@ -98,21 +100,37 @@ class VocabApi:
             raise BackendError(_error_message(response))
         return response.json()
 
-    async def search(
-        self, text: str, *, kind: VocabKind | None = None, limit: int = 20
-    ) -> list[VocabSummary]:
-        params: dict[str, str | int] = {"query": text, "page_size": limit}
+    async def _page(
+        self, text: str, kind: VocabKind | None, page: int, size: int
+    ) -> tuple[list[VocabSummary], int]:
+        params: dict[str, str | int] = {"query": text, "page": page, "page_size": size}
         if kind is not None:
             params["kind"] = kind
         data = await self._request("GET", "/api/vocab", params=params)
-        return cast(list[VocabSummary], data["items"])
+        return cast(list[VocabSummary], data["items"]), int(data["total"])
+
+    async def search(
+        self, text: str, *, kind: VocabKind | None = None, limit: int = 20
+    ) -> list[VocabSummary]:
+        """Words whose headword or Japanese meaning contains the text, newest first."""
+        items, _ = await self._page(text, kind, 1, limit)
+        return items
 
     async def find(self, kind: VocabKind, headword: str) -> VocabSummary | None:
-        """The registered item with exactly this headword, if any."""
+        """The registered item with exactly this headword, if any.
+
+        The backend only has a substring search, so walk its pages for the exact match.
+        """
         wanted = normalize_headword(headword)
-        for item in await self.search(wanted, kind=kind, limit=100):
-            if item["headword"] == wanted:
-                return item
+        page = 1
+        while page <= FIND_MAX_PAGES:
+            items, total = await self._page(wanted, kind, page, FIND_PAGE_SIZE)
+            for item in items:
+                if item["headword"] == wanted:
+                    return item
+            if not items or page * FIND_PAGE_SIZE >= total:
+                return None
+            page += 1
         return None
 
     async def detail(self, vocab_id: int) -> VocabDetail:

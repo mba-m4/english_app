@@ -98,6 +98,18 @@ async def test_find_returns_only_an_exact_headword_of_the_same_kind() -> None:
     assert seen[0].url.params["query"] == "tired"
 
 
+async def test_find_looks_past_the_first_page() -> None:
+    # A short headword like "go" also matches many longer words ("good", "ago", ...).
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.params["page"] == "1":
+            items = [summary(i, f"go{i}") for i in range(100, 200)]
+            return httpx.Response(200, json={"items": items, "total": 101, "page": 1})
+        return httpx.Response(200, json={"items": [summary(1, "go")], "total": 101, "page": 2})
+
+    found = await make_api(handler).find("word", "go")
+    assert found is not None and found["id"] == 1
+
+
 async def test_find_returns_none_when_missing() -> None:
     api = make_api(lambda _: httpx.Response(200, json=page([summary(2, "tiredness")])))
     assert await api.find("word", "tired") is None
