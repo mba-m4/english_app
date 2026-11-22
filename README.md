@@ -3,7 +3,8 @@
 自分がふだん使う日本語を英語にして、出てきた単語を自動で単語帳にためていく個人用の英語学習アプリです。
 
 - **翻訳**：日本語（または英語）を入れると、AIがニュアンスや丁寧さの違う英語表現をいくつか提案し、そのまま保存します
-- **単語帳**：保存した英文の単語・熟語を自動で抜き出し、CEFRレベルやシーン（タグ）ごとにタイルで表示します
+- **AIと話す**：Claude アプリのように会話しながら英語の言い方を考え、「登録して」と頼むと AI が単語の登録候補カードを出します。登録すると会話の英文が単語の例文になります
+- **単語帳**：保存した英文の単語・熟語を自動で抜き出し、CEFRレベルやシーン（タグ）ごとにタイルで表示します。ボード（未学習／覚えていない／覚えかけ／覚えた）でドラッグして学習状況を変えたり、検索欄ですぐ絞り込めます
 - **学習**：間隔反復（SM-2ベース）で、4択・入力・フラッシュカード・穴埋め・聞き取り・発話のクイズを出します
 - **統計**：連続学習日数、正答率、カレンダー、今後の復習予定
 
@@ -15,7 +16,8 @@
 |---|---|
 | backend | Python 3.12 / FastAPI / SQLAlchemy / Alembic / SQLite、uv で管理 |
 | frontend | React 19 / TypeScript / Vite / TanStack Query / Tailwind CSS v4、pnpm で管理 |
-| AI | Anthropic Claude / Google Gemini（設定画面でモデルを選択） |
+| AI | Anthropic Claude / Google Gemini（設定画面でモデルを選択。会話は Claude のみ） |
+| mcp | Claude Desktop 用の MCP サーバー（Python / MCP SDK、uv で管理） |
 
 ## 起動（Docker）
 
@@ -47,6 +49,10 @@ cp backend/.env.example backend/.env   # 使うほうの ANTHROPIC_API_KEY= / GE
 docker compose restart backend
 ```
 
+`.env` には `ANTHROPIC_API_KEY=sk-ant-...` のように**名前＝キー**の形で書きます（キーだけを書いても読み込まれません）。キーは画面側の `frontend/.env` には絶対に入れないでください（ブラウザに配られます）。AI の待ち時間の上限は60秒（`AI_TIMEOUT_SECONDS`）です。
+
+注意：設定で選んだモデルの会社のキーが空だと、開発時はエラーにならずモックAIで答えます。本物の AI のつもりで使っていないか、答えに「【モック】」や「（モックAI）」が付いていないかで確かめてください。
+
 AI の呼び出しは `backend/app/services/llm/` にまとまっています。機能側（`ai_service.py`）は「プロンプトと JSON スキーマ」を `LlmClient` に渡すだけで、各社の違いはアダプタ（`anthropic_llm.py` / `gemini_llm.py` / `mock_llm.py`）が吸収します。どのアダプタを使うかは `factory.py` がモデル名から決めます。別の会社の AI を足すときは、アダプタを1つ書いて `factory.py` と設定のモデル一覧（`app/schemas/settings.py`）に加えます。
 
 ブラウザ側だけで AI をモックしたいときは `frontend/.env.development` の `VITE_MOCK_AI=true` にします（MSW）。
@@ -77,7 +83,15 @@ pnpm lint
 pnpm typecheck
 ```
 
-GitHub Actions（`.github/workflows/ci.yml`）で、push のたびに両方の lint・型チェック・テストが走ります。
+mcp（`mcp/` で実行）
+
+```sh
+uv run pytest -q
+uv run ruff check .
+uv run mypy src tests
+```
+
+GitHub Actions（`.github/workflows/ci.yml`）で、push のたびに backend・frontend・mcp の lint・型チェック・テストが走ります。
 
 ## データ
 

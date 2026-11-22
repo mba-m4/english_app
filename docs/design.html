@@ -314,7 +314,7 @@
       <h1 class="title">自分だけの英単語帳</h1>
       <p class="tagline">「言いたい英語」を翻訳で調べるたびに、そのフレーズの単語と熟語が自動で単語帳に貯まり、調べたフレーズと一緒に覚えられる——自分が実際に使う英語から育つ「能動的な単語帳」の設計方針。</p>
       <div class="meta-row">
-        <span>Status: Draft v2（単語中心への転換）</span>
+        <span>Status: Draft v3（AIとの会話・MCP）</span>
         <span>Scope: Web / ローカル個人利用</span>
         <span>Updated: 2026-10-25</span>
       </div>
@@ -682,6 +682,9 @@ CREATE TABLE app_settings (
         <li><strong>study_items.vocab_item_id</strong>は<code>UNIQUE</code>にし、1つの単語・熟語に対してSRS状態は1つだけに制約する（expression単位からの移行時に学習履歴はリセットした）</li>
         <li><strong>単語は消えてもフレーズは残る／フレーズを消すと紐付けだけ消える</strong>。entryを削除しても、別のフレーズから登録された単語は単語帳に残る</li>
         <li>単語の登録は<strong>原形で重複排除</strong>（<code>UNIQUE (user_id, kind, headword)</code>）。CEFRは未判定（NULL）のときだけAIの判定で埋め、ユーザーが直した値は上書きしない</li>
+        <li>見出し語は<strong>書かれたとおりの大文字・小文字</strong>で保存し（Rhodes Scholar, ATAR）、同じ単語かどうかは小文字にそろえて判定する（2026-11-23）</li>
+        <li><strong>vocab_contexts</strong>（2026-11-23）: 翻訳以外で出会った文を単語の例文として持つ。<code>source</code>は<code>chat</code>（アプリ内の会話）か<code>mcp</code>（Claude Desktop）。<code>conversation_id</code>は会話を消すとNULLになり、単語と文は残る</li>
+        <li><strong>conversations / chat_messages / word_candidates</strong>（2026-11-23）: 会話とメッセージ、AIが出した登録候補。候補は<code>pending</code>→<code>registered</code>（<code>vocab_item_id</code>つき）か<code>dismissed</code></li>
         <li><strong>日付・日時はTEXT（ISO8601）</strong>で統一し、SQLAlchemy側で<code>DateTime</code>/<code>Date</code>型にマッピングする</li>
       </ul>
     </section>
@@ -1026,11 +1029,20 @@ CREATE TABLE app_settings (
         <li><code>POST /api/entries</code>で新規entryが確定した時点で初めて埋め込みベクトルを<code>entry_embeddings</code>に保存する</li>
         <li>詳細画面・テスト解答画面では、類似度0.55以上のentryを「類似フレーズ」として都度計算し表示する</li>
       </ol>
+
+      <h3>AIとの会話と単語登録（2026-11-23）</h3>
+      <p>1回の翻訳では、文脈のない代名詞や知らない言葉（例:「イワシのクラックアウト」）を AI が推測で訳すか黙って落とすしかなかった。そこで Claude アプリのような<strong>会話</strong>を足し、単語の登録は会話の中で頼む形にした。</p>
+      <ul>
+        <li><strong>会話役</strong>: <code>LlmClient.chat()</code>に会話全体と道具1つ（<code>propose_words</code>）を渡す。わからない言葉・代名詞は聞き返すよう指示する。Anthropic アダプタは道具の呼び出し→結果→続きの返答を最大3往復まで回す。Gemini はまだ会話に未対応（エラーで知らせる）</li>
+        <li><strong>登録役</strong>: <code>propose_words</code>は単語を直接保存せず、<strong>登録候補カード</strong>（見出し語・品詞・意味・CEFR・会話に出た英文と和訳）を作るだけ。利用者が「登録」「いらない」「すべて登録」で選ぶ。登録すると会話の英文が<code>vocab_contexts</code>に残り、単語ページの「会話で出てきた文」になる</li>
+        <li><strong>MCP サーバー</strong>（<code>mcp/</code>）: Claude Desktop から<code>register_word</code> / <code>register_words</code> / <code>search_words</code>を使えるようにする stdio サーバー。<code>POST /api/vocab</code>を呼び、会話の英文を<code>source=mcp</code>の例文として保存する。Claude Desktop の利用はサブスク内なので API 料金がかからない。Mac 上でしか動かない（スマホの Claude アプリからは使えない）</li>
+        <li>翻訳のプロンプトは「どの言い方も入力全体を訳す」「1つ目は最も忠実な訳」とし、長い入力に備えて AI の待ち時間を60秒にした</li>
+      </ul>
     </section>
 
     <section id="ui">
       <h2><span class="idx">10</span>画面構成・UI方針</h2>
-      <p class="lede">上部ヘッダーは置かず、グローバルナビゲーションは画面下に固定した<strong>ホーム／学習／統計</strong>の3タブにする（2026-10-25 単語中心への転換でボードタブを廃止）。ホームはいきなり全単語を見せず、mikanの「書籍」の代わりに<strong>タイル</strong>で範囲（すべて／CEFR別／シーン別／熟語・句動詞）を選ばせる。翻訳はホームの「翻訳する」タイル、タグ管理と設定は「その他」から開く。どこから辿っても最終的には<strong>単語ページ</strong>に収束させ、単語ページから「調べたフレーズ」へ辿れるようにする。フレーズ一覧（フレーズ帳）は作らず、翻訳したフレーズは「その他」の履歴として置くだけにする。</p>
+      <p class="lede">上部ヘッダーは置かず、グローバルナビゲーションは画面下に固定した<strong>ホーム／AIと話す／学習／統計</strong>の4タブにする（2026-10-25 単語中心への転換でボードタブを廃止、2026-11-23「AIと話す」を追加）。ホームはいきなり全単語を見せず、mikanの「書籍」の代わりに<strong>タイル</strong>で範囲（すべて／CEFR別／シーン別／熟語・句動詞）を選ばせる。翻訳はホームの「翻訳する」タイル、タグ管理と設定は「その他」から開く。どこから辿っても最終的には<strong>単語ページ</strong>に収束させ、単語ページから「調べたフレーズ」へ辿れるようにする。フレーズ一覧（フレーズ帳）は作らず、翻訳したフレーズは「その他」の履歴として置くだけにする。</p>
 
       <div class="table-wrap">
         <table>
@@ -1038,11 +1050,12 @@ CREATE TABLE app_settings (
           <tbody>
             <tr><td>ホーム（<code>/</code>）</td><td>上部に単語検索の窓、その下に2列のタイル: すべての単語（件数）／CEFR別／シーン別（シーン数）／熟語・句動詞（件数）／翻訳する（強調色）／その他。件数は<code>/api/vocab/overview</code></td></tr>
             <tr><td>CEFR別・シーン別（<code>/vocab/cefr</code>・<code>/vocab/scenes</code>）</td><td>A1〜C2と「未判定」のタイル、各シーンタグのタイル（件数つき）。シーン別の下に「シーンを管理」。タイルを押すとその範囲の単語一覧へ</td></tr>
-            <tr><td>単語一覧（<code>/vocab?kind=&amp;cefr=&amp;tag_id=</code>）</td><td>既定は<strong>ボード表示</strong>: 覚えていない／覚えかけ／覚えたの3列カンバン（スマホでは列ごとに横スナップスクロール）、カードに見出し語・CEFR・意味・記憶率バー・次回復習日。<code>?view=list</code>で検索つきの一覧表示（50件ごと）。「この単語を学習する」でその範囲のまま学習へ（<code>/study?…</code>）</td></tr>
-            <tr><td>単語ページ（<code>/vocab/:id</code>）</td><td>見出し語（🔊）・種類・CEFR、品詞つきの意味、<strong>調べたフレーズ</strong>（新しい順。英語・日本語・例文、各フレーズへのリンク）、CEFRの変更、シーンの変更、削除</td></tr>
+            <tr><td>単語一覧（<code>/vocab?kind=&amp;cefr=&amp;tag_id=</code>）</td><td>既定は<strong>ボード表示</strong>: 未学習／覚えていない／覚えかけ／覚えたの4列カンバン。PC（1024px〜）は最大1152px幅で4列を横に並べ、スマホ・タブレットは上の<strong>タブで状態を1つ選び</strong>、カードを2枚（タブレットは3枚）ずつ並べる。各列は20件ずつ「さらに表示」。カードに見出し語・CEFR・意味・記憶率バー・次回復習日。上部の検索欄で見出し語の前方一致→単語の頭→部分一致→日本語の意味の順に即時に絞り込み、一致部分に色を付け、タブの件数も連動する（<kbd>/</kbd>で検索欄へ、Escで消去）。カードをドラッグして別の列（スマホはタブ）に落とすと学習状況が変わる。<code>?view=list</code>で検索つきの一覧表示（50件ごと）。「この単語を学習する」でその範囲のまま学習へ（<code>/study?…</code>）</td></tr>
+            <tr><td>単語ページ（<code>/vocab/:id</code>）</td><td>見出し語（🔊）・種類、<strong>学習状況</strong>（未学習／覚えていない／覚えかけ／覚えたのボタン。ボードで列を移すのと同じ）、品詞つきの意味、<strong>会話で出てきた文</strong>（会話へのリンク、Claude Desktop 由来はその旨）、<strong>調べたフレーズ</strong>（新しい順。英語・日本語・例文、各フレーズへのリンク）、CEFRの変更、シーンの変更、削除</td></tr>
             <tr><td>単語検索（<code>/search?q=</code>）</td><td>見出し語・意味で単語帳を検索。完全一致が無ければ「『passport』は単語帳にありません」と「AIで生成」。生成すると保存前に「AIの説明」カード（見出し語・🔊・CEFR・品詞ごとの意味・説明・例文3つ）を見せ、「保存」で登録して単語ページへ。AIの結果が登録済みの語なら「単語帳で見る」</td></tr>
             <tr><td>翻訳（<code>/new</code>）</td><td>Google翻訳風。上に方向の切り替え（自動／日本語→英語／英語→日本語、自動のときは「検出: …」を表示）、左に入力欄（✕で消去、文字数、⌘/Ctrl+Enterで生成）、右に翻訳結果（英語は🔊つき）。「生成」の後に「ほかの言い方」（英語入力では「英語の言い方」）、AIが選んだシーン（変更可）、「単語帳に保存」→「保存しました。使われている単語と熟語を単語帳に追加しました。」。下部に翻訳の履歴（最新10件、「すべて見る」）</td></tr>
             <tr><td>重複確認（モーダル）</td><td>保存時に類似度の高い既存entryを提示し、「別entryとして登録する」「既存entryに表現を追加する」を選択させる。まったく同じ日本語がある場合は「別entryとして登録する」を出さない</td></tr>
+            <tr><td>AIと話す（<code>/chat</code>・<code>/chat/:id</code>）</td><td>Claude アプリのような会話。PC は左に会話一覧・右に会話、スマホは一覧→会話。入力は Enter で送信（Shift+Enter で改行、日本語変換の確定では送らない）。AI の返答の下に登録候補カード（「登録」「いらない」「すべて登録（N語）」、登録後は単語ページへのリンク）。会話を消しても登録した単語は残る</td></tr>
             <tr><td>その他（<code>/more</code>）</td><td>翻訳したフレーズ（<code>/entries</code>）、シーン（タグ）の管理、設定へのリンク</td></tr>
             <tr><td>翻訳したフレーズ・フレーズ詳細</td><td>これまで翻訳したentryの一覧と詳細（英語表現・例文の確認・編集・追加・削除、🔊、類似フレーズ）。学習の単位ではなく、単語の出典として残す</td></tr>
             <tr><td>学習ホーム（<code>/study</code>）</td><td>今日の目標をリング状の進捗で表示、本日のdue件数、範囲（タイルから来た場合は「範囲: B1」などを表示し「すべての単語にする」で解除）、習熟度別（未学習／苦手／うろ覚え／ほぼ覚えた／覚えた／すべて）の出題範囲を件数つきのリストで選び、出題形式はチップで選ぶ。画面下に固定した「学習を始める」が起点</td></tr>
@@ -1343,6 +1356,9 @@ flowchart TD
             <tr><td>単語と熟語は1つのテーブルに<code>kind</code>で分ける</td><td>CEFR・意味・紐付け・学習の仕組みが同じなので、テーブルを分けると処理が二重になる</td><td>単語テーブルと熟語テーブルを別に作る</td></tr>
             <tr><td>シーンタグは8個程度に絞り、AIが既存タグから選ぶ</td><td>細かいタグ（LINEなど）は範囲選択の役に立たず、登録のたびに選ぶのは面倒。<code>enum</code>で既存タグに縛り、勝手に増えないようにする</td><td>自由タグ／ユーザーが毎回選ぶ</td></tr>
             <tr><td>単語検索のAI生成は保存前にプレビュー</td><td>AIの説明を見てから登録するか決められるようにするため。保存は翻訳と同じ経路（entry＋単語登録）に乗せ、例文も「調べたフレーズ」として残す</td><td>検索した時点で自動登録</td></tr>
+            <tr><td>AIとの会話を追加し、会話からの単語登録は候補カードで確認（2026-11-23）</td><td>1回の翻訳では文脈がなく、知らない言葉を聞き返せない。会話なら代名詞や固有名詞を確かめられ、例文も実際の会話から取れる。AIの品詞ミスなどを単語帳に入れる前に弾けるよう、保存は利用者が選ぶ</td><td>翻訳画面の改良だけ／AIが自動で登録して後から消す</td></tr>
+            <tr><td>Claude Desktop 用の MCP サーバー（2026-11-23）</td><td>普段の Claude との会話から単語を登録でき、サブスクの範囲なので API 料金がかからない。アプリと同じ<code>POST /api/vocab</code>を使う</td><td>アプリ内の会話だけ／リモート MCP（外部公開と認証が必要なので保留）</td></tr>
+            <tr><td>スマホは同じ Wi-Fi から Vite のプロキシ経由で使う（2026-11-22）</td><td>画面が<code>/api</code>を自分のオリジンに送り、Vite がバックエンドへ中継するので、スマホから<code>http://&lt;MacのIP&gt;:5173</code>を開くだけで動く。認証がないので外部公開はしない</td><td>クラウドにデプロイ（認証とあわせて保留）</td></tr>
             <tr><td>TDD＋小さいコミット単位を標準化</td><td>AIが書いたコードを人間が差分単位で検証できるようにするため。一括提出では間違いに気付けない</td><td>実装後にまとめてテストを書く／機能単位での大きなコミット</td></tr>
           </tbody>
         </table>
@@ -1359,10 +1375,14 @@ flowchart TD
         <li>学習統計の高度化（忘却曲線の可視化など）</li>
         <li><s>単語帳JSONのエクスポートに単語の意味・CEFR・シーンを含める</s>（2026-10-25 実装。各表現の<code>vocabulary</code>と、全単語の<code>words</code>）</li>
         <li><s>翻訳ページに1単語だけ入れたときの辞書への導線</s>（2026-10-25 実装。入力か翻訳結果が1語なら「『reservation』を辞書で調べる」）</li>
-        <li>本物のAPIキーでの動作確認（現状の開発はモックAI。プロンプトと<code>vocabulary</code>の質を実データで調整する）</li>
+        <li><s>本物のAPIキーでの動作確認</s>（2026-11-23 Haiku 5.5 で確認。複数文の入力が一部しか訳されない問題をプロンプトで修正）</li>
+        <li>外出先から使う: クラウドデプロイ＋認証、リモート MCP（スマホの Claude アプリから単語登録）</li>
+        <li>会話の返答を少しずつ表示（ストリーミング）、Gemini での会話</li>
+        <li>設定画面で API キーを入れる（キーのない会社のモデルは選べなくする。今はキーがないと黙ってモックAIになる）</li>
+        <li>翻訳で長い文を入れたときの単語分解を軽くする（出力トークンの大半が単語ごとの説明）</li>
       </ul>
     </section>
 
-    <footer>自分だけの英単語帳 設計書 — Draft v2 / 2026-10-25</footer>
+    <footer>自分だけの英単語帳 設計書 — Draft v3 / 2026-11-23</footer>
   </main>
 </div>
