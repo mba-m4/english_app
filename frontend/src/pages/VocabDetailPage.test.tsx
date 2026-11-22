@@ -77,6 +77,36 @@ describe('VocabDetailPage', () => {
     )
   })
 
+  it('shows the sentences the word came up in while chatting', async () => {
+    vi.mocked(getVocab).mockResolvedValue({
+      ...hungryDetail,
+      contexts: [
+        {
+          english_sentence: "I'm starving, let's grab lunch.",
+          japanese_translation: '腹ぺこ、昼ごはん行こう。',
+          source: 'chat',
+          conversation_id: 3,
+        },
+        {
+          english_sentence: 'Are you hungry yet?',
+          japanese_translation: 'もうお腹すいた？',
+          source: 'mcp',
+          conversation_id: null,
+        },
+      ],
+    })
+    setup()
+
+    const chats = await screen.findByRole('region', { name: '会話で出てきた文' })
+    expect(chats).toHaveTextContent("I'm starving, let's grab lunch.")
+    expect(chats).toHaveTextContent('腹ぺこ、昼ごはん行こう。')
+    expect(within(chats).getByRole('link', { name: '会話を開く' })).toHaveAttribute(
+      'href',
+      '/chat/3',
+    )
+    expect(chats).toHaveTextContent('Claude Desktop')
+  })
+
   it('changes the level', async () => {
     const user = setup()
 
