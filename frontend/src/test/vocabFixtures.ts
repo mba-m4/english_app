@@ -75,6 +75,7 @@ export const beatDetail: VocabDetail = {
   kind: 'word',
   headword: 'beat',
   cefr: 'B2',
+  recall_state: 'new',
   meanings: [
     { id: 1, meaning_ja: '打ち負かす', part_of_speech: 'verb' },
     { id: 2, meaning_ja: 'くたくたの', part_of_speech: 'adjective' },

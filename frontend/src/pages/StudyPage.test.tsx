@@ -48,6 +48,7 @@ function word(id: number, headword: string, meaning: string): VocabDetail {
     meanings: [{ id, meaning_ja: meaning, part_of_speech: 'adjective' }],
     tags: [],
     occurrences: [],
+    recall_state: 'new',
   }
 }
 
