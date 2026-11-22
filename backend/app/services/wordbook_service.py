@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import func, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.models import Entry, Tag, VocabItem, VocabOccurrence
@@ -16,7 +16,12 @@ from app.schemas.wordbook import (
 from app.services.embedding_service import Embedder, embed_entries
 from app.services.entry_service import build_expression
 from app.services.text_similarity import same_text_key
-from app.services.vocab_service import add_meaning, normalize_headword, register_vocabulary
+from app.services.vocab_service import (
+    add_meaning,
+    display_headword,
+    headword_key,
+    register_vocabulary,
+)
 
 
 def _vocabulary(db: Session) -> dict[int, list[SuggestedVocab]]:
@@ -103,18 +108,20 @@ def _import_words(
     Words this import created take the file's level and scenes as they are; words
     already in the book keep their level (unless undetermined) and gain the scenes.
     """
-    keys = {(w.kind, normalize_headword(w.headword)) for w in wordbook.words}
+    keys = {(w.kind, headword_key(w.headword)) for w in wordbook.words}
     items = {
-        (i.kind, i.headword): i
+        (i.kind, headword_key(i.headword)): i
         for i in db.scalars(
-            select(VocabItem).where(tuple_(VocabItem.kind, VocabItem.headword).in_(keys))
+            select(VocabItem).where(
+                tuple_(VocabItem.kind, func.lower(VocabItem.headword)).in_(keys)
+            )
         )
     }
     for word in wordbook.words:
-        key = (word.kind, normalize_headword(word.headword))
+        key = (word.kind, headword_key(word.headword))
         item = items.get(key)
         if item is None:
-            item = items[key] = VocabItem(kind=key[0], headword=key[1])
+            item = items[key] = VocabItem(kind=key[0], headword=display_headword(word.headword))
             db.add(item)
             new_keys.add(key)
         for meaning in word.meanings:
@@ -136,17 +143,15 @@ def import_wordbook(db: Session, embedder: Embedder, wordbook: Wordbook) -> Impo
     tags = {tag.name: tag for tag in db.scalars(select(Tag))}
     created: list[Entry] = []
     skipped: list[str] = []
-    word_keys: set[tuple[str, str]] = {
-        (w.kind, normalize_headword(w.headword)) for w in wordbook.words
-    }
+    word_keys: set[tuple[str, str]] = {(w.kind, headword_key(w.headword)) for w in wordbook.words}
     known: set[tuple[str, str]] = set()
     if word_keys:
         rows = db.execute(
             select(VocabItem.kind, VocabItem.headword).where(
-                tuple_(VocabItem.kind, VocabItem.headword).in_(word_keys)
+                tuple_(VocabItem.kind, func.lower(VocabItem.headword)).in_(word_keys)
             )
         )
-        known = {(kind, headword) for kind, headword in rows}
+        known = {(kind, headword_key(headword)) for kind, headword in rows}
     for item in wordbook.entries:
         key = same_text_key(item.japanese_text)
         if key in seen:

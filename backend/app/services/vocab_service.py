@@ -39,32 +39,53 @@ from app.schemas.vocab import (
 from app.services.tag_service import resolve_tags
 from app.services.vocab_extract import extract_lemmas
 
-Key = tuple[str, str]  # (kind, headword)
+Key = tuple[str, str]  # (kind, headword_key)
 
 
-def normalize_headword(headword: str) -> str:
+def display_headword(headword: str) -> str:
+    """The headword as written, spacing and quotes tidied: proper nouns and acronyms
+    (Rhodes Scholar, ATAR) keep their capitals."""
     text = " ".join(headword.replace("’", "'").split())
-    return "I" if text.lower() == "i" else text.lower()
+    return "I" if text.lower() == "i" else text
+
+
+def headword_key(headword: str) -> str:
+    """What makes two headwords the same word: capitals don't count."""
+    return display_headword(headword).lower()
+
+
+def _as_written(v: SuggestedVocab) -> str:
+    """The AI's headword, without a capital it only has at the start ("Get on someone's
+    nerves") when the phrase itself writes the word in lowercase."""
+    headword = display_headword(v.headword)
+    if headword[:1].isupper() and v.surface[:1].islower() and headword != "I":
+        return headword[0].lower() + headword[1:]
+    return headword
+
+
+def _key_of(item: VocabItem) -> Key:
+    return (item.kind, headword_key(item.headword))
 
 
 def _wanted(
     expression: Expression, vocabulary: list[SuggestedVocab]
-) -> list[tuple[Key, list[SuggestedVocab]]]:
-    """Every (kind, headword) in the expression, with the AI's info (one per meaning)."""
+) -> list[tuple[Key, str, list[SuggestedVocab]]]:
+    """Every word/idiom in the expression: its key, how to write it, and the AI's info
+    (one per meaning)."""
     info: dict[Key, list[SuggestedVocab]] = {}
     for v in vocabulary:
-        info.setdefault((v.kind, normalize_headword(v.headword)), []).append(v)
-    headwords = {v.surface: normalize_headword(v.headword) for v in vocabulary if v.kind == "word"}
+        info.setdefault((v.kind, headword_key(v.headword)), []).append(v)
+    headwords = {v.surface: _as_written(v) for v in vocabulary if v.kind == "word"}
     # The phrase and its example sentences: every new word in either is registered.
     texts = [expression.english_text, *(e.english_sentence for e in expression.example_sentences)]
-    keys: list[Key] = []
+    written: dict[Key, str] = {}
     for text in texts:
         for lemma in extract_lemmas(text, headwords):
-            if ("word", lemma) not in keys:
-                keys.append(("word", lemma))
+            written.setdefault(("word", headword_key(lemma)), lemma)
     # The AI may list words the splitter missed, and idioms it can't find at all.
-    keys += [key for key in info if key not in keys]
-    return [(key, info.get(key, [])) for key in keys]
+    for key, infos in info.items():
+        written.setdefault(key, _as_written(infos[0]))
+    return [(key, text, info.get(key, [])) for key, text in written.items()]
 
 
 def register_vocabulary(
@@ -80,21 +101,23 @@ def register_vocabulary(
     wanted = [
         (expression, _wanted(expression, vocabulary)) for expression, vocabulary in expressions
     ]
-    all_keys = {key for _, pairs in wanted for key, _ in pairs}
+    all_keys = {key for _, words in wanted for key, _, _ in words}
     if not all_keys:
         return
     items: dict[Key, VocabItem] = {
-        (item.kind, item.headword): item
+        _key_of(item): item
         for item in db.scalars(
-            select(VocabItem).where(tuple_(VocabItem.kind, VocabItem.headword).in_(all_keys))
+            select(VocabItem).where(
+                tuple_(VocabItem.kind, func.lower(VocabItem.headword)).in_(all_keys)
+            )
         )
     }
 
-    for expression, pairs in wanted:
-        for key, infos in pairs:
+    for expression, words in wanted:
+        for key, written, infos in words:
             item = items.get(key)
             if item is None:
-                item = VocabItem(kind=key[0], headword=key[1])
+                item = VocabItem(kind=key[0], headword=written)
                 db.add(item)
                 items[key] = item
             # The occurrence keeps the first meaning: the one the phrase uses.
@@ -131,7 +154,7 @@ def register_word(
     """
     item = find_item(db, data.kind, data.headword)
     if item is None:
-        item = VocabItem(kind=data.kind, headword=normalize_headword(data.headword))
+        item = VocabItem(kind=data.kind, headword=display_headword(data.headword))
         db.add(item)
     add_meaning(item, data.meaning_ja, data.part_of_speech)
     if item.cefr is None:
@@ -160,7 +183,7 @@ class VocabNotFoundError(AppError):
 def find_item(db: Session, kind: str, headword: str) -> VocabItem | None:
     return db.scalar(
         select(VocabItem).where(
-            VocabItem.kind == kind, VocabItem.headword == normalize_headword(headword)
+            VocabItem.kind == kind, func.lower(VocabItem.headword) == headword_key(headword)
         )
     )
 
