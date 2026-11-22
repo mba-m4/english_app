@@ -35,7 +35,10 @@ EXPRESSIONS_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "english_text": {"type": "string"},
+                    "english_text": {
+                        "type": "string",
+                        "description": "入力全体の英訳（入力が複数の文ならすべての文を含める）",
+                    },
                     "formality": {
                         "type": "string",
                         "enum": ["casual", "neutral", "formal", "slang"],
@@ -101,6 +104,10 @@ SYSTEM_PROMPT = f"""あなたは日本語の口語表現を自然な英語表現
 入力が英語のときは、その意味の自然な日本語を japanese_text に入れ、
 入力の英語（不自然なら自然に直したもの）を表現の1つに含めてください。
 以下を満たす2〜{MAX_EXPRESSIONS}個の英語表現を提案してください。
+- どの表現も入力全体を訳すこと。入力が複数の文なら、すべての文を訳した英文にする
+  （一部の文だけ・要約だけにしない）。入力が長いときは表現を2〜3個にしてよい
+- 1つ目は入力に最も忠実で自然な訳にする（翻訳結果として大きく表示される）。
+  2つ目以降で言い回しやフォーマル度を変える
 - フォーマル度が重複しないように選ぶ（casual/neutral/formal/slangから）
 - ネイティブが実際に使う自然な言い回しであること
 - 各表現のニュアンスの違いと使用場面を日本語で説明すること

@@ -201,3 +201,16 @@ def test_explains_why_there_is_no_tool_call(stop_reason: str, message: str) -> N
         _suggest(FakeAnthropic(_stopped(stop_reason)))
 
     assert message in exc_info.value.message
+
+
+def test_every_expression_translates_the_whole_input_and_the_first_is_the_faithful_one() -> None:
+    fake = FakeAnthropic(tool_use_response({"expressions": SUGGESTED_EXPRESSIONS}))
+
+    _suggest(fake, "明日の仕事まじだるい。自分でも何してるのかよくわからん。")
+
+    system = fake.calls[0]["system"]
+    # Several sentences in → every suggestion covers all of them, not just one part.
+    assert "入力全体" in system
+    assert "1つ目" in system
+    english = _items_schema(fake.calls[0])["properties"]["english_text"]
+    assert "入力全体" in english["description"]
