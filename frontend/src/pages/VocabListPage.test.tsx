@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getStudyBoard } from '../api/study'
+import { getStudyBoard, moveBoardCard } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import { hungry, overview } from '../test/vocabFixtures'
@@ -99,6 +99,71 @@ describe('VocabListPage board', () => {
       '/vocab?kind=word&view=list',
     )
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('shows 20 cards per column and the rest on request', async () => {
+    const user = userEvent.setup()
+    const many = Array.from({ length: 25 }, (_, i) => ({
+      vocab_id: 100 + i,
+      kind: 'word' as const,
+      headword: `word${i}`,
+      cefr: null,
+      meanings: [],
+      retention: null,
+      due_date: null,
+    }))
+    vi.mocked(getStudyBoard).mockResolvedValue({
+      columns: { new: many, forgotten: [], learning: [], remembered: [] },
+    })
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    const unstudied = await screen.findByRole('region', { name: '未学習' })
+    expect(unstudied).toHaveTextContent('25件')
+    expect(within(unstudied).getAllByRole('link')).toHaveLength(20)
+
+    await user.click(within(unstudied).getByRole('button', { name: 'さらに表示（残り5件）' }))
+    expect(within(unstudied).getAllByRole('link')).toHaveLength(25)
+    expect(within(unstudied).queryByRole('button', { name: /さらに表示/ })).not.toBeInTheDocument()
+  })
+
+  it('changes a word\'s learning state from its card without dragging', async () => {
+    const user = userEvent.setup()
+    vi.mocked(moveBoardCard).mockResolvedValue({} as never)
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    const picker = await screen.findByRole('combobox', { name: 'hungryの学習状況' })
+    expect(picker).toHaveValue('new')
+    const before = await getStudyBoard({})
+    vi.mocked(getStudyBoard).mockResolvedValue({
+      columns: { ...before.columns, new: [], remembered: before.columns.new },
+    })
+    await user.selectOptions(picker, '覚えた')
+
+    expect(moveBoardCard).toHaveBeenCalledWith(5, 'remembered')
+    const remembered = screen.getByRole('region', { name: '覚えた' })
+    expect(within(remembered).getByRole('link', { name: /hungry/ })).toBeInTheDocument()
+  })
+
+  it('picks one column at a time with tabs on a phone', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    const tabs = await screen.findByRole('tablist', { name: '学習状況' })
+    const learningTab = within(tabs).getByRole('tab', { name: '覚えかけ 1件' })
+    expect(within(tabs).getByRole('tab', { name: '未学習 1件' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await user.click(learningTab)
+    expect(learningTab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('region', { name: '覚えかけ' })).toHaveAttribute(
+      'data-selected',
+      'true',
+    )
+    expect(screen.getByRole('region', { name: '未学習' })).toHaveAttribute(
+      'data-selected',
+      'false',
+    )
   })
 
   it('studies the same words', async () => {
