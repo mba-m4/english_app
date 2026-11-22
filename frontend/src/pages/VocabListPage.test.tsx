@@ -98,7 +98,6 @@ describe('VocabListPage board', () => {
       'href',
       '/vocab?kind=word&view=list',
     )
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
   })
 
   it('shows 20 cards per column and the rest on request', async () => {
@@ -164,6 +163,51 @@ describe('VocabListPage board', () => {
       'data-selected',
       'false',
     )
+  })
+
+  it('narrows the board as you type, by headword or meaning', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    const search = await screen.findByRole('searchbox', { name: '単語を検索' })
+    await user.type(search, 'sl')
+
+    const tabs = screen.getByRole('tablist', { name: '学習状況' })
+    expect(within(tabs).getByRole('tab', { name: '未学習 0件' })).toBeInTheDocument()
+    // The open tab had no hits, so the one that has them opens.
+    expect(within(tabs).getByRole('tab', { name: '覚えかけ 1件' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.queryByRole('link', { name: /hungry/ })).not.toBeInTheDocument()
+    const sleepy = screen.getByRole('link', { name: /sleepy/ })
+    expect(within(sleepy).getByText('sl', { selector: 'mark' })).toBeInTheDocument()
+
+    await user.clear(search)
+    await user.type(search, '眠')
+    expect(screen.getByRole('link', { name: /sleepy/ })).toBeInTheDocument()
+
+    await user.type(search, '{Escape}')
+    expect(search).toHaveValue('')
+    expect(screen.getByRole('link', { name: /hungry/ })).toBeInTheDocument()
+  })
+
+  it('says so when no word matches', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    await user.type(await screen.findByRole('searchbox', { name: '単語を検索' }), 'zzz')
+    expect(screen.getByText('「zzz」に一致する単語はありません')).toBeInTheDocument()
+  })
+
+  it('jumps to the search box with the / key', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+
+    const search = await screen.findByRole('searchbox', { name: '単語を検索' })
+    await user.keyboard('/')
+    expect(search).toHaveFocus()
+    expect(search).toHaveValue('')
   })
 
   it('studies the same words', async () => {

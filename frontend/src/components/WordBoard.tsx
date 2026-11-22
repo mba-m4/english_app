@@ -13,10 +13,11 @@ import {
   type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getStudyBoard, moveBoardCard } from '../api/study'
 import { cardColumn, withCardMoved } from '../lib/board'
+import { filterBoard, findMatch } from '../lib/boardSearch'
 import { RECALL_BG, RECALL_LABELS, RECALL_STATES } from '../lib/recall'
 import type { BoardCard, RecallState, StudyBoard, StudySlice } from '../types/study'
 import { CefrBadge } from './CefrBadge'
@@ -38,18 +39,46 @@ function monthDay(isoDate: string): string {
   return `${month}/${day}`
 }
 
-function CardBody({ card, column }: { card: BoardCard; column: RecallState }) {
+/** The text with the searched part marked. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const match = findMatch(text, query)
+  if (!match) return <>{text}</>
+  const [start, end] = match
+  return (
+    <>
+      {text.slice(0, start)}
+      <mark className="rounded-sm bg-accent-soft px-px text-accent-strong">
+        {text.slice(start, end)}
+      </mark>
+      {text.slice(end)}
+    </>
+  )
+}
+
+function CardBody({
+  card,
+  column,
+  query,
+}: {
+  card: BoardCard
+  column: RecallState
+  query: string
+}) {
   const percent = card.retention === null ? null : Math.round(card.retention * 100)
   return (
     <>
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1 font-serif text-base break-words sm:text-[17px]">
-          {card.headword}
+          <Highlight text={card.headword} query={query} />
         </span>
         <CefrBadge cefr={card.cefr} />
       </span>
       <span className="line-clamp-2 text-[13px] break-words text-muted sm:text-sm">
-        {card.meanings.length > 0 ? card.meanings.join('・') : '意味は未登録'}
+        {card.meanings.length > 0 ? (
+          <Highlight text={card.meanings.join('・')} query={query} />
+        ) : (
+          '意味は未登録'
+        )}
       </span>
       {percent !== null && (
         <span className="flex items-center gap-2">
@@ -121,11 +150,13 @@ function StatePicker({
 function DraggableCard({
   card,
   column,
+  query,
   wasDragged,
   onMove,
 }: {
   card: BoardCard
   column: RecallState
+  query: string
   /** True right after a drag, so the drop doesn't also open the word. */
   wasDragged: () => boolean
   onMove: (to: RecallState) => void
@@ -148,7 +179,7 @@ function DraggableCard({
         aria-roledescription="ドラッグできるカード"
         className={`${CARD_BODY_CLASS} flex-1 touch-manipulation rounded-t-2xl`}
       >
-        <CardBody card={card} column={column} />
+        <CardBody card={card} column={column} query={query} />
       </Link>
       <div className="px-3 pb-2.5">
         <StatePicker card={card} column={column} onMove={onMove} />
@@ -161,11 +192,13 @@ function Column({
   state,
   cards,
   selected,
+  query,
   wasDragged,
   onMove,
 }: {
   state: RecallState
   cards: BoardCard[]
+  query: string
   /** The column the tabs show below PC width; PCs show every column. */
   selected: boolean
   wasDragged: () => boolean
@@ -190,7 +223,7 @@ function Column({
       </h3>
       {cards.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-3 py-6 text-center text-sm text-muted">
-          {RECALL_LABELS[state]}の単語はありません
+          {query.trim() ? '一致する単語はありません' : `${RECALL_LABELS[state]}の単語はありません`}
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
@@ -199,6 +232,7 @@ function Column({
               key={card.vocab_id}
               card={card}
               column={state}
+              query={query}
               wasDragged={wasDragged}
               onMove={(to) => onMove(card.vocab_id, to)}
             />
@@ -258,6 +292,73 @@ function StateTab({
   )
 }
 
+/** Search field; "/" jumps to it from anywhere on the page, Esc clears it. */
+function SearchBox({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      e.preventDefault()
+      input.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  return (
+    <div className="relative lg:max-w-md">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+      >
+        <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <input
+        ref={input}
+        type="search"
+        aria-label="単語を検索"
+        placeholder="英単語・意味で検索"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === 'Escape' && onChange('')}
+        // 16px text so iPhone Safari doesn't zoom in on focus; our own clear button replaces
+        // the browser's.
+        className="w-full rounded-full border border-line bg-white py-2.5 pr-11 pl-10 text-base placeholder:text-muted focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+      />
+      {value ? (
+        <button
+          type="button"
+          aria-label="検索をクリア"
+          onClick={() => {
+            onChange('')
+            input.current?.focus()
+          }}
+          className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-line-soft hover:text-ink"
+        >
+          <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3">
+            <path
+              d="m2 2 8 8M10 2l-8 8"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      ) : (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 rounded border border-line px-1.5 text-xs text-muted lg:block"
+        >
+          /
+        </kbd>
+      )}
+    </div>
+  )
+}
+
 function headwordOf(board: StudyBoard | undefined, id: number | string): string {
   const all = board ? RECALL_STATES.flatMap((s) => board.columns[s]) : []
   return all.find((c) => c.vocab_id === Number(id))?.headword ?? '単語'
@@ -278,6 +379,7 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
   })
   const [activeId, setActiveId] = useState<number | null>(null)
   const [tab, setTab] = useState<RecallState | null>(null)
+  const [query, setQuery] = useState('')
   const droppedAt = useRef(0)
   const move = useMutation({
     mutationFn: ({ vocabId, to }: { vocabId: number; to: RecallState }) =>
@@ -325,10 +427,14 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
 
   if (board.isError) return <ErrorAlert error={board.error} />
   if (!data) return <p className="text-muted">読み込み中…</p>
-  const { columns } = data
+  const { columns } = filterBoard(data, query)
   const active = activeId === null ? null : cardColumn(data, activeId)
-  // Until a tab is picked, open the first state that has words.
-  const selected = tab ?? RECALL_STATES.find((s) => columns[s].length > 0) ?? 'new'
+  const firstWithWords = RECALL_STATES.find((s) => columns[s].length > 0)
+  // Open the picked tab; until one is picked, or while a search empties it, the first state
+  // that has words.
+  const selected =
+    (tab && (columns[tab].length > 0 || !query.trim()) ? tab : firstWithWords) ?? tab ?? 'new'
+  const noHits = query.trim() !== '' && !firstWithWords
 
   return (
     <>
@@ -337,7 +443,7 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
           <span
             key={state}
             className={RECALL_BG[state]}
-            style={{ flexGrow: columns[state].length }}
+            style={{ flexGrow: data.columns[state].length }}
           />
         ))}
       </div>
@@ -365,12 +471,13 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
         onDragCancel={() => setActiveId(null)}
         onDragEnd={onDragEnd}
       >
-        <div
-          role="tablist"
-          aria-label="学習状況"
-          className="sticky top-0 z-20 -mx-5 grid grid-cols-4 gap-1 bg-white/95 px-5 py-2 backdrop-blur lg:hidden"
-        >
-          <div className="col-span-4 grid grid-cols-4 gap-1 rounded-2xl bg-line-soft p-1">
+        <div className="sticky top-0 z-20 -mx-5 space-y-2 bg-white/95 px-5 py-2 backdrop-blur">
+          <SearchBox value={query} onChange={setQuery} />
+          <div
+            role="tablist"
+            aria-label="学習状況"
+            className="grid grid-cols-4 gap-1 rounded-2xl bg-line-soft p-1 lg:hidden"
+          >
             {RECALL_STATES.map((state) => (
               <StateTab
                 key={state}
@@ -382,13 +489,19 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
             ))}
           </div>
         </div>
-        <div className="lg:grid lg:grid-cols-4 lg:items-start lg:gap-3">
+        {noHits && (
+          <p className="py-10 text-center text-sm text-muted">
+            「{query.trim()}」に一致する単語はありません
+          </p>
+        )}
+        <div className={`lg:grid lg:grid-cols-4 lg:items-start lg:gap-3 ${noHits ? 'hidden' : ''}`}>
           {RECALL_STATES.map((state) => (
             <Column
               key={state}
               state={state}
               cards={columns[state]}
               selected={state === selected}
+              query={query}
               wasDragged={() => Date.now() - droppedAt.current < 300}
               onMove={moveCard}
             />
@@ -400,8 +513,9 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
               className={`${CARD_BODY_CLASS} rounded-2xl border border-accent bg-white pb-3 shadow-lg`}
             >
               <CardBody
-                card={columns[active].find((c) => c.vocab_id === activeId)!}
+                card={data.columns[active].find((c) => c.vocab_id === activeId)!}
                 column={active}
+                query={query}
               />
             </div>
           )}
