@@ -169,7 +169,7 @@ export function VocabListPage() {
 
       {slice.added && <AddedNav slice={slice} listView={listView} />}
 
-      {listView ? <WordList slice={slice} /> : <WordBoard slice={slice} />}
+      {listView ? <WordList slice={slice} /> : <WordBoard key={query} slice={slice} />}
     </div>
   )
 }

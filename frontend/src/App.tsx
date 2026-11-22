@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react'
-import { NavLink, Route, Routes } from 'react-router'
+import { NavLink, Route, Routes, useLocation } from 'react-router'
 import { ChartIcon, HomeIcon, PlayIcon } from './components/icons'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
@@ -50,10 +50,17 @@ function BottomTabs() {
   )
 }
 
+/** The word board spreads its four columns over a wide screen; other pages stay readable. */
+function isWidePage(pathname: string, search: string): boolean {
+  return pathname === '/vocab' && new URLSearchParams(search).get('view') !== 'list'
+}
+
 function App() {
+  const { pathname, search } = useLocation()
+  const width = isWidePage(pathname, search) ? 'max-w-6xl' : 'max-w-3xl'
   return (
     <div className="min-h-screen bg-white font-sans text-ink">
-      <main className="mx-auto max-w-3xl px-5 pt-6 pb-28">
+      <main className={`mx-auto ${width} px-5 pt-6 pb-28`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/vocab" element={<VocabListPage />} />
