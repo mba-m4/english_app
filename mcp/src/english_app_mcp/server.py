@@ -28,6 +28,7 @@ REGISTER_RULES = """\
 あなたの提案にユーザーが同意したときだけ登録してください。勝手に登録しないこと。
 - headword は辞書形にする（went→go, dogs→dog）。ただし tired・interested・broken のような\
 分詞形容詞は形容詞としてそのまま登録する。
+- 固有名詞・略語は大文字を残す（Rhodes Scholar, ATAR, Dean's List）。それ以外は小文字で書く。
 - 2語以上の熟語・句動詞・決まり文句（give up, look forward to, by the way など）は\
 kind を "idiom" にする。
 - a, the, I, be, and のような基本的な機能語は、ユーザーが明示的に頼まない限り登録しない。
