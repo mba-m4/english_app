@@ -151,6 +151,15 @@ class TestSearchWords:
         assert "疲れた" in tired_line and "A2" in tired_line and "覚えた" in tired_line
         assert "未判定" in text
 
+    async def test_exact_headword_comes_first(self, backend: FakeBackend) -> None:
+        backend.add("go", "行く")
+        backend.add("good", "よい")
+        backend.add("hangover", "二日酔い")
+
+        text = await search_words(backend.api(), "Go")
+
+        assert text.splitlines()[1].startswith("・go（")
+
     async def test_finds_by_japanese_meaning(self, backend: FakeBackend) -> None:
         backend.add("tired", "疲れた")
         text = await search_words(backend.api(), "疲れ")

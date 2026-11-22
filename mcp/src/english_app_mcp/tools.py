@@ -16,6 +16,7 @@ from english_app_mcp.client import (
     VocabApi,
     VocabDetail,
     WordRegistration,
+    normalize_headword,
 )
 
 Cefr = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
@@ -158,6 +159,9 @@ async def register_words(api: VocabApi, words: list[WordInput]) -> str:
 async def search_words(api: VocabApi, query: str) -> str:
     try:
         hits = await api.search(query, limit=SEARCH_LIMIT)
+        # Substring search: put the word itself ahead of longer words containing it.
+        wanted = normalize_headword(query)
+        hits.sort(key=lambda hit: hit["headword"] != wanted)
         items = await asyncio.gather(*(api.detail(hit["id"]) for hit in hits))
     except (BackendUnavailableError, BackendError) as exc:
         raise ToolError(f"検索できませんでした: {exc}") from exc
