@@ -1,4 +1,10 @@
-const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+// With no VITE_API_BASE_URL the app calls its own origin and the Vite dev server proxies
+// /api to the backend, so it also works from a phone on the same Wi-Fi.
+export function apiBaseUrl(configured: string | undefined, pageOrigin: string): string {
+  return configured || pageOrigin
+}
+
+const API_BASE_URL: string = apiBaseUrl(import.meta.env.VITE_API_BASE_URL, window.location.origin)
 
 export class ApiError extends Error {
   readonly status: number

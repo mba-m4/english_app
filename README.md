@@ -26,6 +26,7 @@ docker compose up --build
 
 - アプリ：http://localhost:5173
 - API：http://localhost:8000（起動時に DB マイグレーションも実行されます）
+- スマホ（同じ Wi-Fi）：`http://<Mac の IP>:5173`。IP は `ipconfig getifaddr en0` で確認できます。画面は `/api` を Vite のプロキシ経由でバックエンドに送るので、追加の設定は不要です。
 
 依存パッケージを変えたあとは、古い依存が残らないようにボリュームを消してから起動し直してください。
 
