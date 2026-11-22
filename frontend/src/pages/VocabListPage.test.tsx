@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getStudyBoard, moveBoardCard } from '../api/study'
+import { getStudyBoard } from '../api/study'
 import { getVocabOverview, listVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import { hungry, overview } from '../test/vocabFixtures'
@@ -125,22 +125,11 @@ describe('VocabListPage board', () => {
     expect(within(unstudied).queryByRole('button', { name: /さらに表示/ })).not.toBeInTheDocument()
   })
 
-  it('changes a word\'s learning state from its card without dragging', async () => {
-    const user = userEvent.setup()
-    vi.mocked(moveBoardCard).mockResolvedValue({} as never)
+  it('keeps cards to the word itself: the state is changed by dragging or on the word page', async () => {
     renderWithQuery(<VocabListPage />, { route: '/vocab' })
 
-    const picker = await screen.findByRole('combobox', { name: 'hungryの学習状況' })
-    expect(picker).toHaveValue('new')
-    const before = await getStudyBoard({})
-    vi.mocked(getStudyBoard).mockResolvedValue({
-      columns: { ...before.columns, new: [], remembered: before.columns.new },
-    })
-    await user.selectOptions(picker, '覚えた')
-
-    expect(moveBoardCard).toHaveBeenCalledWith(5, 'remembered')
-    const remembered = screen.getByRole('region', { name: '覚えた' })
-    expect(within(remembered).getByRole('link', { name: /hungry/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /hungry/ })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
   it('picks one column at a time with tabs on a phone', async () => {
@@ -159,10 +148,7 @@ describe('VocabListPage board', () => {
       'data-selected',
       'true',
     )
-    expect(screen.getByRole('region', { name: '未学習' })).toHaveAttribute(
-      'data-selected',
-      'false',
-    )
+    expect(screen.getByRole('region', { name: '未学習' })).toHaveAttribute('data-selected', 'false')
   })
 
   it('narrows the board as you type, by headword or meaning', async () => {

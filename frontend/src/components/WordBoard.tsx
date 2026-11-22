@@ -106,68 +106,23 @@ function CardBody({
   )
 }
 
-const CARD_BODY_CLASS = 'block space-y-1.5 px-3 pt-3 pb-2'
-
-/** A native select, so a phone shows its own picker: moving without dragging. */
-function StatePicker({
-  card,
-  column,
-  onMove,
-}: {
-  card: BoardCard
-  column: RecallState
-  onMove: (to: RecallState) => void
-}) {
-  return (
-    <span className="relative inline-flex items-center">
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute left-2.5 size-2 rounded-full ${RECALL_BG[column]}`}
-      />
-      <select
-        aria-label={`${card.headword}の学習状況`}
-        value={column}
-        onChange={(e) => onMove(e.target.value as RecallState)}
-        className="cursor-pointer appearance-none rounded-full bg-line-soft py-1 pr-6 pl-6 text-xs text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        {RECALL_STATES.map((state) => (
-          <option key={state} value={state}>
-            {RECALL_LABELS[state]}
-          </option>
-        ))}
-      </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 12 12"
-        className="pointer-events-none absolute right-2 size-2.5 text-muted"
-      >
-        <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    </span>
-  )
-}
+const CARD_CLASS = 'block h-full space-y-1.5 rounded-2xl border bg-white px-3 py-3'
 
 function DraggableCard({
   card,
   column,
   query,
   wasDragged,
-  onMove,
 }: {
   card: BoardCard
   column: RecallState
   query: string
   /** True right after a drag, so the drop doesn't also open the word. */
   wasDragged: () => boolean
-  onMove: (to: RecallState) => void
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: card.vocab_id })
   return (
-    <li
-      className={`flex flex-col rounded-2xl border border-line bg-white transition-colors hover:border-accent ${
-        isDragging ? 'opacity-40' : ''
-      }`}
-    >
+    <li>
       <Link
         ref={setNodeRef}
         to={`/vocab/${card.vocab_id}`}
@@ -177,13 +132,12 @@ function DraggableCard({
         // Still a link to the word (dnd-kit would make it a button).
         role={undefined}
         aria-roledescription="ドラッグできるカード"
-        className={`${CARD_BODY_CLASS} flex-1 touch-manipulation rounded-t-2xl`}
+        className={`${CARD_CLASS} touch-manipulation border-line transition-colors hover:border-accent ${
+          isDragging ? 'opacity-40' : ''
+        }`}
       >
         <CardBody card={card} column={column} query={query} />
       </Link>
-      <div className="px-3 pb-2.5">
-        <StatePicker card={card} column={column} onMove={onMove} />
-      </div>
     </li>
   )
 }
@@ -194,7 +148,6 @@ function Column({
   selected,
   query,
   wasDragged,
-  onMove,
 }: {
   state: RecallState
   cards: BoardCard[]
@@ -202,7 +155,6 @@ function Column({
   /** The column the tabs show below PC width; PCs show every column. */
   selected: boolean
   wasDragged: () => boolean
-  onMove: (vocabId: number, to: RecallState) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: state })
   const [shown, setShown] = useState(PAGE_SIZE)
@@ -234,7 +186,6 @@ function Column({
               column={state}
               query={query}
               wasDragged={wasDragged}
-              onMove={(to) => onMove(card.vocab_id, to)}
             />
           ))}
         </ul>
@@ -366,8 +317,8 @@ function headwordOf(board: StudyBoard | undefined, id: number | string): string 
 
 /**
  * Words of a slice by learning state. Phones and tablets pick one state with tabs and see its
- * cards two or three across; PCs show the four columns side by side. Drag a card (or use its picker) to
- * reschedule it.
+ * cards two or three across; PCs show the four columns side by side. Drag a card to reschedule it
+ * (the word page can too).
  */
 export function WordBoard({ slice }: { slice: StudySlice }) {
   const queryClient = useQueryClient()
@@ -449,10 +400,10 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
       </div>
       <p className="text-xs text-muted">
         <span className="lg:hidden">
-          カードを長押しして上のタブに重ねるか、カード下のボタンで学習状況を変えられます。
+          カードを長押しして上のタブに重ねると、学習状況を変えられます（単語のページでも変えられます）。
         </span>
         <span className="hidden lg:inline">
-          カードを別の列へドラッグするか、カード下のボタンで学習状況を変えられます。
+          カードを別の列へドラッグすると、学習状況を変えられます（単語のページでも変えられます）。
         </span>
       </p>
       {move.isError && <ErrorAlert error={move.error} />}
@@ -503,15 +454,12 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
               selected={state === selected}
               query={query}
               wasDragged={() => Date.now() - droppedAt.current < 300}
-              onMove={moveCard}
             />
           ))}
         </div>
         <DragOverlay>
           {active && activeId !== null && (
-            <div
-              className={`${CARD_BODY_CLASS} rounded-2xl border border-accent bg-white pb-3 shadow-lg`}
-            >
+            <div className={`${CARD_CLASS} border-accent shadow-lg`}>
               <CardBody
                 card={data.columns[active].find((c) => c.vocab_id === activeId)!}
                 column={active}
