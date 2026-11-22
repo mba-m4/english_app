@@ -23,6 +23,28 @@ class SuggestedVocab(BaseModel):
 
 
 CefrFilter = Literal["A1", "A2", "B1", "B2", "C1", "C2", "none"]
+ContextSource = Literal["chat", "mcp"]
+
+
+class WordRegistration(BaseModel):
+    """One word to add to the word book directly, with the sentence it was met in."""
+
+    kind: VocabKind
+    headword: NonEmptyStr
+    meaning_ja: NonEmptyStr
+    part_of_speech: str | None = None
+    cefr: Cefr | None = None
+    example_sentence: str | None = None
+    example_translation: str | None = None
+
+
+class VocabContextRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    english_sentence: str
+    japanese_translation: str
+    source: ContextSource
+    conversation_id: int | None
 
 
 class VocabSummary(BaseModel):
@@ -75,6 +97,8 @@ class VocabDetail(BaseModel):
     meanings: list[VocabMeaningRead]
     tags: list[TagRead]
     occurrences: list[VocabOccurrenceRead]
+    # Sentences from a chat (in the app, or with Claude through MCP).
+    contexts: list[VocabContextRead] = []
     # Same learning state as the board column the word sits in.
     recall_state: RecallState = "new"
 

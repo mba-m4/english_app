@@ -12,6 +12,7 @@ from app.schemas.vocab import (
     VocabList,
     VocabOverview,
     VocabUpdate,
+    WordRegistration,
 )
 from app.services import study_service, vocab_service
 
@@ -47,6 +48,13 @@ def list_vocab(
 @router.get("/overview", response_model=VocabOverview)
 def vocab_overview(db: DbSession) -> VocabOverview:
     return vocab_service.overview(db)
+
+
+@router.post("", response_model=VocabDetail, status_code=status.HTTP_201_CREATED)
+def register_vocab(data: WordRegistration, db: DbSession, today: Today) -> VocabDetail:
+    """Add one word straight to the word book (used by the MCP server for Claude)."""
+    item = vocab_service.register_word(db, data, source="mcp")
+    return get_vocab(item.id, db, today)
 
 
 @router.get("/{vocab_id}", response_model=VocabDetail)

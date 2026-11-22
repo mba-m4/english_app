@@ -8,13 +8,23 @@ from sqlalchemy.orm import Session
 
 from app.core.db import escape_like
 from app.core.errors import AppError
-from app.models import Expression, Tag, VocabItem, VocabMeaning, VocabOccurrence, vocab_tags
+from app.models import (
+    Expression,
+    Tag,
+    VocabContext,
+    VocabItem,
+    VocabMeaning,
+    VocabOccurrence,
+    vocab_tags,
+)
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.tag import TagRead
 from app.schemas.vocab import (
     CefrFilter,
+    ContextSource,
     SuggestedVocab,
     TagCount,
+    VocabContextRead,
     VocabDetail,
     VocabExample,
     VocabKind,
@@ -24,6 +34,7 @@ from app.schemas.vocab import (
     VocabOverview,
     VocabSummary,
     VocabUpdate,
+    WordRegistration,
 )
 from app.services.tag_service import resolve_tags
 from app.services.vocab_extract import extract_lemmas
@@ -105,6 +116,38 @@ def add_meaning(item: VocabItem, meaning_ja: str, part_of_speech: str | None) ->
     meaning = VocabMeaning(meaning_ja=text, part_of_speech=part_of_speech or None)
     item.meanings.append(meaning)
     return meaning
+
+
+def register_word(
+    db: Session,
+    data: WordRegistration,
+    source: ContextSource,
+    conversation_id: int | None = None,
+) -> VocabItem:
+    """Get-or-create the word, add its meaning and the sentence it was met in.
+
+    Like phrase registration: a known word gets a new meaning only if it differs, a
+    judged level is kept, and the same sentence is not stored twice.
+    """
+    item = find_item(db, data.kind, data.headword)
+    if item is None:
+        item = VocabItem(kind=data.kind, headword=normalize_headword(data.headword))
+        db.add(item)
+    add_meaning(item, data.meaning_ja, data.part_of_speech)
+    if item.cefr is None:
+        item.cefr = data.cefr
+    sentence = (data.example_sentence or "").strip()
+    if sentence and all(c.english_sentence != sentence for c in item.contexts):
+        item.contexts.append(
+            VocabContext(
+                english_sentence=sentence,
+                japanese_translation=(data.example_translation or "").strip(),
+                source=source,
+                conversation_id=conversation_id,
+            )
+        )
+    db.commit()
+    return item
 
 
 class VocabNotFoundError(AppError):
@@ -231,6 +274,7 @@ def detail(db: Session, vocab_id: int) -> VocabDetail:
         cefr=item.cefr,  # type: ignore[arg-type]
         meanings=[VocabMeaningRead.model_validate(m) for m in item.meanings],
         tags=[TagRead.model_validate(t) for t in item.tags],
+        contexts=[VocabContextRead.model_validate(c) for c in item.contexts],
         occurrences=[
             VocabOccurrenceRead(
                 expression_id=o.expression_id,

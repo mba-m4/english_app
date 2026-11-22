@@ -16,6 +16,8 @@ from app.core.db import Base
 from app.models.entry import Expression, Tag, _in
 
 VOCAB_KINDS = ("word", "idiom")
+# Where a sentence for a word came from: the in-app chat, or Claude through MCP.
+CONTEXT_SOURCES = ("chat", "mcp")
 CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
 
@@ -57,6 +59,12 @@ class VocabItem(Base):
     tags: Mapped[list[Tag]] = relationship(
         secondary=vocab_tags, passive_deletes=True, order_by="Tag.name"
     )
+    contexts: Mapped[list["VocabContext"]] = relationship(
+        back_populates="item",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="VocabContext.id",
+    )
 
 
 class VocabMeaning(Base):
@@ -94,3 +102,25 @@ class VocabOccurrence(Base):
     item: Mapped[VocabItem] = relationship(back_populates="occurrences")
     expression: Mapped[Expression] = relationship()
     meaning: Mapped[VocabMeaning | None] = relationship()
+
+
+class VocabContext(Base):
+    """A sentence the word was met in outside the translator, kept as its example."""
+
+    __tablename__ = "vocab_contexts"
+    __table_args__ = (
+        CheckConstraint(_in("source", CONTEXT_SOURCES), name="ck_vocab_contexts_source"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    vocab_item_id: Mapped[int] = mapped_column(
+        ForeignKey("vocab_items.id", ondelete="CASCADE"), index=True
+    )
+    english_sentence: Mapped[str] = mapped_column(Text)
+    japanese_translation: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String)
+    # The in-app chat it came from; cleared when that conversation is deleted.
+    conversation_id: Mapped[int | None] = mapped_column(index=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    item: Mapped[VocabItem] = relationship(back_populates="contexts")

@@ -8,7 +8,7 @@ from app.models.entry import (
 )
 from app.models.settings import AppSettings
 from app.models.study import StudyItem, StudyLog
-from app.models.vocab import VocabItem, VocabMeaning, VocabOccurrence, vocab_tags
+from app.models.vocab import VocabContext, VocabItem, VocabMeaning, VocabOccurrence, vocab_tags
 
 __all__ = [
     "AppSettings",
@@ -19,6 +19,7 @@ __all__ = [
     "StudyItem",
     "StudyLog",
     "Tag",
+    "VocabContext",
     "VocabItem",
     "VocabMeaning",
     "VocabOccurrence",
