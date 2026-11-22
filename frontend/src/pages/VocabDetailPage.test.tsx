@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { moveBoardCard } from '../api/study'
 import { listTags } from '../api/tags'
 import { deleteVocab, getVocab, updateVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
@@ -10,6 +11,7 @@ import { VocabDetailPage } from './VocabDetailPage'
 
 vi.mock('../api/vocab')
 vi.mock('../api/tags')
+vi.mock('../api/study')
 
 function setup() {
   renderWithQuery(
@@ -51,6 +53,27 @@ describe('VocabDetailPage', () => {
     expect(screen.getByRole('link', { name: /I'm so hungry\./ })).toHaveAttribute(
       'href',
       '/entries/12',
+    )
+  })
+
+  it('shows and changes the learning state', async () => {
+    const user = setup()
+    vi.mocked(moveBoardCard).mockResolvedValue({} as never)
+
+    const states = await screen.findByRole('group', { name: '学習状況' })
+    expect(within(states).getByRole('button', { name: '未学習' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    vi.mocked(getVocab).mockResolvedValue({ ...hungryDetail, recall_state: 'remembered' })
+    await user.click(within(states).getByRole('button', { name: '覚えた' }))
+
+    expect(moveBoardCard).toHaveBeenCalledWith(5, 'remembered')
+    await waitFor(() =>
+      expect(within(states).getByRole('button', { name: '覚えた' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
     )
   })
 

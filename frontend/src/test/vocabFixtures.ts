@@ -52,6 +52,7 @@ export const hungryDetail: VocabDetail = {
   cefr: 'A1',
   meanings: [{ id: 9, meaning_ja: 'おなかがすいた', part_of_speech: 'adjective' }],
   tags: [{ id: 1, name: '日常', color: '#2F6E58' }],
+  recall_state: 'new',
   occurrences: [
     {
       expression_id: 31,

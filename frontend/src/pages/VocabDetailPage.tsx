@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
+import { moveBoardCard } from '../api/study'
 import { deleteVocab, getVocab, updateVocab, type VocabUpdate } from '../api/vocab'
 import { SpeakButton } from '../components/SpeakButton'
 import { TagPicker } from '../components/TagPicker'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { CEFR_LABELS } from '../lib/cefr'
-import { CEFR_LEVELS, type Cefr } from '../types/vocab'
+import { RECALL_BG, RECALL_LABELS, RECALL_STATES } from '../lib/recall'
+import type { RecallState } from '../types/study'
+import { CEFR_LEVELS, type Cefr, type VocabDetail } from '../types/vocab'
 
 export function VocabDetailPage() {
   const id = Number(useParams().id)
@@ -24,6 +27,20 @@ export function VocabDetailPage() {
       queryClient.setQueryData(['vocab-item', id], detail)
       invalidate()
     },
+  })
+  // Same as dropping the word's card on a board column.
+  const moveTo = useMutation({
+    mutationFn: (state: RecallState) => moveBoardCard(id, state),
+    onMutate: (state) =>
+      queryClient.setQueryData<VocabDetail>(['vocab-item', id], (d) =>
+        d ? { ...d, recall_state: state } : d,
+      ),
+    onSettled: () =>
+      Promise.all(
+        [['vocab-item', id], ['study-board'], ['study-progress'], ['study-overview']].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   })
   const remove = useMutation({
     mutationFn: () => deleteVocab(id),
@@ -47,6 +64,36 @@ export function VocabDetailPage() {
         </div>
         <p className="text-sm text-muted">{data.kind === 'idiom' ? '熟語・句動詞' : '単語'}</p>
       </header>
+
+      <div className="space-y-1.5">
+        <span id="recall-label" className="text-sm font-bold text-ink-soft">
+          学習状況
+        </span>
+        <div
+          role="group"
+          aria-labelledby="recall-label"
+          className="grid grid-cols-4 gap-1 rounded-2xl bg-line-soft p-1 sm:inline-grid"
+        >
+          {RECALL_STATES.map((state) => {
+            const current = data.recall_state === state
+            return (
+              <button
+                key={state}
+                type="button"
+                aria-pressed={current}
+                onClick={() => !current && moveTo.mutate(state)}
+                className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs whitespace-nowrap transition sm:px-4 sm:text-sm ${
+                  current ? 'bg-white font-bold shadow-sm' : 'text-muted hover:text-ink'
+                }`}
+              >
+                <span aria-hidden="true" className={`size-2 rounded-full ${RECALL_BG[state]}`} />
+                {RECALL_LABELS[state]}
+              </button>
+            )
+          })}
+        </div>
+        {moveTo.isError && <ErrorAlert error={moveTo.error} />}
+      </div>
 
       <section aria-label="意味" className="space-y-1">
         {data.meanings.length === 0 ? (

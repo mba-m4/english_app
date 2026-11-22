@@ -1,3 +1,4 @@
+import type { RecallState } from './study'
 import type { Tag } from './entry'
 
 export type VocabKind = 'word' | 'idiom'
@@ -49,6 +50,8 @@ export interface VocabDetail {
   meanings: { id: number; meaning_ja: string; part_of_speech: string | null }[]
   tags: Tag[]
   occurrences: VocabOccurrence[]
+  /** The board column the word sits in. */
+  recall_state: RecallState
 }
 
 export interface VocabOverview {
