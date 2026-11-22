@@ -66,7 +66,7 @@ export function VocabDetailPage() {
       </header>
 
       <div className="space-y-1.5">
-        <span id="recall-label" className="text-sm font-bold text-ink-soft">
+        <span id="recall-label" className="block text-sm font-bold text-ink-soft">
           学習状況
         </span>
         <div
@@ -82,11 +82,14 @@ export function VocabDetailPage() {
                 type="button"
                 aria-pressed={current}
                 onClick={() => !current && moveTo.mutate(state)}
-                className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs whitespace-nowrap transition sm:px-4 sm:text-sm ${
+                className={`flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-xs whitespace-nowrap transition sm:px-4 sm:text-sm ${
                   current ? 'bg-white font-bold shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
-                <span aria-hidden="true" className={`size-2 rounded-full ${RECALL_BG[state]}`} />
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 rounded-full ${RECALL_BG[state]}`}
+                />
                 {RECALL_LABELS[state]}
               </button>
             )
