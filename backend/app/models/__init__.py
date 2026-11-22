@@ -1,3 +1,4 @@
+from app.models.chat import ChatMessage, Conversation, WordCandidate
 from app.models.entry import (
     Entry,
     EntryEmbedding,
@@ -12,6 +13,8 @@ from app.models.vocab import VocabContext, VocabItem, VocabMeaning, VocabOccurre
 
 __all__ = [
     "AppSettings",
+    "ChatMessage",
+    "Conversation",
     "Entry",
     "EntryEmbedding",
     "ExampleSentence",
@@ -23,6 +26,7 @@ __all__ = [
     "VocabItem",
     "VocabMeaning",
     "VocabOccurrence",
+    "WordCandidate",
     "entry_tags",
     "vocab_tags",
 ]
