@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.schemas.common import NonEmptyStr
 from app.schemas.tag import TagRead
+from app.services.srs import RecallState
 
 VocabKind = Literal["word", "idiom"]
 Cefr = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
@@ -74,6 +75,8 @@ class VocabDetail(BaseModel):
     meanings: list[VocabMeaningRead]
     tags: list[TagRead]
     occurrences: list[VocabOccurrenceRead]
+    # Same learning state as the board column the word sits in.
+    recall_state: RecallState = "new"
 
 
 class TagCount(TagRead):

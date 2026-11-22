@@ -358,6 +358,12 @@ def _placement(item: StudyItem, today: date) -> tuple[RecallState, float | None]
     return status_of(item, today), retention(item.interval_days, days)
 
 
+def recall_of(db: Session, vocab_id: int, today: date) -> RecallState:
+    """The board column of one word; a word not scheduled yet is new."""
+    item = db.scalars(select(StudyItem).where(StudyItem.vocab_item_id == vocab_id)).one_or_none()
+    return "new" if item is None else _placement(item, today)[0]
+
+
 def get_board(db: Session, today: date, part: Slice | None = None) -> BoardResponse:
     """Every word of the slice by estimated recall; the weakest recall comes first in
     each column, never-studied before all."""

@@ -141,3 +141,25 @@ def test_moving_an_unknown_word_or_to_an_unknown_column_fails(client: TestClient
     save(client, "眠い", "Sleepy.", vocab("sleepy", "眠い"))
     vocab_id = client.get("/api/vocab").json()["items"][0]["id"]
     assert client.put(f"/api/study/board/{vocab_id}", json={"state": "done"}).status_code == 422
+
+
+def test_word_detail_shows_its_learning_state(client: TestClient, db_session: Session) -> None:
+    seed_feelings(client)
+    hungry = study_items(client, db_session)["hungry"]
+    vocab_id = hungry.vocab_item_id
+
+    assert client.get(f"/api/vocab/{vocab_id}").json()["recall_state"] == "new"
+
+    client.put(f"/api/study/board/{vocab_id}", json={"state": "learning"})
+
+    assert client.get(f"/api/vocab/{vocab_id}").json()["recall_state"] == "learning"
+    patched = client.patch(f"/api/vocab/{vocab_id}", json={"cefr": "A2"}).json()
+    assert patched["recall_state"] == "learning"
+
+
+def test_a_word_never_put_on_the_board_is_new(client: TestClient) -> None:
+    seed_feelings(client)
+    items = client.get("/api/vocab").json()["items"]
+    hungry = next(i for i in items if i["headword"] == "hungry")
+
+    assert client.get(f"/api/vocab/{hungry['id']}").json()["recall_state"] == "new"

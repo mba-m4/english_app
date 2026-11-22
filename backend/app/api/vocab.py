@@ -13,7 +13,9 @@ from app.schemas.vocab import (
     VocabOverview,
     VocabUpdate,
 )
-from app.services import vocab_service
+from app.services import study_service, vocab_service
+
+Today = Annotated[date, Depends(get_today)]
 
 router = APIRouter(prefix="/api/vocab", tags=["vocab"])
 
@@ -48,13 +50,15 @@ def vocab_overview(db: DbSession) -> VocabOverview:
 
 
 @router.get("/{vocab_id}", response_model=VocabDetail)
-def get_vocab(vocab_id: int, db: DbSession) -> VocabDetail:
-    return vocab_service.detail(db, vocab_id)
+def get_vocab(vocab_id: int, db: DbSession, today: Today) -> VocabDetail:
+    detail = vocab_service.detail(db, vocab_id)
+    return detail.model_copy(update={"recall_state": study_service.recall_of(db, vocab_id, today)})
 
 
 @router.patch("/{vocab_id}", response_model=VocabDetail)
-def update_vocab(vocab_id: int, data: VocabUpdate, db: DbSession) -> VocabDetail:
-    return vocab_service.update_item(db, vocab_id, data)
+def update_vocab(vocab_id: int, data: VocabUpdate, db: DbSession, today: Today) -> VocabDetail:
+    detail = vocab_service.update_item(db, vocab_id, data)
+    return detail.model_copy(update={"recall_state": study_service.recall_of(db, vocab_id, today)})
 
 
 @router.delete("/{vocab_id}", status_code=status.HTTP_204_NO_CONTENT)
