@@ -345,7 +345,7 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
   // Touch waits for a long press so a swipe still scrolls the page.
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   )
 
@@ -400,7 +400,7 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
       </div>
       <p className="text-xs text-muted">
         <span className="lg:hidden">
-          カードを長押しして上のタブに重ねると、学習状況を変えられます（単語のページでも変えられます）。
+          カードを少し長押しして上のタブに重ねると、学習状況を変えられます（単語のページでも変えられます）。
         </span>
         <span className="hidden lg:inline">
           カードを別の列へドラッグすると、学習状況を変えられます（単語のページでも変えられます）。
