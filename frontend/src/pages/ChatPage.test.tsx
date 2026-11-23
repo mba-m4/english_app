@@ -14,7 +14,7 @@ import {
 import { ApiError } from '../api/client'
 import { renderWithQuery } from '../test/render'
 import type { ChatMessage, Conversation, WordCandidate } from '../types/chat'
-import { ChatPage } from './ChatPage'
+import { CARDS_REQUEST, ChatPage } from './ChatPage'
 
 vi.mock('../api/chat')
 
@@ -135,6 +135,27 @@ describe('ChatPage', () => {
     expect(sendMessage).toHaveBeenCalledWith(1, 'イワシはシステム名')
     expect(await screen.findByText('なるほど、新しいシステムね')).toBeInTheDocument()
     expect(box).toHaveValue('')
+  })
+
+  it('asks for word cards with one button', async () => {
+    vi.mocked(sendMessage).mockResolvedValue([
+      message(3, 'user', CARDS_REQUEST),
+      message(4, 'assistant', '候補を出しました', [card(12, 'zone out')]),
+    ])
+    const user = setup('/chat/1')
+
+    await user.click(await screen.findByRole('button', { name: '単語カードを作る' }))
+
+    expect(sendMessage).toHaveBeenCalledWith(1, CARDS_REQUEST)
+    expect(await screen.findByRole('article', { name: 'zone out' })).toBeInTheDocument()
+  })
+
+  it('offers word cards only once there is something to make them from', async () => {
+    vi.mocked(getConversation).mockResolvedValue({ ...work, messages: [] })
+    setup('/chat/1')
+
+    await screen.findByRole('textbox', { name: 'メッセージ' })
+    expect(screen.queryByRole('button', { name: '単語カードを作る' })).not.toBeInTheDocument()
   })
 
   it('makes a new line with Shift+Enter instead of sending', async () => {

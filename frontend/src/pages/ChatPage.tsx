@@ -16,6 +16,9 @@ import { ErrorAlert } from '../components/TileGrid'
 import type { ChatMessage, Conversation, WordCandidate } from '../types/chat'
 
 const LIST_KEY = ['chat-conversations']
+
+/** What the 単語カードを作る button says to the AI, as if typed. */
+export const CARDS_REQUEST = 'この会話に出てきた大事な単語を、登録候補カードにまとめて'
 const threadKey = (id: number) => ['chat', id]
 
 /** "2026-11-23T01:00:00" (UTC from the server) → "11/23" in local time. */
@@ -342,6 +345,18 @@ function Thread({ id }: { id: number }) {
         className="sticky -mx-5 bg-white/95 px-5 pt-2 pb-3 backdrop-blur"
         style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom))' }}
       >
+        {count > 0 && !send.isPending && (
+          <div className="mb-2 flex">
+            <button
+              type="button"
+              onClick={() => send.mutate(CARDS_REQUEST)}
+              className="flex items-center gap-1.5 rounded-full border border-accent bg-white px-3.5 py-1.5 text-sm font-bold text-accent hover:bg-accent-soft"
+            >
+              <PlusIcon className="size-4" />
+              単語カードを作る
+            </button>
+          </div>
+        )}
         <div className="flex items-end gap-2 rounded-3xl border border-line bg-white p-2 focus-within:border-accent">
           <textarea
             aria-label="メッセージ"
