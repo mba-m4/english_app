@@ -115,6 +115,7 @@ describe('App', () => {
       daily_goal: 20,
       time_limit_seconds: null,
       available_models: [],
+      api_keys: [],
     })
     const user = userEvent.setup()
     renderWithQuery(<App />, { route: '/stats' })

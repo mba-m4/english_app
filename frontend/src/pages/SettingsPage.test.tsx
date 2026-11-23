@@ -1,7 +1,7 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { backupUrl, getSettings, updateSettings } from '../api/settings'
+import { backupUrl, checkApiKey, getSettings, updateSettings } from '../api/settings'
 import { renderWithQuery } from '../test/render'
 import type { AppSettings } from '../types/settings'
 import { SettingsPage } from './SettingsPage'
@@ -13,11 +13,24 @@ const SETTINGS: AppSettings = {
   daily_goal: 20,
   time_limit_seconds: null,
   available_models: [
-    { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）' },
-    { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）' },
-    { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite（Google・低コスト）' },
-    { id: 'claude-haiku-4-5', label: 'Haiku 4.5（旧モデル）' },
+    { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）', provider: 'anthropic' },
+    { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）', provider: 'anthropic' },
+    {
+      id: 'gemini-3.1-flash-lite',
+      label: 'Gemini 3.1 Flash-Lite（Google・低コスト）',
+      provider: 'gemini',
+    },
+    { id: 'claude-haiku-4-5', label: 'Haiku 4.5（旧モデル）', provider: 'anthropic' },
   ],
+  api_keys: [
+    { provider: 'anthropic', label: 'Anthropic（Claude）', source: 'app', last4: 'ABCD' },
+    { provider: 'gemini', label: 'Google（Gemini）', source: 'env', last4: '1234' },
+  ],
+}
+
+const NO_GEMINI: AppSettings = {
+  ...SETTINGS,
+  api_keys: [SETTINGS.api_keys[0], { ...SETTINGS.api_keys[1], source: null, last4: null }],
 }
 
 beforeEach(() => {
@@ -169,5 +182,65 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByRole('link', { name: '単語帳をエクスポート' })).toBeInTheDocument()
     expect(screen.getByLabelText('単語帳ファイルを読み込む')).toBeInTheDocument()
+  })
+
+  it('shows where each API key comes from, never the key itself', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    const keys = await screen.findByRole('region', { name: 'APIキー' })
+    expect(keys).toHaveTextContent('Anthropic（Claude）')
+    expect(keys).toHaveTextContent('この画面で設定済み（…ABCD）')
+    expect(keys).toHaveTextContent('.env で設定済み（…1234）')
+  })
+
+  it('saves a new API key and clears the field', async () => {
+    vi.mocked(updateSettings).mockResolvedValue(SETTINGS)
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const field = await screen.findByLabelText('Anthropic（Claude）のAPIキー')
+    expect(field).toHaveAttribute('type', 'password')
+    await user.type(field, 'sk-ant-new-key')
+    await user.click(screen.getByRole('button', { name: 'Anthropic（Claude）のキーを保存' }))
+
+    expect(updateSettings).toHaveBeenCalledWith({ anthropic_api_key: 'sk-ant-new-key' })
+    await waitFor(() => expect(field).toHaveValue(''))
+  })
+
+  it('removes a key entered in the app after confirming', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(updateSettings).mockResolvedValue(SETTINGS)
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    await user.click(await screen.findByRole('button', { name: 'Anthropic（Claude）のキーを削除' }))
+
+    expect(updateSettings).toHaveBeenCalledWith({ anthropic_api_key: null })
+    // A key from .env can't be removed here.
+    expect(
+      screen.queryByRole('button', { name: 'Google（Gemini）のキーを削除' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('checks a key and says whether it works', async () => {
+    vi.mocked(checkApiKey).mockResolvedValue({ ok: false, message: 'キーが正しくありません' })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const keys = await screen.findByRole('region', { name: 'APIキー' })
+    await user.click(within(keys).getAllByRole('button', { name: '接続テスト' })[0])
+
+    expect(checkApiKey).toHaveBeenCalledWith('anthropic')
+    expect(await within(keys).findByText('キーが正しくありません')).toBeInTheDocument()
+  })
+
+  it('greys out models whose key is not set', async () => {
+    vi.mocked(getSettings).mockResolvedValue(NO_GEMINI)
+    renderWithQuery(<SettingsPage />)
+
+    const gemini = await screen.findByRole('radio', { name: /Gemini 3.1 Flash-Lite/ })
+    expect(gemini).toBeDisabled()
+    expect(screen.getByText(/キー未設定/)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Haiku 5.5/ })).toBeEnabled()
   })
 })

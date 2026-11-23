@@ -42,7 +42,9 @@ docker compose up --build
 
 設定画面で選んだモデルに応じて、Claude（`ANTHROPIC_API_KEY`）か Gemini（`GEMINI_API_KEY`）を呼びます。選んだモデルのキーが空のあいだ（開発時）は、バックエンドがサンプル単語帳（`backend/app/mock_data/sample_wordbook.json`）を使った**モックAI**で答えます。モックの答えには「【モック】」が付きます。本番相当の環境（`APP_ENV` が development 以外）では、キーがないとエラーになります。
 
-本物の AI を使うには `backend/.env` を作ってキーを入れ、バックエンドを再起動します（`.env` は Git に入りません）。
+本物の AI を使うには、**設定画面の「APIキー」にキーを貼り付けて保存**するのが簡単です（「接続テスト」でトークンを使わずに確認できます）。画面で入れたキーは DB に保存され、`.env` のキーより優先されます。画面には末尾4文字しか出ません。DB のバックアップファイルにもキーが入るので、人に渡さないでください。
+
+`.env` に書く場合は、`backend/.env` を作ってキーを入れ、バックエンドを再起動します（`.env` は Git に入りません）。
 
 ```sh
 cp backend/.env.example backend/.env   # 使うほうの ANTHROPIC_API_KEY= / GEMINI_API_KEY= にキーを書く
@@ -51,7 +53,7 @@ docker compose restart backend
 
 `.env` には `ANTHROPIC_API_KEY=sk-ant-...` のように**名前＝キー**の形で書きます（キーだけを書いても読み込まれません）。キーは画面側の `frontend/.env` には絶対に入れないでください（ブラウザに配られます）。AI の待ち時間の上限は60秒（`AI_TIMEOUT_SECONDS`）です。
 
-注意：設定で選んだモデルの会社のキーが空だと、開発時はエラーにならずモックAIで答えます。本物の AI のつもりで使っていないか、答えに「【モック】」や「（モックAI）」が付いていないかで確かめてください。
+設定画面では、キーのない会社のモデルは選べません。キーが空のまま動かした場合、開発時はエラーにならずモックAIで答えます（答えに「【モック】」や「（モックAI）」が付きます）。
 
 AI の呼び出しは `backend/app/services/llm/` にまとまっています。機能側（`ai_service.py`）は「プロンプトと JSON スキーマ」を `LlmClient` に渡すだけで、各社の違いはアダプタ（`anthropic_llm.py` / `gemini_llm.py` / `mock_llm.py`）が吸収します。どのアダプタを使うかは `factory.py` がモデル名から決めます。別の会社の AI を足すときは、アダプタを1つ書いて `factory.py` と設定のモデル一覧（`app/schemas/settings.py`）に加えます。
 
