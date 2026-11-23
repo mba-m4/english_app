@@ -47,3 +47,43 @@ def test_cloze_review_grades_the_chosen_word(client: TestClient, db_session: Ses
     ).json()
 
     assert body["result"] == "correct"
+
+
+def test_japanese_prompts_carry_an_example_with_the_answer_blanked(client: TestClient) -> None:
+    save(client, "疲れた", "I'm exhausted.", vocab("exhausted", "疲れ切った", "B1"))
+
+    for quiz_type in ("ja_to_en", "ja_to_en_input", "speaking"):
+        [item] = client.post("/api/study/session", json={"quiz_type": quiz_type}).json()["items"]
+        if item["prompt"] != "疲れ切った":
+            continue
+        assert item["example"] == "I'm _____."
+        assert item["example_translation"] == "疲れた"
+
+
+def test_a_chat_sentence_can_be_the_example_and_the_cloze(client: TestClient) -> None:
+    client.post(
+        "/api/vocab",
+        json={
+            "kind": "word",
+            "headword": "dread",
+            "meaning_ja": "ひどく嫌がる",
+            "cefr": "B2",
+            "example_sentence": "I'm dreading the meeting, I really dread Mondays.",
+            "example_translation": "会議が憂鬱だ。月曜は本当に嫌だ。",
+        },
+    )
+
+    [ja] = client.post("/api/study/session", json={"quiz_type": "ja_to_en"}).json()["items"]
+    [cloze] = client.post("/api/study/session", json={"quiz_type": "cloze"}).json()["items"]
+
+    assert ja["example"] == "I'm dreading the meeting, I really _____ Mondays."
+    assert cloze["prompt"] == ja["example"]
+    assert cloze["hint"] == "会議が憂鬱だ。月曜は本当に嫌だ。"
+
+
+def test_without_a_sentence_there_is_no_example(client: TestClient) -> None:
+    client.post("/api/vocab", json={"kind": "word", "headword": "grab", "meaning_ja": "掴む"})
+
+    [item] = client.post("/api/study/session", json={"quiz_type": "ja_to_en"}).json()["items"]
+
+    assert item["example"] is None

@@ -163,11 +163,13 @@ def cloze_of(headword: str, phrases: list[tuple[str, str]]) -> tuple[str, str] |
 
 
 def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
+    """The word blanked in a translated phrase, else in a sentence from a chat."""
+    vocab = item.vocab_item
     phrases = [
         (o.expression.english_text, o.expression.entry.japanese_text)
-        for o in sorted(item.vocab_item.occurrences, key=lambda o: o.expression_id)
-    ]
-    return cloze_of(item.vocab_item.headword, phrases)
+        for o in sorted(vocab.occurrences, key=lambda o: o.expression_id)
+    ] + [(c.english_sentence, c.japanese_translation) for c in vocab.contexts]
+    return cloze_of(vocab.headword, phrases)
 
 
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
@@ -185,6 +187,8 @@ def _quiz_item(
     meanings = MEANING_SEPARATOR.join(meanings_of(item))
     answer = answer_of(item, quiz_type)
 
+    example = _cloze_for(item) if quiz_type in ("ja_to_en", "ja_to_en_input", "speaking") else None
+
     def quiz(
         prompt: str, choices: list[str], answer: str | None = None, hint: str | None = None
     ) -> QuizItem:
@@ -197,6 +201,8 @@ def _quiz_item(
             choices=choices,
             answer=answer,
             hint=hint,
+            example=example[0] if example else None,
+            example_translation=example[1] if example else None,
         )
 
     if quiz_type in ("ja_to_en_input", "speaking"):

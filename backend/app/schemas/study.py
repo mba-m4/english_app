@@ -46,6 +46,10 @@ class QuizItem(BaseModel):
     answer: str | None = None
     # Cloze items carry the Japanese of the phrase.
     hint: str | None = None
+    # Questions asked in Japanese show a sentence with the answer blanked out, and its
+    # Japanese, when the word has one.
+    example: str | None = None
+    example_translation: str | None = None
 
 
 class SessionResponse(BaseModel):
