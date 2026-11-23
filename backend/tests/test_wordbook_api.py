@@ -208,13 +208,14 @@ def test_export_carries_each_words_meanings_level_and_scenes(client: TestClient)
 
     [expression] = body["entries"][0]["expressions"]
     # The meaning each word has in this phrase, so the link survives a re-import.
-    assert expression["vocabulary"] == [{**BEAT, "cefr": "C1"}]
+    # Saved labels come back in the app's Japanese set.
+    assert expression["vocabulary"] == [{**BEAT, "cefr": "C1", "part_of_speech": "形容詞"}]
     words = {w["headword"]: w for w in body["words"]}
     assert words["beat"] == {
         "kind": "word",
         "headword": "beat",
         "cefr": "C1",
-        "meanings": [{"meaning_ja": "疲れ切った", "part_of_speech": "adjective"}],
+        "meanings": [{"meaning_ja": "疲れ切った", "part_of_speech": "形容詞"}],
         "tags": ["旅行"],
     }
     # Words split from the phrase without AI info are listed as they are.

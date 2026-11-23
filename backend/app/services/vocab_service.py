@@ -36,6 +36,7 @@ from app.schemas.vocab import (
     VocabUpdate,
     WordRegistration,
 )
+from app.services.parts_of_speech import to_japanese
 from app.services.tag_service import resolve_tags
 from app.services.vocab_extract import extract_lemmas
 
@@ -136,7 +137,7 @@ def add_meaning(item: VocabItem, meaning_ja: str, part_of_speech: str | None) ->
     for meaning in item.meanings:
         if meaning.meaning_ja == text:
             return meaning
-    meaning = VocabMeaning(meaning_ja=text, part_of_speech=part_of_speech or None)
+    meaning = VocabMeaning(meaning_ja=text, part_of_speech=to_japanese(part_of_speech))
     item.meanings.append(meaning)
     return meaning
 

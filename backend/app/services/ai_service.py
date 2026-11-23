@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.ai import AiSuggestion, WordDescription
 from app.services.llm.base import AiProviderError, LlmClient, StructuredRequest, StructuredResult
+from app.services.parts_of_speech import PARTS_OF_SPEECH
 
 __all__ = ["AiProviderError", "describe_word", "suggest_expressions"]
 
@@ -64,7 +65,11 @@ EXPRESSIONS_SCHEMA: dict[str, Any] = {
                                     "description": "辞書の見出し語（原形）",
                                 },
                                 "kind": {"type": "string", "enum": list(VOCAB_KINDS)},
-                                "part_of_speech": {"type": "string"},
+                                "part_of_speech": {
+                                    "type": "string",
+                                    "enum": list(PARTS_OF_SPEECH),
+                                    "description": "その語に実際にある品詞",
+                                },
                                 "meaning_ja": {
                                     "type": "string",
                                     "description": "この表現の中での意味を日本語で",
@@ -114,7 +119,8 @@ SYSTEM_PROMPT = f"""あなたは日本語の口語表現を自然な英語表現
 - 例文と日本語訳を付けること
 - 各表現の vocabulary に、表現と例文に含まれるすべての単語（冠詞・代名詞も含む）と
   熟語・句動詞を挙げ、見出し語（原形。分詞形容詞は tired のようにそのまま）・品詞・
-  その表現での意味・CEFRレベルを付けること"""
+  その表現での意味・CEFRレベルを付けること。品詞は一覧の日本語から、その語に
+  実際にある品詞を選ぶ（annoying に「名詞」を付けるような辞書にない品詞にしない）"""
 
 SCENE_PROMPT = """
 - scene_tags に、このフレーズを使う場面として当てはまるタグを次の中から1〜2個選ぶこと: {names}"""
@@ -203,7 +209,11 @@ WORD_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "part_of_speech": {"type": "string"},
+                    "part_of_speech": {
+                        "type": "string",
+                        "enum": list(PARTS_OF_SPEECH),
+                        "description": "その語に実際にある品詞（辞書にない品詞にしない）",
+                    },
                     "meaning_ja": {"type": "string"},
                 },
                 "required": ["part_of_speech", "meaning_ja"],
@@ -249,7 +259,8 @@ WORD_SYSTEM_PROMPT = """あなたは日本人の英語学習者のための英�
 - 入力が日本語なら、日常会話で最も自然に使う英語を見出し語にする
 - 例文は教科書的でない、ネイティブが日常で実際に言う短いフレーズにする
 - vocabulary に、例文に含まれるすべての単語（冠詞・代名詞も含む）と熟語・句動詞を挙げ、
-  見出し語（原形。分詞形容詞はそのまま）・品詞・その文での意味・CEFRレベルを付けること"""
+  見出し語（原形。分詞形容詞はそのまま）・品詞・その文での意味・CEFRレベルを付けること
+- 品詞は一覧の日本語から、その語に実際にある品詞だけを選ぶ（辞書にない品詞を作らない）"""
 
 
 def describe_word(llm: LlmClient, text: str, model: str) -> WordDescription:

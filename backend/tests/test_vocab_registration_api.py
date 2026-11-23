@@ -74,7 +74,7 @@ def test_ai_vocabulary_supplies_meaning_level_and_headword(
     exhausted = items[("word", "exhausted")]
     assert exhausted.cefr == "B1"
     [meaning] = exhausted.meanings
-    assert (meaning.meaning_ja, meaning.part_of_speech) == ("疲れ切った", "adjective")
+    assert (meaning.meaning_ja, meaning.part_of_speech) == ("疲れ切った", "形容詞")
     assert exhausted.occurrences[0].meaning_id == meaning.id
 
 

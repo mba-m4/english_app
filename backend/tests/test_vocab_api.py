@@ -165,7 +165,7 @@ def test_detail_shows_meanings_and_the_phrases_it_came_from(client: TestClient) 
 
     assert body["headword"] == "hungry"
     assert [(m["meaning_ja"], m["part_of_speech"]) for m in body["meanings"]] == [
-        ("おなかがすいた", "adjective")
+        ("おなかがすいた", "形容詞")
     ]
     phrases = [(o["english_text"], o["japanese_text"]) for o in body["occurrences"]]
     # Newest phrase first.

@@ -15,6 +15,7 @@ from app.schemas.chat import ProposedWord
 from app.schemas.vocab import WordRegistration
 from app.services import vocab_service
 from app.services.llm.base import ChatRequest, ChatTool, ChatTurn, LlmClient
+from app.services.parts_of_speech import PARTS_OF_SPEECH, to_japanese
 
 NEW_TITLE = "新しい会話"
 TITLE_LENGTH = 30
@@ -31,7 +32,7 @@ SYSTEM_PROMPT = """あなたは日本人の英語学習者の会話相手で、�
   - headword は辞書の見出し語（原形。分詞形容詞は tired のようにそのまま）。
     固有名詞・略語は大文字を残し（Rhodes Scholar, ATAR）、それ以外は小文字にする。
     熟語・句動詞は kind を idiom にする
-  - part_of_speech は日本語（形容詞・句動詞など）、meaning_ja はこの会話での意味
+  - part_of_speech は一覧の日本語から、その語に実際にある品詞を選ぶ。meaning_ja はこの会話での意味
   - example_sentence は会話に出てきた英文をそのまま使い、なければ会話の内容に沿った
     自然な文にする。example_translation はその和訳
   - a, the, I, be のような基本語は頼まれない限り出さない
@@ -42,7 +43,11 @@ WORD_SCHEMA: dict[str, Any] = {
     "properties": {
         "kind": {"type": "string", "enum": ["word", "idiom"]},
         "headword": {"type": "string", "description": "辞書の見出し語（原形）"},
-        "part_of_speech": {"type": "string", "description": "品詞（日本語）"},
+        "part_of_speech": {
+            "type": "string",
+            "enum": list(PARTS_OF_SPEECH),
+            "description": "その語に実際にある品詞",
+        },
         "meaning_ja": {"type": "string", "description": "この会話での意味（日本語）"},
         "cefr": {"type": "string", "enum": list(CEFR_LEVELS)},
         "example_sentence": {"type": "string", "description": "会話に出てきた英文"},
@@ -143,7 +148,9 @@ def _candidates(tool_inputs: list[dict[str, Any]]) -> list[WordCandidate]:
                 word = ProposedWord.model_validate(raw)
             except ValidationError:
                 continue  # an unusable card is dropped, the reply still shows
-            cards.append(WordCandidate(**word.model_dump()))
+            card = word.model_dump()
+            card["part_of_speech"] = to_japanese(word.part_of_speech)
+            cards.append(WordCandidate(**card))
     return cards
 
 
