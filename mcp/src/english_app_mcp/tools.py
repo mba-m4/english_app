@@ -54,7 +54,10 @@ class WordInput(BaseModel):
     part_of_speech: Annotated[
         str | None,
         Field(
-            description="品詞（名詞, 動詞, 形容詞, 副詞, 代名詞, 前置詞, 接続詞, 助動詞, 冠詞, 限定詞, 数詞, 間投詞, 句動詞, 熟語 のどれか）"
+            description=(
+                "品詞（名詞, 動詞, 形容詞, 副詞, 代名詞, 前置詞, 接続詞, 助動詞, "
+                "冠詞, 限定詞, 数詞, 間投詞, 句動詞, 熟語 のどれか）"
+            )
         ),
     ] = None
     cefr: Annotated[Cefr | None, Field(description="CEFR レベル（A1〜C2）の見立て")] = None
