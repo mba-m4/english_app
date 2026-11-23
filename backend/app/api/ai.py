@@ -16,8 +16,10 @@ from app.services.text_similarity import contains_japanese
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
-def get_llm_factory() -> LlmFactory:
-    return ConfiguredLlmFactory(settings)
+def get_llm_factory(db: DbSession) -> LlmFactory:
+    return ConfiguredLlmFactory(
+        settings, settings_service.app_keys(settings_service.get_settings(db))
+    )
 
 
 LlmFactoryDep = Annotated[LlmFactory, Depends(get_llm_factory)]

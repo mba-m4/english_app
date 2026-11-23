@@ -1,4 +1,4 @@
-from sqlalchemy import String
+from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.config import settings
@@ -17,3 +17,6 @@ class AppSettings(Base):
     daily_goal: Mapped[int] = mapped_column(default=DEFAULT_DAILY_GOAL)
     # Seconds per quiz question; NULL means no limit.
     time_limit_seconds: Mapped[int | None]
+    # API keys entered on the settings screen; they win over the ones in .env.
+    anthropic_api_key: Mapped[str | None] = mapped_column(Text)
+    gemini_api_key: Mapped[str | None] = mapped_column(Text)

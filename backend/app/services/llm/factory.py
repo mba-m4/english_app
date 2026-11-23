@@ -27,25 +27,28 @@ class ConfiguredLlmFactory:
     anywhere else it is an error.
     """
 
-    def __init__(self, config: Settings) -> None:
+    def __init__(self, config: Settings, keys: dict[str, str | None] | None = None) -> None:
         self._config = config
+        # Keys entered on the settings screen win over the ones in .env.
+        self._keys = keys or {}
+
+    def _key(self, provider: str) -> str:
+        return self._keys.get(provider) or getattr(self._config, f"{provider}_api_key")
 
     def for_model(self, model: str) -> LlmClient:
         timeout = self._config.ai_timeout_seconds
         if model.startswith("gemini-"):
-            if not self._config.gemini_api_key:
+            if not self._key("gemini"):
                 return self._missing_key("GEMINI_API_KEY")
             client = genai.Client(
-                api_key=self._config.gemini_api_key,
+                api_key=self._key("gemini"),
                 # The Gemini SDK takes the timeout in milliseconds.
                 http_options=types.HttpOptions(timeout=int(timeout * 1000)),
             )
             return GeminiLlm(client)
-        if not self._config.anthropic_api_key:
+        if not self._key("anthropic"):
             return self._missing_key("ANTHROPIC_API_KEY")
-        return AnthropicLlm(
-            anthropic.Anthropic(api_key=self._config.anthropic_api_key, timeout=timeout)
-        )
+        return AnthropicLlm(anthropic.Anthropic(api_key=self._key("anthropic"), timeout=timeout))
 
     def _missing_key(self, name: str) -> LlmClient:
         if self._config.app_env == "development":
