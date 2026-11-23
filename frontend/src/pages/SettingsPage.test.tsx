@@ -57,59 +57,42 @@ describe('SettingsPage', () => {
     expect(screen.getByLabelText('1日の学習目標（問）')).toHaveValue(20)
   })
 
-  it('saves the changed model and goal', async () => {
-    vi.mocked(updateSettings).mockResolvedValue({
-      ...SETTINGS,
-      ai_model: 'claude-sonnet-5-5',
-      daily_goal: 30,
-    })
+  it('saves a model as soon as it is picked', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'claude-sonnet-5-5' })
     const user = userEvent.setup()
     renderWithQuery(<SettingsPage />)
 
     await user.click(await screen.findByRole('radio', { name: /Sonnet/ }))
-    const goal = screen.getByLabelText('1日の学習目標（問）')
+
+    expect(updateSettings).toHaveBeenCalledWith({ ai_model: 'claude-sonnet-5-5' })
+    expect(await screen.findByText('使用中: Sonnet 5.5（高品質・高コスト）')).toBeInTheDocument()
+  })
+
+  it('saves a model of another connected provider, such as Gemini', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'gemini-3.1-flash-lite' })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const gemini = await screen.findByRole('region', { name: 'Google（Gemini）' })
+    await user.click(within(gemini).getByRole('radio', { name: /Gemini 3\.1 Flash-Lite/ }))
+
+    expect(updateSettings).toHaveBeenCalledWith({ ai_model: 'gemini-3.1-flash-lite' })
+  })
+
+  it('saves the goal with the save button', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, daily_goal: 30 })
+    const user = userEvent.setup()
+    renderWithQuery(<SettingsPage />)
+
+    const goal = await screen.findByLabelText('1日の学習目標（問）')
     await user.clear(goal)
     await user.type(goal, '30')
     await user.click(screen.getByRole('button', { name: '保存' }))
 
     await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith({
-        ai_model: 'claude-sonnet-5-5',
-        daily_goal: 30,
-        time_limit_seconds: null,
-      }),
+      expect(updateSettings).toHaveBeenCalledWith({ daily_goal: 30, time_limit_seconds: null }),
     )
     expect(await screen.findByText('保存しました')).toBeInTheDocument()
-  })
-
-  it('saves any model the backend offers, such as Gemini', async () => {
-    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'gemini-3.1-flash-lite' })
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    await user.click(await screen.findByRole('radio', { name: /Gemini 3\.1 Flash-Lite/ }))
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith(
-        expect.objectContaining({ ai_model: 'gemini-3.1-flash-lite' }),
-      ),
-    )
-  })
-
-  it('saves Haiku 5.5', async () => {
-    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, ai_model: 'claude-haiku-5-5' })
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    await user.click(await screen.findByRole('radio', { name: /Haiku 5\.5/ }))
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith(
-        expect.objectContaining({ ai_model: 'claude-haiku-5-5' }),
-      ),
-    )
   })
 
   it('shows and saves the per-question time limit', async () => {
@@ -184,13 +167,31 @@ describe('SettingsPage', () => {
     expect(screen.getByLabelText('単語帳ファイルを読み込む')).toBeInTheDocument()
   })
 
-  it('shows where each API key comes from, never the key itself', async () => {
+  it('groups the models and the key of each connected AI in one card', async () => {
     renderWithQuery(<SettingsPage />)
 
-    const keys = await screen.findByRole('region', { name: 'APIキー' })
-    expect(keys).toHaveTextContent('Anthropic（Claude）')
-    expect(keys).toHaveTextContent('この画面で設定済み（…ABCD）')
-    expect(keys).toHaveTextContent('.env で設定済み（…1234）')
+    const claude = await screen.findByRole('region', { name: 'Anthropic（Claude）' })
+    expect(claude).toHaveTextContent('接続済み …ABCD')
+    expect(
+      within(claude)
+        .getAllByRole('radio')
+        .map((r) => r.getAttribute('value')),
+    ).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'])
+    expect(claude).toHaveTextContent('この画面で入れたキーを使っています')
+    const gemini = screen.getByRole('region', { name: 'Google（Gemini）' })
+    expect(gemini).toHaveTextContent('backend/.env のキーを使っています')
+    expect(screen.getByText('使用中: Haiku 4.5（旧モデル）')).toBeInTheDocument()
+  })
+
+  it('keeps an AI without a key out of the way until it is added', async () => {
+    vi.mocked(getSettings).mockResolvedValue(NO_GEMINI)
+    renderWithQuery(<SettingsPage />)
+
+    await screen.findByRole('region', { name: 'Anthropic（Claude）' })
+    expect(screen.queryByRole('region', { name: 'Google（Gemini）' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /Gemini/ })).not.toBeInTheDocument()
+    const more = screen.getByRole('group', { name: 'ほかのAIを追加' })
+    expect(within(more).getByLabelText('Google（Gemini）のAPIキー')).toBeInTheDocument()
   })
 
   it('saves a new API key and clears the field', async () => {
@@ -227,20 +228,17 @@ describe('SettingsPage', () => {
     const user = userEvent.setup()
     renderWithQuery(<SettingsPage />)
 
-    const keys = await screen.findByRole('region', { name: 'APIキー' })
-    await user.click(within(keys).getAllByRole('button', { name: '接続テスト' })[0])
+    const claude = await screen.findByRole('region', { name: 'Anthropic（Claude）' })
+    await user.click(within(claude).getByRole('button', { name: '接続テスト' }))
 
     expect(checkApiKey).toHaveBeenCalledWith('anthropic')
-    expect(await within(keys).findByText('キーが正しくありません')).toBeInTheDocument()
+    expect(await within(claude).findByText('キーが正しくありません')).toBeInTheDocument()
   })
 
-  it('greys out models whose key is not set', async () => {
-    vi.mocked(getSettings).mockResolvedValue(NO_GEMINI)
+  it('warns when the model in use has lost its key', async () => {
+    vi.mocked(getSettings).mockResolvedValue({ ...NO_GEMINI, ai_model: 'gemini-3.1-flash-lite' })
     renderWithQuery(<SettingsPage />)
 
-    const gemini = await screen.findByRole('radio', { name: /Gemini 3.1 Flash-Lite/ })
-    expect(gemini).toBeDisabled()
-    expect(screen.getByText(/キー未設定/)).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Haiku 5.5/ })).toBeEnabled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('使用中のモデルのキーがありません')
   })
 })
