@@ -215,6 +215,23 @@ describe('StudyPage', () => {
     expect(screen.queryByText(/まだ学習できる単語がありません/)).not.toBeInTheDocument()
   })
 
+  it('asks in plain Japanese with the answer blanked in an example', async () => {
+    vi.mocked(startStudySession).mockResolvedValue([
+      { ...quiz[0], example: "I'm so _____ today.", example_translation: '今日すごく疲れた' },
+      quiz[1],
+    ])
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    const prompt = screen.getByText('疲れた')
+    expect(prompt.closest('p')).not.toHaveTextContent('「')
+    expect(screen.queryByText('英語でなんて言う？')).not.toBeInTheDocument()
+    const example = screen.getByRole('figure', { name: '例文' })
+    expect(example).toHaveTextContent("I'm so _____ today.")
+    expect(example).toHaveTextContent('今日すごく疲れた')
+  })
+
   it('grades an answer in place and moves to the next question', async () => {
     vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
     const user = userEvent.setup()

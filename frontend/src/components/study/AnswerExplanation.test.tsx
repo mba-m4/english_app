@@ -38,12 +38,30 @@ describe('AnswerExplanation', () => {
     expect(phrases).toHaveTextContent("I'm beat. Let's order pizza.")
   })
 
-  it('links to the word explanation page', () => {
-    render(<AnswerExplanation review={review} />)
-
-    expect(screen.getByRole('link', { name: '単語の解説を見る' })).toHaveAttribute(
-      'href',
-      '/vocab/7',
+  it('explains everything in place, without leaving the quiz', () => {
+    render(
+      <AnswerExplanation
+        review={{
+          ...review,
+          vocab: {
+            ...beatDetail,
+            contexts: [
+              {
+                english_sentence: "I'm totally beat after that hike.",
+                japanese_translation: 'あのハイキングの後でくたくた。',
+                source: 'mcp',
+                conversation_id: null,
+              },
+            ],
+          },
+        }}
+      />,
     )
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    const chats = screen.getByRole('list', { name: '会話で出てきた文' })
+    expect(chats).toHaveTextContent("I'm totally beat after that hike.")
+    expect(chats).toHaveTextContent('あのハイキングの後でくたくた。')
+    expect(screen.getByRole('region', { name: '解説' })).not.toHaveTextContent('「')
   })
 })

@@ -22,7 +22,7 @@ interface QuizRunnerProps {
   onQuit: (answers: AnsweredItem[]) => void
 }
 
-// Prompts in Japanese are shown as a spoken line in 「」.
+// Prompts in Japanese are shown large, with an example that blanks the answer.
 // Flashcards show the English word on the front; the meaning is on the back.
 const JAPANESE_PROMPTS = new Set(['ja_to_en', 'ja_to_en_input', 'speaking'])
 // Choices that are English get the serif face.
@@ -194,13 +194,21 @@ export function QuizRunner({
             </button>
           </div>
         ) : JAPANESE_PROMPTS.has(item.quiz_type) ? (
-          <div className="space-y-2 py-2 text-center">
-            <p className="text-[34px] leading-snug font-bold tracking-wide break-words">
-              <span aria-hidden="true">「</span>
-              <span>{item.prompt}</span>
-              <span aria-hidden="true">」</span>
+          <div className="space-y-4 py-2 text-center">
+            <p className="text-[28px] leading-snug font-bold tracking-wide break-words">
+              {item.prompt}
             </p>
-            <p className="text-[13px] text-muted">英語でなんて言う？</p>
+            {item.example && (
+              <figure
+                aria-label="例文"
+                className="mx-auto max-w-md space-y-1 rounded-2xl bg-paper-dim px-4 py-3 text-left"
+              >
+                <p className="font-serif text-lg break-words">{item.example}</p>
+                {item.example_translation && (
+                  <figcaption className="text-sm text-muted">{item.example_translation}</figcaption>
+                )}
+              </figure>
+            )}
           </div>
         ) : (
           <div className="space-y-2 py-2 text-center">

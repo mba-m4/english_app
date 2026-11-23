@@ -53,6 +53,9 @@ export interface QuizItem {
   answer?: string | null
   /** Cloze items carry the Japanese of the phrase. */
   hint?: string | null
+  /** Questions asked in Japanese: a sentence with the answer blanked out, and its Japanese. */
+  example?: string | null
+  example_translation?: string | null
 }
 
 export interface ReviewRequest {
