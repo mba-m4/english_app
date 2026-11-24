@@ -144,30 +144,66 @@ describe('StudyPage', () => {
   })
 
   it('starts with the number of questions from the settings', async () => {
-    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 30 })
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 15 })
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
 
-    expect(await screen.findByRole('radio', { name: '30問' })).toBeChecked()
+    expect(await screen.findByRole('spinbutton', { name: '1回の問題数' })).toHaveValue(15)
     await user.click(screen.getByRole('button', { name: '学習を始める' }))
 
     await waitFor(() =>
-      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ limit: 30 })),
+      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ limit: 15 })),
     )
   })
 
-  it('changes the number of questions and the time limit right on the study page', async () => {
+  it('steps the number of questions by 5 with the arrows, or takes any number typed', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({} as never)
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 13 })
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('button', { name: '1回の問題数を増やす' }))
+    expect(updateSettings).toHaveBeenLastCalledWith({ session_size: 15 })
+    await user.click(screen.getByRole('button', { name: '1回の問題数を減らす' }))
+    expect(updateSettings).toHaveBeenLastCalledWith({ session_size: 10 })
+
+    const count = screen.getByRole('spinbutton', { name: '1回の問題数' })
+    await user.clear(count)
+    await user.type(count, '17{Enter}')
+    expect(updateSettings).toHaveBeenLastCalledWith({ session_size: 17 })
+  })
+
+  it('keeps the number of questions within 1 to 100', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({} as never)
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 100 })
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByRole('button', { name: '1回の問題数を増やす' })).toBeDisabled()
+    const count = screen.getByRole('spinbutton', { name: '1回の問題数' })
+    await user.clear(count)
+    await user.type(count, '500{Enter}')
+    expect(count).toHaveValue(100)
+    expect(updateSettings).not.toHaveBeenCalled()
+  })
+
+  it('sets a time limit in seconds, or none', async () => {
     vi.mocked(updateSettings).mockResolvedValue({} as never)
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
 
-    await user.click(await screen.findByRole('radio', { name: '10問' }))
-    expect(updateSettings).toHaveBeenLastCalledWith({ session_size: 10 })
-
-    const limits = screen.getByRole('radiogroup', { name: '1問の制限時間' })
-    expect(within(limits).getByRole('radio', { name: 'なし' })).toBeChecked()
-    await user.click(within(limits).getByRole('radio', { name: '5秒' }))
+    const none = await screen.findByRole('button', { name: '制限時間なし' })
+    expect(none).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: '1問の制限時間を増やす' }))
     expect(updateSettings).toHaveBeenLastCalledWith({ time_limit_seconds: 5 })
+
+    const seconds = screen.getByRole('spinbutton', { name: '1問の制限時間' })
+    await user.clear(seconds)
+    await user.type(seconds, '12{Enter}')
+    expect(updateSettings).toHaveBeenLastCalledWith({ time_limit_seconds: 12 })
+
+    await user.click(none)
+    expect(updateSettings).toHaveBeenLastCalledWith({ time_limit_seconds: null })
   })
 
   it('changes the daily goal from the goal ring', async () => {

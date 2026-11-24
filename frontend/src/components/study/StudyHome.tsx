@@ -7,8 +7,7 @@ import { canListen, canSpeak } from '../../lib/speech'
 import { RECALL_LABELS, RECALL_STATES } from '../../lib/recall'
 import { unlockSpeech } from '../../lib/speech'
 
-const SESSION_SIZES = [10, 20, 30, 50] as const
-const TIME_LIMITS = [null, 3, 5, 7, 10] as const
+const STEP = 5
 
 /** Saves a study option at once and refreshes what depends on it. */
 function useSaveStudyOption() {
@@ -24,42 +23,102 @@ function useSaveStudyOption() {
   })
 }
 
-/** A row of chips that picks one value and saves it straight away. */
-function ChipGroup<T extends number | null>({
+/** Up and down arrows move to the next multiple of `step` (13 → 15 → 20, 13 → 10). */
+function stepUp(value: number | null, step: number, max: number): number {
+  return value === null ? step : Math.min(max, Math.floor(value / step) * step + step)
+}
+function stepDown(value: number, step: number, min: number): number {
+  return Math.max(min, Math.ceil(value / step) * step - step)
+}
+
+/** A number box with ▲▼ on its right; any number can be typed (saved on Enter or leaving). */
+function Stepper({
   label,
-  options,
+  unit,
   value,
-  format,
-  onPick,
+  min,
+  max,
+  onSave,
 }: {
   label: string
-  options: readonly T[]
-  value: T
-  format: (v: T) => string
-  onPick: (v: T) => void
+  unit: string
+  /** null: no value yet (shown empty; ▲ starts at one step). */
+  value: number | null
+  min: number
+  max: number
+  onSave: (value: number) => void
 }) {
+  const [draft, setDraft] = useState(value === null ? '' : String(value))
+  const [shown, setShown] = useState(value)
+  if (shown !== value) {
+    // The saved value changed (arrows, or another screen): show it.
+    setShown(value)
+    setDraft(value === null ? '' : String(value))
+  }
+  const save = (next: number) => {
+    const clamped = Math.min(max, Math.max(min, Math.round(next)))
+    setDraft(String(clamped))
+    if (clamped !== value) onSave(clamped)
+  }
+  const commit = () => {
+    const typed = Number(draft)
+    if (draft.trim() === '' || !Number.isFinite(typed)) {
+      setDraft(value === null ? '' : String(value))
+      return
+    }
+    save(typed)
+  }
+  const arrow =
+    'grid h-1/2 w-8 place-items-center text-muted hover:bg-line-soft hover:text-ink disabled:opacity-30'
+
   return (
-    <div className="space-y-1.5">
-      <p id={`chips-${label}`} className="text-sm text-muted">
-        {label}
-      </p>
-      <div role="radiogroup" aria-labelledby={`chips-${label}`} className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={String(option)}
-            className="cursor-pointer rounded-full border border-line px-3.5 py-1.5 text-sm tabular-nums has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-accent"
+    <div className="flex items-center gap-2">
+      <div className="flex h-11 items-stretch overflow-hidden rounded-xl border border-line bg-white focus-within:border-accent">
+        <input
+          type="number"
+          inputMode="numeric"
+          aria-label={label}
+          min={min}
+          max={max}
+          value={draft}
+          placeholder="–"
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              commit()
+            }
+          }}
+          // The arrows on the right replace the browser's own spinner.
+          className="w-16 [appearance:textfield] bg-transparent px-3 text-right text-base tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+        <div className="flex flex-col border-l border-line">
+          <button
+            type="button"
+            aria-label={`${label}を増やす`}
+            disabled={value !== null && value >= max}
+            onClick={() => save(stepUp(value, STEP, max))}
+            className={`${arrow} border-b border-line`}
           >
-            <input
-              type="radio"
-              name={label}
-              checked={option === value}
-              onChange={() => onPick(option)}
-              className="sr-only"
-            />
-            {format(option)}
-          </label>
-        ))}
+            <svg aria-hidden="true" viewBox="0 0 10 6" className="h-1.5 w-2.5">
+              <path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label={`${label}を減らす`}
+            disabled={value === null || value <= min}
+            onClick={() => value !== null && save(stepDown(value, STEP, min))}
+            className={arrow}
+          >
+            <svg aria-hidden="true" viewBox="0 0 10 6" className="h-1.5 w-2.5">
+              <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+        </div>
       </div>
+      <span className="text-sm text-muted">{unit}</span>
     </div>
   )
 }
@@ -247,20 +306,41 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
 
       <section className="space-y-3">
         <h3 className="text-[15px] font-bold">問題数と制限時間</h3>
-        <ChipGroup
-          label="1回の問題数"
-          options={SESSION_SIZES}
-          value={overview.session_size as (typeof SESSION_SIZES)[number]}
-          format={(n) => `${n}問`}
-          onPick={(n) => save.mutate({ session_size: n })}
-        />
-        <ChipGroup
-          label="1問の制限時間"
-          options={TIME_LIMITS}
-          value={overview.time_limit_seconds as (typeof TIME_LIMITS)[number]}
-          format={(n) => (n === null ? 'なし' : `${n}秒`)}
-          onPick={(n) => save.mutate({ time_limit_seconds: n })}
-        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="space-y-1.5">
+            <p className="text-sm text-muted">1回の問題数</p>
+            <Stepper
+              label="1回の問題数"
+              unit="問"
+              value={overview.session_size}
+              min={1}
+              max={100}
+              onSave={(n) => save.mutate({ session_size: n })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <p className="text-sm text-muted">1問の制限時間</p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="制限時間なし"
+                aria-pressed={overview.time_limit_seconds === null}
+                onClick={() => save.mutate({ time_limit_seconds: null })}
+                className="h-11 rounded-xl border border-line px-3.5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-white"
+              >
+                なし
+              </button>
+              <Stepper
+                label="1問の制限時間"
+                unit="秒"
+                value={overview.time_limit_seconds}
+                min={1}
+                max={60}
+                onSave={(n) => save.mutate({ time_limit_seconds: n })}
+              />
+            </div>
+          </div>
+        </div>
         <p className="text-xs text-muted">時間切れは「わからない」と同じ扱いになります。</p>
         {save.isError && (
           <p role="alert" className="text-sm text-red-700">

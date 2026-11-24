@@ -1,7 +1,9 @@
 /** A model id from `available_models`; the backend decides which ones exist. */
 export type AiModel = string
-export type TimeLimit = 3 | 5 | 7 | 10
-export type SessionSize = 10 | 20 | 30 | 50
+/** Seconds per question, 1–60. */
+export type TimeLimit = number
+/** Questions per session, 1–100. */
+export type SessionSize = number
 
 export type Provider = 'anthropic' | 'gemini'
 
