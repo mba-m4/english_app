@@ -54,7 +54,7 @@ export function TagsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="タグ" back={{ to: '/more', label: 'その他' }} />
+      <PageHeader title="タグ" back={{ to: '/settings', label: '設定' }} />
 
       <form onSubmit={submit} className="flex gap-2">
         <input

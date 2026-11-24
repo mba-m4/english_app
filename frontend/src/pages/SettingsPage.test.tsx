@@ -59,10 +59,19 @@ afterEach(() => {
 })
 
 describe('SettingsPage', () => {
-  it('links back to the その他 menu', async () => {
+  it('holds what used to be under その他: scenes and translated phrases', async () => {
     renderWithQuery(<SettingsPage />)
 
-    expect(await screen.findByRole('link', { name: /その他/ })).toHaveAttribute('href', '/more')
+    const book = await screen.findByRole('region', { name: '単語帳' })
+    expect(within(book).getByRole('link', { name: /シーン（タグ）の管理/ })).toHaveAttribute(
+      'href',
+      '/tags',
+    )
+    expect(within(book).getByRole('link', { name: /翻訳したフレーズ/ })).toHaveAttribute(
+      'href',
+      '/entries',
+    )
+    expect(screen.queryByRole('link', { name: /その他/ })).not.toBeInTheDocument()
   })
 
   it('shows the current model', async () => {
@@ -75,7 +84,10 @@ describe('SettingsPage', () => {
   it('points to the study page for the study options', async () => {
     renderWithQuery(<SettingsPage />)
 
-    expect(await screen.findByRole('link', { name: '学習ページ' })).toHaveAttribute('href', '/study')
+    expect(await screen.findByRole('link', { name: '学習ページ' })).toHaveAttribute(
+      'href',
+      '/study',
+    )
     expect(screen.queryByLabelText('1日の学習目標（問）')).not.toBeInTheDocument()
   })
 

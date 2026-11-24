@@ -39,7 +39,8 @@ describe('HomePage', () => {
     expect(tile('熟語・句動詞')).toHaveAttribute('href', '/vocab?kind=idiom')
     expect(within(tile('熟語・句動詞')).getByText('2件')).toBeInTheDocument()
     expect(tile('翻訳する')).toHaveAttribute('href', '/new')
-    expect(tile('その他')).toHaveAttribute('href', '/more')
+    // Its contents moved to the 設定 tab.
+    expect(screen.queryByRole('link', { name: /その他/ })).not.toBeInTheDocument()
     expect(screen.queryByText('hungry')).not.toBeInTheDocument()
   })
 

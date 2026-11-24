@@ -43,7 +43,6 @@ export function HomePage() {
       progress: progress?.kinds.idiom,
     },
     { to: '/new', title: '翻訳する', detail: '調べた英語を単語帳に', accent: true },
-    { to: '/more', title: 'その他', detail: '履歴・シーン管理・設定' },
   ]
 
   return (

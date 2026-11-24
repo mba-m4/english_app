@@ -1,11 +1,10 @@
 import type { ComponentType, SVGProps } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router'
-import { ChartIcon, ChatIcon, HomeIcon, PlayIcon } from './components/icons'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
+import { ChartIcon, ChatIcon, GearIcon, HomeIcon, PlayIcon } from './components/icons'
 import { ChatPage } from './pages/ChatPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
-import { MorePage } from './pages/MorePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SearchPage } from './pages/SearchPage'
 import { TranslatePage } from './pages/TranslatePage'
@@ -23,6 +22,7 @@ const TABS: { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElem
   { to: '/chat', label: 'AIと話す', Icon: ChatIcon },
   { to: '/study', label: '学習', Icon: PlayIcon },
   { to: '/stats', label: '統計', Icon: ChartIcon },
+  { to: '/settings', label: '設定', Icon: GearIcon },
 ]
 
 function BottomTabs() {
@@ -31,7 +31,7 @@ function BottomTabs() {
       aria-label="メイン"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <div className="mx-auto grid max-w-3xl grid-cols-4">
+      <div className="mx-auto grid max-w-3xl grid-cols-5">
         {TABS.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
@@ -73,7 +73,8 @@ function App() {
           <Route path="/vocab/cefr" element={<VocabCefrPage />} />
           <Route path="/vocab/scenes" element={<VocabScenesPage />} />
           <Route path="/vocab/:id" element={<VocabDetailPage />} />
-          <Route path="/more" element={<MorePage />} />
+          {/* その他 was folded into the 設定 tab; old links still work. */}
+          <Route path="/more" element={<Navigate to="/settings" replace />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/entries" element={<EntriesPage />} />
           <Route path="/new" element={<TranslatePage />} />

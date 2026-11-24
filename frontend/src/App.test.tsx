@@ -110,7 +110,7 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 
-  it('links to the settings page from the stats page', async () => {
+  it('opens the settings from its own bottom tab, and the old その他 link still lands there', async () => {
     vi.mocked(getSettings).mockResolvedValue({
       ai_model: 'claude-haiku-4-5',
       daily_goal: 20,
@@ -120,11 +120,13 @@ describe('App', () => {
       api_keys: [],
     })
     const user = userEvent.setup()
-    renderWithQuery(<App />, { route: '/stats' })
-
-    await user.click(screen.getByRole('link', { name: '設定' }))
+    renderWithQuery(<App />, { route: '/more' })
 
     expect(await screen.findByRole('heading', { name: '設定' })).toBeInTheDocument()
+    const tabs = within(screen.getByRole('navigation', { name: 'メイン' }))
+    expect(tabs.getByRole('link', { name: '設定' })).toHaveAttribute('aria-current', 'page')
+    await user.click(tabs.getByRole('link', { name: '統計' }))
+    expect(screen.queryByRole('link', { name: '設定を開く' })).not.toBeInTheDocument()
   })
 
   it('links to the tags page from the list', async () => {
@@ -155,6 +157,7 @@ describe('App', () => {
       'AIと話す',
       '学習',
       '統計',
+      '設定',
     ])
     expect(tabs.getByRole('link', { name: '統計' })).toHaveAttribute('aria-current', 'page')
     expect(tabs.getByRole('link', { name: 'ホーム' })).not.toHaveAttribute('aria-current')

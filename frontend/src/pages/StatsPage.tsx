@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { GearIcon } from '../components/icons'
 import { getStudyStats } from '../api/study'
 import { StudyCalendarSection } from '../components/StudyCalendarSection'
 
@@ -10,15 +9,8 @@ export function StatsPage() {
   const stats = useQuery({ queryKey: ['study-stats'], queryFn: getStudyStats })
 
   const header = (
-    <header className="flex items-center justify-between">
+    <header>
       <h2 className="text-[26px] font-bold tracking-wide">統計</h2>
-      <Link
-        to="/settings"
-        aria-label="設定"
-        className="flex size-11 items-center justify-center rounded-full border border-line text-ink hover:bg-line-soft"
-      >
-        <GearIcon width={20} height={20} />
-      </Link>
     </header>
   )
 

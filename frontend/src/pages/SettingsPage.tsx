@@ -24,12 +24,42 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader title="設定" back={{ to: '/more', label: 'その他' }} />
+      <PageHeader title="設定" />
       {settings.isError ? (
         <ErrorAlert error={settings.error} />
       ) : settings.data ? (
         <>
           <AiSection settings={settings.data} />
+          <section aria-labelledby="book-heading" className="space-y-2">
+            <h3 id="book-heading" className="font-medium">
+              単語帳
+            </h3>
+            <ul className="divide-y divide-line-soft rounded-2xl border border-line">
+              {[
+                { to: '/tags', title: 'シーン（タグ）の管理', detail: '追加・名前の変更・削除' },
+                {
+                  to: '/entries',
+                  title: '翻訳したフレーズ',
+                  detail: 'これまでに調べたフレーズの一覧',
+                },
+              ].map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="flex items-center gap-3 px-4 py-3.5 hover:text-accent"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{link.title}</span>
+                      <span className="block text-sm text-muted">{link.detail}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-muted">
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
           <section className="space-y-1">
             <h3 className="font-medium">学習</h3>
             <p className="text-sm text-muted">
