@@ -1,0 +1,213 @@
+# アーキテクチャと読み方ガイド
+
+このアプリのコードを**どこから読めばいいか・どこを変えればいいか**をまとめた地図です（2026-11-25 時点）。
+設計の経緯や「なぜそう決めたか」は [design.html](design.html)、作った順番は [history.md](history.md) を見てください。
+
+---
+
+## 1. 全体像（30秒で）
+
+```mermaid
+flowchart LR
+  subgraph Mac["Mac（Docker / Colima）"]
+    FE["frontend<br/>React + Vite<br/>:5173"]
+    BE["backend<br/>FastAPI<br/>:8000"]
+    DB[("SQLite<br/>backend/dev.db")]
+    EMB["埋め込みモデル<br/>（fastembed・ローカル）"]
+  end
+  Phone["スマホ / PC の<br/>ブラウザ"] -->|"http://…:5173<br/>（家の Wi-Fi / Tailscale）"| FE
+  FE -->|"/api/* を中継（Vite proxy）"| BE
+  BE --> DB
+  BE --> EMB
+  BE -->|"HTTPS"| AI["Claude API / Gemini API"]
+  CD["Claude Desktop"] -->|"stdio"| MCP["mcp/<br/>MCP サーバー"]
+  MCP -->|"POST /api/vocab など"| BE
+```
+
+- **frontend**（`frontend/`）：画面。React で作ったシングルページアプリ。データは全部 `/api/...` から取る。
+- **backend**（`backend/`）：API サーバー。データの保存、学習の計算（間隔反復）、AI の呼び出しをする。
+- **mcp**（`mcp/`）：Claude Desktop から単語を登録するための小さな別プログラム。中身は backend の API を呼ぶだけ。
+- データは **SQLite のファイル1つ**（`backend/dev.db`）。
+- AI は **backend からだけ**呼ぶ（API キーをブラウザに出さないため）。
+
+---
+
+## 2. backend（Python / FastAPI）
+
+### 層の分け方
+
+```mermaid
+flowchart TB
+  R["api/（ルーター）<br/>URL ↔ 関数。入力の検証と依存の受け渡しだけ"]
+  S["services/（ロジック）<br/>保存・検索・学習の計算・AI への依頼"]
+  M["models/（テーブル）<br/>SQLAlchemy の ORM クラス"]
+  SC["schemas/（入出力の型）<br/>Pydantic。API の JSON の形"]
+  L["services/llm/（AI の差し込み口）<br/>LlmClient ＝ port、各社 ＝ adapter"]
+  C["core/<br/>設定・DB接続・エラー・今日の日付"]
+  R --> S --> M
+  R -.使う.-> SC
+  S -.使う.-> SC
+  S --> L
+  R -.-> C
+  S -.-> C
+```
+
+| フォルダ | 役割 | 例 |
+|---|---|---|
+| `app/main.py` | アプリの組み立て（ルーター登録、CORS、エラー処理） | — |
+| `app/api/` | **薄い**ルーター。ロジックは書かない | `vocab.py` の `POST /api/vocab` は `vocab_service.register_word` を呼ぶだけ |
+| `app/services/` | **本体**。ここを読めば何をしているかわかる | `study_service.py`（学習）、`vocab_service.py`（単語帳）、`chat_service.py`（AIと話す） |
+| `app/services/llm/` | AI 会社の違いを吸収する層 | `base.py`（共通の型）、`anthropic_llm.py` / `gemini_llm.py` / `mock_llm.py`、`factory.py`（モデル名→どれを使うか） |
+| `app/models/` | DB のテーブル定義 | `vocab.py`（単語・意味・例文）、`study.py`（学習状態・解答履歴）、`chat.py`（会話） |
+| `app/schemas/` | API の入出力の形（Pydantic） | `study.py` の `BoardCard`、`settings.py` の `SettingsRead` |
+| `app/core/` | 共通部品 | `config.py`（環境変数）、`clock.py`（「今日」。テストで差し替える） |
+| `alembic/versions/` | DB の変更履歴（マイグレーション） | テーブルを変えたら1ファイル増える |
+| `tests/` | pytest（約420本）。**機能ごとの使い方の見本**にもなる | `test_chat_api.py` を読むと会話 API の動きがわかる |
+
+### クリーンアーキテクチャか？
+
+**部分的にそう、全体としては「よくある3層＋AI だけヘキサゴナル」**です。
+
+- ✅ **層は分かれている**：ルーター（入口）→ サービス（ロジック）→ モデル（DB）。ルーターにロジックを書かない、を守っています。
+- ✅ **AI 部分はポート＆アダプター（ヘキサゴナル）**：機能側は `LlmClient` という共通の型だけを知っていて、Claude か Gemini かモックかは `factory.py` が決めます。会社を足すときはアダプターを1つ書くだけです。テストでは偽物（`tests/fakes.py`）を差し込みます。
+- ❌ **ドメイン層やリポジトリ層はない**：サービスが SQLAlchemy を直接使って DB を読み書きします。厳密なクリーンアーキテクチャ（ドメインが DB を知らない）ではありません。個人アプリの規模ではこの方が読みやすく、変更も速いので、意図的にそうしています。
+
+### 依存性注入（DI）
+FastAPI の `Depends` を使っています。テストで差し替える主なもの：
+- `get_db`（DB セッション）、`get_today`（今日の日付）、`get_llm_factory`（AI）、`get_embedder`（埋め込み）、`get_key_checker`（API キー確認）
+
+---
+
+## 3. frontend（TypeScript / React）
+
+| フォルダ | 役割 |
+|---|---|
+| `src/App.tsx` | ルーティング（URL → ページ）と下のタブ |
+| `src/pages/` | **1つの URL に1つのページ**。画面の入口はここ |
+| `src/components/` | ページから使う部品（`WordBoard.tsx` ＝ボード、`study/QuizRunner.tsx` ＝出題画面 など） |
+| `src/api/` | backend を呼ぶ関数（`fetch` の薄い包み）。URL はここにしか書かない |
+| `src/types/` | API の JSON の型。backend の `schemas/` と対応 |
+| `src/lib/` | 画面に関係ない純粋な処理（並べ替え・検索・読み上げなど）。単体テストしやすい |
+| `src/test/`, `src/mocks/` | テスト用の部品・ブラウザ内の偽 AI（MSW） |
+
+- **サーバーのデータは TanStack Query で持つ**（`useQuery` / `useMutation`）。キャッシュの名前（queryKey）の主なもの：
+  `vocab-overview`, `vocab-item`, `study-board`, `study-overview`, `study-progress`, `study-stats`, `settings`, `chat`, `chat-conversations`, `tags`。
+  何かを保存したら、関係するキーを `invalidateQueries` して画面を更新しています。
+- **画面の状態は URL にも持つ**：単語帳の範囲（`?cefr=B1&tag_id=2`）は `lib/slice.ts` が URL と相互変換します。
+- 見た目は Tailwind CSS。色やフォントの決まりは `src/index.css` の `@theme`。
+
+### ページ一覧（URL → ファイル）
+
+| URL | ファイル | 中身 |
+|---|---|---|
+| `/` | `pages/HomePage.tsx` | 単語帳のタイル |
+| `/vocab` | `pages/VocabListPage.tsx` → `components/WordBoard.tsx` | ボード／一覧、検索、並べ替え |
+| `/vocab/:id` | `pages/VocabDetailPage.tsx` | 単語の詳細、学習状況、会話で出てきた文 |
+| `/new` | `pages/TranslatePage.tsx` | 翻訳して保存 |
+| `/chat`, `/chat/:id` | `pages/ChatPage.tsx` | AIと話す、登録候補カード |
+| `/study` | `pages/StudyPage.tsx` → `components/study/*` | 学習（設定 → 出題 → 結果） |
+| `/stats` | `pages/StatsPage.tsx` | 統計 |
+| `/settings` | `pages/SettingsPage.tsx` | AI とキー、単語帳の管理、バックアップ |
+| `/search`, `/entries`, `/tags` | 各ページ | 単語検索、翻訳履歴、シーン管理 |
+
+---
+
+## 4. データの形（主なテーブル）
+
+```mermaid
+erDiagram
+  entries ||--o{ expressions : "日本語1つに英語の言い方が複数"
+  expressions ||--o{ example_sentences : "例文"
+  vocab_items ||--o{ vocab_meanings : "意味"
+  vocab_items ||--o{ vocab_occurrences : "どのフレーズに出たか"
+  expressions ||--o{ vocab_occurrences : ""
+  vocab_items ||--o{ vocab_contexts : "会話で出た文（chat / mcp）"
+  vocab_items ||--|| study_items : "学習状態（SM-2）"
+  study_items ||--o{ study_logs : "解答の履歴"
+  conversations ||--o{ chat_messages : ""
+  chat_messages ||--o{ word_candidates : "AIの登録候補"
+  tags }o--o{ entries : ""
+  tags }o--o{ vocab_items : ""
+```
+
+- **単語帳の本体は `vocab_items`**（単語・熟語）。`entries`/`expressions` は「翻訳の記録」で、単語の出典・例文として使います。
+- 学習状況（未学習／覚えていない／覚えかけ／覚えた）は**保存していません**。`study_items` の間隔・最終学習日から毎回計算します（`services/srs.py` の `recall_state`）。
+- `app_settings` は1行だけのテーブル（AI モデル、目標、問題数、制限時間、画面で入れた API キー）。
+
+---
+
+## 5. 主な処理の流れ
+
+### 翻訳して保存する
+1. `TranslatePage` →（`api/ai.ts`）→ `POST /api/ai/suggest` → `ai_service.suggest_expressions` が AI に「言い方・例文・単語の分解」を1回で頼む（**ここで課金**）
+2. 「単語帳に保存」→ `POST /api/entries` → `entry_service.create_entry` → `vocab_service.register_vocabulary` が英文を単語に分けて登録（AI は呼ばない）
+
+### AIと話す → 単語登録
+1. `ChatPage` → `POST /api/chat/conversations/{id}/messages` → `chat_service.send_message` が会話全体を AI に渡す。AI は必要なら `propose_words` という道具を呼ぶ → `word_candidates`（候補カード）に保存
+2. カードの「登録」→ `POST /api/chat/candidates/{id}/register` → `vocab_service.register_word`（会話の英文を `vocab_contexts` に保存）
+
+### Claude Desktop から登録（MCP）
+`mcp/src/english_app_mcp/server.py` の `register_word` → `client.py` → `POST /api/vocab` → `vocab_service.register_word`（例文は `source=mcp`）
+
+### 学習
+1. `StudyPage` → `POST /api/study/session` → `study_service.build_session`（出題の選び方・選択肢・例文の穴埋め）
+2. 1問答えるごとに `POST /api/study/{id}/review` → `study_service.review` → `srs.apply_review`（次の復習日を計算）＋ `study_logs` に記録
+
+---
+
+## 6. 「○○を変えたい」ときはここ
+
+| やりたいこと | 触る場所 |
+|---|---|
+| AI への指示（プロンプト）を変える | 翻訳：`backend/app/services/ai_service.py` の `SYSTEM_PROMPT`／会話：`chat_service.py` の `SYSTEM_PROMPT`／Claude Desktop：`mcp/src/english_app_mcp/server.py` |
+| 選べる AI モデルを足す | `backend/app/schemas/settings.py` の `AI_MODEL_OPTIONS`（別の会社なら `services/llm/` にアダプター＋`factory.py`） |
+| 復習の間隔の計算を変える | `backend/app/services/srs.py` |
+| 出題の選び方・問題の種類 | `backend/app/services/study_service.py`（`build_session`）、画面は `frontend/src/components/study/QuizRunner.tsx` |
+| ボードの見た目・並べ替え・検索 | `components/WordBoard.tsx`、`lib/boardSort.ts`、`lib/boardSearch.ts` |
+| 品詞の一覧 | `backend/app/services/parts_of_speech.py` |
+| 色・フォント | `frontend/src/index.css`（`@theme`） |
+| 下のタブ | `frontend/src/App.tsx` の `TABS` |
+| テーブルに列を足す | `backend/app/models/*.py` を変更 → マイグレーションを作る（下の手順） |
+| 読み上げ | `frontend/src/lib/speech.ts` |
+
+### テーブルを変えるときの手順
+1. `backend/app/models/` を変更
+2. マイグレーションを自動生成（本物の `dev.db` ではなく、使い捨ての DB に対して行うと安全）：
+   ```sh
+   cd backend
+   export DATABASE_URL=sqlite:////tmp/migration-check.db
+   uv run alembic upgrade head          # 使い捨て DB を最新にする
+   uv run alembic revision --autogenerate -m "説明"
+   unset DATABASE_URL
+   ```
+3. `uv run pytest`（`tests/test_migrations.py` がモデルとマイグレーションのずれを検出）
+4. `docker compose restart backend`（起動時にマイグレーションが自動で走る）
+
+---
+
+## 7. 最初に読むならこの順番
+
+1. `README.md` — 起動とコマンド
+2. `frontend/src/App.tsx` — 画面の一覧
+3. `frontend/src/pages/HomePage.tsx` → `VocabListPage.tsx` — 小さいページで React＋TanStack Query の書き方を見る
+4. `frontend/src/api/client.ts` と `api/vocab.ts` — backend の呼び方
+5. `backend/app/api/vocab.py` → `backend/app/services/vocab_service.py` — API → ロジックの流れ
+6. `backend/app/models/vocab.py` — データの形
+7. `backend/app/services/llm/base.py` → `anthropic_llm.py` → `ai_service.py` — AI の呼び方
+8. `backend/app/services/srs.py` → `study_service.py` — 学習の仕組み（いちばん大きいファイル）
+9. 気になる機能のテスト（`backend/tests/test_*.py`、`frontend/src/**/*.test.tsx`）— 使い方の見本
+
+---
+
+## 8. 開発のルール
+
+- **テストを先に書く（TDD）**→ 実装 → 小さいコミット → push。CI（GitHub Actions）で lint・型チェック・テストが走ります。
+- 画面の文言は日本語。コードとコメントは英語。
+- 1コミットは1つの変更に絞る（レビューしやすくするため）。
+
+## 9. ハマりどころ
+
+- Vite（Docker 内）が古い画面を出し続けたら：`docker compose restart frontend`（ポーリング設定で起きにくくしてあります）
+- `prettier --write src` は全体に掛けない（`index.css` を壊してコンテナが落ちたことがある）。変えたファイルだけ整形する
+- 依存パッケージを変えたら Docker のボリュームを消して作り直す（README 参照）
+- API キーは `backend/.env` か設定画面に。`frontend/.env` には絶対に入れない
