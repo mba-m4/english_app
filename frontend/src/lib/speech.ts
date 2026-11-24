@@ -47,41 +47,50 @@ function englishVoice(): SpeechSynthesisVoice | undefined {
 /** Why a line wasn't heard: the browser's error code, or 'no-start' when it never began. */
 export type SpeechFailure = string
 
+// Chrome silently drops a line spoken right after cancel(): wait this long first.
+const CANCEL_GAP_MS = 120
 const START_TIMEOUT_MS = 2500
 
-/** Reads English aloud, interrupting anything already being read. */
+/**
+ * Reads English aloud, interrupting anything already being read.
+ *
+ * Chrome's speech queue can get stuck (nothing ever plays, in every tab), so the queue is
+ * always cleared first; a line that still doesn't start is tried once more in the browser's
+ * default voice before `onFail` hears about it.
+ */
 export function speak(text: string, onFail?: (reason: SpeechFailure) => void): void {
   if (!canSpeak()) return
+  attempt(text, true, onFail)
+}
+
+function attempt(text: string, ownVoice: boolean, onFail?: (reason: SpeechFailure) => void) {
   const synth = window.speechSynthesis
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
-  const voice = englishVoice()
+  const voice = ownVoice ? englishVoice() : undefined
   if (voice) utterance.voice = voice
-  if (onFail) {
-    let started = false
-    const timer = window.setTimeout(() => started || onFail('no-start'), START_TIMEOUT_MS)
-    utterance.onstart = () => {
-      started = true
-      window.clearTimeout(timer)
-    }
-    utterance.onerror = (event) => {
-      window.clearTimeout(timer)
-      // Interrupted by the next line on purpose: not a failure.
-      if (event.error !== 'interrupted' && event.error !== 'canceled') onFail(event.error)
-    }
+  let started = false
+  let timer = 0
+  utterance.onstart = () => {
+    started = true
+    window.clearTimeout(timer)
   }
-  // A paused queue (after a tab switch on Chrome) would never start.
+  utterance.onerror = (event) => {
+    window.clearTimeout(timer)
+    // Interrupted by the next line on purpose: not a failure.
+    if (event.error !== 'interrupted' && event.error !== 'canceled') onFail?.(event.error)
+  }
+  synth.cancel()
   synth.resume?.()
-  if (synth.speaking || synth.pending) {
-    // Chrome silently drops a line spoken right after cancel(): wait a moment first.
-    synth.cancel()
-    window.setTimeout(() => synth.speak(utterance), CANCEL_GAP_MS)
-  } else {
+  window.setTimeout(() => {
     synth.speak(utterance)
-  }
+    timer = window.setTimeout(() => {
+      if (started) return
+      if (ownVoice) attempt(text, false, onFail)
+      else onFail?.('no-start')
+    }, START_TIMEOUT_MS)
+  }, CANCEL_GAP_MS)
 }
-
-const CANCEL_GAP_MS = 120
 
 /**
  * iPhone Safari only speaks after speech has started inside a tap: call this from the tap
