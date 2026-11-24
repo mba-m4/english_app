@@ -18,6 +18,7 @@ import { Link } from 'react-router'
 import { getStudyBoard, moveBoardCard } from '../api/study'
 import { cardColumn, withCardMoved } from '../lib/board'
 import { filterBoard, findMatch } from '../lib/boardSearch'
+import { BOARD_SORTS, sortBoard, type BoardSort } from '../lib/boardSort'
 import { RECALL_BG, RECALL_LABELS, RECALL_STATES } from '../lib/recall'
 import type { BoardCard, RecallState, StudyBoard, StudySlice } from '../types/study'
 import { CefrBadge } from './CefrBadge'
@@ -258,7 +259,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   return (
-    <div className="relative lg:max-w-md">
+    <div className="relative min-w-0 flex-1">
       <svg
         aria-hidden="true"
         viewBox="0 0 20 20"
@@ -271,7 +272,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
         ref={input}
         type="search"
         aria-label="単語を検索"
-        placeholder="英単語・意味で検索"
+        placeholder="単語・意味で検索"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && onChange('')}
@@ -310,6 +311,57 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
   )
 }
 
+const SORT_KEY = 'board-sort'
+
+/** The order picked last time on this device (browser storage may be unavailable). */
+function savedSort(): BoardSort {
+  try {
+    const saved = localStorage.getItem(SORT_KEY)
+    return BOARD_SORTS.some((s) => s.value === saved) ? (saved as BoardSort) : 'recall'
+  } catch {
+    return 'recall'
+  }
+}
+
+function rememberSort(sort: BoardSort) {
+  try {
+    localStorage.setItem(SORT_KEY, sort)
+  } catch {
+    // Not remembered; the board still sorts.
+  }
+}
+
+function SortPicker({ value, onChange }: { value: BoardSort; onChange: (v: BoardSort) => void }) {
+  return (
+    <span className="relative shrink-0">
+      <select
+        aria-label="並べ替え"
+        value={value}
+        onChange={(e) => onChange(e.target.value as BoardSort)}
+        className="h-full max-w-[9.5rem] cursor-pointer appearance-none truncate rounded-full border border-line bg-white py-2.5 pr-8 pl-4 text-sm focus:border-accent focus:outline-none sm:max-w-none"
+      >
+        {BOARD_SORTS.map((s) => (
+          <option key={s.value} value={s.value}>
+            {s.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 12 12"
+        className="pointer-events-none absolute top-1/2 right-3 size-3 -translate-y-1/2 text-muted"
+      >
+        <path
+          d="M3 4.5h6M4 7h4M5 9.5h2"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
 function headwordOf(board: StudyBoard | undefined, id: number | string): string {
   const all = board ? RECALL_STATES.flatMap((s) => board.columns[s]) : []
   return all.find((c) => c.vocab_id === Number(id))?.headword ?? '単語'
@@ -331,6 +383,7 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [tab, setTab] = useState<RecallState | null>(null)
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<BoardSort>(savedSort)
   const droppedAt = useRef(0)
   const move = useMutation({
     mutationFn: ({ vocabId, to }: { vocabId: number; to: RecallState }) =>
@@ -378,7 +431,8 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
 
   if (board.isError) return <ErrorAlert error={board.error} />
   if (!data) return <p className="text-muted">読み込み中…</p>
-  const { columns } = filterBoard(data, query)
+  // Sorted first, so cards that match a search equally well keep the chosen order.
+  const { columns } = filterBoard(sortBoard(data, sort), query)
   const active = activeId === null ? null : cardColumn(data, activeId)
   const firstWithWords = RECALL_STATES.find((s) => columns[s].length > 0)
   // Open the picked tab; until one is picked, or while a search empties it, the first state
@@ -423,7 +477,16 @@ export function WordBoard({ slice }: { slice: StudySlice }) {
         onDragEnd={onDragEnd}
       >
         <div className="sticky top-0 z-20 -mx-5 space-y-2 bg-white/95 px-5 py-2 backdrop-blur">
-          <SearchBox value={query} onChange={setQuery} />
+          <div className="flex gap-2 lg:max-w-2xl">
+            <SearchBox value={query} onChange={setQuery} />
+            <SortPicker
+              value={sort}
+              onChange={(next) => {
+                setSort(next)
+                rememberSort(next)
+              }}
+            />
+          </div>
           <div
             role="tablist"
             aria-label="学習状況"

@@ -25,6 +25,9 @@ beforeEach(() => {
           meanings: ['おなかがすいた'],
           retention: null,
           due_date: null,
+          last_studied: null,
+          misses: 0,
+          added_at: '2026-11-01T00:00:00',
         },
       ],
       learning: [
@@ -36,6 +39,9 @@ beforeEach(() => {
           meanings: ['眠い'],
           retention: 0.8,
           due_date: '2026-10-28',
+          last_studied: null,
+          misses: 0,
+          added_at: '2026-11-01T00:00:00',
         },
       ],
       remembered: [],
@@ -44,6 +50,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  localStorage.clear()
   vi.resetAllMocks()
 })
 
@@ -110,6 +117,9 @@ describe('VocabListPage board', () => {
       meanings: [],
       retention: null,
       due_date: null,
+      last_studied: null,
+      misses: 0,
+      added_at: '2026-11-01T00:00:00',
     }))
     vi.mocked(getStudyBoard).mockResolvedValue({
       columns: { new: many, forgotten: [], learning: [], remembered: [] },
@@ -129,7 +139,8 @@ describe('VocabListPage board', () => {
     renderWithQuery(<VocabListPage />, { route: '/vocab' })
 
     expect(await screen.findByRole('link', { name: /hungry/ })).toBeInTheDocument()
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    const unstudied = screen.getByRole('region', { name: '未学習' })
+    expect(within(unstudied).queryByRole('combobox')).not.toBeInTheDocument()
   })
 
   it('picks one column at a time with tabs on a phone', async () => {
@@ -194,6 +205,47 @@ describe('VocabListPage board', () => {
     await user.keyboard('/')
     expect(search).toHaveFocus()
     expect(search).toHaveValue('')
+  })
+
+  it('sorts the cards with the order picker and remembers the choice', async () => {
+    const user = userEvent.setup()
+    const word = (id: number, headword: string, misses: number) => ({
+      vocab_id: id,
+      kind: 'word' as const,
+      headword,
+      cefr: null,
+      meanings: [],
+      retention: null,
+      due_date: null,
+      last_studied: null,
+      misses,
+      added_at: '2026-11-01T00:00:00',
+    })
+    vi.mocked(getStudyBoard).mockResolvedValue({
+      columns: {
+        new: [word(1, 'banana', 0), word(2, 'apple', 3), word(3, 'cherry', 1)],
+        forgotten: [],
+        learning: [],
+        remembered: [],
+      },
+    })
+    const { unmount } = renderWithQuery(<VocabListPage />, { route: '/vocab' })
+    const headwords = async () =>
+      within(await screen.findByRole('region', { name: '未学習' }))
+        .getAllByRole('link')
+        .map((l) => l.textContent?.replace(/A1|A2|B1|B2|C1|C2|未判定|意味は未登録/g, '').trim())
+
+    expect(await headwords()).toEqual(['banana', 'apple', 'cherry'])
+    await user.selectOptions(screen.getByRole('combobox', { name: '並べ替え' }), '名前順（A→Z）')
+    expect(await headwords()).toEqual(['apple', 'banana', 'cherry'])
+    await user.selectOptions(screen.getByRole('combobox', { name: '並べ替え' }), 'よく間違える順')
+    expect(await headwords()).toEqual(['apple', 'cherry', 'banana'])
+
+    unmount()
+    renderWithQuery(<VocabListPage />, { route: '/vocab' })
+    expect(await screen.findByRole('combobox', { name: '並べ替え' })).toHaveDisplayValue(
+      'よく間違える順',
+    )
   })
 
   it('studies the same words', async () => {

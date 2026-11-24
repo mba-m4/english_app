@@ -3,7 +3,18 @@ import type { BoardCard, StudyBoard } from '../types/study'
 import { filterBoard, findMatch, matchRank } from './boardSearch'
 
 function card(vocab_id: number, headword: string, meanings: string[] = []): BoardCard {
-  return { vocab_id, kind: 'word', headword, cefr: null, meanings, retention: null, due_date: null }
+  return {
+    vocab_id,
+    kind: 'word',
+    headword,
+    cefr: null,
+    meanings,
+    retention: null,
+    due_date: null,
+    last_studied: null,
+    misses: 0,
+    added_at: '2026-11-01T00:00:00',
+  }
 }
 
 describe('matchRank', () => {

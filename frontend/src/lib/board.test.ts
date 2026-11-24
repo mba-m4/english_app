@@ -10,6 +10,9 @@ const card = (vocabId: number, headword: string): BoardCard => ({
   meanings: [],
   retention: null,
   due_date: null,
+  last_studied: null,
+  misses: 0,
+  added_at: '2026-11-01T00:00:00',
 })
 
 const board: StudyBoard = {

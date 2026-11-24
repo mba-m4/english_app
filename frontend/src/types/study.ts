@@ -102,6 +102,12 @@ export interface BoardCard {
   /** Estimated recall (0–1) on the forgetting curve; null if never studied. */
   retention: number | null
   due_date: string | null
+  /** Local day it was last answered; null if never. */
+  last_studied: string | null
+  /** Times it was answered wrong or skipped. */
+  misses: number
+  /** When it joined the word book (UTC, ISO). */
+  added_at: string
 }
 
 export interface StudyBoard {
