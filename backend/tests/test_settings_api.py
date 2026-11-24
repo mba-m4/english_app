@@ -80,12 +80,12 @@ def test_backup_downloads_a_sqlite_copy_of_the_database(client: TestClient, tmp_
     assert rows == [("疲れた",)]
 
 
-def test_time_limit_defaults_to_unlimited_and_accepts_the_offered_choices(
+def test_time_limit_defaults_to_unlimited_and_takes_any_second_up_to_a_minute(
     client: TestClient,
 ) -> None:
     assert client.get("/api/settings").json()["time_limit_seconds"] is None
 
-    for seconds in (3, 5, 7, 10, None):
+    for seconds in (1, 4, 13, 60, None):
         response = client.patch("/api/settings", json={"time_limit_seconds": seconds})
         assert response.status_code == 200, seconds
         assert response.json()["time_limit_seconds"] == seconds
@@ -94,12 +94,12 @@ def test_time_limit_defaults_to_unlimited_and_accepts_the_offered_choices(
 
 
 def test_time_limit_rejects_other_values(client: TestClient) -> None:
-    for seconds in (0, 4, 30):
+    for seconds in (0, -5, 61):
         response = client.patch("/api/settings", json={"time_limit_seconds": seconds})
         assert response.status_code == 422, seconds
 
 
-def test_questions_per_session_default_to_20_and_take_the_offered_counts(
+def test_questions_per_session_default_to_20_and_take_any_count_up_to_100(
     client: TestClient,
 ) -> None:
     assert client.get("/api/settings").json()["session_size"] == 20
@@ -107,5 +107,6 @@ def test_questions_per_session_default_to_20_and_take_the_offered_counts(
 
     assert client.patch("/api/settings", json={"session_size": 30}).json()["session_size"] == 30
     assert client.get("/api/study/overview").json()["session_size"] == 30
-    for bad in (0, 25, 101, None):
+    assert client.patch("/api/settings", json={"session_size": 15}).json()["session_size"] == 15
+    for bad in (0, 101, None):
         assert client.patch("/api/settings", json={"session_size": bad}).status_code == 422

@@ -11,8 +11,9 @@ AiModel = Literal[
 ]
 Provider = Literal["anthropic", "gemini"]
 DailyGoal = Annotated[int, Field(ge=1, le=1000)]
-TimeLimit = Literal[3, 5, 7, 10]
-SessionSize = Literal[10, 20, 30, 50]
+# Seconds per question (a minute at most) and questions per session (up to 100).
+TimeLimit = Annotated[int, Field(ge=1, le=60)]
+SessionSize = Annotated[int, Field(ge=1, le=100)]
 
 
 class AiModelOption(BaseModel):
