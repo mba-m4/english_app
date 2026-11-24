@@ -17,12 +17,18 @@ export function speak(text: string): void {
   utterance.lang = 'en-US'
   const voice = englishVoice()
   if (voice) utterance.voice = voice
-  // Chrome silently drops a line spoken right after cancel(), so cancel only when needed.
-  if (synth.speaking || synth.pending) synth.cancel()
   // A paused queue (after a tab switch on Chrome) would never start.
   synth.resume?.()
-  synth.speak(utterance)
+  if (synth.speaking || synth.pending) {
+    // Chrome silently drops a line spoken right after cancel(): wait a moment first.
+    synth.cancel()
+    window.setTimeout(() => synth.speak(utterance), CANCEL_GAP_MS)
+  } else {
+    synth.speak(utterance)
+  }
 }
+
+const CANCEL_GAP_MS = 120
 
 /**
  * iPhone Safari only speaks after speech has started inside a tap: call this from the tap
@@ -30,8 +36,10 @@ export function speak(text: string): void {
  */
 export function unlockSpeech(): void {
   if (!canSpeak()) return
-  const utterance = new SpeechSynthesisUtterance(' ')
+  // A real (silent, quick) word: a blank one can stay "speaking" forever on Chrome.
+  const utterance = new SpeechSynthesisUtterance('ok')
   utterance.volume = 0
+  utterance.rate = 2
   window.speechSynthesis.speak(utterance)
 }
 

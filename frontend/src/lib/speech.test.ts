@@ -103,10 +103,15 @@ describe('speech synthesis', () => {
     speak('one')
     expect(idle.cancel).not.toHaveBeenCalled()
 
+    vi.useFakeTimers()
     const busy = stubSynth({ speaking: true })
     speak('two')
     expect(busy.cancel).toHaveBeenCalled()
-    expect(busy.speak).toHaveBeenCalled()
+    // Spoken a moment after cancel(), or Chrome drops it.
+    expect(busy.speak).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(150)
+    expect(busy.speak).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
   })
 
   it('is unlocked by a silent line during a tap, as iPhone Safari requires', () => {
@@ -116,5 +121,7 @@ describe('speech synthesis', () => {
 
     const utterance = synth.speak.mock.calls[0][0] as FakeUtterance
     expect(utterance.volume).toBe(0)
+    // Not blank: Chrome can leave a blank line "speaking" forever and jam the queue.
+    expect(utterance.text.trim()).not.toBe('')
   })
 })

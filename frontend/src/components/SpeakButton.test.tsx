@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SpeakButton } from './SpeakButton'
@@ -30,6 +30,8 @@ describe('SpeakButton', () => {
     await userEvent.click(screen.getByRole('button', { name: "「I'm tired.」を読み上げ" }))
 
     expect(speech.cancel).toHaveBeenCalled()
+    // Spoken a moment after cancel(), so Chrome doesn't drop it.
+    await waitFor(() => expect(speech.speak).toHaveBeenCalled())
     const utterance = speech.speak.mock.calls[0][0] as FakeUtterance
     expect(utterance.text).toBe("I'm tired.")
     expect(utterance.lang).toBe('en-US')
