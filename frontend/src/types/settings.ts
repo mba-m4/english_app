@@ -18,6 +18,8 @@ export interface ApiKeyStatus {
   /** 'app': entered on the settings screen, 'env': from backend/.env, null: not set. */
   source: 'app' | 'env' | null
   last4: string | null
+  /** The key with its middle hidden, e.g. "sk-ant-••••••••9wAA". */
+  masked: string | null
 }
 
 export interface KeyCheck {

@@ -30,6 +30,7 @@ def test_no_keys_are_set_at_first(client: TestClient) -> None:
         "label": "Anthropic（Claude）",
         "source": None,
         "last4": None,
+        "masked": None,
     }
     assert keys["gemini"]["source"] is None
 
@@ -53,6 +54,7 @@ def test_a_key_entered_in_the_app_is_kept_but_never_sent_back(client: TestClient
         "label": "Anthropic（Claude）",
         "source": "app",
         "last4": "ABCD",
+        "masked": "sk-ant-••••••••ABCD",
     }
     assert "sk-ant-secret" not in client.get("/api/settings").text
 
@@ -122,3 +124,9 @@ def test_checking_without_a_key(client: TestClient, checker: FakeChecker) -> Non
 
     assert body == {"ok": False, "message": "キーが設定されていません"}
     assert checker.checked == []
+
+
+def test_a_short_key_shows_only_its_end(client: TestClient) -> None:
+    client.patch("/api/settings", json={"gemini_api_key": "short-1234"})
+
+    assert _keys(client)["gemini"]["masked"] == "••••••••1234"

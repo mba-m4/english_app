@@ -156,7 +156,19 @@ function ProviderCard({
     <section aria-label={status.label} className="space-y-3 rounded-2xl border border-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="font-bold">{status.label}</h4>
-        <span className="text-sm text-accent">接続済み …{status.last4}</span>
+        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-accent-strong">
+          接続済み
+        </span>
+      </div>
+      <div className="space-y-1 rounded-xl bg-paper-dim px-3 py-2 text-sm">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-muted">APIキー</span>
+          <code className="font-mono tracking-wide break-all">{status.masked}</code>
+          <span className="text-xs text-muted">
+            （{status.source === 'app' ? 'この画面で入れたキー' : 'backend/.env のキー'}）
+          </span>
+        </p>
+        <p className="text-xs text-muted">このカードのモデルはすべてこのキーで動きます</p>
       </div>
       <div className="space-y-2">
         {models.map((m) => (
@@ -179,8 +191,8 @@ function ProviderCard({
         <div className="mt-3 space-y-2">
           <p className="text-sm text-muted">
             {status.source === 'app'
-              ? 'この画面で入れたキーを使っています（backend/.env より優先）。'
-              : 'backend/.env のキーを使っています。ここで入れると、こちらが優先されます。'}
+              ? '新しいキーを入れると置き換わります。削除すると backend/.env のキー（あれば）に戻ります。'
+              : 'ここでキーを入れると、backend/.env のキーより優先されます。'}
           </p>
           <KeyControls status={status} />
         </div>

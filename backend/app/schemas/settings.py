@@ -47,6 +47,8 @@ class ApiKeyStatus(BaseModel):
     # "app": entered on the settings screen, "env": from backend/.env, None: not set.
     source: Literal["app", "env"] | None
     last4: str | None
+    # The key with its middle hidden, e.g. "sk-ant-••••••••9wAA".
+    masked: str | None
 
 
 class SettingsRead(BaseModel):

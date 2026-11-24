@@ -23,14 +23,29 @@ const SETTINGS: AppSettings = {
     { id: 'claude-haiku-4-5', label: 'Haiku 4.5（旧モデル）', provider: 'anthropic' },
   ],
   api_keys: [
-    { provider: 'anthropic', label: 'Anthropic（Claude）', source: 'app', last4: 'ABCD' },
-    { provider: 'gemini', label: 'Google（Gemini）', source: 'env', last4: '1234' },
+    {
+      provider: 'anthropic',
+      label: 'Anthropic（Claude）',
+      source: 'app',
+      last4: 'ABCD',
+      masked: 'sk-ant-••••••••ABCD',
+    },
+    {
+      provider: 'gemini',
+      label: 'Google（Gemini）',
+      source: 'env',
+      last4: '1234',
+      masked: 'AIzaSyX••••••••1234',
+    },
   ],
 }
 
 const NO_GEMINI: AppSettings = {
   ...SETTINGS,
-  api_keys: [SETTINGS.api_keys[0], { ...SETTINGS.api_keys[1], source: null, last4: null }],
+  api_keys: [
+    SETTINGS.api_keys[0],
+    { ...SETTINGS.api_keys[1], source: null, last4: null, masked: null },
+  ],
 }
 
 beforeEach(() => {
@@ -171,15 +186,18 @@ describe('SettingsPage', () => {
     renderWithQuery(<SettingsPage />)
 
     const claude = await screen.findByRole('region', { name: 'Anthropic（Claude）' })
-    expect(claude).toHaveTextContent('接続済み …ABCD')
+    // The key every model in the card uses, masked, and where it comes from.
+    expect(within(claude).getByText('sk-ant-••••••••ABCD')).toBeInTheDocument()
+    expect(claude).toHaveTextContent('この画面で入れたキー')
+    expect(claude).toHaveTextContent('このカードのモデルはすべてこのキーで動きます')
     expect(
       within(claude)
         .getAllByRole('radio')
         .map((r) => r.getAttribute('value')),
     ).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'])
-    expect(claude).toHaveTextContent('この画面で入れたキーを使っています')
     const gemini = screen.getByRole('region', { name: 'Google（Gemini）' })
-    expect(gemini).toHaveTextContent('backend/.env のキーを使っています')
+    expect(within(gemini).getByText('AIzaSyX••••••••1234')).toBeInTheDocument()
+    expect(gemini).toHaveTextContent('backend/.env のキー')
     expect(screen.getByText('使用中: Haiku 4.5（旧モデル）')).toBeInTheDocument()
   })
 

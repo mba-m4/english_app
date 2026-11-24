@@ -52,6 +52,12 @@ def api_key(row: AppSettings, provider: Provider) -> str | None:
     return entered or getattr(config, f"{provider}_api_key") or None
 
 
+def mask_key(key: str) -> str:
+    """Show the provider's fixed prefix (sk-ant-, AIza…) of a long key and its last four."""
+    prefix = key[:7] if len(key) >= 16 else ""
+    return f"{prefix}••••••••{key[-4:]}"
+
+
 def _status(row: AppSettings, provider: Provider) -> ApiKeyStatus:
     entered = app_keys(row)[provider]
     key = api_key(row, provider)
@@ -60,6 +66,7 @@ def _status(row: AppSettings, provider: Provider) -> ApiKeyStatus:
         label=PROVIDER_LABELS[provider],
         source=("app" if entered else "env") if key else None,
         last4=key[-4:] if key else None,
+        masked=mask_key(key) if key else None,
     )
 
 
