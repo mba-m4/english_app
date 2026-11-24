@@ -460,7 +460,7 @@ describe('StudyPage', () => {
     expect(await screen.findByText('2問連続正解中')).toBeInTheDocument()
   })
 
-  it('stops the session with ✕ and summarises what was answered', async () => {
+  it('asks before stopping with ✕; the answers so far are already saved', async () => {
     vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({}))
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)
@@ -470,7 +470,23 @@ describe('StudyPage', () => {
     await screen.findByRole('button', { name: '次へ' })
     await user.click(screen.getByRole('button', { name: '学習をやめる' }))
 
+    const dialog = screen.getByRole('alertdialog', { name: '学習を中断しますか？' })
+    expect(dialog).toHaveTextContent('ここまでの1問の結果は保存されています')
+    await user.click(within(dialog).getByRole('button', { name: '中断する' }))
+
     expect(await screen.findByText('1問中 1問正解')).toBeInTheDocument()
+  })
+
+  it('keeps going when the learner changes their mind', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: '学習をやめる' }))
+    await user.click(screen.getByRole('button', { name: '続ける' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
   })
 
   it('goes back to the study home when stopped before any answer', async () => {
@@ -479,9 +495,23 @@ describe('StudyPage', () => {
     await start(user)
 
     await user.click(screen.getByRole('button', { name: '学習をやめる' }))
+    await user.click(screen.getByRole('button', { name: '中断する' }))
 
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
     expect(reviewStudyItem).not.toHaveBeenCalled()
+  })
+
+  it('asks the same when the browser goes back', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(screen.getByRole('alertdialog', { name: '学習を中断しますか？' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
   })
 
   it('says so when nothing matches the chosen range', async () => {

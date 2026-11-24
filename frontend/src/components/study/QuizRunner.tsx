@@ -64,6 +64,9 @@ export function QuizRunner({
   const speaking = item.quiz_type === 'speaking'
   const [heard, setHeard] = useState<string>()
   const [flipped, setFlipped] = useState(false)
+  // The "stop studying?" dialog; the timer waits while it is open.
+  const [confirming, setConfirming] = useState(false)
+  const pausedAt = useRef(0)
   // Flashcards are graded by the learner, so there is nothing to time out or skip.
   const timeLimitSeconds = flashcard ? null : sessionTimeLimit
 
@@ -74,6 +77,29 @@ export function QuizRunner({
   useEffect(() => {
     if (listening) speak(items[index].prompt)
   }, [listening, items, index])
+
+  const askToStop = () => {
+    pausedAt.current = Date.now()
+    setConfirming(true)
+  }
+  const keepGoing = () => {
+    // The time spent on the dialog doesn't count against the question.
+    shownAt.current += Date.now() - pausedAt.current
+    setConfirming(false)
+  }
+
+  // The browser's back button asks too: an extra history entry catches it.
+  useEffect(() => {
+    if (!window.history.state?.studyGuard) {
+      window.history.pushState({ ...window.history.state, studyGuard: true }, '')
+    }
+    const onBack = () => {
+      window.history.pushState({ ...window.history.state, studyGuard: true }, '')
+      askToStop()
+    }
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
 
   const review = useMutation({
     mutationFn: (graded: { selected_answer: string | null } | { self_grade: SelfGrade }) =>
@@ -99,7 +125,7 @@ export function QuizRunner({
     review.mutate({ selected_answer: choice })
   }
 
-  const waiting = !current && !review.isPending
+  const waiting = !current && !review.isPending && !confirming
   const { mutate } = review
   useEffect(() => {
     if (!timeLimitSeconds || !waiting) return
@@ -148,11 +174,48 @@ export function QuizRunner({
 
   return (
     <div className="fixed inset-0 z-40 overflow-y-auto bg-white">
+      {confirming && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-6">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="stop-title"
+            aria-describedby="stop-detail"
+            className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-center shadow-xl"
+          >
+            <h2 id="stop-title" className="text-lg font-bold">
+              学習を中断しますか？
+            </h2>
+            <p id="stop-detail" className="text-sm text-muted">
+              {answers.length > 0
+                ? `ここまでの${answers.length}問の結果は保存されています。`
+                : 'まだ1問も答えていません。'}
+            </p>
+            <div className="space-y-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={keepGoing}
+                className="w-full rounded-full bg-accent py-3 font-bold text-white hover:bg-accent-strong"
+              >
+                続ける
+              </button>
+              <button
+                type="button"
+                onClick={() => onQuit(answers)}
+                className="w-full rounded-full py-3 text-sm text-muted hover:bg-line-soft hover:text-ink"
+              >
+                中断する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="mx-auto max-w-xl space-y-5 px-5 pt-4 pb-10">
         <header className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => onQuit(answers)}
+            onClick={askToStop}
             aria-label="学習をやめる"
             className="-ml-2 flex size-11 items-center justify-center rounded-full text-ink hover:bg-line-soft"
           >
