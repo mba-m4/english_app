@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    // Tailscale's MagicDNS names (mac.tailnet-xxxx.ts.net), for use away from home.
+    allowedHosts: ['.ts.net'],
     proxy: {
       // The browser calls /api on this server; it forwards to the backend.
       '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8000',

@@ -1,6 +1,8 @@
 services:
   backend:
     build: ./backend
+    # Comes back by itself whenever Docker (Colima) starts, e.g. after a reboot.
+    restart: unless-stopped
     ports:
       - "8000:8000"
     volumes:
@@ -13,6 +15,7 @@ services:
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
     ports:
       - "5173:5173"
     volumes:

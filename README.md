@@ -30,6 +30,14 @@ docker compose up --build
 - API：http://localhost:8000（起動時に DB マイグレーションも実行されます）
 - スマホ（同じ Wi-Fi）：`http://<Mac の IP>:5173`。IP は `ipconfig getifaddr en0` で確認できます。画面は `/api` を Vite のプロキシ経由でバックエンドに送るので、追加の設定は不要です。
 
+### 外出先から使う（Tailscale）
+
+Mac とスマホを Tailscale（自分の端末だけをつなぐ VPN）でつなぐと、外のモバイル回線からも同じアプリを開けます。アプリはインターネットに公開されません。
+
+1. Mac とスマホ（Android は Google Play、iPhone は App Store の「Tailscale」）に入れ、同じアカウントでログインする
+2. スマホで `http://<Mac の Tailscale の IP（100.x.x.x）>:5173` を開く（MagicDNS の `○○.ts.net` の名前でも開けます）
+3. Mac はスリープさせない（電源につないでいるときはスリープしない設定）。ログイン時に Docker を自動で起動するには `brew services start colima`。コンテナは Docker が起動すると自動で立ち上がります
+
 依存パッケージを変えたあとは、古い依存が残らないようにボリュームを消してから起動し直してください。
 
 ```sh
