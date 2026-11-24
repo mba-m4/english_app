@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.core.db import Base
 
 DEFAULT_DAILY_GOAL = 20
+DEFAULT_SESSION_SIZE = 20
 
 
 class AppSettings(Base):
@@ -17,6 +18,10 @@ class AppSettings(Base):
     daily_goal: Mapped[int] = mapped_column(default=DEFAULT_DAILY_GOAL)
     # Seconds per quiz question; NULL means no limit.
     time_limit_seconds: Mapped[int | None]
+    # Questions in one study session.
+    session_size: Mapped[int] = mapped_column(
+        default=DEFAULT_SESSION_SIZE, server_default=str(DEFAULT_SESSION_SIZE)
+    )
     # API keys entered on the settings screen; they win over the ones in .env.
     anthropic_api_key: Mapped[str | None] = mapped_column(Text)
     gemini_api_key: Mapped[str | None] = mapped_column(Text)

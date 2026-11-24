@@ -38,6 +38,7 @@ def test_overview_counts_the_words_that_have_a_meaning(
         "reviews_today": 0,
         "daily_goal": 20,
         "time_limit_seconds": None,
+        "session_size": 20,
     }
     assert {i.due_date for i in study_items(client, db_session).values()} == {TODAY}
 

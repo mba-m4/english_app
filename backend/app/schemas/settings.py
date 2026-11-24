@@ -12,6 +12,7 @@ AiModel = Literal[
 Provider = Literal["anthropic", "gemini"]
 DailyGoal = Annotated[int, Field(ge=1, le=1000)]
 TimeLimit = Literal[3, 5, 7, 10]
+SessionSize = Literal[10, 20, 30, 50]
 
 
 class AiModelOption(BaseModel):
@@ -55,6 +56,7 @@ class SettingsRead(BaseModel):
     ai_model: AiModel
     daily_goal: int
     time_limit_seconds: TimeLimit | None
+    session_size: SessionSize
     available_models: list[AiModelOption] = AI_MODEL_OPTIONS
     api_keys: list[ApiKeyStatus] = []
 
@@ -70,6 +72,7 @@ class SettingsUpdate(BaseModel):
     ai_model: AiModel | None = None
     daily_goal: DailyGoal | None = None
     time_limit_seconds: TimeLimit | None = None
+    session_size: SessionSize | None = None
     # A key to keep; null or blank removes it.
     anthropic_api_key: Annotated[str, Field(max_length=500)] | None = None
     gemini_api_key: Annotated[str, Field(max_length=500)] | None = None

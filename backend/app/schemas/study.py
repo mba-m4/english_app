@@ -22,6 +22,7 @@ class StudyOverview(BaseModel):
     reviews_today: int
     daily_goal: int
     time_limit_seconds: int | None
+    session_size: int
 
 
 class SessionRequest(BaseModel):
