@@ -669,6 +669,23 @@ describe('StudyPage listening quiz', () => {
     vi.unstubAllGlobals()
   })
 
+  it('says why the audio did not play, so it can be fixed', async () => {
+    const speech = stubSpeech()
+    // The browser refuses every line (as Chrome does without a tap).
+    speech.speak.mockImplementation((u: { onerror?: (e: { error: string }) => void }) =>
+      u.onerror?.({ error: 'not-allowed' }),
+    )
+    vi.mocked(startStudySession).mockResolvedValue(listeningQuiz)
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('radio', { name: '聞き取り（英語音声 → 日本語）' }))
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('音声を再生できませんでした')
+    expect(screen.getByRole('alert')).toHaveTextContent('not-allowed')
+  })
+
   it('is not offered when the browser cannot speak', async () => {
     renderWithQuery(<StudyPage />)
 

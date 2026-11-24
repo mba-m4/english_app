@@ -74,8 +74,10 @@ export function QuizRunner({
     shownAt.current = Date.now()
   }, [index])
 
+  // Why the last line wasn't heard, shown so it can be fixed (volume, site settings…).
+  const [speechError, setSpeechError] = useState<string | null>(null)
   useEffect(() => {
-    if (listening) speak(items[index].prompt)
+    if (listening) speak(items[index].prompt, setSpeechError)
   }, [listening, items, index])
 
   const askToStop = () => {
@@ -154,6 +156,7 @@ export function QuizRunner({
       setTyped('')
       setFlipped(false)
       setHeard(undefined)
+      setSpeechError(null)
       listen.reset()
       review.reset()
     }
@@ -246,15 +249,31 @@ export function QuizRunner({
           )}
         </div>
         {listening && !current ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <p className="text-muted">音声を聞いて、意味を選んでください</p>
             <button
               type="button"
-              onClick={() => speak(item.prompt)}
+              onClick={() => {
+                setSpeechError(null)
+                speak(item.prompt, setSpeechError)
+              }}
               className="rounded-full border border-accent px-3 py-1.5 text-sm text-accent hover:bg-accent-soft"
             >
               もう一度聞く
             </button>
+            {speechError && (
+              <p
+                role="alert"
+                className="basis-full rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"
+              >
+                音声を再生できませんでした（{speechError}）。
+                {speechError === 'no-start'
+                  ? '音量やミュート、ブラウザのサイト設定（音声）を確認して「もう一度聞く」を押してください。'
+                  : speechError === 'not-allowed'
+                    ? 'ブラウザが自動再生を止めました。「もう一度聞く」を押してください。'
+                    : '「もう一度聞く」を押すか、別のブラウザで試してください。'}
+              </p>
+            )}
           </div>
         ) : JAPANESE_PROMPTS.has(item.quiz_type) ? (
           <div className="space-y-4 py-2 text-center">

@@ -3,20 +3,73 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && Boolean(window.speechSynthesis)
 }
 
-/** An American English voice if the device has one, else any English one. */
+// Joke and singing voices macOS lists as English; they must never read a question.
+const NOVELTY_VOICES = new Set([
+  'Albert',
+  'Bad News',
+  'Bahh',
+  'Bells',
+  'Boing',
+  'Bubbles',
+  'Cellos',
+  'Deranged',
+  'Good News',
+  'Hysterical',
+  'Jester',
+  'Organ',
+  'Pipe Organ',
+  'Superstar',
+  'Trinoids',
+  'Whisper',
+  'Wobble',
+  'Zarvox',
+  'Junior',
+  'Ralph',
+  'Fred',
+  'Kathy',
+  'Princess',
+])
+// Natural voices, best first, when the device has them.
+const PREFERRED_VOICES = ['Google US English', 'Samantha', 'Ava', 'Allison', 'Alex', 'Daniel']
+
+/** A natural English voice: a preferred one, else any English one that isn't a novelty. */
 function englishVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices?.() ?? []
-  return voices.find((v) => v.lang === 'en-US') ?? voices.find((v) => v.lang.startsWith('en'))
+  const voices = (window.speechSynthesis.getVoices?.() ?? []).filter(
+    (v) => v.lang.replace('_', '-').startsWith('en') && !NOVELTY_VOICES.has(v.name),
+  )
+  for (const name of PREFERRED_VOICES) {
+    const voice = voices.find((v) => v.name === name || v.name.startsWith(`${name} `))
+    if (voice) return voice
+  }
+  return voices.find((v) => v.lang.replace('_', '-') === 'en-US') ?? voices[0]
 }
 
+/** Why a line wasn't heard: the browser's error code, or 'no-start' when it never began. */
+export type SpeechFailure = string
+
+const START_TIMEOUT_MS = 2500
+
 /** Reads English aloud, interrupting anything already being read. */
-export function speak(text: string): void {
+export function speak(text: string, onFail?: (reason: SpeechFailure) => void): void {
   if (!canSpeak()) return
   const synth = window.speechSynthesis
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   const voice = englishVoice()
   if (voice) utterance.voice = voice
+  if (onFail) {
+    let started = false
+    const timer = window.setTimeout(() => started || onFail('no-start'), START_TIMEOUT_MS)
+    utterance.onstart = () => {
+      started = true
+      window.clearTimeout(timer)
+    }
+    utterance.onerror = (event) => {
+      window.clearTimeout(timer)
+      // Interrupted by the next line on purpose: not a failure.
+      if (event.error !== 'interrupted' && event.error !== 'canceled') onFail(event.error)
+    }
+  }
   // A paused queue (after a tab switch on Chrome) would never start.
   synth.resume?.()
   if (synth.speaking || synth.pending) {

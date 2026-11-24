@@ -61,7 +61,10 @@ describe('speech recognition', () => {
 class FakeUtterance {
   lang = ''
   volume = 1
+  rate = 1
   voice: unknown = null
+  onstart: (() => void) | null = null
+  onerror: ((e: { error: string }) => void) | null = null
   text: string
   constructor(text: string) {
     this.text = text
@@ -77,6 +80,8 @@ function stubSynth(extra: Record<string, unknown> = {}) {
     pending: false,
     getVoices: () => [
       { lang: 'ja-JP', name: 'Kyoko' },
+      { lang: 'en-US', name: 'Albert' },
+      { lang: 'en-US', name: 'Bad News' },
       { lang: 'en-US', name: 'Samantha' },
     ],
     ...extra,
@@ -123,5 +128,47 @@ describe('speech synthesis', () => {
     expect(utterance.volume).toBe(0)
     // Not blank: Chrome can leave a blank line "speaking" forever and jam the queue.
     expect(utterance.text.trim()).not.toBe('')
+  })
+
+  it('skips the novelty voices macOS lists as English (Albert, Bad News…)', () => {
+    const synth = stubSynth({
+      getVoices: () => [
+        { lang: 'en-US', name: 'Albert' },
+        { lang: 'en-US', name: 'Bubbles' },
+        { lang: 'en-GB', name: 'Daniel' },
+      ],
+    })
+
+    speak('hello')
+
+    expect((synth.speak.mock.calls[0][0] as FakeUtterance).voice).toEqual({
+      lang: 'en-GB',
+      name: 'Daniel',
+    })
+  })
+
+  it('reports why a line could not be played', () => {
+    const synth = stubSynth()
+    const failed = vi.fn()
+
+    speak('hello', failed)
+    const utterance = synth.speak.mock.calls[0][0] as FakeUtterance & {
+      onerror: (e: { error: string }) => void
+    }
+    utterance.onerror({ error: 'not-allowed' })
+
+    expect(failed).toHaveBeenCalledWith('not-allowed')
+  })
+
+  it('reports a line that never starts', () => {
+    vi.useFakeTimers()
+    stubSynth()
+    const failed = vi.fn()
+
+    speak('hello', failed)
+    vi.advanceTimersByTime(3000)
+
+    expect(failed).toHaveBeenCalledWith('no-start')
+    vi.useRealTimers()
   })
 })
