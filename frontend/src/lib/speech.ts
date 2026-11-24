@@ -3,12 +3,35 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && Boolean(window.speechSynthesis)
 }
 
+/** An American English voice if the device has one, else any English one. */
+function englishVoice(): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices?.() ?? []
+  return voices.find((v) => v.lang === 'en-US') ?? voices.find((v) => v.lang.startsWith('en'))
+}
+
 /** Reads English aloud, interrupting anything already being read. */
 export function speak(text: string): void {
   if (!canSpeak()) return
+  const synth = window.speechSynthesis
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
-  window.speechSynthesis.cancel()
+  const voice = englishVoice()
+  if (voice) utterance.voice = voice
+  // Chrome silently drops a line spoken right after cancel(), so cancel only when needed.
+  if (synth.speaking || synth.pending) synth.cancel()
+  // A paused queue (after a tab switch on Chrome) would never start.
+  synth.resume?.()
+  synth.speak(utterance)
+}
+
+/**
+ * iPhone Safari only speaks after speech has started inside a tap: call this from the tap
+ * that starts a session, so the questions can read themselves aloud later.
+ */
+export function unlockSpeech(): void {
+  if (!canSpeak()) return
+  const utterance = new SpeechSynthesisUtterance(' ')
+  utterance.volume = 0
   window.speechSynthesis.speak(utterance)
 }
 

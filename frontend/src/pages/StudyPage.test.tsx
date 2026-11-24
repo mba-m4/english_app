@@ -583,10 +583,12 @@ describe('StudyPage listening quiz', () => {
       expect.objectContaining({ quiz_type: 'en_to_ja' }),
     )
     expect(screen.queryByText("I'm tired.")).not.toBeInTheDocument()
-    expect((speech.speak.mock.calls[0][0] as FakeUtterance).text).toBe("I'm tired.")
+    // The start tap first unlocks speech with a blank line, then the question is read.
+    const spoken = () => speech.speak.mock.calls.map((c) => (c[0] as FakeUtterance).text)
+    expect(spoken()).toEqual([' ', "I'm tired."])
 
     await user.click(screen.getByRole('button', { name: 'もう一度聞く' }))
-    expect(speech.speak).toHaveBeenCalledTimes(2)
+    expect(spoken()).toEqual([' ', "I'm tired.", "I'm tired."])
 
     await user.click(screen.getByRole('button', { name: '疲れた' }))
     await screen.findByRole('region', { name: '解説' })

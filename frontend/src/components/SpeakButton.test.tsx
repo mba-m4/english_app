@@ -12,7 +12,7 @@ class FakeUtterance {
 }
 
 function stubSpeech() {
-  const speechSynthesis = { speak: vi.fn(), cancel: vi.fn() }
+  const speechSynthesis = { speak: vi.fn(), cancel: vi.fn(), speaking: true }
   vi.stubGlobal('speechSynthesis', speechSynthesis)
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
   return speechSynthesis

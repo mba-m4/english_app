@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { QuizType, RecallState, SessionRequest, StudyOverview } from '../../types/study'
 import { canListen, canSpeak } from '../../lib/speech'
 import { RECALL_LABELS, RECALL_STATES } from '../../lib/recall'
+import { unlockSpeech } from '../../lib/speech'
 
 const SESSION_SIZE = 20
 
@@ -132,7 +133,9 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
         <button
           type="button"
           disabled={starting}
-          onClick={() =>
+          onClick={() => {
+            // Listening reads each question aloud; iPhone only allows that after a tap.
+            if (quizType === 'listening') unlockSpeech()
             onStart(
               {
                 status,
@@ -141,7 +144,7 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
               },
               quizType === 'listening',
             )
-          }
+          }}
           className="w-full rounded-full bg-accent py-4 text-[17px] font-bold text-white shadow-md hover:bg-accent-strong disabled:opacity-50"
         >
           学習を始める

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canListen, recognizeEnglish } from './speech'
+import { canListen, recognizeEnglish, speak, unlockSpeech } from './speech'
 
 class FakeRecognition {
   static transcript: string | null = "I'm tired"
@@ -55,5 +55,66 @@ describe('speech recognition', () => {
 
     FakeRecognition.error = 'not-allowed'
     await expect(recognizeEnglish()).rejects.toThrow('マイクが使えません')
+  })
+})
+
+class FakeUtterance {
+  lang = ''
+  volume = 1
+  voice: unknown = null
+  text: string
+  constructor(text: string) {
+    this.text = text
+  }
+}
+
+function stubSynth(extra: Record<string, unknown> = {}) {
+  const synth = {
+    speak: vi.fn(),
+    cancel: vi.fn(),
+    resume: vi.fn(),
+    speaking: false,
+    pending: false,
+    getVoices: () => [
+      { lang: 'ja-JP', name: 'Kyoko' },
+      { lang: 'en-US', name: 'Samantha' },
+    ],
+    ...extra,
+  }
+  vi.stubGlobal('speechSynthesis', synth)
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
+  return synth
+}
+
+describe('speech synthesis', () => {
+  it('reads in an English voice', () => {
+    const synth = stubSynth()
+
+    speak("I'm tired.")
+
+    const utterance = synth.speak.mock.calls[0][0] as FakeUtterance
+    expect(utterance.text).toBe("I'm tired.")
+    expect(utterance.lang).toBe('en-US')
+    expect(utterance.voice).toEqual({ lang: 'en-US', name: 'Samantha' })
+  })
+
+  it('only cancels when something is being read: Chrome drops a line spoken right after cancel', () => {
+    const idle = stubSynth()
+    speak('one')
+    expect(idle.cancel).not.toHaveBeenCalled()
+
+    const busy = stubSynth({ speaking: true })
+    speak('two')
+    expect(busy.cancel).toHaveBeenCalled()
+    expect(busy.speak).toHaveBeenCalled()
+  })
+
+  it('is unlocked by a silent line during a tap, as iPhone Safari requires', () => {
+    const synth = stubSynth()
+
+    unlockSpeech()
+
+    const utterance = synth.speak.mock.calls[0][0] as FakeUtterance
+    expect(utterance.volume).toBe(0)
   })
 })
