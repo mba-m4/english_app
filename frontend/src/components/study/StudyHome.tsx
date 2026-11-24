@@ -5,7 +5,7 @@ import type { SettingsUpdate } from '../../types/settings'
 import type { QuizType, RecallState, SessionRequest, StudyOverview } from '../../types/study'
 import { canListen, canSpeak } from '../../lib/speech'
 import { RECALL_LABELS, RECALL_STATES } from '../../lib/recall'
-import { unlockSpeech } from '../../lib/speech'
+import { speechNeedsUnlock, unlockSpeech } from '../../lib/speech'
 
 const STEP = 5
 
@@ -354,8 +354,9 @@ export function StudyHome({ overview, starting, onStart }: StudyHomeProps) {
           type="button"
           disabled={starting}
           onClick={() => {
-            // Listening reads each question aloud; iPhone only allows that after a tap.
-            if (quizType === 'listening') unlockSpeech()
+            // Listening reads each question aloud; iPhone only allows that after a tap
+            // (elsewhere the silent unlock line can be heard, so it is skipped).
+            if (quizType === 'listening' && speechNeedsUnlock()) unlockSpeech()
             onStart(
               {
                 status,

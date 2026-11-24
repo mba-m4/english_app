@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { canListen, recognizeEnglish, speak, unlockSpeech } from './speech'
+import { canListen, recognizeEnglish, speak, speechNeedsUnlock, unlockSpeech } from './speech'
 
 class FakeRecognition {
   static transcript: string | null = "I'm tired"
@@ -125,7 +125,7 @@ describe('speech synthesis', () => {
     expect(synth.speak).toHaveBeenCalledTimes(1)
   })
 
-  it('tries once more in the default voice when nothing starts, then reports it', () => {
+  it('tries once more when nothing starts, still in a natural voice, then reports it', () => {
     const synth = stubSynth()
     const failed = vi.fn()
 
@@ -133,7 +133,8 @@ describe('speech synthesis', () => {
     vi.advanceTimersByTime(150 + 2600)
     expect(failed).not.toHaveBeenCalled()
     expect(spoken(synth)).toHaveLength(2)
-    expect(spoken(synth)[1].voice).toBeNull()
+    // Without a voice Chrome may pick a novelty one for en-US, so the natural one stays.
+    expect(spoken(synth)[1].voice).toEqual({ lang: 'en-US', name: 'Samantha' })
 
     vi.advanceTimersByTime(150 + 2600)
     expect(failed).toHaveBeenCalledWith('no-start')
@@ -187,5 +188,81 @@ describe('speech synthesis', () => {
     vi.advanceTimersByTime(150)
 
     expect(spoken(synth)[0].voice).toEqual({ lang: 'en-GB', name: 'Daniel' })
+  })
+
+  it('drops a line still waiting to be spoken when a newer one comes (no double reading)', () => {
+    const synth = stubSynth()
+
+    // React's development check runs the "read the question" effect twice.
+    speak("I'm tired.")
+    speak("I'm tired.")
+    vi.advanceTimersByTime(150)
+    spoken(synth)[0]?.onstart?.()
+    vi.advanceTimersByTime(6000)
+
+    expect(spoken(synth).map((u) => u.text)).toEqual(["I'm tired."])
+  })
+
+  it('does not retry a line that a newer one replaced', () => {
+    const synth = stubSynth()
+
+    speak('old')
+    vi.advanceTimersByTime(150)
+    speak('new')
+    vi.advanceTimersByTime(150)
+    spoken(synth)[1].onstart?.()
+    vi.advanceTimersByTime(6000)
+
+    expect(spoken(synth).map((u) => u.text)).toEqual(['old', 'new'])
+  })
+
+  it('waits for the voice list when it is not loaded yet, rather than letting Chrome pick', () => {
+    let voices: { lang: string; name: string }[] = []
+    const listeners: (() => void)[] = []
+    const synth = stubSynth({
+      getVoices: () => voices,
+      addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+      removeEventListener: vi.fn(),
+    })
+
+    speak('hello')
+    vi.advanceTimersByTime(150)
+    expect(synth.speak).not.toHaveBeenCalled()
+
+    voices = [
+      { lang: 'en-US', name: 'Albert' },
+      { lang: 'en-US', name: 'Samantha' },
+    ]
+    listeners.forEach((fn) => fn())
+    vi.advanceTimersByTime(150)
+
+    expect(spoken(synth)[0].voice).toEqual({ lang: 'en-US', name: 'Samantha' })
+  })
+})
+
+describe('speechNeedsUnlock', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('is only for iPhone and iPad, where a silent line can be heard elsewhere', () => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)',
+      maxTouchPoints: 5,
+    })
+    expect(speechNeedsUnlock()).toBe(true)
+
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131',
+      maxTouchPoints: 0,
+    })
+    expect(speechNeedsUnlock()).toBe(false)
+
+    // iPadOS reports itself as a Mac with touch.
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari',
+      maxTouchPoints: 5,
+    })
+    expect(speechNeedsUnlock()).toBe(true)
   })
 })

@@ -51,45 +51,87 @@ export type SpeechFailure = string
 const CANCEL_GAP_MS = 120
 const START_TIMEOUT_MS = 2500
 
+const VOICES_TIMEOUT_MS = 1000
+
+/** Runs `then` once the voice list is loaded (Chrome fills it in a moment after load). */
+function withVoices(then: () => void) {
+  const synth = window.speechSynthesis
+  if ((synth.getVoices?.() ?? []).length > 0 || !synth.addEventListener) {
+    then()
+    return
+  }
+  let done = false
+  const go = () => {
+    if (done) return
+    done = true
+    synth.removeEventListener?.('voiceschanged', go)
+    then()
+  }
+  synth.addEventListener('voiceschanged', go)
+  window.setTimeout(go, VOICES_TIMEOUT_MS)
+}
+
 /**
- * Reads English aloud, interrupting anything already being read.
+ * Reads English aloud in a natural voice, interrupting anything already being read.
  *
  * Chrome's speech queue can get stuck (nothing ever plays, in every tab), so the queue is
- * always cleared first; a line that still doesn't start is tried once more in the browser's
- * default voice before `onFail` hears about it.
+ * always cleared first; a line that still doesn't start is tried once more before `onFail`
+ * hears about it. The voice is always chosen here: left to itself, Chrome may read en-US in
+ * a novelty voice such as Albert.
  */
 export function speak(text: string, onFail?: (reason: SpeechFailure) => void): void {
   if (!canSpeak()) return
-  attempt(text, true, onFail)
+  latest += 1
+  attempt(text, false, latest, onFail)
 }
 
-function attempt(text: string, ownVoice: boolean, onFail?: (reason: SpeechFailure) => void) {
+// Only the most recent speak() may play or retry: an older line still waiting (React's
+// development check runs effects twice) would otherwise be read as well.
+let latest = 0
+
+function attempt(
+  text: string,
+  retried: boolean,
+  turn: number,
+  onFail?: (reason: SpeechFailure) => void,
+) {
   const synth = window.speechSynthesis
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  const voice = ownVoice ? englishVoice() : undefined
-  if (voice) utterance.voice = voice
-  let started = false
-  let timer = 0
-  utterance.onstart = () => {
-    started = true
-    window.clearTimeout(timer)
-  }
-  utterance.onerror = (event) => {
-    window.clearTimeout(timer)
-    // Interrupted by the next line on purpose: not a failure.
-    if (event.error !== 'interrupted' && event.error !== 'canceled') onFail?.(event.error)
-  }
   synth.cancel()
   synth.resume?.()
-  window.setTimeout(() => {
-    synth.speak(utterance)
-    timer = window.setTimeout(() => {
-      if (started) return
-      if (ownVoice) attempt(text, false, onFail)
-      else onFail?.('no-start')
-    }, START_TIMEOUT_MS)
-  }, CANCEL_GAP_MS)
+  window.setTimeout(
+    () =>
+      withVoices(() => {
+        if (turn !== latest) return
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.lang = 'en-US'
+        const voice = englishVoice()
+        if (voice) utterance.voice = voice
+        let started = false
+        const timer = window.setTimeout(() => {
+          if (started || turn !== latest) return
+          if (retried) onFail?.('no-start')
+          else attempt(text, true, turn, onFail)
+        }, START_TIMEOUT_MS)
+        utterance.onstart = () => {
+          started = true
+          window.clearTimeout(timer)
+        }
+        utterance.onerror = (event) => {
+          window.clearTimeout(timer)
+          // Interrupted by the next line on purpose: not a failure.
+          if (event.error !== 'interrupted' && event.error !== 'canceled') onFail?.(event.error)
+        }
+        synth.speak(utterance)
+      }),
+    CANCEL_GAP_MS,
+  )
+}
+
+/** iPhone and iPad (which reports itself as a Mac with touch) only speak after a tap. */
+export function speechNeedsUnlock(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent ?? ''
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
 }
 
 /**

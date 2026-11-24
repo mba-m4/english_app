@@ -710,13 +710,13 @@ describe('StudyPage listening quiz', () => {
       expect.objectContaining({ quiz_type: 'en_to_ja' }),
     )
     expect(screen.queryByText("I'm tired.")).not.toBeInTheDocument()
-    // The start tap first unlocks speech with a silent word, then the question is read.
+    // Not an iPhone, so no silent unlock line: just the question.
     const spoken = () => speech.speak.mock.calls.map((c) => (c[0] as FakeUtterance).text)
     // Each line is spoken a moment after the queue is cleared.
-    await waitFor(() => expect(spoken()).toEqual(['ok', "I'm tired."]))
+    await waitFor(() => expect(spoken()).toEqual(["I'm tired."]))
 
     await user.click(screen.getByRole('button', { name: 'もう一度聞く' }))
-    await waitFor(() => expect(spoken()).toEqual(['ok', "I'm tired.", "I'm tired."]))
+    await waitFor(() => expect(spoken()).toEqual(["I'm tired.", "I'm tired."]))
 
     await user.click(screen.getByRole('button', { name: '疲れた' }))
     await screen.findByRole('region', { name: '解説' })
