@@ -1,6 +1,7 @@
 /** A model id from `available_models`; the backend decides which ones exist. */
 export type AiModel = string
 export type TimeLimit = 3 | 5 | 7 | 10
+export type SessionSize = 10 | 20 | 30 | 50
 
 export type Provider = 'anthropic' | 'gemini'
 
@@ -32,12 +33,13 @@ export interface AppSettings {
   daily_goal: number
   /** Seconds per quiz question; null means unlimited. */
   time_limit_seconds: TimeLimit | null
+  session_size: SessionSize
   available_models: AiModelOption[]
   api_keys: ApiKeyStatus[]
 }
 
 export type SettingsUpdate = Partial<
-  Pick<AppSettings, 'ai_model' | 'daily_goal' | 'time_limit_seconds'> & {
+  Pick<AppSettings, 'ai_model' | 'daily_goal' | 'time_limit_seconds' | 'session_size'> & {
     /** A key to keep; null removes the one entered in the app. */
     anthropic_api_key: string | null
     gemini_api_key: string | null

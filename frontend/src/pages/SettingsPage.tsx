@@ -1,35 +1,11 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { Link } from 'react-router'
 import { backupUrl, checkApiKey, getSettings, updateSettings } from '../api/settings'
 import { PlusIcon } from '../components/icons'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { WordbookSection } from '../components/WordbookSection'
-import type {
-  AiModelOption,
-  ApiKeyStatus,
-  AppSettings,
-  SettingsUpdate,
-  TimeLimit,
-} from '../types/settings'
-
-const TIME_LIMITS: TimeLimit[] = [3, 5, 7, 10]
-
-const schema = z.object({
-  daily_goal: z.coerce
-    .number<string>()
-    .int('1〜1000の整数を入力してください')
-    .min(1, '1〜1000の整数を入力してください')
-    .max(1000, '1〜1000の整数を入力してください'),
-  time_limit_seconds: z
-    .enum(['3', '5', '7', '10', ''])
-    .transform((v) => (v ? (Number(v) as TimeLimit) : null)),
-})
-
-type FormInput = z.input<typeof schema>
-type FormValues = z.output<typeof schema>
+import type { AiModelOption, ApiKeyStatus, AppSettings, SettingsUpdate } from '../types/settings'
 
 /** Saves a change and puts the saved settings in the cache. */
 function useSaveSettings() {
@@ -54,7 +30,16 @@ export function SettingsPage() {
       ) : settings.data ? (
         <>
           <AiSection settings={settings.data} />
-          <StudyForm settings={settings.data} />
+          <section className="space-y-1">
+            <h3 className="font-medium">学習</h3>
+            <p className="text-sm text-muted">
+              1日の目標・1回の問題数・制限時間は
+              <Link to="/study" className="mx-0.5 text-accent hover:underline">
+                学習ページ
+              </Link>
+              で、学習を始める前に変えられます。
+            </p>
+          </section>
           <BackupSection />
           <WordbookSection />
         </>
@@ -261,81 +246,6 @@ function AiSection({ settings }: { settings: AppSettings }) {
         </details>
       )}
     </section>
-  )
-}
-
-function StudyForm({ settings }: { settings: AppSettings }) {
-  const save = useSaveSettings()
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormInput, unknown, FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      daily_goal: String(settings.daily_goal),
-      time_limit_seconds:
-        settings.time_limit_seconds === null ? '' : `${settings.time_limit_seconds}`,
-    },
-  })
-
-  return (
-    <form onSubmit={handleSubmit((values) => save.mutate(values))} noValidate className="space-y-5">
-      <h3 className="font-medium">学習</h3>
-      <div>
-        <label htmlFor="daily_goal" className="mb-1 block text-sm font-medium">
-          1日の学習目標（問）
-        </label>
-        <input
-          id="daily_goal"
-          type="number"
-          min={1}
-          max={1000}
-          inputMode="numeric"
-          className="w-32 rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
-          aria-invalid={errors.daily_goal ? true : undefined}
-          {...register('daily_goal')}
-        />
-        {errors.daily_goal && (
-          <p className="mt-1 text-sm text-red-700">{errors.daily_goal.message}</p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="time_limit_seconds" className="mb-1 block text-sm font-medium">
-          1問の制限時間
-        </label>
-        <select
-          id="time_limit_seconds"
-          className="rounded-xl border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none"
-          {...register('time_limit_seconds')}
-        >
-          {TIME_LIMITS.map((s) => (
-            <option key={s} value={s}>
-              {s}秒
-            </option>
-          ))}
-          <option value="">無制限</option>
-        </select>
-        <p className="mt-1 text-sm text-muted">時間切れは「わからない」と同じ扱いになります。</p>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={save.isPending}
-          className="rounded-full bg-accent px-5 py-2 font-medium text-white hover:bg-accent-strong disabled:opacity-50"
-        >
-          保存
-        </button>
-        {save.isSuccess && <span className="text-sm text-accent">保存しました</span>}
-        {save.isError && (
-          <span role="alert" className="text-sm text-red-700">
-            {save.error.message}
-          </span>
-        )}
-      </div>
-    </form>
   )
 }
 

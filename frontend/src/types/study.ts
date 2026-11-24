@@ -20,6 +20,8 @@ export interface StudyOverview {
   reviews_today: number
   daily_goal: number
   time_limit_seconds: number | null
+  /** Questions in one session. */
+  session_size: number
 }
 
 /** The part of the word book being studied, as chosen on the home tiles. */

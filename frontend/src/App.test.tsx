@@ -99,6 +99,7 @@ describe('App', () => {
       reviews_today: 0,
       daily_goal: 20,
       time_limit_seconds: null,
+      session_size: 20,
     })
     const user = userEvent.setup()
     renderWithQuery(<App />)
@@ -114,6 +115,7 @@ describe('App', () => {
       ai_model: 'claude-haiku-4-5',
       daily_goal: 20,
       time_limit_seconds: null,
+      session_size: 20,
       available_models: [],
       api_keys: [],
     })

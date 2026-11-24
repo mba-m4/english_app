@@ -12,6 +12,7 @@ const SETTINGS: AppSettings = {
   ai_model: 'claude-haiku-4-5',
   daily_goal: 20,
   time_limit_seconds: null,
+  session_size: 20,
   available_models: [
     { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）', provider: 'anthropic' },
     { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）', provider: 'anthropic' },
@@ -64,12 +65,18 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('link', { name: /その他/ })).toHaveAttribute('href', '/more')
   })
 
-  it('shows the current model and daily goal', async () => {
+  it('shows the current model', async () => {
     renderWithQuery(<SettingsPage />)
 
     expect(await screen.findByRole('radio', { name: /Haiku 4\.5/ })).toBeChecked()
     expect(screen.getByRole('radio', { name: /Sonnet/ })).not.toBeChecked()
-    expect(screen.getByLabelText('1日の学習目標（問）')).toHaveValue(20)
+  })
+
+  it('points to the study page for the study options', async () => {
+    renderWithQuery(<SettingsPage />)
+
+    expect(await screen.findByRole('link', { name: '学習ページ' })).toHaveAttribute('href', '/study')
+    expect(screen.queryByLabelText('1日の学習目標（問）')).not.toBeInTheDocument()
   })
 
   it('saves a model as soon as it is picked', async () => {
@@ -92,78 +99,6 @@ describe('SettingsPage', () => {
     await user.click(within(gemini).getByRole('radio', { name: /Gemini 3\.1 Flash-Lite/ }))
 
     expect(updateSettings).toHaveBeenCalledWith({ ai_model: 'gemini-3.1-flash-lite' })
-  })
-
-  it('saves the goal with the save button', async () => {
-    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, daily_goal: 30 })
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    const goal = await screen.findByLabelText('1日の学習目標（問）')
-    await user.clear(goal)
-    await user.type(goal, '30')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith({ daily_goal: 30, time_limit_seconds: null }),
-    )
-    expect(await screen.findByText('保存しました')).toBeInTheDocument()
-  })
-
-  it('shows and saves the per-question time limit', async () => {
-    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, time_limit_seconds: 5 })
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    const limit = await screen.findByLabelText('1問の制限時間')
-    expect(limit).toHaveDisplayValue('無制限')
-    expect(Array.from((limit as HTMLSelectElement).options).map((o) => o.textContent)).toEqual([
-      '3秒',
-      '5秒',
-      '7秒',
-      '10秒',
-      '無制限',
-    ])
-
-    await user.selectOptions(limit, '5秒')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith(
-        expect.objectContaining({ time_limit_seconds: 5 }),
-      ),
-    )
-  })
-
-  it('saves unlimited as null', async () => {
-    vi.mocked(getSettings).mockResolvedValue({ ...SETTINGS, time_limit_seconds: 7 })
-    vi.mocked(updateSettings).mockResolvedValue(SETTINGS)
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    const limit = await screen.findByLabelText('1問の制限時間')
-    expect(limit).toHaveDisplayValue('7秒')
-    await user.selectOptions(limit, '無制限')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    await waitFor(() =>
-      expect(updateSettings).toHaveBeenCalledWith(
-        expect.objectContaining({ time_limit_seconds: null }),
-      ),
-    )
-  })
-
-  it('rejects a goal below 1 without saving', async () => {
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    const goal = await screen.findByLabelText('1日の学習目標（問）')
-    await user.clear(goal)
-    await user.type(goal, '0')
-    await user.click(screen.getByRole('button', { name: '保存' }))
-
-    expect(await screen.findByText('1〜1000の整数を入力してください')).toBeInTheDocument()
-    expect(updateSettings).not.toHaveBeenCalled()
   })
 
   it('links to the database backup download', async () => {

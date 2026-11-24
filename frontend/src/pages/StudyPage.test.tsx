@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
+import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
@@ -9,6 +10,7 @@ import type { VocabDetail } from '../types/vocab'
 import { StudyPage } from './StudyPage'
 
 vi.mock('../api/study')
+vi.mock('../api/settings')
 vi.mock('../api/tags')
 
 const overview: StudyOverview = {
@@ -18,6 +20,7 @@ const overview: StudyOverview = {
   reviews_today: 7,
   daily_goal: 20,
   time_limit_seconds: null,
+  session_size: 20,
 }
 
 const quiz: QuizItem[] = [
@@ -138,6 +141,46 @@ describe('StudyPage', () => {
         tag_id: undefined,
       }),
     )
+  })
+
+  it('starts with the number of questions from the settings', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 30 })
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    expect(await screen.findByRole('radio', { name: '30問' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: '学習を始める' }))
+
+    await waitFor(() =>
+      expect(startStudySession).toHaveBeenCalledWith(expect.objectContaining({ limit: 30 })),
+    )
+  })
+
+  it('changes the number of questions and the time limit right on the study page', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({} as never)
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('radio', { name: '10問' }))
+    expect(updateSettings).toHaveBeenLastCalledWith({ session_size: 10 })
+
+    const limits = screen.getByRole('radiogroup', { name: '1問の制限時間' })
+    expect(within(limits).getByRole('radio', { name: 'なし' })).toBeChecked()
+    await user.click(within(limits).getByRole('radio', { name: '5秒' }))
+    expect(updateSettings).toHaveBeenLastCalledWith({ time_limit_seconds: 5 })
+  })
+
+  it('changes the daily goal from the goal ring', async () => {
+    vi.mocked(updateSettings).mockResolvedValue({} as never)
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('button', { name: '目標を変える' }))
+    const goal = screen.getByRole('spinbutton', { name: '1日の目標（問）' })
+    await user.clear(goal)
+    await user.type(goal, '30{Enter}')
+
+    expect(updateSettings).toHaveBeenCalledWith({ daily_goal: 30 })
   })
 
   it('studies the slice of the word book given in the URL', async () => {
@@ -532,6 +575,7 @@ describe('StudyPage', () => {
       reviews_today: 0,
       daily_goal: 20,
       time_limit_seconds: null,
+      session_size: 20,
     })
 
     renderWithQuery(<StudyPage />)
