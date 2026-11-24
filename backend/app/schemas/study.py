@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
@@ -106,6 +106,11 @@ class BoardCard(BaseModel):
     meanings: list[str]
     retention: float | None
     due_date: date | None
+    # For sorting the board: the last day it was answered (local), how often it was
+    # missed (wrong or skipped), and when it joined the word book.
+    last_studied: date | None = None
+    misses: int = 0
+    added_at: datetime
 
 
 class BoardMove(BaseModel):

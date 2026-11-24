@@ -7,7 +7,7 @@ from typing import get_args
 from zoneinfo import ZoneInfo
 
 from fastapi import status
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import added_since, local_midnight_utc
@@ -378,14 +378,29 @@ def get_board(db: Session, today: date, part: Slice | None = None) -> BoardRespo
         (i, *_placement(i, today))
         for i in (part or Slice()).keep(db, ensure_study_items(db, today))
     ]
+    history = _answer_history(db)
     for item, column, recall in sorted(
         placed, key=lambda p: (-1.0 if p[2] is None else p[2], p[0].vocab_item_id)
     ):
-        columns[column].append(_card(item, recall))
+        columns[column].append(_card(item, recall, *history.get(item.id, (None, 0))))
     return BoardResponse(columns=columns)
 
 
-def _card(item: StudyItem, recall: float | None) -> BoardCard:
+def _answer_history(db: Session) -> dict[int, tuple[date | None, int]]:
+    """Per study item: the local day it was last answered, and how often it was missed."""
+    rows = db.execute(
+        select(
+            StudyLog.study_item_id,
+            func.max(StudyLog.answered_at),
+            func.sum(case((StudyLog.result != "correct", 1), else_=0)),
+        ).group_by(StudyLog.study_item_id)
+    )
+    return {item_id: (_local_date(last), int(misses or 0)) for item_id, last, misses in rows}
+
+
+def _card(
+    item: StudyItem, recall: float | None, last_studied: date | None = None, misses: int = 0
+) -> BoardCard:
     vocab = item.vocab_item
     return BoardCard(
         vocab_id=vocab.id,
@@ -395,6 +410,9 @@ def _card(item: StudyItem, recall: float | None) -> BoardCard:
         meanings=meanings_of(item),
         retention=recall,
         due_date=None if item.last_reviewed_at is None else item.due_date,
+        last_studied=last_studied,
+        misses=misses,
+        added_at=vocab.created_at,
     )
 
 

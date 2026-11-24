@@ -57,6 +57,9 @@ def test_board_cards_show_the_word_level_meaning_and_recall(
         "meanings": ["おなかがすいた"],
         "retention": pytest.approx(1 / (1 + 1 / 27)),
         "due_date": "2026-10-12",
+        "last_studied": None,
+        "misses": 0,
+        "added_at": card["added_at"],
     }
 
 
@@ -163,3 +166,23 @@ def test_a_word_never_put_on_the_board_is_new(client: TestClient) -> None:
     hungry = next(i for i in items if i["headword"] == "hungry")
 
     assert client.get(f"/api/vocab/{hungry['id']}").json()["recall_state"] == "new"
+
+
+def test_cards_carry_what_the_board_sorts_by(client: TestClient, db_session: Session) -> None:
+    seed_feelings(client)
+    hungry = study_items(client, db_session)["hungry"]
+    for selected in ("wrong", None, "hungry"):
+        client.post(
+            f"/api/study/{hungry.id}/review",
+            json={"quiz_type": "ja_to_en", "selected_answer": selected},
+        )
+
+    cards = [
+        c for column in client.get("/api/study/board").json()["columns"].values() for c in column
+    ]
+    card = next(c for c in cards if c["headword"] == "hungry")
+
+    # Two misses (a wrong answer and a skip); answered, so it has a last study day.
+    assert card["misses"] == 2
+    assert card["last_studied"]
+    assert card["added_at"]
