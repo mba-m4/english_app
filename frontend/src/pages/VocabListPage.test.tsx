@@ -279,7 +279,8 @@ describe('VocabListPage list', () => {
   })
 
   it.each([
-    ['/vocab?kind=word&view=list', 'すべての単語', { kind: 'word' }],
+    ['/vocab?view=list', 'すべての単語・熟語', {}],
+    ['/vocab?kind=word&view=list', '単語（熟語を除く）', { kind: 'word' }],
     ['/vocab?kind=idiom&view=list', '熟語・句動詞', { kind: 'idiom' }],
     ['/vocab?cefr=none&view=list', 'レベル未判定', { cefr: 'none' }],
   ])('titles %s as %s', async (route, title, params) => {

@@ -28,11 +28,12 @@ describe('HomePage', () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
     renderWithQuery(<HomePage />)
 
-    expect(await screen.findByRole('link', { name: /すべての単語/ })).toHaveAttribute(
+    // Really everything: words and idioms (it used to open words only and left idioms out).
+    expect(await screen.findByRole('link', { name: /すべての単語・熟語/ })).toHaveAttribute(
       'href',
-      '/vocab?kind=word',
+      '/vocab',
     )
-    expect(await within(tile('すべての単語')).findByText('10語')).toBeInTheDocument()
+    expect(await within(tile('すべての単語・熟語')).findByText(`${overview.total}件`)).toBeInTheDocument()
     expect(tile('CEFR別')).toHaveAttribute('href', '/vocab/cefr')
     expect(tile('シーン別')).toHaveAttribute('href', '/vocab/scenes')
     expect(within(tile('シーン別')).getByText('2シーン')).toBeInTheDocument()
@@ -60,8 +61,8 @@ describe('HomePage', () => {
     vi.mocked(listVocab).mockResolvedValue({ items: [], total: 4, page: 1, page_size: 1 })
     renderWithQuery(<HomePage />)
 
-    const all = await screen.findByRole('link', { name: /すべての単語/ })
-    expect(await within(all).findByRole('img', { name: /^覚えた 40%/ })).toBeInTheDocument()
+    const all = await screen.findByRole('link', { name: /すべての単語・熟語/ })
+    expect(await within(all).findByRole('img', { name: /^覚えた 33%/ })).toBeInTheDocument()
     expect(within(tile('熟語・句動詞')).getByRole('img')).toHaveAccessibleName(/^覚えた 0%/)
     expect(within(tile('今日登録した単語')).getByRole('img')).toHaveAccessibleName(/未学習 4/)
     // The shelves of levels and scenes show the whole of what they hold.

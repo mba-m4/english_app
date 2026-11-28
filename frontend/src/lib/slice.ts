@@ -38,5 +38,6 @@ export function sliceTitle(slice: StudySlice, tagName?: string): string {
   if (slice.cefr === 'none') return 'レベル未判定'
   if (slice.cefr) return `CEFR ${slice.cefr}`
   if (slice.kind === 'idiom') return '熟語・句動詞'
-  return 'すべての単語'
+  if (slice.kind === 'word') return '単語（熟語を除く）'
+  return 'すべての単語・熟語'
 }

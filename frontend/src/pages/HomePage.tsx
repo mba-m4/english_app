@@ -18,10 +18,11 @@ export function HomePage() {
 
   const tiles: Tile[] = [
     {
-      to: '/vocab?kind=word',
-      title: 'すべての単語',
-      detail: count(data?.kinds.word, '語'),
-      progress: progress?.kinds.word,
+      // Words and idioms alike; the idiom tile below narrows it down.
+      to: '/vocab',
+      title: 'すべての単語・熟語',
+      detail: count(data?.total, '件'),
+      progress: progress?.all,
     },
     {
       to: '/vocab?added=today',
