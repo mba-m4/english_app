@@ -1,12 +1,13 @@
 import type { ReviewResponse } from '../../types/study'
+import { ExampleList } from '../ExampleList'
 import { SpeakButton } from '../SpeakButton'
 
 interface AnswerExplanationProps {
   review: ReviewResponse
 }
 
-/** Shown under each answered question: the word, its meanings, the sentences it came up in
- * while chatting and the phrases it was looked up in, all in place so the session goes on. */
+/** Shown under each answered question: the word, its meanings and its example sentences,
+ * all in place (no links away) so the session goes on. */
 export function AnswerExplanation({ review }: AnswerExplanationProps) {
   const { vocab } = review
 
@@ -31,48 +32,7 @@ export function AnswerExplanation({ review }: AnswerExplanationProps) {
         ))}
       </ul>
 
-      {vocab.contexts.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold text-muted">会話で出てきた文</h4>
-          <ul aria-label="会話で出てきた文" className="space-y-2">
-            {vocab.contexts.map((c) => (
-              <li key={c.english_sentence} className="flex items-start gap-2">
-                <SpeakButton text={c.english_sentence} />
-                <div className="min-w-0 flex-1 border-l-2 border-accent-soft pl-2 text-sm">
-                  <p className="font-serif italic">{c.english_sentence}</p>
-                  <p className="text-xs text-muted">{c.japanese_translation}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {vocab.occurrences.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold text-muted">調べたフレーズ</h4>
-          <ul aria-label="調べたフレーズ" className="space-y-2">
-            {vocab.occurrences.map((o) => (
-              <li key={o.expression_id} className="flex items-start gap-2">
-                <SpeakButton text={o.english_text} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-[15px]">{o.english_text}</p>
-                  <p className="text-xs text-muted">{o.japanese_text}</p>
-                  {o.examples.map((e) => (
-                    <p
-                      key={e.english_sentence}
-                      className="mt-1 border-l-2 border-accent-soft pl-2 text-sm"
-                    >
-                      <span className="block font-serif italic">{e.english_sentence}</span>
-                      <span className="block text-xs text-muted">{e.japanese_translation}</span>
-                    </p>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ExampleList vocab={vocab} limit={3} links={false} heading="h4" />
     </section>
   )
 }

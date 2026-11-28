@@ -169,6 +169,7 @@ erDiagram
 | 下のタブ | `frontend/src/App.tsx` の `TABS` |
 | テーブルに列を足す | `backend/app/models/*.py` を変更 → マイグレーションを作る（下の手順） |
 | 読み上げ | `frontend/src/lib/speech.ts` |
+| 単語の例文（並び順・重複・太字・どの文を出すか） | `frontend/src/lib/examples.ts`、表示は `components/ExampleList.tsx`（解説カードと単語ページで共通） |
 
 ### テーブルを変えるときの手順
 1. `backend/app/models/` を変更

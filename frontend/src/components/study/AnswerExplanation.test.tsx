@@ -1,7 +1,8 @@
-import { render as rtlRender, screen } from '@testing-library/react'
+import { render as rtlRender, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { beatDetail } from '../../test/vocabFixtures'
 import type { ReviewResponse } from '../../types/study'
 import { AnswerExplanation } from './AnswerExplanation'
@@ -18,6 +19,10 @@ const review: ReviewResponse = {
   vocab: beatDetail,
 }
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('AnswerExplanation', () => {
   it('explains the word with its level and meanings', () => {
     render(<AnswerExplanation review={review} />)
@@ -30,12 +35,14 @@ describe('AnswerExplanation', () => {
   })
 
   it('recalls the phrase the word was looked up in', () => {
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
     render(<AnswerExplanation review={review} />)
 
-    const phrases = screen.getByRole('list', { name: '調べたフレーズ' })
-    expect(phrases).toHaveTextContent("I'm beat.")
-    expect(phrases).toHaveTextContent('くたくた')
-    expect(phrases).toHaveTextContent("I'm beat. Let's order pizza.")
+    const examples = screen.getByRole('list', { name: '例文' })
+    expect(examples).toHaveTextContent("I'm beat.")
+    expect(examples).toHaveTextContent('くたくた')
+    expect(examples).toHaveTextContent("I'm beat. Let's order pizza.")
+    expect(within(examples).getAllByRole('button', { name: /を読み上げ/ })).toHaveLength(2)
   })
 
   it('explains everything in place, without leaving the quiz', () => {
@@ -59,9 +66,25 @@ describe('AnswerExplanation', () => {
     )
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    const chats = screen.getByRole('list', { name: '会話で出てきた文' })
-    expect(chats).toHaveTextContent("I'm totally beat after that hike.")
-    expect(chats).toHaveTextContent('あのハイキングの後でくたくた。')
+    const examples = screen.getByRole('list', { name: '例文' })
+    expect(within(examples).getAllByRole('listitem')[0]).toHaveTextContent(
+      "I'm totally beat after that hike.あのハイキングの後でくたくた。",
+    )
     expect(screen.getByRole('region', { name: '解説' })).not.toHaveTextContent('「')
+  })
+
+  it('shows three examples and the rest on request', async () => {
+    const many = Array.from({ length: 5 }, (_, i) => ({
+      english_sentence: `I'm beat number ${i}.`,
+      japanese_translation: `くたくた${i}`,
+      source: 'chat' as const,
+      conversation_id: null,
+    }))
+    render(<AnswerExplanation review={{ ...review, vocab: { ...beatDetail, contexts: many } }} />)
+
+    const examples = screen.getByRole('list', { name: '例文' })
+    expect(within(examples).getAllByRole('listitem')).toHaveLength(3)
+    await userEvent.click(screen.getByRole('button', { name: /ほかの例文（\d+件）/ }))
+    expect(within(examples).getAllByRole('listitem').length).toBeGreaterThan(3)
   })
 })

@@ -34,26 +34,32 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.resetAllMocks()
   vi.restoreAllMocks()
 })
 
 describe('VocabDetailPage', () => {
   it('explains the word with the phrase it was looked up in', async () => {
+    vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
     setup()
 
     expect(await screen.findByRole('heading', { name: 'hungry' })).toBeInTheDocument()
     expect(screen.getByText('おなかがすいた')).toBeInTheDocument()
     expect(screen.getByText('adjective')).toBeInTheDocument()
-    const phrases = screen.getByRole('region', { name: '調べたフレーズ' })
-    expect(phrases).toHaveTextContent("I'm so hungry.")
-    expect(phrases).toHaveTextContent('おなかすいた')
-    expect(phrases).toHaveTextContent("I'm so hungry I could eat a horse.")
-    expect(phrases).toHaveTextContent('おなかペコペコ')
-    expect(screen.getByRole('link', { name: /I'm so hungry\./ })).toHaveAttribute(
+    // The translated phrase and its examples, as one list of example sentences.
+    const examples = screen.getByRole('region', { name: '例文' })
+    expect(examples).toHaveTextContent("I'm so hungry.")
+    expect(examples).toHaveTextContent('おなかすいた')
+    expect(examples).toHaveTextContent("I'm so hungry I could eat a horse.")
+    expect(examples).toHaveTextContent('おなかペコペコ')
+    expect(within(examples).getAllByRole('link', { name: '翻訳' })[0]).toHaveAttribute(
       'href',
       '/entries/12',
     )
+    // Every sentence can be read aloud, and the word is marked in it.
+    expect(within(examples).getAllByRole('button', { name: /を読み上げ/ })).toHaveLength(2)
+    expect(within(examples).getAllByText('hungry', { selector: 'strong' })).toHaveLength(2)
   })
 
   it('shows and changes the learning state', async () => {
@@ -97,14 +103,14 @@ describe('VocabDetailPage', () => {
     })
     setup()
 
-    const chats = await screen.findByRole('region', { name: '会話で出てきた文' })
-    expect(chats).toHaveTextContent("I'm starving, let's grab lunch.")
-    expect(chats).toHaveTextContent('腹ぺこ、昼ごはん行こう。')
-    expect(within(chats).getByRole('link', { name: '会話を開く' })).toHaveAttribute(
-      'href',
-      '/chat/3',
-    )
-    expect(chats).toHaveTextContent('Claude Desktop')
+    const examples = await screen.findByRole('region', { name: '例文' })
+    const items = within(examples).getAllByRole('listitem')
+    // Chat sentences come first, before the translated phrase.
+    expect(items[0]).toHaveTextContent("I'm starving, let's grab lunch.")
+    expect(items[0]).toHaveTextContent('腹ぺこ、昼ごはん行こう。')
+    expect(within(items[0]).getByRole('link', { name: '会話' })).toHaveAttribute('href', '/chat/3')
+    expect(items[1]).toHaveTextContent('Are you hungry yet?')
+    expect(items[1]).toHaveTextContent('Claude')
   })
 
   it('changes the level', async () => {
