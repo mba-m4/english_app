@@ -7,6 +7,7 @@ from app.api.entries import DbSession
 from app.core.clock import AddedWithin, added_since, get_today
 from app.schemas.vocab import (
     CefrFilter,
+    ContextUpdate,
     MeaningUpdate,
     VocabDetail,
     VocabKind,
@@ -81,6 +82,14 @@ def update_meaning(
 @router.delete("/{vocab_id}/meanings/{meaning_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_meaning(vocab_id: int, meaning_id: int, db: DbSession) -> None:
     vocab_service.delete_meaning(db, vocab_id, meaning_id)
+
+
+@router.patch("/{vocab_id}/contexts/{context_id}", response_model=VocabDetail)
+def update_context(
+    vocab_id: int, context_id: int, data: ContextUpdate, db: DbSession, today: Today
+) -> VocabDetail:
+    vocab_service.update_context(db, vocab_id, context_id, data)
+    return get_vocab(vocab_id, db, today)
 
 
 @router.delete("/{vocab_id}/contexts/{context_id}", status_code=status.HTTP_204_NO_CONTENT)

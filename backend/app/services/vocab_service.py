@@ -22,6 +22,7 @@ from app.schemas.tag import TagRead
 from app.schemas.vocab import (
     CefrFilter,
     ContextSource,
+    ContextUpdate,
     MeaningUpdate,
     SuggestedVocab,
     TagCount,
@@ -413,12 +414,37 @@ def delete_meaning(db: Session, vocab_id: int, meaning_id: int) -> None:
     db.commit()
 
 
-def delete_context(db: Session, vocab_id: int, context_id: int) -> None:
-    item = get_item(db, vocab_id)
+class ContextAlreadyExistsError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            status.HTTP_409_CONFLICT, "CONTEXT_ALREADY_EXISTS", "同じ例文がすでにあります"
+        )
+
+
+def _context(item: VocabItem, context_id: int) -> VocabContext:
     context = next((c for c in item.contexts if c.id == context_id), None)
     if context is None:
         raise ContextNotFoundError()
-    item.contexts.remove(context)
+    return context
+
+
+def update_context(db: Session, vocab_id: int, context_id: int, data: ContextUpdate) -> VocabDetail:
+    item = get_item(db, vocab_id)
+    context = _context(item, context_id)
+    if data.english_sentence is not None:
+        sentence = data.english_sentence.strip()
+        if any(c.english_sentence == sentence and c.id != context.id for c in item.contexts):
+            raise ContextAlreadyExistsError()
+        context.english_sentence = sentence
+    if data.japanese_translation is not None:
+        context.japanese_translation = data.japanese_translation.strip()
+    db.commit()
+    return detail(db, vocab_id)
+
+
+def delete_context(db: Session, vocab_id: int, context_id: int) -> None:
+    item = get_item(db, vocab_id)
+    item.contexts.remove(_context(item, context_id))
     db.commit()
 
 

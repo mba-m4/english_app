@@ -132,6 +132,13 @@ class VocabUpdate(BaseModel):
         return self
 
 
+class ContextUpdate(BaseModel):
+    """Fix one example sentence: the English and/or its Japanese."""
+
+    english_sentence: NonEmptyStr | None = None
+    japanese_translation: str | None = None
+
+
 class MeaningUpdate(BaseModel):
     """Fix one meaning: its Japanese and/or its part of speech."""
 

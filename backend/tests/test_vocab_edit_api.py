@@ -91,3 +91,55 @@ def test_a_wrong_example_sentence_can_be_removed(client: TestClient) -> None:
     missing = client.delete(f"/api/vocab/{word['id']}/contexts/{context['id']}")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "CONTEXT_NOT_FOUND"
+
+
+def test_an_example_sentence_or_its_translation_can_be_corrected(client: TestClient) -> None:
+    word = _register(
+        client,
+        "grab",
+        "さっと取る",
+        example_sentence="I'll grab lunch.",
+        example_translation="間違った訳",
+    )
+    [context] = word["contexts"]
+
+    response = client.patch(
+        f"/api/vocab/{word['id']}/contexts/{context['id']}",
+        json={"japanese_translation": "昼ごはん買ってくる。"},
+    )
+
+    assert response.status_code == 200
+    [fixed] = response.json()["contexts"]
+    assert fixed["english_sentence"] == "I'll grab lunch."
+    assert fixed["japanese_translation"] == "昼ごはん買ってくる。"
+
+    client.patch(
+        f"/api/vocab/{word['id']}/contexts/{context['id']}",
+        json={"english_sentence": " I'll grab lunch now. "},
+    )
+    [fixed] = client.get(f"/api/vocab/{word['id']}").json()["contexts"]
+    assert fixed["english_sentence"] == "I'll grab lunch now."
+
+
+def test_an_example_cannot_become_a_copy_of_another(client: TestClient) -> None:
+    _register(client, "grab", "さっと取る", example_sentence="One.", example_translation="1")
+    word = _register(client, "grab", "さっと取る", example_sentence="Two.", example_translation="2")
+    first, second = word["contexts"]
+
+    response = client.patch(
+        f"/api/vocab/{word['id']}/contexts/{second['id']}", json={"english_sentence": "One."}
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "CONTEXT_ALREADY_EXISTS"
+
+
+def test_a_blank_example_is_rejected(client: TestClient) -> None:
+    word = _register(client, "grab", "さっと取る", example_sentence="One.", example_translation="1")
+    context_id = word["contexts"][0]["id"]
+
+    response = client.patch(
+        f"/api/vocab/{word['id']}/contexts/{context_id}", json={"english_sentence": "  "}
+    )
+
+    assert response.status_code == 422
