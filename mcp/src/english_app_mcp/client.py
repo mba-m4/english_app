@@ -71,9 +71,15 @@ def api_base_url() -> str:
 
 
 def normalize_headword(headword: str) -> str:
-    """Same normalization as the backend, so a lookup matches what it stores."""
+    """The headword as the backend stores it: spacing and quotes tidied, capitals kept
+    (Rhodes Scholar, ATAR)."""
     text = " ".join(headword.replace("’", "'").split())
-    return "I" if text.lower() == "i" else text.lower()
+    return "I" if text.lower() == "i" else text
+
+
+def headword_key(headword: str) -> str:
+    """What makes two headwords the same word, as in the backend: capitals don't count."""
+    return normalize_headword(headword).lower()
 
 
 def _error_message(response: httpx.Response) -> str:
@@ -121,12 +127,12 @@ class VocabApi:
 
         The backend only has a substring search, so walk its pages for the exact match.
         """
-        wanted = normalize_headword(headword)
+        wanted = headword_key(headword)
         page = 1
         while page <= FIND_MAX_PAGES:
             items, total = await self._page(wanted, kind, page, FIND_PAGE_SIZE)
             for item in items:
-                if item["headword"] == wanted:
+                if headword_key(item["headword"]) == wanted:
                     return item
             if not items or page * FIND_PAGE_SIZE >= total:
                 return None

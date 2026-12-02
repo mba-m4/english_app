@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from english_app_mcp.client import VocabApi, normalize_headword
+from english_app_mcp.client import VocabApi, headword_key, normalize_headword
 
 
 class FakeBackend:
@@ -73,7 +73,7 @@ class FakeBackend:
             for item in reversed(self.items.values())
             if (kind is None or item["kind"] == kind)
             and (
-                query in item["headword"]
+                query.lower() in item["headword"].lower()
                 or any(query in m["meaning_ja"].lower() for m in item["meanings"])
             )
         ]
@@ -101,7 +101,8 @@ class FakeBackend:
             (
                 i
                 for i in self.items.values()
-                if i["kind"] == body["kind"] and i["headword"] == headword
+                if i["kind"] == body["kind"]
+                and headword_key(i["headword"]) == headword_key(headword)
             ),
             None,
         )

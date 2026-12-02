@@ -75,6 +75,24 @@ class TestRegisterWord:
         assert "登録済み" in text
         assert "追加" not in text.splitlines()[0]
 
+    async def test_a_known_proper_noun_is_found_in_other_capitals(
+        self, backend: FakeBackend
+    ) -> None:
+        backend.add("Rhodes Scholar", "ローズ奨学生", kind="idiom", cefr="C1")
+
+        text = await register_word(
+            backend.api(),
+            tired(
+                headword="rhodes scholar",
+                kind="idiom",
+                meaning_ja="ローズ奨学生",
+                example_sentence=None,
+            ),
+        )
+
+        assert "新規登録" not in text
+        assert "Rhodes Scholar" in text
+
     async def test_missing_cefr_shows_as_undetermined(self, backend: FakeBackend) -> None:
         text = await register_word(backend.api(), tired(cefr=None))
         assert "CEFR: 未判定" in text

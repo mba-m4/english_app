@@ -10,6 +10,7 @@ from english_app_mcp.client import (
     BackendUnavailableError,
     VocabApi,
     api_base_url,
+    headword_key,
     normalize_headword,
 )
 
@@ -63,10 +64,15 @@ def test_base_url_comes_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert api_base_url() == "http://example.test:9000"
 
 
-def test_normalize_headword_matches_the_backend() -> None:
-    assert normalize_headword("  Give   UP ") == "give up"
+def test_headwords_are_tidied_but_keep_their_capitals_like_the_backend() -> None:
+    assert normalize_headword("  Rhodes   Scholar ") == "Rhodes Scholar"
     assert normalize_headword("don’t") == "don't"
     assert normalize_headword("i") == "I"
+
+
+def test_headwords_are_the_same_word_regardless_of_capitals() -> None:
+    assert headword_key("  Give   UP ") == "give up"
+    assert headword_key("Rhodes Scholar") == headword_key("rhodes scholar")
 
 
 async def test_search_sends_the_text_as_query() -> None:
