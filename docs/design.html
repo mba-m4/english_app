@@ -316,7 +316,7 @@
       <div class="meta-row">
         <span>Status: Draft v3（AIとの会話・MCP）</span>
         <span>Scope: Web / ローカル個人利用</span>
-        <span>Updated: 2026-11-25</span>
+        <span>Updated: 2026-12-03</span>
       </div>
     </header>
 
@@ -1381,6 +1381,8 @@ flowchart TD
         <li><s>翻訳ページに1単語だけ入れたときの辞書への導線</s>（2026-10-25 実装。入力か翻訳結果が1語なら「『reservation』を辞書で調べる」）</li>
         <li><s>設定画面での API キー入力、品詞の統一、学習ページでの問題数・制限時間・目標の変更、ボードの並べ替え、学習の中断確認</s>（2026-11-23〜25 実装）</li>
         <li><s>外出先から使う（暫定）</s>（2026-11-25 Tailscale で接続）。本命は GCP の仮想マシンへの引っ越し（Google ログイン、HTTPS、自動バックアップ、リモート MCP、自動デプロイ）</li>
+        <li><s>MCP から登録済みの単語を直す・消す（show_word／update_word／update_meaning／delete_meaning／update_example／delete_example／delete_word）</s>（2026-12-03）。単語ページからの編集ボタンは未実装</li>
+        <li><s>回答後の解説と単語ページの例文を1つの「例文」リストに統一</s>（2026-11-28）</li>
         <li><s>本物のAPIキーでの動作確認</s>（2026-11-23 Haiku 5.5 で確認。複数文の入力が一部しか訳されない問題をプロンプトで修正）</li>
         <li>外出先から使う: クラウドデプロイ＋認証、リモート MCP（スマホの Claude アプリから単語登録）</li>
         <li>会話の返答を少しずつ表示（ストリーミング）、Gemini での会話</li>
@@ -1389,6 +1391,6 @@ flowchart TD
       </ul>
     </section>
 
-    <footer>自分だけの英単語帳 設計書 — Draft v3 / 2026-11-25</footer>
+    <footer>自分だけの英単語帳 設計書 — Draft v3 / 2026-12-03</footer>
   </main>
 </div>

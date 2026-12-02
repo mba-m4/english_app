@@ -1,6 +1,6 @@
 # アーキテクチャと読み方ガイド
 
-このアプリのコードを**どこから読めばいいか・どこを変えればいいか**をまとめた地図です（2026-11-25 時点）。
+このアプリのコードを**どこから読めばいいか・どこを変えればいいか**をまとめた地図です（2026-12-03 時点）。
 設計の経緯や「なぜそう決めたか」は [design.html](design.html)、作った順番は [history.md](history.md) を見てください。
 
 ---
@@ -146,8 +146,10 @@ erDiagram
 1. `ChatPage` → `POST /api/chat/conversations/{id}/messages` → `chat_service.send_message` が会話全体を AI に渡す。AI は必要なら `propose_words` という道具を呼ぶ → `word_candidates`（候補カード）に保存
 2. カードの「登録」→ `POST /api/chat/candidates/{id}/register` → `vocab_service.register_word`（会話の英文を `vocab_contexts` に保存）
 
-### Claude Desktop から登録（MCP）
-`mcp/src/english_app_mcp/server.py` の `register_word` → `client.py` → `POST /api/vocab` → `vocab_service.register_word`（例文は `source=mcp`）
+### Claude Desktop から登録・修正（MCP）
+- 登録：`mcp/src/english_app_mcp/server.py` の `register_word`／`register_words` → `tools.py` → `client.py` → `POST /api/vocab` → `vocab_service.register_word`（例文は `source=mcp`）。まとめて登録も、MCP の中で1件ずつ API を呼んでいます。
+- 修正・削除：`show_word`（意味#・例文# の番号を表示）→ `update_word`（`PATCH /api/vocab/{id}`）、`update_meaning`／`delete_meaning`（`/api/vocab/{id}/meanings/{id}`）、`update_example`／`delete_example`（`/api/vocab/{id}/contexts/{id}`）、`delete_word`（`DELETE /api/vocab/{id}`）。
+- MCP は Claude Desktop が Mac の中で起動するプログラム（stdio）なので、ブラウザやスマホの Claude からは使えません。
 
 ### 学習
 1. `StudyPage` → `POST /api/study/session` → `study_service.build_session`（出題の選び方・選択肢・例文の穴埋め）
@@ -169,6 +171,7 @@ erDiagram
 | 下のタブ | `frontend/src/App.tsx` の `TABS` |
 | テーブルに列を足す | `backend/app/models/*.py` を変更 → マイグレーションを作る（下の手順） |
 | 読み上げ | `frontend/src/lib/speech.ts` |
+| MCP の道具（Claude Desktop から使う機能）や Claude への説明文 | `mcp/src/english_app_mcp/server.py`（道具の定義と説明）、`tools.py`（中身）、`client.py`（API の呼び方） |
 | 単語の例文（並び順・重複・太字・どの文を出すか） | `frontend/src/lib/examples.ts`、表示は `components/ExampleList.tsx`（解説カードと単語ページで共通） |
 
 ### テーブルを変えるときの手順
