@@ -5,6 +5,7 @@ with a Japanese message so Claude can tell the user what went wrong.
 """
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -177,3 +178,82 @@ async def search_words(api: VocabApi, query: str) -> str:
     if len(items) == SEARCH_LIMIT:
         lines.append(f"（先頭{SEARCH_LIMIT}件のみ表示しています）")
     return "\n".join(lines)
+
+
+async def _call[T](action: Callable[[], Awaitable[T]], failed: str) -> T:
+    """Runs a backend call, turning its errors into a Japanese ToolError."""
+    try:
+        return await action()
+    except (BackendUnavailableError, BackendError) as exc:
+        raise ToolError(f"{failed}: {exc}") from exc
+
+
+def _describe(item: VocabDetail) -> str:
+    """The word with numbered meanings and examples, the numbers the edit tools take."""
+    lines = [f"{_name(item)} / {_facts(item)}"]
+    for m in item["meanings"]:
+        pos = f"（{m['part_of_speech']}）" if m["part_of_speech"] else ""
+        lines.append(f"意味#{m['id']}: {m['meaning_ja']}{pos}")
+    for c in item["contexts"]:
+        translation = f" — {c['japanese_translation']}" if c["japanese_translation"] else ""
+        lines.append(f"例文#{c['id']}: {c['english_sentence']}{translation}")
+    return "\n".join(lines)
+
+
+async def show_word(api: VocabApi, vocab_id: int) -> str:
+    item = await _call(lambda: api.detail(vocab_id), "単語を取得できませんでした")
+    return _describe(item)
+
+
+async def update_word(
+    api: VocabApi,
+    vocab_id: int,
+    *,
+    headword: str | None = None,
+    kind: str | None = None,
+    cefr: str | None = None,
+) -> str:
+    changes = {
+        k: v for k, v in {"headword": headword, "kind": kind, "cefr": cefr}.items() if v is not None
+    }
+    if not changes:
+        raise ToolError("変更する項目（headword・kind・cefr のどれか）を指定してください")
+    item = await _call(lambda: api.update(vocab_id, changes), "直せませんでした")
+    return "直しました\n" + _describe(item)
+
+
+async def update_meaning(
+    api: VocabApi,
+    vocab_id: int,
+    meaning_id: int,
+    *,
+    meaning_ja: str | None = None,
+    part_of_speech: str | None = None,
+) -> str:
+    changes = {
+        k: v
+        for k, v in {"meaning_ja": meaning_ja, "part_of_speech": part_of_speech}.items()
+        if v is not None
+    }
+    if not changes:
+        raise ToolError("変更する項目（meaning_ja・part_of_speech）を指定してください")
+    item = await _call(
+        lambda: api.update_meaning(vocab_id, meaning_id, changes), "意味を直せませんでした"
+    )
+    return "意味を直しました\n" + _describe(item)
+
+
+async def delete_meaning(api: VocabApi, vocab_id: int, meaning_id: int) -> str:
+    await _call(lambda: api.delete_meaning(vocab_id, meaning_id), "意味を削除できませんでした")
+    return "意味を削除しました\n" + await show_word(api, vocab_id)
+
+
+async def delete_example(api: VocabApi, vocab_id: int, example_id: int) -> str:
+    await _call(lambda: api.delete_context(vocab_id, example_id), "例文を削除できませんでした")
+    return "例文を削除しました\n" + await show_word(api, vocab_id)
+
+
+async def delete_word(api: VocabApi, vocab_id: int) -> str:
+    item = await _call(lambda: api.detail(vocab_id), "単語が見つかりませんでした")
+    await _call(lambda: api.delete(vocab_id), "削除できませんでした")
+    return f"{_name(item)} を単語帳から削除しました（学習の記録も消えました）"

@@ -41,7 +41,14 @@ class FakeBackend:
             "tags": [],
             "occurrences": [],
             "contexts": (
-                [{"english_sentence": sentence, "japanese_translation": "", "source": "chat"}]
+                [
+                    {
+                        "id": 1,
+                        "english_sentence": sentence,
+                        "japanese_translation": "",
+                        "source": "chat",
+                    }
+                ]
                 if sentence
                 else []
             ),
@@ -62,7 +69,49 @@ class FakeBackend:
             return httpx.Response(200, json=item)
         if request.method == "POST" and path == "/api/vocab":
             return self._register(json.loads(request.content))
+        if path.startswith("/api/vocab/") and request.method in ("PATCH", "DELETE"):
+            return self._edit(request)
         return _error(404, "NOT_FOUND", "Not Found")
+
+    def _edit(self, request: httpx.Request) -> httpx.Response:
+        parts = request.url.path.split("/")[3:]  # [id] or [id, "meanings"|"contexts", sub_id]
+        item = self.items.get(int(parts[0]))
+        if item is None:
+            return _error(404, "VOCAB_NOT_FOUND", "指定された単語が見つかりません")
+        body = json.loads(request.content) if request.content else {}
+        if len(parts) == 1 and request.method == "DELETE":
+            del self.items[item["id"]]
+            return httpx.Response(204)
+        if len(parts) == 1:
+            if "headword" in body:
+                taken = next(
+                    (
+                        i
+                        for i in self.items.values()
+                        if i["id"] != item["id"]
+                        and headword_key(i["headword"]) == headword_key(body["headword"])
+                    ),
+                    None,
+                )
+                if taken:
+                    return _error(409, "VOCAB_ALREADY_EXISTS", "同じ単語がすでに登録されています")
+                item["headword"] = normalize_headword(body["headword"])
+            for key in ("kind", "cefr"):
+                if key in body:
+                    item[key] = body[key]
+            return httpx.Response(200, json=item)
+        collection, sub_id = parts[1], int(parts[2])
+        entries = item[collection]
+        entry = next((e for e in entries if e["id"] == sub_id), None)
+        if entry is None:
+            return _error(404, "NOT_FOUND", "指定されたものが見つかりません")
+        if request.method == "DELETE":
+            if collection == "meanings" and len(entries) == 1:
+                return _error(409, "LAST_MEANING", "最後の意味は消せません")
+            entries.remove(entry)
+            return httpx.Response(204)
+        entry.update(body)
+        return httpx.Response(200, json=item)
 
     def _list(self, request: httpx.Request) -> httpx.Response:
         query = request.url.params.get("query", "").lower()
@@ -130,6 +179,7 @@ class FakeBackend:
         if sentence and all(c["english_sentence"] != sentence for c in item["contexts"]):
             item["contexts"].append(
                 {
+                    "id": len(item["contexts"]) + 1,
                     "english_sentence": sentence,
                     "japanese_translation": body.get("example_translation") or "",
                     "source": "mcp",

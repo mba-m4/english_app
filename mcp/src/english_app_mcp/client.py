@@ -28,6 +28,7 @@ class VocabMeaning(TypedDict):
 
 
 class VocabContext(TypedDict):
+    id: int
     english_sentence: str
     japanese_translation: str
 
@@ -104,7 +105,7 @@ class VocabApi:
             raise BackendUnavailableError(str(self._http.base_url).rstrip("/")) from exc
         if response.is_error:
             raise BackendError(_error_message(response))
-        return response.json()
+        return None if response.status_code == 204 else response.json()
 
     async def _page(
         self, text: str, kind: VocabKind | None, page: int, size: int
@@ -141,6 +142,26 @@ class VocabApi:
 
     async def detail(self, vocab_id: int) -> VocabDetail:
         return cast(VocabDetail, await self._request("GET", f"/api/vocab/{vocab_id}"))
+
+    async def update(self, vocab_id: int, changes: dict[str, Any]) -> VocabDetail:
+        """Fix the headword, kind or CEFR level of a word."""
+        path = f"/api/vocab/{vocab_id}"
+        return cast(VocabDetail, await self._request("PATCH", path, json=changes))
+
+    async def update_meaning(
+        self, vocab_id: int, meaning_id: int, changes: dict[str, Any]
+    ) -> VocabDetail:
+        path = f"/api/vocab/{vocab_id}/meanings/{meaning_id}"
+        return cast(VocabDetail, await self._request("PATCH", path, json=changes))
+
+    async def delete_meaning(self, vocab_id: int, meaning_id: int) -> None:
+        await self._request("DELETE", f"/api/vocab/{vocab_id}/meanings/{meaning_id}")
+
+    async def delete_context(self, vocab_id: int, context_id: int) -> None:
+        await self._request("DELETE", f"/api/vocab/{vocab_id}/contexts/{context_id}")
+
+    async def delete(self, vocab_id: int) -> None:
+        await self._request("DELETE", f"/api/vocab/{vocab_id}")
 
     async def register(self, registration: WordRegistration) -> VocabDetail:
         body = {k: v for k, v in registration.items() if v is not None}

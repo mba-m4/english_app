@@ -25,7 +25,17 @@ async def tools_by_name(server: MCPServer) -> dict[str, Tool]:
 
 
 async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> None:
-    assert set(await tools_by_name(server)) == {"register_word", "register_words", "search_words"}
+    assert set(await tools_by_name(server)) == {
+        "register_word",
+        "register_words",
+        "search_words",
+        "show_word",
+        "update_word",
+        "update_meaning",
+        "delete_meaning",
+        "delete_example",
+        "delete_word",
+    }
 
 
 async def test_register_word_description_sets_the_ground_rules(server: MCPServer) -> None:

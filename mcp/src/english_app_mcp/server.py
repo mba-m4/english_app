@@ -21,7 +21,10 @@ REQUEST_TIMEOUT_SECONDS = 15.0
 INSTRUCTIONS = """\
 ユーザーの英単語アプリ（個人用の単語帳）に、会話中に出てきた英単語・熟語を登録するためのツールです。
 登録は、ユーザーが頼んだとき（「この単語登録して」など）か、提案に同意したときだけ行ってください。
-登録済みか確かめたいときは search_words を使います。"""
+登録済みか確かめたいときは search_words を使います。
+間違えて登録したものは show_word で番号を確かめてから、update_word・update_meaning・
+delete_meaning・delete_example で直します。単語ごと消す delete_word は、ユーザーが
+はっきり「削除して」と言ったときだけ使います。"""
 
 REGISTER_RULES = """\
 - ユーザーが頼んだとき（「この単語登録して」「今の単語、単語帳に入れて」など）か、\
@@ -122,6 +125,99 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     ) -> str:
         async with make_api() as api:
             return await tools.search_words(api, query)
+
+    edits = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True)
+    removes = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True)
+    VocabId = Annotated[
+        int, Field(description="単語の id（register_word・search_words の結果に出る）")
+    ]
+
+    @server.tool(
+        title="単語の詳細",
+        description=(
+            "単語帳の単語1つの詳細を表示します。意味と例文に番号（意味#1、例文#2 など）が付くので、"
+            "直したり消したりする前に必ずこれで番号を確かめてください。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_word(vocab_id: VocabId) -> str:
+        async with make_api() as api:
+            return await tools.show_word(api, vocab_id)
+
+    @server.tool(
+        title="単語を直す",
+        description=(
+            "間違えて登録した単語の見出し語のつづり・種類（word/idiom）・CEFR を直します。"
+            "変えたい項目だけ指定します。直した先と同じ単語がもうある場合は直せないので、"
+            "そのときはユーザーに伝えて、どちらかを消すか相談してください。"
+        ),
+        annotations=edits,
+    )
+    async def update_word(
+        vocab_id: VocabId,
+        headword: Annotated[str | None, Field(description="正しい見出し語（辞書形）")] = None,
+        kind: Annotated[
+            Literal["word", "idiom"] | None, Field(description="1語なら word、熟語なら idiom")
+        ] = None,
+        cefr: Annotated[Cefr | None, Field(description="正しい CEFR レベル")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await tools.update_word(api, vocab_id, headword=headword, kind=kind, cefr=cefr)
+
+    @server.tool(
+        title="意味を直す",
+        description="単語の意味の1つ（show_word の 意味#番号）の日本語訳や品詞を直します。",
+        annotations=edits,
+    )
+    async def update_meaning(
+        vocab_id: VocabId,
+        meaning_id: Annotated[int, Field(description="show_word で見た 意味#番号 の番号")],
+        meaning_ja: Annotated[str | None, Field(description="正しい日本語の意味")] = None,
+        part_of_speech: Annotated[str | None, Field(description=_desc("part_of_speech"))] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await tools.update_meaning(
+                api, vocab_id, meaning_id, meaning_ja=meaning_ja, part_of_speech=part_of_speech
+            )
+
+    @server.tool(
+        title="意味を消す",
+        description=(
+            "間違った意味を1つ消します（show_word の 意味#番号）。最後の1つは消せないので、"
+            "そのときは update_meaning で書き換えてください。"
+        ),
+        annotations=removes,
+    )
+    async def delete_meaning(
+        vocab_id: VocabId,
+        meaning_id: Annotated[int, Field(description="show_word で見た 意味#番号 の番号")],
+    ) -> str:
+        async with make_api() as api:
+            return await tools.delete_meaning(api, vocab_id, meaning_id)
+
+    @server.tool(
+        title="例文を消す",
+        description="間違って付いた例文を1つ消します（show_word の 例文#番号）。",
+        annotations=removes,
+    )
+    async def delete_example(
+        vocab_id: VocabId,
+        example_id: Annotated[int, Field(description="show_word で見た 例文#番号 の番号")],
+    ) -> str:
+        async with make_api() as api:
+            return await tools.delete_example(api, vocab_id, example_id)
+
+    @server.tool(
+        title="単語を削除",
+        description=(
+            "単語を単語帳から削除します。意味・例文・学習の記録もすべて消え、元に戻せません。"
+            "ユーザーがその単語の削除をはっきり頼んだときだけ使い、迷ったら先に確認してください。"
+        ),
+        annotations=removes,
+    )
+    async def delete_word(vocab_id: VocabId) -> str:
+        async with make_api() as api:
+            return await tools.delete_word(api, vocab_id)
 
     return server
 
