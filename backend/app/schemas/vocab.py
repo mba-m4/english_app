@@ -41,6 +41,7 @@ class WordRegistration(BaseModel):
 class VocabContextRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    id: int
     english_sentence: str
     japanese_translation: str
     source: ContextSource
@@ -115,13 +116,24 @@ class VocabOverview(BaseModel):
 
 
 class VocabUpdate(BaseModel):
-    """Partial update: `cefr` may be null (undetermined); `tag_ids` replaces the set."""
+    """Partial update: `cefr` may be null (undetermined); `tag_ids` replaces the set;
+    `headword` and `kind` fix a mistaken registration."""
 
     cefr: Cefr | None = None
     tag_ids: list[int] | None = None
+    headword: NonEmptyStr | None = None
+    kind: VocabKind | None = None
 
     @model_validator(mode="after")
-    def _reject_null_tags(self) -> Self:
-        if "tag_ids" in self.model_fields_set and self.tag_ids is None:
-            raise ValueError("tag_ids cannot be null")
+    def _reject_nulls(self) -> Self:
+        for field in ("tag_ids", "headword", "kind"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
         return self
+
+
+class MeaningUpdate(BaseModel):
+    """Fix one meaning: its Japanese and/or its part of speech."""
+
+    meaning_ja: NonEmptyStr | None = None
+    part_of_speech: str | None = None

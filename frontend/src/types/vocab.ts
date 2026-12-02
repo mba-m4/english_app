@@ -57,6 +57,7 @@ export interface VocabDetail {
 }
 
 export interface VocabContext {
+  id: number
   english_sentence: string
   japanese_translation: string
   source: 'chat' | 'mcp'

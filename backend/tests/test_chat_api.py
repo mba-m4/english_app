@@ -1,5 +1,6 @@
 from collections.abc import Generator
 from typing import Any
+from unittest.mock import ANY
 
 import pytest
 from fastapi.testclient import TestClient
@@ -124,6 +125,7 @@ def test_registering_a_card_adds_the_word_with_the_chat_sentence(
     assert word["headword"] == "freak out"
     assert word["contexts"] == [
         {
+            "id": ANY,
             "english_sentence": "I totally freaked out.",
             "japanese_translation": "完全にパニクった。",
             "source": "chat",

@@ -7,6 +7,7 @@ from app.api.entries import DbSession
 from app.core.clock import AddedWithin, added_since, get_today
 from app.schemas.vocab import (
     CefrFilter,
+    MeaningUpdate,
     VocabDetail,
     VocabKind,
     VocabList,
@@ -67,6 +68,24 @@ def get_vocab(vocab_id: int, db: DbSession, today: Today) -> VocabDetail:
 def update_vocab(vocab_id: int, data: VocabUpdate, db: DbSession, today: Today) -> VocabDetail:
     detail = vocab_service.update_item(db, vocab_id, data)
     return detail.model_copy(update={"recall_state": study_service.recall_of(db, vocab_id, today)})
+
+
+@router.patch("/{vocab_id}/meanings/{meaning_id}", response_model=VocabDetail)
+def update_meaning(
+    vocab_id: int, meaning_id: int, data: MeaningUpdate, db: DbSession, today: Today
+) -> VocabDetail:
+    vocab_service.update_meaning(db, vocab_id, meaning_id, data)
+    return get_vocab(vocab_id, db, today)
+
+
+@router.delete("/{vocab_id}/meanings/{meaning_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_meaning(vocab_id: int, meaning_id: int, db: DbSession) -> None:
+    vocab_service.delete_meaning(db, vocab_id, meaning_id)
+
+
+@router.delete("/{vocab_id}/contexts/{context_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_context(vocab_id: int, context_id: int, db: DbSession) -> None:
+    vocab_service.delete_context(db, vocab_id, context_id)
 
 
 @router.delete("/{vocab_id}", status_code=status.HTTP_204_NO_CONTENT)

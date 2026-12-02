@@ -12,12 +12,14 @@ const dread: VocabDetail = {
   recall_state: 'learning',
   contexts: [
     {
+      id: 1,
       english_sentence: "I'm really dreading tomorrow's work.",
       japanese_translation: '明日の仕事がすごく憂鬱だ。',
       source: 'chat',
       conversation_id: 3,
     },
     {
+      id: 2,
       english_sentence: 'I dread Mondays.',
       japanese_translation: '月曜が嫌でたまらない。',
       source: 'mcp',
@@ -101,6 +103,7 @@ describe('examplesOf with translations that only mention the word in their examp
       ...grab,
       contexts: [
         {
+          id: 3,
           english_sentence: 'I went home.',
           japanese_translation: '帰った',
           source: 'chat' as const,

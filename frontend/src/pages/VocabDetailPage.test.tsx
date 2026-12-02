@@ -88,12 +88,14 @@ describe('VocabDetailPage', () => {
       ...hungryDetail,
       contexts: [
         {
+          id: 1,
           english_sentence: "I'm starving, let's grab lunch.",
           japanese_translation: '腹ぺこ、昼ごはん行こう。',
           source: 'chat',
           conversation_id: 3,
         },
         {
+          id: 2,
           english_sentence: 'Are you hungry yet?',
           japanese_translation: 'もうお腹すいた？',
           source: 'mcp',

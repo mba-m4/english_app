@@ -22,6 +22,7 @@ from app.schemas.tag import TagRead
 from app.schemas.vocab import (
     CefrFilter,
     ContextSource,
+    MeaningUpdate,
     SuggestedVocab,
     TagCount,
     VocabContextRead,
@@ -319,8 +320,55 @@ def detail(db: Session, vocab_id: int) -> VocabDetail:
     )
 
 
+class VocabAlreadyExistsError(AppError):
+    def __init__(self, vocab_id: int) -> None:
+        super().__init__(
+            status.HTTP_409_CONFLICT,
+            "VOCAB_ALREADY_EXISTS",
+            "同じ単語がすでに登録されています",
+            {"vocab_id": vocab_id},
+        )
+
+
+class MeaningNotFoundError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND, "MEANING_NOT_FOUND", "指定された意味が見つかりません"
+        )
+
+
+class MeaningAlreadyExistsError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            status.HTTP_409_CONFLICT, "MEANING_ALREADY_EXISTS", "同じ意味がすでにあります"
+        )
+
+
+class LastMeaningError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            status.HTTP_409_CONFLICT,
+            "LAST_MEANING",
+            "最後の意味は消せません。単語ごと削除するか、意味を書き換えてください",
+        )
+
+
+class ContextNotFoundError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            status.HTTP_404_NOT_FOUND, "CONTEXT_NOT_FOUND", "指定された例文が見つかりません"
+        )
+
+
 def update_item(db: Session, vocab_id: int, data: VocabUpdate) -> VocabDetail:
     item = get_item(db, vocab_id)
+    if data.headword is not None or data.kind is not None:
+        kind = data.kind or item.kind
+        headword = display_headword(data.headword or item.headword)
+        other = find_item(db, kind, headword)
+        if other is not None and other.id != item.id:
+            raise VocabAlreadyExistsError(other.id)
+        item.kind, item.headword = kind, headword
     if "cefr" in data.model_fields_set:
         item.cefr = data.cefr
     if data.tag_ids is not None:
@@ -331,6 +379,46 @@ def update_item(db: Session, vocab_id: int, data: VocabUpdate) -> VocabDetail:
 
 def delete_item(db: Session, vocab_id: int) -> None:
     db.delete(get_item(db, vocab_id))
+    db.commit()
+
+
+def _meaning(item: VocabItem, meaning_id: int) -> VocabMeaning:
+    meaning = next((m for m in item.meanings if m.id == meaning_id), None)
+    if meaning is None:
+        raise MeaningNotFoundError()
+    return meaning
+
+
+def update_meaning(db: Session, vocab_id: int, meaning_id: int, data: MeaningUpdate) -> VocabDetail:
+    item = get_item(db, vocab_id)
+    meaning = _meaning(item, meaning_id)
+    if data.meaning_ja is not None:
+        text = data.meaning_ja.strip()
+        if any(m.meaning_ja == text and m.id != meaning.id for m in item.meanings):
+            raise MeaningAlreadyExistsError()
+        meaning.meaning_ja = text
+    if "part_of_speech" in data.model_fields_set:
+        meaning.part_of_speech = to_japanese(data.part_of_speech)
+    db.commit()
+    return detail(db, vocab_id)
+
+
+def delete_meaning(db: Session, vocab_id: int, meaning_id: int) -> None:
+    """Remove a wrong meaning; the last one stays (a word with none can't be studied)."""
+    item = get_item(db, vocab_id)
+    meaning = _meaning(item, meaning_id)
+    if len(item.meanings) == 1:
+        raise LastMeaningError()
+    item.meanings.remove(meaning)
+    db.commit()
+
+
+def delete_context(db: Session, vocab_id: int, context_id: int) -> None:
+    item = get_item(db, vocab_id)
+    context = next((c for c in item.contexts if c.id == context_id), None)
+    if context is None:
+        raise ContextNotFoundError()
+    item.contexts.remove(context)
     db.commit()
 
 

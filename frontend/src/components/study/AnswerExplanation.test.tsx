@@ -54,6 +54,7 @@ describe('AnswerExplanation', () => {
             ...beatDetail,
             contexts: [
               {
+                id: 1,
                 english_sentence: "I'm totally beat after that hike.",
                 japanese_translation: 'あのハイキングの後でくたくた。',
                 source: 'mcp',
@@ -75,6 +76,7 @@ describe('AnswerExplanation', () => {
 
   it('shows three examples and the rest on request', async () => {
     const many = Array.from({ length: 5 }, (_, i) => ({
+      id: 2,
       english_sentence: `I'm beat number ${i}.`,
       japanese_translation: `くたくた${i}`,
       source: 'chat' as const,

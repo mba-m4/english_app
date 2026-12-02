@@ -1,4 +1,5 @@
 from typing import Any
+from unittest.mock import ANY
 
 from fastapi.testclient import TestClient
 
@@ -26,6 +27,7 @@ def test_registers_a_word_with_the_sentence_it_came_from(client: TestClient) -> 
     assert [m["meaning_ja"] for m in word["meanings"]] == ["パニックになる"]
     assert word["contexts"] == [
         {
+            "id": ANY,
             "english_sentence": "I totally freaked out when I saw the bill.",
             "japanese_translation": "請求書を見て完全にパニクった。",
             "source": "mcp",
