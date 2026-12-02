@@ -157,6 +157,12 @@ class VocabApi:
     async def delete_meaning(self, vocab_id: int, meaning_id: int) -> None:
         await self._request("DELETE", f"/api/vocab/{vocab_id}/meanings/{meaning_id}")
 
+    async def update_context(
+        self, vocab_id: int, context_id: int, changes: dict[str, Any]
+    ) -> VocabDetail:
+        path = f"/api/vocab/{vocab_id}/contexts/{context_id}"
+        return cast(VocabDetail, await self._request("PATCH", path, json=changes))
+
     async def delete_context(self, vocab_id: int, context_id: int) -> None:
         await self._request("DELETE", f"/api/vocab/{vocab_id}/contexts/{context_id}")
 

@@ -248,6 +248,30 @@ async def delete_meaning(api: VocabApi, vocab_id: int, meaning_id: int) -> str:
     return "意味を削除しました\n" + await show_word(api, vocab_id)
 
 
+async def update_example(
+    api: VocabApi,
+    vocab_id: int,
+    example_id: int,
+    *,
+    english_sentence: str | None = None,
+    japanese_translation: str | None = None,
+) -> str:
+    changes = {
+        k: v
+        for k, v in {
+            "english_sentence": english_sentence,
+            "japanese_translation": japanese_translation,
+        }.items()
+        if v is not None
+    }
+    if not changes:
+        raise ToolError("変更する項目（english_sentence・japanese_translation）を指定してください")
+    item = await _call(
+        lambda: api.update_context(vocab_id, example_id, changes), "例文を直せませんでした"
+    )
+    return "例文を直しました\n" + _describe(item)
+
+
 async def delete_example(api: VocabApi, vocab_id: int, example_id: int) -> str:
     await _call(lambda: api.delete_context(vocab_id, example_id), "例文を削除できませんでした")
     return "例文を削除しました\n" + await show_word(api, vocab_id)

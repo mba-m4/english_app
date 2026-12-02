@@ -23,7 +23,7 @@ INSTRUCTIONS = """\
 登録は、ユーザーが頼んだとき（「この単語登録して」など）か、提案に同意したときだけ行ってください。
 登録済みか確かめたいときは search_words を使います。
 間違えて登録したものは show_word で番号を確かめてから、update_word・update_meaning・
-delete_meaning・delete_example で直します。単語ごと消す delete_word は、ユーザーが
+update_example・delete_meaning・delete_example で直します。単語ごと消す delete_word は、ユーザーが
 はっきり「削除して」と言ったときだけ使います。"""
 
 REGISTER_RULES = """\
@@ -194,6 +194,29 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     ) -> str:
         async with make_api() as api:
             return await tools.delete_meaning(api, vocab_id, meaning_id)
+
+    @server.tool(
+        title="例文を直す",
+        description=(
+            "例文（show_word の 例文#番号）の英文や和訳をその場で直します。"
+            "消して登録し直す必要はありません。変えたい項目だけ指定します。"
+        ),
+        annotations=edits,
+    )
+    async def update_example(
+        vocab_id: VocabId,
+        example_id: Annotated[int, Field(description="show_word で見た 例文#番号 の番号")],
+        english_sentence: Annotated[str | None, Field(description="正しい英文")] = None,
+        japanese_translation: Annotated[str | None, Field(description="正しい和訳")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await tools.update_example(
+                api,
+                vocab_id,
+                example_id,
+                english_sentence=english_sentence,
+                japanese_translation=japanese_translation,
+            )
 
     @server.tool(
         title="例文を消す",

@@ -22,7 +22,7 @@ Claude Desktop がこのサーバーを（stdio で）起動し、サーバー�
 - 「grab の意味が違ってた、見せて」→ `show_word` が意味と例文を番号付き（意味#12、例文#3）で表示
 - 「意味#12 を『つかむ』に直して」→ `update_meaning`／「その意味は消して」→ `delete_meaning`
 - 「grabb じゃなくて grab だった」→ `update_word`（見出し語・種類・CEFR）
-- 「その例文は違う、消して」→ `delete_example`
+- 「その例文の和訳が違う、直して」→ `update_example`（英文・和訳をその場で修正）／「その例文は違う、消して」→ `delete_example`
 - 「その単語ごと消して」→ `delete_word`（あなたがはっきり頼んだときだけ使うよう、Claude に伝えてあります。学習の記録も消え、元に戻せません）
 
 ## 使えるところ（制限）

@@ -33,6 +33,7 @@ async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> No
         "update_word",
         "update_meaning",
         "delete_meaning",
+        "update_example",
         "delete_example",
         "delete_word",
     }

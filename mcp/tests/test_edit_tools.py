@@ -6,6 +6,7 @@ from english_app_mcp.tools import (
     delete_meaning,
     delete_word,
     show_word,
+    update_example,
     update_meaning,
     update_word,
 )
@@ -84,3 +85,21 @@ async def test_a_word_is_deleted(backend: FakeBackend) -> None:
 
     assert "grabb" in text and "削除しました" in text
     assert vocab_id not in backend.items
+
+
+async def test_an_example_translation_is_corrected_in_place(backend: FakeBackend) -> None:
+    vocab_id = backend.add("grab", "さっと取る", sentence="I'll grab lunch.")
+
+    text = await update_example(
+        backend.api(), vocab_id, 1, japanese_translation="昼ごはん買ってくる。"
+    )
+
+    assert "例文を直しました" in text
+    assert "例文#1: I'll grab lunch. — 昼ごはん買ってくる。" in text
+
+
+async def test_update_example_needs_something_to_change(backend: FakeBackend) -> None:
+    vocab_id = backend.add("grab", "さっと取る", sentence="I'll grab lunch.")
+
+    with pytest.raises(ToolError, match="変更する項目"):
+        await update_example(backend.api(), vocab_id, 1)
