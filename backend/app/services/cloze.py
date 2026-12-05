@@ -114,7 +114,9 @@ def _part(word: str, idiom: bool) -> _Part:
     if lower in _REFLEXIVES:
         return _Part(_words(lambda t: bool(t.forms & _REFLEXIVE_WORDS)), range(1, 2))
     if idiom and lower in _ARTICLES:
-        return _Part(_words(lambda t: bool(t.forms & _ARTICLES)), range(1, -1, -1), True, gap_after=1)
+        return _Part(
+            _words(lambda t: bool(t.forms & _ARTICLES)), range(1, -1, -1), True, gap_after=1
+        )
     if idiom and lower == "be":
         return _Part(lambda ts: "be" in ts[0].forms, range(1, 2), gap_after=_MAX_GAP)
     return _Part(lambda ts: lower in ts[0].forms, range(1, 2), blank=True)
