@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.clock import AddedWithin
+from app.schemas.ai import AnswerExplanation
 from app.schemas.vocab import Cefr, CefrFilter, VocabDetail, VocabKind
 from app.services.srs import RecallState, SelfGrade
 
@@ -153,3 +154,18 @@ class StudyProgress(BaseModel):
     # Words with at least one scene, each counted once (the シーン別 tile).
     tagged: RecallCounts
     added_today: RecallCounts
+
+
+class ExplainRequest(BaseModel):
+    """The question as the learner saw it; the right answer is the server's."""
+
+    quiz_type: QuizType
+    prompt: Annotated[str, Field(min_length=1, max_length=1000)]
+    hint: Annotated[str, Field(max_length=1000)] | None = None
+    choices: Annotated[list[Annotated[str, Field(max_length=500)]], Field(max_length=8)] = []
+    selected_answer: Annotated[str, Field(max_length=500)] | None = None
+
+
+class ExplanationResponse(AnswerExplanation):
+    # True when the explanation was saved earlier and the AI was not asked again.
+    cached: bool

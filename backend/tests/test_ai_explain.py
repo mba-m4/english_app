@@ -21,6 +21,7 @@ QUESTION = QuizQuestion(
     choices=["final", "finally", "finish", "fine"],
     answer="final",
     selected="finally",
+    correct=False,
     headword="final",
     meanings=["形容詞: 最後の・最終的な"],
     cefr="A2",
@@ -47,7 +48,7 @@ def test_explain_answer_sends_the_whole_question_and_parses_the_explanation() ->
 
 def test_a_right_answer_is_sent_as_right() -> None:
     fake = FakeAnthropic(tool_use_response(EXPLANATION, name="explain_answer"))
-    right = QuizQuestion(**{**QUESTION.__dict__, "selected": "final"})
+    right = QuizQuestion(**{**QUESTION.__dict__, "selected": "final", "correct": True})
 
     explain_answer(claude(fake), right, model="claude-haiku-4-5")
 

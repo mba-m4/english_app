@@ -4,12 +4,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.api.ai import LlmFactoryDep
 from app.core.clock import AddedWithin, added_since, get_today
 from app.core.db import get_db
 from app.schemas.study import (
     BoardCard,
     BoardMove,
     BoardResponse,
+    ExplainRequest,
+    ExplanationResponse,
     ReviewRequest,
     ReviewResponse,
     SessionRequest,
@@ -20,7 +23,7 @@ from app.schemas.study import (
     StudyStats,
 )
 from app.schemas.vocab import CefrFilter, VocabKind
-from app.services import study_service
+from app.services import settings_service, study_service
 
 router = APIRouter(prefix="/api/study", tags=["study"])
 
@@ -54,6 +57,14 @@ def create_session(data: SessionRequest, db: DbSession, today: Today) -> Session
 @router.post("/{study_item_id}/review", response_model=ReviewResponse)
 def review(study_item_id: int, data: ReviewRequest, db: DbSession, today: Today) -> ReviewResponse:
     return study_service.review(db, study_item_id, data, today)
+
+
+@router.post("/{study_item_id}/explanation", response_model=ExplanationResponse)
+def explain(
+    study_item_id: int, data: ExplainRequest, db: DbSession, llms: LlmFactoryDep
+) -> ExplanationResponse:
+    model = settings_service.get_settings(db).ai_model
+    return study_service.explain(db, llms.for_model(model), model, study_item_id, data)
 
 
 @router.get("/board", response_model=BoardResponse)

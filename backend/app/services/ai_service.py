@@ -357,6 +357,7 @@ class QuizQuestion:
     answer: str
     # What the learner picked, typed or said; None when they gave up.
     selected: str | None
+    correct: bool
     headword: str
     meanings: list[str]
     cefr: str | None
@@ -366,7 +367,7 @@ def _question_text(q: QuizQuestion) -> str:
     if q.selected is None:
         learner = "答えなかった"
     else:
-        learner = f"{q.selected}（{'正解' if q.selected == q.answer else '不正解'}）"
+        learner = f"{q.selected}（{'正解' if q.correct else '不正解'}）"
     lines = [
         f"問題形式: {_QUIZ_TYPE_NAMES.get(q.quiz_type, q.quiz_type)}",
         f"問題: {q.prompt}",

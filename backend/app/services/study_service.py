@@ -1,3 +1,4 @@
+import json
 import random
 from collections import Counter
 from dataclasses import dataclass
@@ -12,12 +13,14 @@ from sqlalchemy.orm import Session
 from app.core.clock import added_since, local_midnight_utc
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import StudyItem, StudyLog, VocabItem
+from app.models import QuizExplanation, StudyItem, StudyLog, VocabItem
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.study import (
     BoardCard,
     BoardResponse,
     CalendarDay,
+    ExplainRequest,
+    ExplanationResponse,
     ForecastDay,
     QuizItem,
     QuizType,
@@ -34,9 +37,11 @@ from app.schemas.study import (
 )
 from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
+from app.services.ai_service import QuizQuestion, explain_answer
 from app.services.answer_check import answers_match
 from app.services.cloze import cloze_of
 from app.services.distractors import Option, pick_distractors
+from app.services.llm.base import LlmClient
 from app.services.srs import (
     DEFAULT_EASE_FACTOR,
     REMEMBERED_INTERVAL_DAYS,
@@ -276,26 +281,81 @@ class StudyItemNotFoundError(AppError):
         )
 
 
-def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) -> ReviewResponse:
+def _grade(item: StudyItem, quiz_type: QuizType, selected: str | None) -> ReviewResult:
+    if selected is None:
+        return "skip"
+    if quiz_type in ("ja_to_en_input", "speaking"):
+        right = answers_match(selected, item.vocab_item.headword)
+    elif quiz_type == "en_to_ja":
+        # Any meaning of the word is a right answer.
+        right = selected in meanings_of(item)
+    else:
+        right = selected == answer_of(item, quiz_type)
+    return "correct" if right else "incorrect"
+
+
+def _get_study_item(db: Session, study_item_id: int) -> StudyItem:
     item = db.get(StudyItem, study_item_id)
     if item is None:
         raise StudyItemNotFoundError(study_item_id)
+    return item
+
+
+def explain(
+    db: Session, llm: LlmClient, model: str, study_item_id: int, data: ExplainRequest
+) -> ExplanationResponse:
+    """The AI's explanation of a question, saved so the same answer is explained once."""
+    item = _get_study_item(db, study_item_id)
+    key = json.dumps([data.quiz_type, data.prompt, data.selected_answer], ensure_ascii=False)
+    saved = db.scalars(
+        select(QuizExplanation).where(
+            QuizExplanation.vocab_item_id == item.vocab_item_id,
+            QuizExplanation.question_key == key,
+        )
+    ).one_or_none()
+    if saved is not None:
+        return ExplanationResponse(**json.loads(saved.body), cached=True)
+
+    vocab = item.vocab_item
+    explanation = explain_answer(
+        llm,
+        QuizQuestion(
+            quiz_type=data.quiz_type,
+            prompt=data.prompt,
+            hint=data.hint,
+            choices=data.choices,
+            answer=answer_of(item, data.quiz_type),
+            selected=data.selected_answer,
+            correct=_grade(item, data.quiz_type, data.selected_answer) == "correct",
+            headword=vocab.headword,
+            meanings=[
+                f"{m.part_of_speech}: {m.meaning_ja}" if m.part_of_speech else m.meaning_ja
+                for m in vocab.meanings
+            ],
+            cefr=vocab.cefr,
+        ),
+        model,
+    )
+    db.add(
+        QuizExplanation(
+            vocab_item_id=vocab.id,
+            question_key=key,
+            body=explanation.model_dump_json(),
+            model=model,
+        )
+    )
+    db.commit()
+    return ExplanationResponse(**explanation.model_dump(), cached=False)
+
+
+def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) -> ReviewResponse:
+    item = _get_study_item(db, study_item_id)
     answer = answer_of(item, data.quiz_type)
     result: ReviewResult
     if data.self_grade is not None:
         result = "incorrect" if data.self_grade == "again" else "correct"
-    elif data.selected_answer is None:
-        result = "skip"
-    elif data.quiz_type in ("ja_to_en_input", "speaking"):
-        matched = answers_match(data.selected_answer, item.vocab_item.headword)
-        result = "correct" if matched else "incorrect"
-    elif data.quiz_type == "en_to_ja":
-        # Any meaning of the word is a right answer.
-        result = "correct" if data.selected_answer in meanings_of(item) else "incorrect"
-    elif data.selected_answer == answer:
-        result = "correct"
     else:
-        result = "incorrect"
+        result = _grade(item, data.quiz_type, data.selected_answer)
 
     state, due = apply_review(
         SrsState(item.interval_days, item.ease_factor, item.repetitions),
