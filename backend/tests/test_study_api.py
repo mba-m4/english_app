@@ -1,9 +1,11 @@
+import random
 from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.services import study_service
 from tests.study_helpers import TODAY, save, seed_feelings, study_items, vocab
 
 pytestmark = pytest.mark.usefixtures("fixed_today")
@@ -14,6 +16,11 @@ def _session(client: TestClient, **body: object) -> list[dict[str, object]]:
     assert response.status_code == 200, response.text
     items: list[dict[str, object]] = response.json()["items"]
     return items
+
+
+def _asking(items: list[dict[str, object]], prompt: str) -> dict[str, object]:
+    """The question about one word; sessions come in random order."""
+    return next(i for i in items if i["prompt"] == prompt)
 
 
 def _review(client: TestClient, item_id: int, **body: object) -> dict[str, object]:
@@ -123,8 +130,7 @@ def test_en_to_ja_shows_the_word_and_offers_meanings_of_other_words(client: Test
 
     items = _session(client, quiz_type="en_to_ja")
 
-    first = items[0]
-    assert first["prompt"] == "sleepy"
+    first = _asking(items, "sleepy")
     choices = first["choices"]
     assert isinstance(choices, list)
     assert "眠い" in choices
@@ -136,9 +142,8 @@ def test_en_to_ja_shows_the_word_and_offers_meanings_of_other_words(client: Test
 def test_ja_to_en_shows_the_meaning_and_offers_other_headwords(client: TestClient) -> None:
     seed_feelings(client)
 
-    first = _session(client, quiz_type="ja_to_en")[0]
+    first = _asking(_session(client, quiz_type="ja_to_en"), "眠い")
 
-    assert first["prompt"] == "眠い"
     assert set(first["choices"]) == {"sleepy", "hungry", "exhausted", "beat"}  # type: ignore[arg-type]
 
 
@@ -146,9 +151,9 @@ def test_a_word_with_several_meanings_is_asked_with_all_of_them(client: TestClie
     save(client, "勝った", "We beat them.", vocab("beat", "打ち負かす", "A2"))
     save(client, "くたくた", "I'm beat.", vocab("beat", "くたくたの", "B2"))
 
-    first = _session(client, quiz_type="ja_to_en")[0]
+    (only,) = _session(client, quiz_type="ja_to_en")
 
-    assert first["prompt"] == "打ち負かす／くたくたの"
+    assert only["prompt"] == "打ち負かす／くたくたの"
 
 
 def test_fewer_choices_when_there_are_few_words(client: TestClient) -> None:
@@ -167,13 +172,34 @@ def test_session_puts_due_reviews_first_then_new_then_not_yet_due(
     items = study_items(client, db_session)
     items["beat"].repetitions, items["beat"].interval_days = 1, 1
     items["beat"].due_date = date(2026, 10, 9)
+    items["beat"].last_reviewed_at = datetime(2026, 10, 8, 3)
     items["sleepy"].repetitions, items["sleepy"].interval_days = 2, 3
     items["sleepy"].due_date = date(2026, 10, 12)
+    items["sleepy"].last_reviewed_at = datetime(2026, 10, 9, 3)
     db_session.commit()
 
-    prompts = [i["prompt"] for i in _session(client, quiz_type="en_to_ja")]
+    def picked(limit: int) -> set[object]:
+        return {i["prompt"] for i in _session(client, quiz_type="en_to_ja", limit=limit)}
 
-    assert prompts == ["beat", "hungry", "exhausted", "sleepy"]
+    assert picked(1) == {"beat"}
+    assert picked(3) == {"beat", "hungry", "exhausted"}
+    assert picked(4) == {"beat", "hungry", "exhausted", "sleepy"}
+
+
+def test_session_asks_in_random_order_not_registration_order(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    words = ["apple", "bread", "cheese", "dinner", "egg", "fish", "grape", "honey"]
+    for word in words:
+        save(client, word, f"I like {word}.", vocab(word, f"{word}の意味"))
+
+    orders = set()
+    for seed in range(5):
+        monkeypatch.setattr(study_service, "_rng", random.Random(seed))
+        orders.add(tuple(i["prompt"] for i in _session(client, quiz_type="en_to_ja")))
+
+    assert len(orders) > 1
+    assert all(sorted(map(str, order)) == words for order in orders)
 
 
 def test_session_filters_by_status_and_respects_limit(
@@ -200,7 +226,7 @@ def test_session_items_point_at_the_word(client: TestClient, db_session: Session
     seed_feelings(client)
     items = study_items(client, db_session)
 
-    first = _session(client, quiz_type="en_to_ja")[0]
+    first = _asking(_session(client, quiz_type="en_to_ja"), "sleepy")
 
     assert first["study_item_id"] == items["sleepy"].id
     assert first["vocab_id"] == items["sleepy"].vocab_item_id

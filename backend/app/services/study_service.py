@@ -135,15 +135,23 @@ MAX_DISTRACTORS = 3
 _rng = random.Random()
 
 
-def _priority(item: StudyItem, today: date) -> tuple[int, date, int]:
+def _bucket(item: StudyItem, today: date) -> int:
     # Reviews that are due come first, then new items, then reviews not due yet.
     if status_of(item, today) == "new":
-        bucket = 1
-    elif item.due_date <= today:
-        bucket = 0
-    else:
-        bucket = 2
-    return bucket, item.due_date, item.id
+        return 1
+    return 0 if item.due_date <= today else 2
+
+
+def _pick(candidates: list[StudyItem], limit: int, today: date) -> list[StudyItem]:
+    """Which items a session asks, by bucket but at random inside one, in random order.
+
+    Registration order must not leak into the session, or the learner can guess the
+    next word from the last one."""
+    keyed = [(_bucket(i, today), _rng.random(), i) for i in candidates]
+    keyed.sort(key=lambda k: k[:2])
+    picked = [i for *_, i in keyed[:limit]]
+    _rng.shuffle(picked)
+    return picked
 
 
 CLOZE_BLANK = "_____"
@@ -241,10 +249,10 @@ def build_session(db: Session, request: SessionRequest, today: date) -> SessionR
         if request.status in ("all", status_of(i, today))
         and (request.quiz_type != "cloze" or _cloze_for(i) is not None)
     ]
-    candidates.sort(key=lambda i: _priority(i, today))
     return SessionResponse(
         items=[
-            _quiz_item(i, request.quiz_type, studyable, today) for i in candidates[: request.limit]
+            _quiz_item(i, request.quiz_type, studyable, today)
+            for i in _pick(candidates, request.limit, today)
         ]
     )
 
