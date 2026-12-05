@@ -36,6 +36,7 @@ from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
 from app.services.answer_check import answers_match
 from app.services.cloze import cloze_of
+from app.services.distractors import Option, pick_distractors
 from app.services.srs import (
     DEFAULT_EASE_FACTOR,
     REMEMBERED_INTERVAL_DAYS,
@@ -173,6 +174,18 @@ def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
     return cloze_of(vocab.headword, phrases)
 
 
+def _option(item: StudyItem, english: bool) -> Option:
+    """The word as a choice: its headword, or its first meaning."""
+    vocab = item.vocab_item
+    meanings = vocab.meanings if english else vocab.meanings[:1]
+    return Option(
+        text=vocab.headword if english else meanings[0].meaning_ja,
+        kind=vocab.kind,
+        parts_of_speech=frozenset(m.part_of_speech for m in meanings if m.part_of_speech),
+        cefr=vocab.cefr,
+    )
+
+
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
     if quiz_type == "en_to_ja":
         return meanings_of(item)[0]
@@ -212,21 +225,25 @@ def _quiz_item(
         return quiz(vocab.headword, [], answer=answer)
 
     hint = None
-    others = [i for i in studyable if i.id != item.id]
-    if quiz_type == "en_to_ja":
+    # A word sharing a meaning with this one would be a second right answer.
+    own = set(meanings_of(item))
+    others = [i for i in studyable if i.id != item.id and not own & set(meanings_of(i))]
+    english = quiz_type != "en_to_ja"
+    if not english:
         prompt = vocab.headword
-        # Every meaning of the word is right, so none can be a distractor.
-        own = set(meanings_of(item))
-        pool = {meanings_of(i)[0] for i in others} - own
+    elif quiz_type == "cloze":
+        cloze = _cloze_for(item)
+        assert cloze is not None, "build_session only asks items that have a cloze"
+        prompt, hint = cloze
     else:
-        if quiz_type == "cloze":
-            cloze = _cloze_for(item)
-            assert cloze is not None, "build_session only asks items that have a cloze"
-            prompt, hint = cloze
-        else:
-            prompt = meanings
-        pool = {i.vocab_item.headword for i in others} - {vocab.headword}
-    distractors = _rng.sample(sorted(pool), min(MAX_DISTRACTORS, len(pool)))
+        prompt = meanings
+    distractors = pick_distractors(
+        _option(item, english),
+        [_option(i, english) for i in others],
+        MAX_DISTRACTORS,
+        _rng,
+        english=english,
+    )
     choices = [answer, *distractors]
     _rng.shuffle(choices)
     return quiz(prompt, choices, hint=hint)
