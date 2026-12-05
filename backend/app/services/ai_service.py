@@ -1,4 +1,4 @@
-"""The AI features: translating a phrase and describing a word.
+"""The AI features: translating a phrase, describing a word, explaining a quiz answer.
 
 Each feature is a prompt plus a JSON schema sent through an `LlmClient`; which
 provider answers is decided by whoever builds the client (see `app.services.llm`).
@@ -6,16 +6,23 @@ provider answers is decided by whoever builds the client (see `app.services.llm`
 
 import copy
 import logging
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import ValidationError
 
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
-from app.schemas.ai import AiSuggestion, WordDescription
+from app.schemas.ai import AiSuggestion, AnswerExplanation, WordDescription
 from app.services.llm.base import AiProviderError, LlmClient, StructuredRequest, StructuredResult
 from app.services.parts_of_speech import PARTS_OF_SPEECH
 
-__all__ = ["AiProviderError", "describe_word", "suggest_expressions"]
+__all__ = [
+    "AiProviderError",
+    "QuizQuestion",
+    "describe_word",
+    "explain_answer",
+    "suggest_expressions",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -270,5 +277,120 @@ def describe_word(llm: LlmClient, text: str, model: str) -> WordDescription:
     result = _ask(llm, request)
     try:
         return WordDescription(**result.data, model=model, usage=result.usage)
+    except (ValidationError, TypeError) as exc:
+        raise AiProviderError("AIの応答形式が不正です") from exc
+
+
+EXPLAIN_TASK_NAME = "explain_answer"
+EXPLAIN_TASK_DESCRIPTION = "英単語クイズの1問を、英語教師として日本語で解説する"
+
+_TEXT = {"type": "string"}
+EXPLAIN_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "point": {
+            "type": "string",
+            "description": "この問題のポイントを1〜2文で（なぜその答えになるか）",
+        },
+        "grammar": {
+            "type": "string",
+            "description": (
+                "例文がある問題なら、文の構造から答えが決まる理由（入るのは副詞でなく形容詞、"
+                "後ろが動名詞だから、など）。例文がなければ空文字"
+            ),
+        },
+        "why_not": {
+            "type": "array",
+            "description": "正解以外の各選択肢について、その意味と、なぜ当てはまらないか",
+            "items": {
+                "type": "object",
+                "properties": {"choice": _TEXT, "reason": _TEXT},
+                "required": ["choice", "reason"],
+                "additionalProperties": False,
+            },
+        },
+        "word_notes": {
+            "type": "string",
+            "description": "正解の語の知識：コアイメージ、よく一緒に使う語、語法、使う場面",
+        },
+        "related": {
+            "type": "array",
+            "description": "似た語・別の言い方・反対の意味の語（2〜4個）と、正解との違い",
+            "items": {
+                "type": "object",
+                "properties": {"expression": _TEXT, "note": _TEXT},
+                "required": ["expression", "note"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["point", "grammar", "why_not", "word_notes", "related"],
+    "additionalProperties": False,
+}
+
+EXPLAIN_SYSTEM_PROMPT = """あなたは日本人の大人の英語学習者を教える、経験豊富な英語教師です。
+学習者が単語クイズに答えました。TOEICの解説のように、なぜその答えになるのかを教えてください。
+- すべて日本語で、簡潔に。英語の語句や例はそのまま英語で書いてよい
+- 品詞・語法・コロケーション・文の構造など、次に似た問題で迷わないための考え方を示す
+- 学習者が間違えた場合は、選んだ答えがなぜ違うのかを特に丁寧に説明する
+- 辞書にない意味や用法を作らない"""
+
+_QUIZ_TYPE_NAMES = {
+    "ja_to_en": "日本語の意味から英語を選ぶ",
+    "en_to_ja": "英語から日本語の意味を選ぶ",
+    "ja_to_en_input": "日本語の意味から英語を書く",
+    "flashcard": "単語カード（自己採点）",
+    "cloze": "例文の空欄に入る語を選ぶ",
+    "speaking": "日本語の意味から英語を言う",
+}
+
+
+@dataclass(frozen=True)
+class QuizQuestion:
+    """One question as the learner saw and answered it."""
+
+    quiz_type: str
+    prompt: str
+    # The Japanese of the sentence, or the sentence shown under the prompt.
+    hint: str | None
+    choices: list[str]
+    answer: str
+    # What the learner picked, typed or said; None when they gave up.
+    selected: str | None
+    headword: str
+    meanings: list[str]
+    cefr: str | None
+
+
+def _question_text(q: QuizQuestion) -> str:
+    if q.selected is None:
+        learner = "答えなかった"
+    else:
+        learner = f"{q.selected}（{'正解' if q.selected == q.answer else '不正解'}）"
+    lines = [
+        f"問題形式: {_QUIZ_TYPE_NAMES.get(q.quiz_type, q.quiz_type)}",
+        f"問題: {q.prompt}",
+        *([f"補足: {q.hint}"] if q.hint else []),
+        *([f"選択肢: {' / '.join(q.choices)}"] if q.choices else []),
+        f"正解: {q.answer}",
+        f"学習者の答え: {learner}",
+        f"出題した語: {q.headword}（CEFR {q.cefr or '不明'}）",
+        *[f"- {m}" for m in q.meanings],
+    ]
+    return "\n".join(lines)
+
+
+def explain_answer(llm: LlmClient, question: QuizQuestion, model: str) -> AnswerExplanation:
+    request = StructuredRequest(
+        EXPLAIN_TASK_NAME,
+        EXPLAIN_TASK_DESCRIPTION,
+        EXPLAIN_SYSTEM_PROMPT,
+        EXPLAIN_SCHEMA,
+        _question_text(question),
+        model,
+    )
+    result = _ask(llm, request)
+    try:
+        return AnswerExplanation(**result.data)
     except (ValidationError, TypeError) as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc

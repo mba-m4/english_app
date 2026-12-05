@@ -18,6 +18,7 @@ from app.services.vocab_extract import _lemma, tokenize
 MOCK = "【モック】"
 # The task name `ai_service` uses for a word lookup; every other task is a translation.
 WORD_TASK = "describe_word"
+EXPLAIN_TASK = "explain_answer"
 SAMPLE = Path(__file__).parent.parent / "mock_data" / "sample_wordbook.json"
 RANDOM_PHRASES = 3
 EXAMPLES = 3
@@ -218,4 +219,18 @@ def describe_word(text: str) -> dict[str, Any]:
             for v in _vocabulary(" ".join(e for e, _ in examples))
             if v["headword"].lower() != headword.lower()
         ],
+    }
+
+
+def explain_answer(question: str) -> dict[str, Any]:
+    """A placeholder explanation that names the choices the question offered."""
+    fields = dict(line.split(": ", 1) for line in question.splitlines() if ": " in line)
+    answer = fields.get("正解", "")
+    choices = [c for c in fields.get("選択肢", "").split(" / ") if c and c != answer]
+    return {
+        "point": f"{MOCK}正解は「{answer}」。APIキーを設定すると本物のAIが解説します。",
+        "grammar": "",
+        "why_not": [{"choice": c, "reason": f"{MOCK}「{c}」が違う理由"} for c in choices],
+        "word_notes": f"{MOCK}「{answer}」の使い方",
+        "related": [],
     }

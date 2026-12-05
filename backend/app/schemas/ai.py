@@ -81,3 +81,29 @@ class WordDescription(BaseModel):
 class WordLookupResponse(WordDescription):
     # Set when the word is already in the word book.
     vocab_id: int | None
+
+
+class ChoiceNote(BaseModel):
+    """Why one wrong choice does not fit."""
+
+    choice: str
+    reason: str
+
+
+class RelatedExpression(BaseModel):
+    expression: str
+    note: str
+
+
+class AnswerExplanation(BaseModel):
+    """The AI's teacher-style explanation of one quiz question."""
+
+    # The one thing to take away.
+    point: NonEmptyStr
+    # How the sentence's grammar decides the answer; empty when there is no sentence.
+    grammar: str
+    why_not: list[ChoiceNote]
+    # Knowledge of the word itself: core image, collocations, usage.
+    word_notes: str
+    # Similar words, other ways to say it, opposites, with the difference.
+    related: list[RelatedExpression]
