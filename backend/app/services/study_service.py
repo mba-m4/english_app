@@ -1,5 +1,4 @@
 import random
-import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -35,7 +34,8 @@ from app.schemas.study import (
 )
 from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
-from app.services.answer_check import answers_match, phrase_core, straighten_quotes
+from app.services.answer_check import answers_match
+from app.services.cloze import cloze_of
 from app.services.srs import (
     DEFAULT_EASE_FACTOR,
     REMEMBERED_INTERVAL_DAYS,
@@ -154,30 +154,22 @@ def _pick(candidates: list[StudyItem], limit: int, today: date) -> list[StudyIte
     return picked
 
 
-CLOZE_BLANK = "_____"
 MEANING_SEPARATOR = "／"
 
 
-def cloze_of(headword: str, phrases: list[tuple[str, str]]) -> tuple[str, str] | None:
-    """The first phrase with the word blanked out, and the phrase's Japanese."""
-    core = phrase_core(headword)
-    if not core:
-        return None
-    pattern = re.compile(rf"(?<!\w){re.escape(core)}(?!\w)", re.IGNORECASE)
-    for sentence, translation in phrases:
-        blanked, found = pattern.subn(CLOZE_BLANK, straighten_quotes(sentence), count=1)
-        if found:
-            return blanked, translation
-    return None
-
-
 def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
-    """The word blanked in a translated phrase, else in a sentence from a chat."""
+    """The word blanked in a translated phrase, else its example sentences, else a chat's."""
     vocab = item.vocab_item
-    phrases = [
-        (o.expression.english_text, o.expression.entry.japanese_text)
-        for o in sorted(vocab.occurrences, key=lambda o: o.expression_id)
-    ] + [(c.english_sentence, c.japanese_translation) for c in vocab.contexts]
+    expressions = [o.expression for o in sorted(vocab.occurrences, key=lambda o: o.expression_id)]
+    phrases = (
+        [(e.english_text, e.entry.japanese_text) for e in expressions]
+        + [
+            (x.english_sentence, x.japanese_translation)
+            for e in expressions
+            for x in e.example_sentences
+        ]
+        + [(c.english_sentence, c.japanese_translation) for c in vocab.contexts]
+    )
     return cloze_of(vocab.headword, phrases)
 
 

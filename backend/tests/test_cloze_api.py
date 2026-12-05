@@ -2,34 +2,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.services.study_service import cloze_of
 from tests.study_helpers import save, study_items, vocab
 
 pytestmark = pytest.mark.usefixtures("fixed_today")
 
 
-def test_cloze_blanks_the_word_inside_a_phrase() -> None:
-    assert cloze_of("exhausted", [("I'm exhausted.", "疲れた")]) == ("I'm _____.", "疲れた")
-
-
-def test_cloze_matches_whole_words_case_insensitively() -> None:
-    assert cloze_of("call it a day", [("Let's Call it a day.", "帰ろう")]) == (
-        "Let's _____.",
-        "帰ろう",
-    )
-    assert cloze_of("it", [("Hit me.", "x")]) is None
-
-
 def test_cloze_session_blanks_the_word_in_the_phrase_it_came_from(client: TestClient) -> None:
     save(client, "疲れた", "I'm exhausted.", vocab("exhausted", "疲れ切った", "B1"))
     save(client, "おなかすいた", "I'm hungry.", vocab("hungry", "おなかがすいた"))
-    # The phrase has "getting", not the headword "get", so it cannot be blanked.
-    save(
-        client,
-        "むかつく",
-        "He's getting on my nerves.",
-        vocab("get", "〜になる", surface="getting"),
-    )
+    # No sentence of this word has it in any form, so it cannot be blanked.
+    save(client, "くたくた", "I'm beat.", vocab("tired", "疲れた"))
 
     items = client.post("/api/study/session", json={"quiz_type": "cloze"}).json()["items"]
 
@@ -87,3 +69,34 @@ def test_without_a_sentence_there_is_no_example(client: TestClient) -> None:
     [item] = client.post("/api/study/session", json={"quiz_type": "ja_to_en"}).json()["items"]
 
     assert item["example"] is None
+
+
+def test_an_inflected_word_in_the_ai_example_sentence_is_blanked(client: TestClient) -> None:
+    response = client.post(
+        "/api/entries",
+        json={
+            "type": "phrase",
+            "japanese_text": "くたくた",
+            "tag_ids": [],
+            "expressions": [
+                {
+                    "english_text": "I'm worn out.",
+                    "formality": "neutral",
+                    "source": "ai",
+                    "vocabulary": [vocab("kid", "子ども")],
+                    "example_sentences": [
+                        {
+                            "english_sentence": "Taking care of the kids all day wore me out.",
+                            "japanese_translation": "一日中子どもの世話でくたくた。",
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+    assert response.status_code == 201, response.text
+
+    [item] = client.post("/api/study/session", json={"quiz_type": "cloze"}).json()["items"]
+
+    assert item["prompt"] == "Taking care of the _____ all day wore me out."
+    assert item["hint"] == "一日中子どもの世話でくたくた。"
