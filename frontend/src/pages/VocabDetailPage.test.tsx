@@ -40,6 +40,13 @@ afterEach(() => {
 })
 
 describe('VocabDetailPage', () => {
+  it('shows how the word is pronounced', async () => {
+    vi.mocked(getVocab).mockResolvedValue({ ...hungryDetail, ipa: 'ˈhʌŋɡri' })
+    setup()
+
+    expect(await screen.findByLabelText('発音記号')).toHaveTextContent('/ˈhʌŋɡri/')
+  })
+
   it('explains the word with the phrase it was looked up in', async () => {
     vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
     setup()

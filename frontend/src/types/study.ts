@@ -58,6 +58,8 @@ export interface QuizItem {
   /** Questions asked in Japanese: a sentence with the answer blanked out, and its Japanese. */
   example?: string | null
   example_translation?: string | null
+  /** The word's pronunciation (IPA, without slashes), when known. */
+  ipa?: string | null
 }
 
 export interface ReviewRequest {

@@ -4,6 +4,7 @@ import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
 import { recognizeEnglish, speak } from '../../lib/speech'
 import { CheckIcon, CloseIcon } from '../icons'
+import { Ipa } from '../Ipa'
 import { AiExplanation } from './AiExplanation'
 import { AnswerExplanation } from './AnswerExplanation'
 
@@ -296,6 +297,7 @@ export function QuizRunner({
         ) : (
           <div className="space-y-2 py-2 text-center">
             <p className="font-serif text-2xl leading-snug break-words">{item.prompt}</p>
+            {item.quiz_type !== 'cloze' && <Ipa ipa={item.ipa} className="block text-sm" />}
             {item.hint && <p className="text-sm text-muted">{item.hint}</p>}
           </div>
         )}

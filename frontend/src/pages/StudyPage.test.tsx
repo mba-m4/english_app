@@ -9,6 +9,7 @@ import {
 } from '../api/study'
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
+import { fillPronunciations } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
 import type { VocabDetail } from '../types/vocab'
@@ -17,6 +18,7 @@ import { StudyPage } from './StudyPage'
 vi.mock('../api/study')
 vi.mock('../api/settings')
 vi.mock('../api/tags')
+vi.mock('../api/vocab')
 
 const overview: StudyOverview = {
   total: 5,
@@ -91,6 +93,7 @@ beforeEach(() => {
   })
   vi.mocked(startStudySession).mockResolvedValue(quiz)
   vi.mocked(listTags).mockResolvedValue([])
+  vi.mocked(fillPronunciations).mockResolvedValue({ filled: 0, remaining: 0 })
 })
 
 afterEach(() => {
@@ -974,5 +977,26 @@ describe('StudyPage typing quiz', () => {
 
     expect(await screen.findByText('むかつく')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: '英語で答える' })).toHaveValue('')
+  })
+})
+
+describe('StudyPage pronunciations', () => {
+  it('fills in missing pronunciations in the background', async () => {
+    renderWithQuery(<StudyPage />)
+
+    await screen.findByRole('button', { name: '学習を始める' })
+    expect(fillPronunciations).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the pronunciation under an English prompt', async () => {
+    const user = userEvent.setup()
+    vi.mocked(startStudySession).mockResolvedValue([
+      { ...quiz[0], quiz_type: 'en_to_ja', prompt: 'exhausted', ipa: 'ɪɡˈzɔːstɪd' },
+    ])
+    renderWithQuery(<StudyPage />)
+
+    await user.click(await screen.findByRole('button', { name: '学習を始める' }))
+
+    expect(await screen.findByLabelText('発音記号')).toHaveTextContent('/ɪɡˈzɔːstɪd/')
   })
 })

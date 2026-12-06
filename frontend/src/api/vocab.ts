@@ -47,3 +47,8 @@ export function updateVocab(id: number, data: VocabUpdate): Promise<VocabDetail>
 export function deleteVocab(id: number): Promise<void> {
   return request(buildUrl(`/api/vocab/${id}`), { method: 'DELETE' })
 }
+
+/** Ask the AI for the pronunciation of up to 100 words that have none yet. */
+export function fillPronunciations(): Promise<{ filled: number; remaining: number }> {
+  return request(buildUrl('/api/vocab/pronunciations'), { method: 'POST' })
+}

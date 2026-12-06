@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getStudyOverview, startStudySession } from '../api/study'
 import { listTags } from '../api/tags'
+import { fillPronunciations } from '../api/vocab'
 import { QuizRunner, type AnsweredItem } from '../components/study/QuizRunner'
 import { SessionSummary } from '../components/study/SessionSummary'
 import { StudyHome } from '../components/study/StudyHome'
@@ -93,6 +94,13 @@ export function StudyPage() {
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
+  // Words registered since the last visit get their pronunciation in the background.
+  useQuery({
+    queryKey: ['pronunciations'],
+    queryFn: fillPronunciations,
+    staleTime: Infinity,
+    retry: false,
+  })
   const start = useMutation({
     mutationFn: ({ request }: { request: SessionRequest; listening: boolean }) =>
       startStudySession(request),

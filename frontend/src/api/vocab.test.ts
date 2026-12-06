@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteVocab, getVocab, getVocabOverview, listVocab, updateVocab } from './vocab'
+import {
+  deleteVocab,
+  fillPronunciations,
+  getVocab,
+  getVocabOverview,
+  listVocab,
+  updateVocab,
+} from './vocab'
 
 const fetchMock = vi.fn()
 
@@ -20,6 +27,15 @@ afterEach(() => {
 })
 
 describe('vocab api', () => {
+  it('asks for missing pronunciations', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { filled: 3, remaining: 0 }))
+
+    expect(await fillPronunciations()).toEqual({ filled: 3, remaining: 0 })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/vocab/pronunciations')
+    expect(init.method).toBe('POST')
+  })
+
   it('listVocab sends the kind, level, scene and search filters', async () => {
     const body = { items: [], total: 0, page: 1, page_size: 50 }
     fetchMock.mockResolvedValue(jsonResponse(200, body))

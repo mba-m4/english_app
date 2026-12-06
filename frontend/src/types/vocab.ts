@@ -47,6 +47,8 @@ export interface VocabDetail {
   kind: VocabKind
   headword: string
   cefr: Cefr | null
+  /** Pronunciation in IPA, without slashes. */
+  ipa?: string | null
   meanings: { id: number; meaning_ja: string; part_of_speech: string | null }[]
   tags: Tag[]
   occurrences: VocabOccurrence[]

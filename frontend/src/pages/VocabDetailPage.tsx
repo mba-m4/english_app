@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { moveBoardCard } from '../api/study'
 import { deleteVocab, getVocab, updateVocab, type VocabUpdate } from '../api/vocab'
 import { ExampleList } from '../components/ExampleList'
+import { Ipa } from '../components/Ipa'
 import { SpeakButton } from '../components/SpeakButton'
 import { TagPicker } from '../components/TagPicker'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
@@ -63,6 +64,7 @@ export function VocabDetailPage() {
           <h2 className="font-serif text-4xl font-bold break-words">{data.headword}</h2>
           <SpeakButton text={data.headword} />
         </div>
+        <Ipa ipa={data.ipa} className="block text-lg" />
         <p className="text-sm text-muted">{data.kind === 'idiom' ? '熟語・句動詞' : '単語'}</p>
       </header>
 

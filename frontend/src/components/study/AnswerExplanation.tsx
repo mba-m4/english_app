@@ -1,5 +1,6 @@
 import type { ReviewResponse } from '../../types/study'
 import { ExampleList } from '../ExampleList'
+import { Ipa } from '../Ipa'
 import { SpeakButton } from '../SpeakButton'
 
 interface AnswerExplanationProps {
@@ -15,6 +16,7 @@ export function AnswerExplanation({ review }: AnswerExplanationProps) {
     <section aria-label="解説" className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-serif text-2xl break-words">{vocab.headword}</span>
+        <Ipa ipa={vocab.ipa} />
         <SpeakButton text={vocab.headword} />
         {vocab.cefr && (
           <span className="ml-auto rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent-strong">

@@ -34,6 +34,12 @@ describe('AnswerExplanation', () => {
     expect(card).toHaveTextContent('くたくたの')
   })
 
+  it('shows how the word is pronounced', () => {
+    render(<AnswerExplanation review={{ ...review, vocab: { ...beatDetail, ipa: 'biːt' } }} />)
+
+    expect(screen.getByLabelText('発音記号')).toHaveTextContent('/biːt/')
+  })
+
   it('recalls the phrase the word was looked up in', () => {
     vi.stubGlobal('speechSynthesis', { speak: vi.fn(), cancel: vi.fn() })
     render(<AnswerExplanation review={review} />)
