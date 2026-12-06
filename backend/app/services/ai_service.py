@@ -1,4 +1,4 @@
-"""The AI features: translating a phrase, describing a word, explaining a quiz answer.
+"""The AI features: translating a phrase, describing and explaining a word.
 
 Each feature is a prompt plus a JSON schema sent through an `LlmClient`; which
 provider answers is decided by whoever builds the client (see `app.services.llm`).
@@ -12,15 +12,15 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
-from app.schemas.ai import AiSuggestion, AnswerExplanation, WordDescription
+from app.schemas.ai import AiSuggestion, WordDescription, WordExplanation
 from app.services.llm.base import AiProviderError, LlmClient, StructuredRequest, StructuredResult
 from app.services.parts_of_speech import PARTS_OF_SPEECH
 
 __all__ = [
     "AiProviderError",
-    "QuizQuestion",
+    "WordFacts",
     "describe_word",
-    "explain_answer",
+    "explain_word",
     "suggest_expressions",
     "list_confusables",
     "transcribe_words",
@@ -283,41 +283,38 @@ def describe_word(llm: LlmClient, text: str, model: str) -> WordDescription:
         raise AiProviderError("AIの応答形式が不正です") from exc
 
 
-EXPLAIN_TASK_NAME = "explain_answer"
-EXPLAIN_TASK_DESCRIPTION = "英単語クイズの1問を、英語教師として日本語で解説する"
+EXPLAIN_TASK_NAME = "explain_word"
+EXPLAIN_TASK_DESCRIPTION = "英単語・熟語を、英語教師として日本語で解説する"
 
 _TEXT = {"type": "string"}
+_NOTES = {
+    "type": "object",
+    "properties": {"word": _TEXT, "note": _TEXT},
+    "required": ["word", "note"],
+    "additionalProperties": False,
+}
 EXPLAIN_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "point": {
             "type": "string",
-            "description": "この問題のポイントを1〜2文で（なぜその答えになるか）",
+            "description": "この語の要点を1〜2文で（コアイメージ・覚え方）",
         },
-        "grammar": {
+        "usage": {
             "type": "string",
             "description": (
-                "例文がある問題なら、文の構造から答えが決まる理由（入るのは副詞でなく形容詞、"
-                "後ろが動名詞だから、など）。例文がなければ空文字"
+                "品詞・語法・よく一緒に使う語。例文があれば、その文の中でこの語がどういう"
+                "働きをしているか（入るのは副詞でなく形容詞、後ろは動名詞、など）"
             ),
         },
-        "why_not": {
+        "look_alikes": {
             "type": "array",
-            "description": "正解以外の各選択肢について、その意味と、なぜ当てはまらないか",
-            "items": {
-                "type": "object",
-                "properties": {"choice": _TEXT, "reason": _TEXT},
-                "required": ["choice", "reason"],
-                "additionalProperties": False,
-            },
-        },
-        "word_notes": {
-            "type": "string",
-            "description": "正解の語の知識：コアイメージ、よく一緒に使う語、語法、使う場面",
+            "description": "渡された紛らわしい語それぞれについて、意味とこの語との見分け方",
+            "items": _NOTES,
         },
         "related": {
             "type": "array",
-            "description": "似た語・別の言い方・反対の意味の語（2〜4個）と、正解との違い",
+            "description": "似た語・別の言い方・反対の意味の語（2〜4個）と、この語との違い",
             "items": {
                 "type": "object",
                 "properties": {"expression": _TEXT, "note": _TEXT},
@@ -326,75 +323,52 @@ EXPLAIN_SCHEMA: dict[str, Any] = {
             },
         },
     },
-    "required": ["point", "grammar", "why_not", "word_notes", "related"],
+    "required": ["point", "usage", "look_alikes", "related"],
     "additionalProperties": False,
 }
 
 EXPLAIN_SYSTEM_PROMPT = """あなたは日本人の大人の英語学習者を教える、経験豊富な英語教師です。
-学習者が単語クイズに答えました。TOEICの解説のように、なぜその答えになるのかを教えてください。
+単語帳の1語について、テストで迷わないための解説を書いてください。
 - すべて日本語で、簡潔に。英語の語句や例はそのまま英語で書いてよい
-- 品詞・語法・コロケーション・文の構造など、次に似た問題で迷わないための考え方を示す
-- 学習者が間違えた場合は、選んだ答えがなぜ違うのかを特に丁寧に説明する
+- 品詞・語法・コロケーションなど、似た問題で迷わないための考え方を示す
+- 紛らわしい語は、意味の違いと見分け方（品詞・綴り・使う場面）を書く
 - 辞書にない意味や用法を作らない"""
-
-_QUIZ_TYPE_NAMES = {
-    "ja_to_en": "日本語の意味から英語を選ぶ",
-    "en_to_ja": "英語から日本語の意味を選ぶ",
-    "ja_to_en_input": "日本語の意味から英語を書く",
-    "flashcard": "単語カード（自己採点）",
-    "cloze": "例文の空欄に入る語を選ぶ",
-    "speaking": "日本語の意味から英語を言う",
-}
 
 
 @dataclass(frozen=True)
-class QuizQuestion:
-    """One question as the learner saw and answered it."""
+class WordFacts:
+    """What the word book knows about a word, for the AI to explain it."""
 
-    quiz_type: str
-    prompt: str
-    # The Japanese of the sentence, or the sentence shown under the prompt.
-    hint: str | None
-    choices: list[str]
-    answer: str
-    # What the learner picked, typed or said; None when they gave up.
-    selected: str | None
-    correct: bool
     headword: str
     meanings: list[str]
     cefr: str | None
+    example: str | None
+    look_alikes: list[str]
 
 
-def _question_text(q: QuizQuestion) -> str:
-    if q.selected is None:
-        learner = "答えなかった"
-    else:
-        learner = f"{q.selected}（{'正解' if q.correct else '不正解'}）"
+def _word_text(w: WordFacts) -> str:
     lines = [
-        f"問題形式: {_QUIZ_TYPE_NAMES.get(q.quiz_type, q.quiz_type)}",
-        f"問題: {q.prompt}",
-        *([f"補足: {q.hint}"] if q.hint else []),
-        *([f"選択肢: {' / '.join(q.choices)}"] if q.choices else []),
-        f"正解: {q.answer}",
-        f"学習者の答え: {learner}",
-        f"出題した語: {q.headword}（CEFR {q.cefr or '不明'}）",
-        *[f"- {m}" for m in q.meanings],
+        f"語: {w.headword}（CEFR {w.cefr or '不明'}）",
+        "意味:",
+        *[f"- {m}" for m in w.meanings],
+        f"例文: {w.example or 'なし'}",
+        f"紛らわしい語: {' / '.join(w.look_alikes) or 'なし'}",
     ]
     return "\n".join(lines)
 
 
-def explain_answer(llm: LlmClient, question: QuizQuestion, model: str) -> AnswerExplanation:
+def explain_word(llm: LlmClient, word: WordFacts, model: str) -> WordExplanation:
     request = StructuredRequest(
         EXPLAIN_TASK_NAME,
         EXPLAIN_TASK_DESCRIPTION,
         EXPLAIN_SYSTEM_PROMPT,
         EXPLAIN_SCHEMA,
-        _question_text(question),
+        _word_text(word),
         model,
     )
     result = _ask(llm, request)
     try:
-        return AnswerExplanation(**result.data)
+        return WordExplanation(**result.data)
     except (ValidationError, TypeError) as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc
 

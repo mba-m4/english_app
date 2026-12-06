@@ -12,7 +12,7 @@ class MockLlm:
         if request.name == mock_ai.WORD_TASK:
             data = mock_ai.describe_word(request.text)
         elif request.name == mock_ai.EXPLAIN_TASK:
-            data = mock_ai.explain_answer(request.text)
+            data = mock_ai.explain_word(request.text)
         elif request.name in (mock_ai.IPA_TASK, mock_ai.CONFUSABLES_TASK):
             # No real pronunciations without an API key: leave them empty.
             data = {"words": []}

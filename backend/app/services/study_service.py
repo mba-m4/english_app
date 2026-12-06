@@ -13,14 +13,12 @@ from sqlalchemy.orm import Session
 from app.core.clock import added_since, local_midnight_utc
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import QuizExplanation, StudyItem, StudyLog, VocabItem
+from app.models import StudyItem, StudyLog, VocabItem
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.study import (
     BoardCard,
     BoardResponse,
     CalendarDay,
-    ExplainRequest,
-    ExplanationResponse,
     ForecastDay,
     QuizItem,
     QuizType,
@@ -37,11 +35,9 @@ from app.schemas.study import (
 )
 from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
-from app.services.ai_service import QuizQuestion, explain_answer
 from app.services.answer_check import answers_match
 from app.services.cloze import cloze_of
 from app.services.distractors import Option, pick_distractors
-from app.services.llm.base import LlmClient
 from app.services.srs import (
     DEFAULT_EASE_FACTOR,
     REMEMBERED_INTERVAL_DAYS,
@@ -166,17 +162,7 @@ MEANING_SEPARATOR = "／"
 def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
     """The word blanked in a translated phrase, else its example sentences, else a chat's."""
     vocab = item.vocab_item
-    expressions = [o.expression for o in sorted(vocab.occurrences, key=lambda o: o.expression_id)]
-    phrases = (
-        [(e.english_text, e.entry.japanese_text) for e in expressions]
-        + [
-            (x.english_sentence, x.japanese_translation)
-            for e in expressions
-            for x in e.example_sentences
-        ]
-        + [(c.english_sentence, c.japanese_translation) for c in vocab.contexts]
-    )
-    return cloze_of(vocab.headword, phrases)
+    return cloze_of(vocab.headword, vocab_service.sentences_of(vocab))
 
 
 def _option(item: StudyItem, english: bool) -> Option:
@@ -196,17 +182,21 @@ def _option(item: StudyItem, english: bool) -> Option:
 MAX_LOOK_ALIKES = 2
 
 
-def _look_alikes(item: StudyItem, english: bool, answer: str, own: set[str]) -> list[str]:
-    """Up to MAX_LOOK_ALIKES of the AI's confusables, as English words or their meanings."""
-    wrong = set()
+def _look_alikes(
+    item: StudyItem, english: bool, answer: str, own: set[str]
+) -> tuple[list[str], dict[str, str]]:
+    """Up to MAX_LOOK_ALIKES of the AI's confusables, as English words or their meanings,
+    and what each confusable is (its meaning, or its English)."""
+    notes: dict[str, str] = {}
     for c in json.loads(item.vocab_item.confusables or "[]"):
         # A look-alike meaning what the word means would be a second right answer.
         if c["meaning_ja"] in own:
             continue
-        text = c["word"] if english else c["meaning_ja"]
+        text, note = (c["word"], c["meaning_ja"]) if english else (c["meaning_ja"], c["word"])
         if text not in (answer, item.vocab_item.headword):
-            wrong.add(text)
-    return _rng.sample(sorted(wrong), min(MAX_LOOK_ALIKES, len(wrong)))
+            notes.setdefault(text, note)
+    picked = _rng.sample(sorted(notes), min(MAX_LOOK_ALIKES, len(notes)))
+    return picked, notes
 
 
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
@@ -227,7 +217,11 @@ def _quiz_item(
     example = _cloze_for(item) if quiz_type in ("ja_to_en", "ja_to_en_input", "speaking") else None
 
     def quiz(
-        prompt: str, choices: list[str], answer: str | None = None, hint: str | None = None
+        prompt: str,
+        choices: list[str],
+        answer: str | None = None,
+        hint: str | None = None,
+        choice_notes: dict[str, str] | None = None,
     ) -> QuizItem:
         return QuizItem(
             study_item_id=item.id,
@@ -241,6 +235,7 @@ def _quiz_item(
             example=example[0] if example else None,
             example_translation=example[1] if example else None,
             ipa=vocab.ipa or None,
+            choice_notes=choice_notes or {},
         )
 
     if quiz_type in ("ja_to_en_input", "speaking"):
@@ -261,7 +256,13 @@ def _quiz_item(
         prompt, hint = cloze
     else:
         prompt = meanings
-    looks_alike = _look_alikes(item, english, answer, own)
+    looks_alike, notes = _look_alikes(item, english, answer, own)
+    for other in others:
+        o = other.vocab_item
+        if english:
+            notes.setdefault(o.headword, MEANING_SEPARATOR.join(meanings_of(other)))
+        else:
+            notes.setdefault(meanings_of(other)[0], o.headword)
     distractors = looks_alike + pick_distractors(
         _option(item, english),
         [o for o in (_option(i, english) for i in others) if o.text not in looks_alike],
@@ -271,7 +272,7 @@ def _quiz_item(
     )
     choices = [answer, *distractors]
     _rng.shuffle(choices)
-    return quiz(prompt, choices, hint=hint)
+    return quiz(prompt, choices, hint=hint, choice_notes={d: notes[d] for d in distractors})
 
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
@@ -319,53 +320,6 @@ def _get_study_item(db: Session, study_item_id: int) -> StudyItem:
     if item is None:
         raise StudyItemNotFoundError(study_item_id)
     return item
-
-
-def explain(
-    db: Session, llm: LlmClient, model: str, study_item_id: int, data: ExplainRequest
-) -> ExplanationResponse:
-    """The AI's explanation of a question, saved so the same answer is explained once."""
-    item = _get_study_item(db, study_item_id)
-    key = json.dumps([data.quiz_type, data.prompt, data.selected_answer], ensure_ascii=False)
-    saved = db.scalars(
-        select(QuizExplanation).where(
-            QuizExplanation.vocab_item_id == item.vocab_item_id,
-            QuizExplanation.question_key == key,
-        )
-    ).one_or_none()
-    if saved is not None:
-        return ExplanationResponse(**json.loads(saved.body), cached=True)
-
-    vocab = item.vocab_item
-    explanation = explain_answer(
-        llm,
-        QuizQuestion(
-            quiz_type=data.quiz_type,
-            prompt=data.prompt,
-            hint=data.hint,
-            choices=data.choices,
-            answer=answer_of(item, data.quiz_type),
-            selected=data.selected_answer,
-            correct=_grade(item, data.quiz_type, data.selected_answer) == "correct",
-            headword=vocab.headword,
-            meanings=[
-                f"{m.part_of_speech}: {m.meaning_ja}" if m.part_of_speech else m.meaning_ja
-                for m in vocab.meanings
-            ],
-            cefr=vocab.cefr,
-        ),
-        model,
-    )
-    db.add(
-        QuizExplanation(
-            vocab_item_id=vocab.id,
-            question_key=key,
-            body=explanation.model_dump_json(),
-            model=model,
-        )
-    )
-    db.commit()
-    return ExplanationResponse(**explanation.model_dump(), cached=False)
 
 
 def review(db: Session, study_item_id: int, data: ReviewRequest, today: date) -> ReviewResponse:

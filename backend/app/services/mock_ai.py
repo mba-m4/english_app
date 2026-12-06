@@ -18,7 +18,7 @@ from app.services.vocab_extract import _lemma, tokenize
 MOCK = "【モック】"
 # The task name `ai_service` uses for a word lookup; every other task is a translation.
 WORD_TASK = "describe_word"
-EXPLAIN_TASK = "explain_answer"
+EXPLAIN_TASK = "explain_word"
 IPA_TASK = "transcribe_words"
 CONFUSABLES_TASK = "list_confusables"
 SAMPLE = Path(__file__).parent.parent / "mock_data" / "sample_wordbook.json"
@@ -224,15 +224,14 @@ def describe_word(text: str) -> dict[str, Any]:
     }
 
 
-def explain_answer(question: str) -> dict[str, Any]:
-    """A placeholder explanation that names the choices the question offered."""
-    fields = dict(line.split(": ", 1) for line in question.splitlines() if ": " in line)
-    answer = fields.get("正解", "")
-    choices = [c for c in fields.get("選択肢", "").split(" / ") if c and c != answer]
+def explain_word(text: str) -> dict[str, Any]:
+    """A placeholder explanation naming the word and its look-alikes."""
+    fields = dict(line.split(": ", 1) for line in text.splitlines() if ": " in line)
+    headword = fields.get("語", "").split("（")[0]
+    look_alikes = [w for w in fields.get("紛らわしい語", "").split(" / ") if w and w != "なし"]
     return {
-        "point": f"{MOCK}正解は「{answer}」。APIキーを設定すると本物のAIが解説します。",
-        "grammar": "",
-        "why_not": [{"choice": c, "reason": f"{MOCK}「{c}」が違う理由"} for c in choices],
-        "word_notes": f"{MOCK}「{answer}」の使い方",
+        "point": f"{MOCK}「{headword}」の要点。APIキーを設定すると本物のAIが解説します。",
+        "usage": f"{MOCK}「{headword}」の使い方",
+        "look_alikes": [{"word": w, "note": f"{MOCK}「{w}」との違い"} for w in look_alikes],
         "related": [],
     }

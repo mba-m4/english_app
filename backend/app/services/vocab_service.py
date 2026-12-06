@@ -19,6 +19,7 @@ from app.models import (
     vocab_tags,
 )
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
+from app.schemas.ai import WordExplanationResponse
 from app.schemas.tag import TagRead
 from app.schemas.vocab import (
     BatchFill,
@@ -40,7 +41,8 @@ from app.schemas.vocab import (
     VocabUpdate,
     WordRegistration,
 )
-from app.services.ai_service import list_confusables, transcribe_words
+from app.services.ai_service import WordFacts, explain_word, list_confusables, transcribe_words
+from app.services.cloze import cloze_of
 from app.services.llm.base import LlmClient
 from app.services.parts_of_speech import to_japanese
 from app.services.tag_service import resolve_tags
@@ -528,3 +530,42 @@ def fill_confusables(db: Session, llm: LlmClient, model: str) -> BatchFill:
     remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
     filled = sum(1 for i in batch if i.confusables != "[]")
     return BatchFill(filled=filled, remaining=remaining)
+
+
+def sentences_of(item: VocabItem) -> list[tuple[str, str]]:
+    """The word's sentences and their Japanese: translated phrases, their examples, chats."""
+    expressions = [o.expression for o in sorted(item.occurrences, key=lambda o: o.expression_id)]
+    return (
+        [(e.english_text, e.entry.japanese_text) for e in expressions]
+        + [
+            (x.english_sentence, x.japanese_translation)
+            for e in expressions
+            for x in e.example_sentences
+        ]
+        + [(c.english_sentence, c.japanese_translation) for c in item.contexts]
+    )
+
+
+def explain(db: Session, llm: LlmClient, model: str, vocab_id: int) -> WordExplanationResponse:
+    """The AI's explanation of a word: made on the first request, then kept with the word."""
+    item = get_item(db, vocab_id)
+    if item.explanation is not None:
+        return WordExplanationResponse(**json.loads(item.explanation), cached=True)
+    sentences = sentences_of(item)
+    # The sentence a question blanks the word in, so the usage note fits the quiz.
+    blanked = cloze_of(item.headword, sentences)
+    example = next((s for s, t in sentences if cloze_of(item.headword, [(s, t)]) == blanked), None)
+    facts = WordFacts(
+        headword=item.headword,
+        meanings=[
+            f"{m.part_of_speech}: {m.meaning_ja}" if m.part_of_speech else m.meaning_ja
+            for m in item.meanings
+        ],
+        cefr=item.cefr,
+        example=example or (sentences[0][0] if sentences else None),
+        look_alikes=[c["word"] for c in json.loads(item.confusables or "[]")],
+    )
+    explanation = explain_word(llm, facts, model)
+    item.explanation = explanation.model_dump_json()
+    db.commit()
+    return WordExplanationResponse(**explanation.model_dump(), cached=False)

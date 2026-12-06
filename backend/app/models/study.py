@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -52,23 +52,3 @@ class StudyLog(Base):
     answered_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     study_item: Mapped[StudyItem] = relationship(back_populates="logs")
-
-
-class QuizExplanation(Base):
-    """An AI explanation of one question answered one way, kept so it is paid for once."""
-
-    __tablename__ = "quiz_explanations"
-    __table_args__ = (
-        UniqueConstraint("vocab_item_id", "question_key", name="uq_quiz_explanations_question"),
-    )
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    vocab_item_id: Mapped[int] = mapped_column(
-        ForeignKey("vocab_items.id", ondelete="CASCADE"), index=True
-    )
-    # The quiz type, prompt and the learner's answer, as JSON.
-    question_key: Mapped[str] = mapped_column(Text)
-    # The AnswerExplanation, as JSON.
-    body: Mapped[str] = mapped_column(Text)
-    model: Mapped[str] = mapped_column(String)
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

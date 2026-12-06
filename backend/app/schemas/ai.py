@@ -83,11 +83,9 @@ class WordLookupResponse(WordDescription):
     vocab_id: int | None
 
 
-class ChoiceNote(BaseModel):
-    """Why one wrong choice does not fit."""
-
-    choice: str
-    reason: str
+class LookAlikeNote(BaseModel):
+    word: str
+    note: str
 
 
 class RelatedExpression(BaseModel):
@@ -95,15 +93,19 @@ class RelatedExpression(BaseModel):
     note: str
 
 
-class AnswerExplanation(BaseModel):
-    """The AI's teacher-style explanation of one quiz question."""
+class WordExplanation(BaseModel):
+    """The AI's teacher-style explanation of one word, kept with the word."""
 
-    # The one thing to take away.
+    # The one thing to take away: core image, how to remember it.
     point: NonEmptyStr
-    # How the sentence's grammar decides the answer; empty when there is no sentence.
-    grammar: str
-    why_not: list[ChoiceNote]
-    # Knowledge of the word itself: core image, collocations, usage.
-    word_notes: str
+    # Part of speech, usage, collocations, its role in the example sentence.
+    usage: str
+    # How to tell the word from its look-alike wrong choices.
+    look_alikes: list[LookAlikeNote]
     # Similar words, other ways to say it, opposites, with the difference.
     related: list[RelatedExpression]
+
+
+class WordExplanationResponse(WordExplanation):
+    # True when the saved explanation was used and the AI was not asked.
+    cached: bool

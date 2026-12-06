@@ -339,3 +339,21 @@ def test_review_explains_the_word_with_the_phrases_it_came_from(
     assert phrase["english_text"] == "I'm exhausted."
     assert phrase["japanese_text"] == "疲れた"
     assert phrase["entry_id"] == entry["id"]
+
+
+def test_each_wrong_choice_comes_with_what_it_means(client: TestClient) -> None:
+    seed_feelings(client)
+
+    ja = _asking(_session(client, quiz_type="ja_to_en"), "眠い")
+    en = _asking(_session(client, quiz_type="en_to_ja"), "sleepy")
+
+    assert ja["choice_notes"] == {
+        "hungry": "おなかがすいた",
+        "exhausted": "疲れ切った",
+        "beat": "くたくたの",
+    }
+    assert en["choice_notes"] == {
+        "おなかがすいた": "hungry",
+        "疲れ切った": "exhausted",
+        "くたくたの": "beat",
+    }

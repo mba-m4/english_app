@@ -50,6 +50,8 @@ class VocabItem(Base):
     # Look-alike words for wrong choices, as a JSON list of {word, meaning_ja};
     # NULL until asked.
     confusables: Mapped[str | None] = mapped_column(Text)
+    # The AI's WordExplanation as JSON; NULL until first asked for.
+    explanation: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     meanings: Mapped[list["VocabMeaning"]] = relationship(

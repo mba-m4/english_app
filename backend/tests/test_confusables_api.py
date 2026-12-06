@@ -125,3 +125,20 @@ def test_function_words_keep_choices_from_the_word_book(
     sent = fake.calls[0]["messages"][0]["content"]
     assert "tell: 伝える" in sent and "me:" not in sent
     assert db_session.query(VocabItem).filter_by(headword="me").one().confusables == "[]"
+
+
+def test_a_look_alike_choice_comes_with_its_meaning(
+    client: TestClient, fake: FakeAnthropic, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed_feelings(client)
+    client.post("/api/vocab/confusables")
+
+    [ja] = [
+        i
+        for i in client.post("/api/study/session", json={"quiz_type": "ja_to_en"}).json()["items"]
+        if i["prompt"] == "疲れ切った"
+    ]
+
+    notes = {"exhaustive": "徹底的な", "exhaust": "排気ガス", "exhausting": "疲れさせる"}
+    for choice in set(ja["choices"]) & set(notes):
+        assert ja["choice_notes"][choice] == notes[choice]
