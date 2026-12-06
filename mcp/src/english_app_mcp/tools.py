@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from english_app_mcp.client import (
     BackendError,
     BackendUnavailableError,
+    PendingWord,
     VocabApi,
     VocabDetail,
     WordRegistration,
@@ -281,3 +282,84 @@ async def delete_word(api: VocabApi, vocab_id: int) -> str:
     item = await _call(lambda: api.detail(vocab_id), "単語が見つかりませんでした")
     await _call(lambda: api.delete(vocab_id), "削除できませんでした")
     return f"{_name(item)} を単語帳から削除しました（学習の記録も消えました）"
+
+
+class LookAlikeNote(BaseModel):
+    word: Annotated[str, Field(min_length=1, description="紛らわしい語（渡されたもの）")]
+    note: Annotated[str, Field(min_length=1, description="その語の意味と、この語との見分け方")]
+
+
+class RelatedExpression(BaseModel):
+    expression: Annotated[str, Field(min_length=1, description="似た語・別の言い方・反対語")]
+    note: Annotated[str, Field(min_length=1, description="この語との違い")]
+
+
+class ExplanationInput(BaseModel):
+    """One word's explanation, shown after a quiz question about it."""
+
+    vocab_id: Annotated[int, Field(description="list_unexplained_words に出た id")]
+    point: Annotated[
+        str, Field(min_length=1, description="この語の要点を1〜2文で（コアイメージ・覚え方）")
+    ]
+    usage: Annotated[
+        str,
+        Field(
+            description=(
+                "品詞・語法・よく一緒に使う語。例文があれば、その文の中でこの語がどういう"
+                "働きをしているか（入るのは副詞でなく形容詞、後ろは動名詞、など）"
+            )
+        ),
+    ]
+    look_alikes: Annotated[
+        list[LookAlikeNote],
+        Field(description="渡された紛らわしい語それぞれについて、意味とこの語との見分け方"),
+    ] = []
+    related: Annotated[
+        list[RelatedExpression],
+        Field(description="似た語・別の言い方・反対の意味の語（2〜4個）と、この語との違い"),
+    ] = []
+
+    def body(self) -> dict[str, object]:
+        return self.model_dump(exclude={"vocab_id"})
+
+
+def _pending_word(word: PendingWord) -> str:
+    lines = [
+        f"■ {word['headword']}（{KIND_LABELS.get(word['kind'], word['kind'])}）"
+        f" / CEFR: {word['cefr'] or '不明'} / id: {word['id']}",
+        *[f"  意味: {m}" for m in word["meanings"]],
+        f"  例文: {word['example'] or 'なし'}",
+        f"  紛らわしい語: {' / '.join(word['look_alikes']) or 'なし'}",
+    ]
+    return "\n".join(lines)
+
+
+async def list_unexplained_words(api: VocabApi, limit: int) -> str:
+    pending = await _call(lambda: api.pending_explanations(limit), "取得できませんでした")
+    if not pending["words"]:
+        return "すべての単語に解説があります"
+    head = (
+        f"解説がまだない単語: 残り{pending['remaining']}語（うち{len(pending['words'])}語を表示）"
+    )
+    return "\n".join([head, *(_pending_word(w) for w in pending["words"])])
+
+
+async def save_explanations(api: VocabApi, explanations: list[ExplanationInput]) -> str:
+    if not explanations:
+        raise ToolError("保存する解説が指定されていません")
+    lines: list[str] = []
+    failures = 0
+    for explanation in explanations:
+        try:
+            item = await api.detail(explanation.vocab_id)
+            await api.save_explanation(explanation.vocab_id, explanation.body())
+        except BackendUnavailableError as exc:
+            raise ToolError(str(exc)) from exc
+        except BackendError as exc:
+            failures += 1
+            lines.append(f"・id {explanation.vocab_id}: 失敗 — {exc}")
+            continue
+        lines.append(f"・{item['headword']}: 保存しました")
+    pending = await _call(lambda: api.pending_explanations(1), "残りを数えられませんでした")
+    head = f"{len(explanations)}件中{len(explanations) - failures}件を保存しました"
+    return "\n".join([head, *lines, f"未作成は残り{pending['remaining']}語です"])

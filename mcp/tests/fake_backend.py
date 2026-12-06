@@ -62,6 +62,10 @@ class FakeBackend:
         path = request.url.path
         if request.method == "GET" and path == "/api/vocab":
             return self._list(request)
+        if request.method == "GET" and path == "/api/vocab/explanations/pending":
+            return self._pending(request)
+        if request.method == "PUT" and path.endswith("/explanation"):
+            return self._explain(request)
         if request.method == "GET" and path.startswith("/api/vocab/"):
             item = self.items.get(int(path.rsplit("/", 1)[1]))
             if item is None:
@@ -72,6 +76,37 @@ class FakeBackend:
         if path.startswith("/api/vocab/") and request.method in ("PATCH", "DELETE"):
             return self._edit(request)
         return _error(404, "NOT_FOUND", "Not Found")
+
+    def _waiting(self) -> list[dict[str, Any]]:
+        return [i for i in self.items.values() if i.get("explanation") is None]
+
+    def _pending(self, request: httpx.Request) -> httpx.Response:
+        limit = int(request.url.params.get("limit", "20"))
+        words = [
+            {
+                "id": i["id"],
+                "headword": i["headword"],
+                "kind": i["kind"],
+                "cefr": i["cefr"],
+                "meanings": [
+                    f"{m['part_of_speech']}: {m['meaning_ja']}"
+                    if m["part_of_speech"]
+                    else m["meaning_ja"]
+                    for m in i["meanings"]
+                ],
+                "example": i["contexts"][0]["english_sentence"] if i["contexts"] else None,
+                "look_alikes": i.get("look_alikes", []),
+            }
+            for i in self._waiting()[:limit]
+        ]
+        return httpx.Response(200, json={"words": words, "remaining": len(self._waiting())})
+
+    def _explain(self, request: httpx.Request) -> httpx.Response:
+        item = self.items.get(int(request.url.path.split("/")[3]))
+        if item is None:
+            return _error(404, "VOCAB_NOT_FOUND", "指定された単語が見つかりません")
+        item["explanation"] = json.loads(request.content)
+        return httpx.Response(200, json={**item["explanation"], "cached": True})
 
     def _edit(self, request: httpx.Request) -> httpx.Response:
         parts = request.url.path.split("/")[3:]  # [id] or [id, "meanings"|"contexts", sub_id]

@@ -43,6 +43,21 @@ class VocabDetail(TypedDict):
     recall_state: RecallState
 
 
+class PendingWord(TypedDict):
+    id: int
+    headword: str
+    kind: VocabKind
+    cefr: str | None
+    meanings: list[str]
+    example: str | None
+    look_alikes: list[str]
+
+
+class PendingExplanations(TypedDict):
+    words: list[PendingWord]
+    remaining: int
+
+
 class WordRegistration(TypedDict):
     kind: VocabKind
     headword: str
@@ -172,3 +187,13 @@ class VocabApi:
     async def register(self, registration: WordRegistration) -> VocabDetail:
         body = {k: v for k, v in registration.items() if v is not None}
         return cast(VocabDetail, await self._request("POST", "/api/vocab", json=body))
+
+    async def pending_explanations(self, limit: int) -> PendingExplanations:
+        """Words with no explanation yet, and how many are waiting in all."""
+        data = await self._request(
+            "GET", "/api/vocab/explanations/pending", params={"limit": limit}
+        )
+        return cast(PendingExplanations, data)
+
+    async def save_explanation(self, vocab_id: int, explanation: dict[str, Any]) -> None:
+        await self._request("PUT", f"/api/vocab/{vocab_id}/explanation", json=explanation)

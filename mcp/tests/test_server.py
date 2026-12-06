@@ -36,6 +36,8 @@ async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> No
         "update_example",
         "delete_example",
         "delete_word",
+        "list_unexplained_words",
+        "save_explanations",
     }
 
 
@@ -123,3 +125,23 @@ async def test_backend_down_is_a_readable_error(server: MCPServer, backend: Fake
     assert isinstance(content, TextContent)
     assert "英単語アプリのサーバー" in content.text
     assert "Traceback" not in content.text
+
+
+async def test_explanations_are_written_and_saved_end_to_end(
+    server: MCPServer, backend: FakeBackend
+) -> None:
+    vocab_id = backend.add("exhausted", "疲れ切った", sentence="I'm exhausted.")
+    async with Client(server) as client:
+        listed = await client.call_tool("list_unexplained_words", {"limit": 5})
+        saved = await client.call_tool(
+            "save_explanations",
+            {"explanations": [{"vocab_id": vocab_id, "point": "くたくた", "usage": "補語で使う"}]},
+        )
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+
+    assert isinstance(listed.content[0], TextContent) and "exhausted" in listed.content[0].text
+    assert not saved.is_error
+    assert backend.items[vocab_id]["explanation"]["point"] == "くたくた"
+    # The tool tells Claude how to write them, as the app's own AI is told.
+    description = tools["save_explanations"].description or ""
+    assert "日本語" in description and "辞書にない" in description

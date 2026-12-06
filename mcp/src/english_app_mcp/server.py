@@ -12,7 +12,7 @@ from pydantic import Field
 
 from english_app_mcp import tools
 from english_app_mcp.client import VocabApi, api_base_url
-from english_app_mcp.tools import Cefr, WordInput
+from english_app_mcp.tools import Cefr, ExplanationInput, WordInput
 
 ApiFactory = Callable[[], AbstractAsyncContextManager[VocabApi]]
 
@@ -24,7 +24,9 @@ INSTRUCTIONS = """\
 登録済みか確かめたいときは search_words を使います。
 間違えて登録したものは show_word で番号を確かめてから、update_word・update_meaning・
 update_example・delete_meaning・delete_example で直します。単語ごと消す delete_word は、ユーザーが
-はっきり「削除して」と言ったときだけ使います。"""
+はっきり「削除して」と言ったときだけ使います。
+「単語の解説を作って」と頼まれたら、list_unexplained_words で解説がまだない単語を取り、
+1語ずつ解説を書いて save_explanations で保存します（アプリの学習テストで表示されます）。"""
 
 REGISTER_RULES = """\
 - ユーザーが頼んだとき（「この単語登録して」「今の単語、単語帳に入れて」など）か、\
@@ -61,6 +63,27 @@ SEARCH_WORDS_DESCRIPTION = """\
 ユーザーの単語帳にすでに登録されている単語・熟語を探します。英語の見出し語か日本語の意味の\
 一部で検索でき（部分一致）、見出し語・意味・CEFR・学習状態（未学習/覚えていない/覚えかけ/覚えた）を返します。\
 「それはもう登録済みです」と伝えたり、登録前に重複を確かめたりするときに使います。"""
+
+
+LIST_UNEXPLAINED_DESCRIPTION = """\
+学習テストで表示する「単語の解説」がまだない単語を、解説を書くのに必要な情報（意味・CEFR・\
+テストで空欄にする例文・選択肢に出る紛らわしい語）と一緒に返します。残りの語数もわかります。\
+ユーザーに「単語の解説を作って」と頼まれたときに使い、続けて save_explanations で保存します。"""
+
+SAVE_EXPLANATIONS_DESCRIPTION = """\
+list_unexplained_words で取った単語の解説を、まとめて単語帳に保存します（1回に10語程度まで）。\
+保存した解説は学習テストで答えた後に表示され、アプリは AI（API）を呼ばずにそれを使います。
+書き方（あなたは日本人の大人の英語学習者を教える、経験豊富な英語教師です。\
+テストで迷わないための解説を書く）:
+- すべて日本語で、簡潔に。英語の語句や例はそのまま英語で書いてよい
+- point: この語の要点を1〜2文で（コアイメージ・覚え方）
+- usage: 品詞・語法・よく一緒に使う語。例文があれば、その文の中でこの語がどういう働きをしているか\
+（入るのは副詞でなく形容詞、後ろは動名詞、など）
+- look_alikes: 渡された紛らわしい語それぞれについて、意味と見分け方\
+（品詞・綴り・使う場面）。なければ空
+- related: 似た語・別の言い方・反対の意味の語（2〜4個）と、この語との違い
+- 辞書にない意味や用法を作らない
+保存後、残りの語数を返します。続けるかはユーザーの指示に従ってください。"""
 
 
 def _desc(field: str) -> str | None:
@@ -241,6 +264,28 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     async def delete_word(vocab_id: VocabId) -> str:
         async with make_api() as api:
             return await tools.delete_word(api, vocab_id)
+
+    @server.tool(
+        title="解説がまだない単語",
+        description=LIST_UNEXPLAINED_DESCRIPTION,
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def list_unexplained_words(
+        limit: Annotated[int, Field(ge=1, le=50, description="取得する語数")] = 10,
+    ) -> str:
+        async with make_api() as api:
+            return await tools.list_unexplained_words(api, limit)
+
+    @server.tool(
+        title="単語の解説を保存", description=SAVE_EXPLANATIONS_DESCRIPTION, annotations=edits
+    )
+    async def save_explanations(
+        explanations: Annotated[
+            list[ExplanationInput], Field(min_length=1, description="保存する解説のリスト")
+        ],
+    ) -> str:
+        async with make_api() as api:
+            return await tools.save_explanations(api, explanations)
 
     return server
 
