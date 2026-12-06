@@ -487,6 +487,21 @@ def fill_pronunciations(db: Session, llm: LlmClient, model: str) -> BatchFill:
 
 
 CONFUSABLES_BATCH = 40
+FUNCTION_PARTS_OF_SPEECH = {
+    "代名詞",
+    "前置詞",
+    "接続詞",
+    "助動詞",
+    "冠詞",
+    "限定詞",
+    "数詞",
+    "間投詞",
+}
+
+
+def _function_word(item: VocabItem) -> bool:
+    parts = {m.part_of_speech for m in item.meanings}
+    return item.kind == "word" and parts <= FUNCTION_PARTS_OF_SPEECH
 
 
 def fill_confusables(db: Session, llm: LlmClient, model: str) -> BatchFill:
@@ -497,13 +512,19 @@ def fill_confusables(db: Session, llm: LlmClient, model: str) -> BatchFill:
         .order_by(VocabItem.id)
     )
     batch = list(db.scalars(missing.limit(CONFUSABLES_BATCH)))
-    if batch:
-        found = list_confusables(
-            llm, [(i.headword, [m.meaning_ja for m in i.meanings]) for i in batch], model
+    # Pronouns, prepositions and the like have better look-alikes in the word book
+    # (her / they / we) than the AI makes up from spelling.
+    asked = [i for i in batch if not _function_word(i)]
+    found = (
+        list_confusables(
+            llm, [(i.headword, [m.meaning_ja for m in i.meanings]) for i in asked], model
         )
-        for item in batch:
-            item.confusables = json.dumps(found.get(item.headword, []), ensure_ascii=False)
-        db.commit()
+        if asked
+        else {}
+    )
+    for item in batch:
+        item.confusables = json.dumps(found.get(item.headword, []), ensure_ascii=False)
+    db.commit()
     remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
     filled = sum(1 for i in batch if i.confusables != "[]")
     return BatchFill(filled=filled, remaining=remaining)

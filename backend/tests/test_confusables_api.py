@@ -111,3 +111,17 @@ def test_a_look_alike_that_is_also_right_is_never_offered(
             if i["prompt"] == "exhausted"
         ]
         assert en["choices"].count("疲れ切った") == 1
+
+
+def test_function_words_keep_choices_from_the_word_book(
+    client: TestClient, db_session: Session, fake: FakeAnthropic
+) -> None:
+    save(client, "私に", "Tell me.", vocab("me", "私を"), vocab("tell", "伝える"))
+    db_session.query(VocabItem).filter_by(headword="me").one().meanings[0].part_of_speech = "代名詞"
+    db_session.commit()
+
+    client.post("/api/vocab/confusables")
+
+    sent = fake.calls[0]["messages"][0]["content"]
+    assert "tell: 伝える" in sent and "me:" not in sent
+    assert db_session.query(VocabItem).filter_by(headword="me").one().confusables == "[]"
