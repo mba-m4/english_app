@@ -38,6 +38,11 @@ async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> No
         "delete_word",
         "list_unexplained_words",
         "save_explanations",
+        "save_diary",
+        "list_diaries",
+        "show_diary",
+        "update_diary",
+        "delete_diary",
     }
 
 
@@ -145,3 +150,33 @@ async def test_explanations_are_written_and_saved_end_to_end(
     # The tool tells Claude how to write them, as the app's own AI is told.
     description = tools["save_explanations"].description or ""
     assert "日本語" in description and "辞書にない" in description
+
+
+async def test_save_diary_end_to_end_with_the_scoring_guide(
+    server: MCPServer, backend: FakeBackend
+) -> None:
+    band = {"band": 6, "comment": ""}
+    async with Client(server) as client:
+        result = await client.call_tool(
+            "save_diary",
+            {
+                "diary": {
+                    "original_text": "I go park.",
+                    "corrected_text": "I went to the park.",
+                    "model_text": "I went to the park.",
+                    "scores": {
+                        "task_response": band,
+                        "coherence_cohesion": band,
+                        "lexical_resource": band,
+                        "grammatical_range_accuracy": band,
+                    },
+                }
+            },
+        )
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+
+    assert not result.is_error
+    assert backend.diaries[1]["original_text"] == "I go park."
+    description = tools["save_diary"].description or ""
+    assert "IELTS" in description and "Task Response" in description
+    assert "単語帳に自動で登録" in description

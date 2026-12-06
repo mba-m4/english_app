@@ -12,7 +12,13 @@ from pydantic import Field
 
 from english_app_mcp import tools
 from english_app_mcp.client import VocabApi, api_base_url
-from english_app_mcp.tools import Cefr, ExplanationInput, WordInput
+from english_app_mcp.tools import (
+    Cefr,
+    DiaryInput,
+    DiaryUpdateInput,
+    ExplanationInput,
+    WordInput,
+)
 
 ApiFactory = Callable[[], AbstractAsyncContextManager[VocabApi]]
 
@@ -26,7 +32,10 @@ INSTRUCTIONS = """\
 update_example・delete_meaning・delete_example で直します。単語ごと消す delete_word は、ユーザーが
 はっきり「削除して」と言ったときだけ使います。
 「単語の解説を作って」と頼まれたら、list_unexplained_words で解説がまだない単語を取り、
-1語ずつ解説を書いて save_explanations で保存します（アプリの学習テストで表示されます）。"""
+1語ずつ解説を書いて save_explanations で保存します（アプリの学習テストで表示されます）。
+英語の日記を見せられて添削を頼まれたら、会話で添削・解説・IELTS の評価・お手本を伝えたうえで、
+save_diary で保存します（保存しないでと言われたときを除く）。\
+過去の日記は list_diaries・show_diary で見られます。"""
 
 REGISTER_RULES = """\
 - ユーザーが頼んだとき（「この単語登録して」「今の単語、単語帳に入れて」など）か、\
@@ -61,7 +70,8 @@ REGISTER_WORDS_DESCRIPTION = f"""\
 
 SEARCH_WORDS_DESCRIPTION = """\
 ユーザーの単語帳にすでに登録されている単語・熟語を探します。英語の見出し語か日本語の意味の\
-一部で検索でき（部分一致）、見出し語・意味・CEFR・学習状態（未学習/覚えていない/覚えかけ/覚えた）を返します。\
+一部で検索でき（部分一致）、\
+見出し語・意味・CEFR・学習状態（未学習/覚えていない/覚えかけ/覚えた）を返します。\
 「それはもう登録済みです」と伝えたり、登録前に重複を確かめたりするときに使います。"""
 
 
@@ -84,6 +94,36 @@ list_unexplained_words で取った単語の解説を、まとめて単語帳に
 - related: 似た語・別の言い方・反対の意味の語（2〜4個）と、この語との違い
 - 辞書にない意味や用法を作らない
 保存後、残りの語数を返します。続けるかはユーザーの指示に従ってください。"""
+
+
+SAVE_DIARY_DESCRIPTION = """\
+ユーザーの英語日記を、添削・評価・お手本・単語と一緒にアプリに保存します。\
+アプリの日記ページで「日記 → 添削 → AIが書くなら → 単語」の順に表示され、\
+words の語は単語帳に自動で登録されます。
+手順: ユーザーが日記を書いたら、会話の中で添削結果・解説・バンドを伝え、\
+その内容をこのツールで保存します。\
+同じ日記を二重に保存しないこと（直すときは update_diary）。
+- original_text: ユーザーが書いた英文をそのまま。\
+corrected_text: 学習者の文と言いたいことを活かした最小限の添削
+- corrections: 直した箇所ごとに、元の部分・直した部分・種類・日本語の解説（なぜそうなるか、\
+品詞や時制などの考え方）
+- model_text: 同じ内容をネイティブが自然に書くならこう、\
+というお手本（レベルは学習者より少し上）と、その和訳
+- scores: IELTS Writing の4観点を 0〜9 の整数で、理由を日本語で1〜2文。日記なので Task Response は\
+「伝えたい出来事や気持ちが十分・明確に書けているか」で見る。甘くつけず、IELTS の公開基準に合わせる\
+（目安: 5=意図は伝わるが誤りが多く語彙が限られる / 6=誤りはあるが意味は明確、ある程度の幅 / \
+7=複雑な文もこなし誤りは時々 / 8=ほぼ誤りがなく自然）。Overall はアプリが平均から計算する
+- comment: 総評（良かった点と、次に気をつける1〜2点）
+- words: 単語帳に登録する語。used は日記でユーザーが使った語・熟語のうち覚える価値のあるもの\
+（a, the, I, go, very のような基本語は除く）、suggested は添削やお手本で出てきた、\
+覚えてほしい語・表現。\
+headword は辞書形、例文は used なら添削後の日記の文、suggested ならお手本の文を、\
+和訳と一緒に入れる"""
+
+UPDATE_DIARY_DESCRIPTION = """\
+保存済みの日記を直します（show_diary で中身を確かめてから）。変えたい項目だけ指定します。\
+corrections・words を指定すると、\
+その一覧がまるごと置き換わります（words の語は単語帳に登録されます）。"""
 
 
 def _desc(field: str) -> str | None:
@@ -286,6 +326,51 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     ) -> str:
         async with make_api() as api:
             return await tools.save_explanations(api, explanations)
+
+    DiaryId = Annotated[int, Field(description="日記の番号（list_diaries の #番号）")]
+
+    @server.tool(title="日記を保存", description=SAVE_DIARY_DESCRIPTION, annotations=writes)
+    async def save_diary(diary: DiaryInput) -> str:
+        async with make_api() as api:
+            return await tools.save_diary(api, diary)
+
+    @server.tool(
+        title="日記の一覧",
+        description=(
+            "保存した英語日記の一覧（新しい順）を、日付・Overall バンド・書き出しと一緒に返します。"
+            "上達の振り返りや、前の日記と比べるときに使います。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def list_diaries() -> str:
+        async with make_api() as api:
+            return await tools.list_diaries(api)
+
+    @server.tool(
+        title="日記を見る",
+        description="保存した日記1つの全文・添削・お手本・バンド・単語を表示します。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_diary(diary_id: DiaryId) -> str:
+        async with make_api() as api:
+            return await tools.show_diary(api, diary_id)
+
+    @server.tool(title="日記を直す", description=UPDATE_DIARY_DESCRIPTION, annotations=edits)
+    async def update_diary(diary_id: DiaryId, changes: DiaryUpdateInput) -> str:
+        async with make_api() as api:
+            return await tools.update_diary(api, diary_id, changes)
+
+    @server.tool(
+        title="日記を削除",
+        description=(
+            "日記を削除します（単語帳に登録した単語は残ります）。元に戻せないので、"
+            "ユーザーがはっきり頼んだときだけ使ってください。"
+        ),
+        annotations=removes,
+    )
+    async def delete_diary(diary_id: DiaryId) -> str:
+        async with make_api() as api:
+            return await tools.delete_diary(api, diary_id)
 
     return server
 

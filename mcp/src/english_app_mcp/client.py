@@ -197,3 +197,19 @@ class VocabApi:
 
     async def save_explanation(self, vocab_id: int, explanation: dict[str, Any]) -> None:
         await self._request("PUT", f"/api/vocab/{vocab_id}/explanation", json=explanation)
+
+    async def create_diary(self, diary: dict[str, Any]) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("POST", "/api/diaries", json=diary))
+
+    async def diaries(self) -> list[dict[str, Any]]:
+        return cast(list[dict[str, Any]], await self._request("GET", "/api/diaries"))
+
+    async def diary(self, diary_id: int) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("GET", f"/api/diaries/{diary_id}"))
+
+    async def update_diary(self, diary_id: int, changes: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/diaries/{diary_id}"
+        return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
+
+    async def delete_diary(self, diary_id: int) -> None:
+        await self._request("DELETE", f"/api/diaries/{diary_id}")

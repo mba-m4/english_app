@@ -15,6 +15,7 @@ class FakeBackend:
         # Headwords whose registration answers 422, to exercise failures.
         self.rejects: set[str] = set()
         self.posts: list[dict[str, Any]] = []
+        self.diaries: dict[int, dict[str, Any]] = {}
 
     def api(self) -> VocabApi:
         transport = httpx.MockTransport(self.handle)
@@ -60,6 +61,8 @@ class FakeBackend:
         if self.down:
             raise httpx.ConnectError("Connection refused", request=request)
         path = request.url.path
+        if path.startswith("/api/diaries"):
+            return self._diary(request)
         if request.method == "GET" and path == "/api/vocab":
             return self._list(request)
         if request.method == "GET" and path == "/api/vocab/explanations/pending":
@@ -76,6 +79,65 @@ class FakeBackend:
         if path.startswith("/api/vocab/") and request.method in ("PATCH", "DELETE"):
             return self._edit(request)
         return _error(404, "NOT_FOUND", "Not Found")
+
+    def _diary(self, request: httpx.Request) -> httpx.Response:
+        parts = request.url.path.split("/")[3:]
+        if not parts:
+            if request.method == "GET":
+                summaries = [
+                    {
+                        "id": d["id"],
+                        "written_on": d["written_on"],
+                        "excerpt": d["corrected_text"][:80],
+                        "overall_band": d["overall_band"],
+                        "word_count": len(d["words"]),
+                        "correction_count": len(d["corrections"]),
+                    }
+                    for d in reversed(self.diaries.values())
+                ]
+                return httpx.Response(200, json=summaries)
+            body = json.loads(request.content)
+            diary_id = len(self.diaries) + 1
+            self.diaries[diary_id] = self._diary_read(diary_id, body)
+            return httpx.Response(201, json=self.diaries[diary_id])
+        diary = self.diaries.get(int(parts[0]))
+        if diary is None:
+            return _error(404, "DIARY_NOT_FOUND", "指定された日記が見つかりません")
+        if request.method == "DELETE":
+            del self.diaries[diary["id"]]
+            return httpx.Response(204)
+        if request.method == "PATCH":
+            body = {**diary, **json.loads(request.content)}
+            diary = self.diaries[diary["id"]] = self._diary_read(diary["id"], body)
+        return httpx.Response(200, json=diary)
+
+    @staticmethod
+    def _diary_read(diary_id: int, body: dict[str, Any]) -> dict[str, Any]:
+        bands = [s["band"] for s in body["scores"].values()]
+        return {
+            "id": diary_id,
+            "written_on": body.get("written_on") or "2026-12-07",
+            "original_text": body["original_text"],
+            "corrected_text": body["corrected_text"],
+            "model_text": body["model_text"],
+            "model_translation": body.get("model_translation", ""),
+            "comment": body.get("comment", ""),
+            "scores": body["scores"],
+            "overall_band": int(sum(bands) / len(bands) * 2 + 0.5) / 2,
+            "corrections": [{"id": i + 1, **c} for i, c in enumerate(body.get("corrections", []))],
+            "words": [
+                {
+                    "vocab_id": w.get("vocab_id", i + 1),
+                    "role": w["role"],
+                    "kind": w.get("kind", "word"),
+                    "headword": w["headword"],
+                    "meaning_ja": w["meaning_ja"],
+                    "cefr": w.get("cefr"),
+                    "ipa": None,
+                }
+                for i, w in enumerate(body.get("words", []))
+            ],
+        }
 
     def _waiting(self) -> list[dict[str, Any]]:
         return [i for i in self.items.values() if i.get("explanation") is None]

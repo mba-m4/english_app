@@ -6,7 +6,8 @@ with a Japanese message so Claude can tell the user what went wrong.
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Literal
+from datetime import date
+from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
@@ -363,3 +364,186 @@ async def save_explanations(api: VocabApi, explanations: list[ExplanationInput])
     pending = await _call(lambda: api.pending_explanations(1), "残りを数えられませんでした")
     head = f"{len(explanations)}件中{len(explanations) - failures}件を保存しました"
     return "\n".join([head, *lines, f"未作成は残り{pending['remaining']}語です"])
+
+
+# ---- English diary ----
+
+Band = Annotated[int, Field(ge=0, le=9, description="IELTS のバンド（0〜9 の整数）")]
+CRITERIA = {
+    "task_response": "TR",
+    "coherence_cohesion": "CC",
+    "lexical_resource": "LR",
+    "grammatical_range_accuracy": "GRA",
+}
+ROLE_LABELS = {"used": "使った単語", "suggested": "覚えたい表現"}
+
+
+class CriterionScore(BaseModel):
+    band: Band
+    comment: Annotated[str, Field(description="そのバンドにした理由（日本語で1〜2文）")] = ""
+
+
+class IeltsScores(BaseModel):
+    task_response: Annotated[
+        CriterionScore, Field(description="Task Response: 伝えたいことが十分に書けているか")
+    ]
+    coherence_cohesion: Annotated[
+        CriterionScore,
+        Field(description="Coherence and Cohesion: 流れ・段落・つなぎ言葉"),
+    ]
+    lexical_resource: Annotated[
+        CriterionScore, Field(description="Lexical Resource: 語彙の幅と正確さ・コロケーション")
+    ]
+    grammatical_range_accuracy: Annotated[
+        CriterionScore,
+        Field(description="Grammatical Range and Accuracy: 文法の幅と正確さ"),
+    ]
+
+
+class CorrectionInput(BaseModel):
+    original: Annotated[str, Field(min_length=1, description="学習者が書いた部分（そのまま）")]
+    corrected: Annotated[str, Field(description="直した後の部分")]
+    category: Annotated[
+        Literal["grammar", "vocabulary", "naturalness", "spelling", "punctuation"],
+        Field(
+            description="grammar 文法 / vocabulary 語彙・語法 / naturalness 自然さ / "
+            "spelling 綴り / punctuation 句読点"
+        ),
+    ]
+    explanation: Annotated[str, Field(description="なぜ直すのかの解説（日本語）")]
+
+
+class DiaryWordInput(BaseModel):
+    role: Annotated[
+        Literal["used", "suggested"],
+        Field(description="used: 学習者が日記で使った語 / suggested: 添削・お手本で覚えてほしい語"),
+    ]
+    kind: Annotated[
+        Literal["word", "idiom"], Field(description="1語なら word、熟語・句動詞なら idiom")
+    ] = "word"
+    headword: Annotated[str, Field(min_length=1, description="見出し語（辞書形）")]
+    meaning_ja: Annotated[str, Field(min_length=1, description="この日記での日本語の意味")]
+    part_of_speech: Annotated[str | None, Field(description="品詞（名詞, 動詞, 形容詞 など）")] = (
+        None
+    )
+    cefr: Annotated[Cefr | None, Field(description="CEFR レベルの見立て")] = None
+    example_sentence: Annotated[
+        str | None,
+        Field(description="この語が出てくる文。used は添削後の日記の文、suggested はお手本の文"),
+    ] = None
+    example_translation: Annotated[str | None, Field(description="その文の日本語訳")] = None
+
+
+class DiaryInput(BaseModel):
+    written_on: Annotated[
+        date | None, Field(description="日記の日付（YYYY-MM-DD）。省略すると今日")
+    ] = None
+    original_text: Annotated[str, Field(min_length=1, description="学習者が書いた英文（そのまま）")]
+    corrected_text: Annotated[
+        str, Field(min_length=1, description="添削後の英文（学習者の文を活かして直したもの）")
+    ]
+    model_text: Annotated[
+        str, Field(min_length=1, description="同じ内容をあなたが書くならこう、というお手本の英文")
+    ]
+    model_translation: Annotated[str, Field(description="お手本の日本語訳")] = ""
+    comment: Annotated[str, Field(description="総評（良かった点と次に気をつける点、日本語）")] = ""
+    scores: IeltsScores
+    corrections: Annotated[list[CorrectionInput], Field(description="直した箇所の一覧")] = []
+    words: Annotated[
+        list[DiaryWordInput], Field(description="単語帳に自動登録する語（used と suggested）")
+    ] = []
+
+
+class DiaryUpdateInput(BaseModel):
+    """Only the fields to change; a list replaces the whole list."""
+
+    written_on: date | None = None
+    original_text: str | None = None
+    corrected_text: str | None = None
+    model_text: str | None = None
+    model_translation: str | None = None
+    comment: str | None = None
+    scores: IeltsScores | None = None
+    corrections: list[CorrectionInput] | None = None
+    words: list[DiaryWordInput] | None = None
+
+
+def _bands(diary: dict[str, Any]) -> str:
+    scores = diary["scores"]
+    parts = " / ".join(f"{label} {scores[name]['band']}" for name, label in CRITERIA.items())
+    return f"Overall {diary['overall_band']:.1f}（{parts}）"
+
+
+def _diary_words(diary: dict[str, Any]) -> list[str]:
+    lines = []
+    for role, label in ROLE_LABELS.items():
+        words = [w["headword"] for w in diary["words"] if w["role"] == role]
+        if words:
+            lines.append(f"{label}: {', '.join(words)}")
+    return lines
+
+
+def _describe_diary(diary: dict[str, Any]) -> str:
+    lines = [
+        f"日記#{diary['id']} {diary['written_on']} / {_bands(diary)}",
+        f"■ 書いた英文\n{diary['original_text']}",
+        f"■ 添削後\n{diary['corrected_text']}",
+    ]
+    if diary["corrections"]:
+        lines.append("■ 直したところ")
+        lines += [
+            f"・{c['original']} → {c['corrected']}（{c['category']}）: {c['explanation']}"
+            for c in diary["corrections"]
+        ]
+    lines.append(f"■ お手本\n{diary['model_text']}")
+    if diary["model_translation"]:
+        lines.append(diary["model_translation"])
+    if diary["comment"]:
+        lines.append(f"■ 総評\n{diary['comment']}")
+    for name, label in CRITERIA.items():
+        score = diary["scores"][name]
+        if score["comment"]:
+            lines.append(f"{label} {score['band']}: {score['comment']}")
+    return "\n".join([*lines, *_diary_words(diary)])
+
+
+async def save_diary(api: VocabApi, diary: DiaryInput) -> str:
+    saved = await _call(
+        lambda: api.create_diary(diary.model_dump(mode="json", exclude_none=True)),
+        "日記を保存できませんでした",
+    )
+    lines = [f"{saved['written_on']} の日記を保存しました（日記#{saved['id']}）", _bands(saved)]
+    lines += _diary_words(saved)
+    if saved["words"]:
+        lines.append(f"→ {len(saved['words'])}語を単語帳に登録しました（例文はこの日記の文）")
+    return "\n".join(lines)
+
+
+async def list_diaries(api: VocabApi) -> str:
+    diaries = await _call(api.diaries, "日記を取得できませんでした")
+    if not diaries:
+        return "まだ日記がありません"
+    return "\n".join(
+        f"#{d['id']} {d['written_on']} Overall {d['overall_band']:.1f}"
+        f"（直し{d['correction_count']}件・単語{d['word_count']}語）— {d['excerpt']}"
+        for d in diaries
+    )
+
+
+async def show_diary(api: VocabApi, diary_id: int) -> str:
+    diary = await _call(lambda: api.diary(diary_id), "日記を取得できませんでした")
+    return _describe_diary(diary)
+
+
+async def update_diary(api: VocabApi, diary_id: int, changes: DiaryUpdateInput) -> str:
+    body = changes.model_dump(mode="json", exclude_none=True)
+    if not body:
+        raise ToolError("変更する項目を指定してください")
+    diary = await _call(lambda: api.update_diary(diary_id, body), "日記を直せませんでした")
+    return "直しました\n" + _describe_diary(diary)
+
+
+async def delete_diary(api: VocabApi, diary_id: int) -> str:
+    diary = await _call(lambda: api.diary(diary_id), "日記が見つかりませんでした")
+    await _call(lambda: api.delete_diary(diary_id), "日記を削除できませんでした")
+    return f"{diary['written_on']} の日記（#{diary_id}）を削除しました（単語帳の単語は残ります）"
