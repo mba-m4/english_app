@@ -165,6 +165,10 @@ erDiagram
 | 選べる AI モデルを足す | `backend/app/schemas/settings.py` の `AI_MODEL_OPTIONS`（別の会社なら `services/llm/` にアダプター＋`factory.py`） |
 | 復習の間隔の計算を変える | `backend/app/services/srs.py` |
 | 出題の選び方・問題の種類 | `backend/app/services/study_service.py`（`build_session`）、画面は `frontend/src/components/study/QuizRunner.tsx` |
+| 例文の穴埋め（変化形・熟語の空欄） | `backend/app/services/cloze.py` |
+| 選択肢の選び方 | `backend/app/services/distractors.py`（単語帳から）、AIの紛らわしい語は `vocab_items.confusables`（`vocab_service.fill_confusables`） |
+| AI解説 | `ai_service.explain_answer`（プロンプト）、`study_service.explain`（保存）、画面は `components/study/AiExplanation.tsx` |
+| 発音記号 | `ai_service.transcribe_words`、`vocab_service.fill_pronunciations`、表示は `components/Ipa.tsx` |
 | ボードの見た目・並べ替え・検索 | `components/WordBoard.tsx`、`lib/boardSort.ts`、`lib/boardSearch.ts` |
 | 品詞の一覧 | `backend/app/services/parts_of_speech.py` |
 | 色・フォント | `frontend/src/index.css`（`@theme`） |
