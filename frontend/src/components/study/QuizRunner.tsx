@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
+import { playResultSound } from '../../lib/sound'
 import { recognizeEnglish, speak } from '../../lib/speech'
 import { CheckIcon, CloseIcon } from '../icons'
 import { Ipa } from '../Ipa'
@@ -113,7 +114,10 @@ export function QuizRunner({
         ...graded,
         response_time_ms: Date.now() - shownAt.current,
       }),
-    onSuccess: (result) => setAnswers((prev) => [...prev, { item, review: result }]),
+    onSuccess: (result) => {
+      playResultSound(result.result)
+      setAnswers((prev) => [...prev, { item, review: result }])
+    },
   })
 
   const listen = useMutation({

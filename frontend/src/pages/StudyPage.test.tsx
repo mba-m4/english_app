@@ -5,6 +5,7 @@ import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/stu
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
 import { explainVocab, fillConfusables, fillPronunciations } from '../api/vocab'
+import { playResultSound } from '../lib/sound'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
 import type { VocabDetail } from '../types/vocab'
@@ -14,6 +15,7 @@ vi.mock('../api/study')
 vi.mock('../api/settings')
 vi.mock('../api/tags')
 vi.mock('../api/vocab')
+vi.mock('../lib/sound')
 
 const overview: StudyOverview = {
   total: 5,
@@ -994,5 +996,19 @@ describe('StudyPage pronunciations', () => {
     await user.click(await screen.findByRole('button', { name: '学習を始める' }))
 
     expect(await screen.findByLabelText('発音記号')).toHaveTextContent('/ɪɡˈzɔːstɪd/')
+  })
+})
+
+describe('StudyPage answer chimes', () => {
+  it('chimes the result of each answer', async () => {
+    const user = userEvent.setup()
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'incorrect' }))
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm starving." }))
+
+    await screen.findByText('不正解')
+    expect(playResultSound).toHaveBeenCalledWith('incorrect')
   })
 })
