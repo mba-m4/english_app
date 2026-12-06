@@ -62,9 +62,11 @@ export interface VocabContext {
   id: number
   english_sentence: string
   japanese_translation: string
-  source: 'chat' | 'mcp'
+  source: 'chat' | 'mcp' | 'diary'
   /** The in-app conversation it came from, while that still exists. */
   conversation_id: number | null
+  /** The diary it was written in, while that still exists. */
+  diary_id?: number | null
 }
 
 export interface VocabOverview {

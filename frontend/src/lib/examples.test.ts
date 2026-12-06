@@ -55,6 +55,21 @@ describe('examplesOf', () => {
     )
   })
 
+  it('links a diary sentence to its diary', () => {
+    const diary = {
+      id: 3,
+      english_sentence: 'I dread the dentist.',
+      japanese_translation: '歯医者が憂鬱だ。',
+      source: 'diary' as const,
+      conversation_id: null,
+      diary_id: 9,
+    }
+
+    const [first] = examplesOf({ ...dread, contexts: [diary] })
+
+    expect([first.source, first.link]).toEqual(['diary', '/diary/9'])
+  })
+
   it('links a translated phrase to its translation', () => {
     const [phrase] = examplesOf({ ...dread, contexts: [] })
 

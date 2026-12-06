@@ -2,6 +2,8 @@ import type { ComponentType, SVGProps } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import { ChartIcon, ChatIcon, GearIcon, HomeIcon, PlayIcon } from './components/icons'
 import { ChatPage } from './pages/ChatPage'
+import { DiaryDetailPage } from './pages/DiaryDetailPage'
+import { DiaryListPage } from './pages/DiaryListPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
@@ -82,6 +84,8 @@ function App() {
           <Route path="/study" element={<StudyPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/:id" element={<ChatPage />} />
+          <Route path="/diary" element={<DiaryListPage />} />
+          <Route path="/diary/:id" element={<DiaryDetailPage />} />
           <Route path="/tags" element={<TagsPage />} />
           <Route path="/stats" element={<StatsPage />} />
           <Route path="/settings" element={<SettingsPage />} />

@@ -43,6 +43,7 @@ export function HomePage() {
       detail: count(data?.kinds.idiom, '件'),
       progress: progress?.kinds.idiom,
     },
+    { to: '/diary', title: '英語日記', detail: '添削とIELTS評価' },
     { to: '/new', title: '翻訳する', detail: '調べた英語を単語帳に', accent: true },
   ]
 

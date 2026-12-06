@@ -33,13 +33,16 @@ describe('HomePage', () => {
       'href',
       '/vocab',
     )
-    expect(await within(tile('すべての単語・熟語')).findByText(`${overview.total}件`)).toBeInTheDocument()
+    expect(
+      await within(tile('すべての単語・熟語')).findByText(`${overview.total}件`),
+    ).toBeInTheDocument()
     expect(tile('CEFR別')).toHaveAttribute('href', '/vocab/cefr')
     expect(tile('シーン別')).toHaveAttribute('href', '/vocab/scenes')
     expect(within(tile('シーン別')).getByText('2シーン')).toBeInTheDocument()
     expect(tile('熟語・句動詞')).toHaveAttribute('href', '/vocab?kind=idiom')
     expect(within(tile('熟語・句動詞')).getByText('2件')).toBeInTheDocument()
     expect(tile('翻訳する')).toHaveAttribute('href', '/new')
+    expect(tile('英語日記')).toHaveAttribute('href', '/diary')
     // Its contents moved to the 設定 tab.
     expect(screen.queryByRole('link', { name: /その他/ })).not.toBeInTheDocument()
     expect(screen.queryByText('hungry')).not.toBeInTheDocument()
