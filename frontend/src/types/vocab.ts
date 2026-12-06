@@ -73,3 +73,16 @@ export interface VocabOverview {
   cefr: Record<Cefr | 'none', number>
   tags: (Tag & { count: number })[]
 }
+
+/** The AI's explanation of a word, made once and kept with the word. */
+export interface WordExplanationAi {
+  /** Core image, how to remember it. */
+  point: string
+  /** Part of speech, usage, collocations, its role in the quiz sentence. */
+  usage: string
+  /** How to tell the word from its look-alike wrong choices. */
+  look_alikes: { word: string; note: string }[]
+  related: { expression: string; note: string }[]
+  /** The saved explanation was used; the AI was not asked. */
+  cached: boolean
+}

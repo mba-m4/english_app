@@ -1,38 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { explainStudyItem } from '../../api/study'
-import type { QuizItem, ReviewResult } from '../../types/study'
+import { explainVocab } from '../../api/vocab'
+import type { ReviewResult } from '../../types/study'
 
 interface AiExplanationProps {
-  item: QuizItem
-  /** What the learner picked, typed or said; null when they gave up or ran out of time. */
-  selected: string | null | undefined
+  vocabId: number
   result: ReviewResult
-}
-
-/** The sentence shown with the question, so the AI explains the same thing the learner saw. */
-function hintOf(item: QuizItem): string | null {
-  if (item.hint) return item.hint
-  if (!item.example) return null
-  return item.example_translation ? `${item.example}（${item.example_translation}）` : item.example
 }
 
 const heading = 'text-xs font-bold tracking-wide text-muted'
 
-/** A teacher-style AI explanation: shown at once after a miss, on request after a hit. */
-export function AiExplanation({ item, selected, result }: AiExplanationProps) {
+/** The AI's explanation of the word: shown at once after a miss, on request after a hit.
+ * It is made once per word and kept, so showing it again costs nothing. */
+export function AiExplanation({ vocabId, result }: AiExplanationProps) {
   const [asked, setAsked] = useState(result !== 'correct')
-  const selectedAnswer = selected ?? null
   const query = useQuery({
-    queryKey: ['explanation', item.study_item_id, item.quiz_type, item.prompt, selectedAnswer],
-    queryFn: () =>
-      explainStudyItem(item.study_item_id, {
-        quiz_type: item.quiz_type,
-        prompt: item.prompt,
-        hint: hintOf(item),
-        choices: item.choices,
-        selected_answer: selectedAnswer,
-      }),
+    queryKey: ['word-explanation', vocabId],
+    queryFn: () => explainVocab(vocabId),
     enabled: asked,
     staleTime: Infinity,
   })
@@ -70,7 +54,7 @@ export function AiExplanation({ item, selected, result }: AiExplanationProps) {
     )
   }
 
-  const { point, grammar, why_not: whyNot, word_notes: wordNotes, related } = query.data
+  const { point, usage, look_alikes: lookAlikes, related } = query.data
   return (
     <section
       aria-label="AIの解説"
@@ -80,34 +64,23 @@ export function AiExplanation({ item, selected, result }: AiExplanationProps) {
         <h3 className="text-sm font-bold text-accent-strong">AIの解説</h3>
         <p className="font-bold break-words">{point}</p>
       </div>
-      {grammar && (
+      {usage && (
         <div className="space-y-1">
-          <h4 className={heading}>文の形から考える</h4>
-          <p className="break-words">{grammar}</p>
+          <h4 className={heading}>使い方</h4>
+          <p className="break-words">{usage}</p>
         </div>
       )}
-      {whyNot.length > 0 && (
+      {lookAlikes.length > 0 && (
         <div className="space-y-1">
-          <h4 className={heading}>ほかの選択肢</h4>
-          <ul aria-label="ほかの選択肢" className="space-y-2">
-            {whyNot.map(({ choice, reason }) => (
-              <li key={choice} className="break-words">
-                <span className="font-serif font-bold">{choice}</span>
-                {choice === selectedAnswer && (
-                  <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
-                    あなたの答え
-                  </span>
-                )}
-                <p className="text-sm text-ink-soft">{reason}</p>
+          <h4 className={heading}>紛らわしい語との見分け方</h4>
+          <ul className="space-y-2">
+            {lookAlikes.map(({ word, note }) => (
+              <li key={word} className="break-words">
+                <span className="font-serif font-bold">{word}</span>
+                <p className="text-sm text-ink-soft">{note}</p>
               </li>
             ))}
           </ul>
-        </div>
-      )}
-      {wordNotes && (
-        <div className="space-y-1">
-          <h4 className={heading}>この語について</h4>
-          <p className="break-words">{wordNotes}</p>
         </div>
       )}
       {related.length > 0 && (

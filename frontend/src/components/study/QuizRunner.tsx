@@ -7,6 +7,7 @@ import { CheckIcon, CloseIcon } from '../icons'
 import { Ipa } from '../Ipa'
 import { AiExplanation } from './AiExplanation'
 import { AnswerExplanation } from './AnswerExplanation'
+import { ChoiceNotes } from './ChoiceNotes'
 
 export interface AnsweredItem {
   item: QuizItem
@@ -463,12 +464,8 @@ export function QuizRunner({
                 </p>
               )}
             </div>
-            <AiExplanation
-              key={index}
-              item={item}
-              selected={selected}
-              result={current.review.result}
-            />
+            <ChoiceNotes notes={item.choice_notes ?? {}} selected={selected} />
+            <AiExplanation key={index} vocabId={item.vocab_id} result={current.review.result} />
             <AnswerExplanation review={current.review} />
             <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-2 pb-6">
               <button

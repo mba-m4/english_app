@@ -1,5 +1,12 @@
 import type { AddedWithin } from '../types/entry'
-import type { Cefr, VocabDetail, VocabKind, VocabList, VocabOverview } from '../types/vocab'
+import type {
+  Cefr,
+  VocabDetail,
+  VocabKind,
+  VocabList,
+  VocabOverview,
+  WordExplanationAi,
+} from '../types/vocab'
 import { buildUrl, request } from './client'
 
 export interface ListVocabParams {
@@ -56,4 +63,9 @@ export function fillPronunciations(): Promise<{ filled: number; remaining: numbe
 /** Ask the AI for look-alike wrong choices for up to 40 words that have none yet. */
 export function fillConfusables(): Promise<{ filled: number; remaining: number }> {
   return request(buildUrl('/api/vocab/confusables'), { method: 'POST' })
+}
+
+/** The AI's explanation of a word: made on the first request, then the saved one. */
+export function explainVocab(id: number): Promise<WordExplanationAi> {
+  return request(buildUrl(`/api/vocab/${id}/explanation`), { method: 'POST' })
 }
