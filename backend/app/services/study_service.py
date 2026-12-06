@@ -191,6 +191,24 @@ def _option(item: StudyItem, english: bool) -> Option:
     )
 
 
+# Of the wrong choices, this many at most are the AI's look-alikes; the rest come
+# from the word book, so the answer cannot be told by being the odd one out.
+MAX_LOOK_ALIKES = 2
+
+
+def _look_alikes(item: StudyItem, english: bool, answer: str, own: set[str]) -> list[str]:
+    """Up to MAX_LOOK_ALIKES of the AI's confusables, as English words or their meanings."""
+    wrong = set()
+    for c in json.loads(item.vocab_item.confusables or "[]"):
+        # A look-alike meaning what the word means would be a second right answer.
+        if c["meaning_ja"] in own:
+            continue
+        text = c["word"] if english else c["meaning_ja"]
+        if text not in (answer, item.vocab_item.headword):
+            wrong.add(text)
+    return _rng.sample(sorted(wrong), min(MAX_LOOK_ALIKES, len(wrong)))
+
+
 def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
     if quiz_type == "en_to_ja":
         return meanings_of(item)[0]
@@ -243,10 +261,11 @@ def _quiz_item(
         prompt, hint = cloze
     else:
         prompt = meanings
-    distractors = pick_distractors(
+    looks_alike = _look_alikes(item, english, answer, own)
+    distractors = looks_alike + pick_distractors(
         _option(item, english),
-        [_option(i, english) for i in others],
-        MAX_DISTRACTORS,
+        [o for o in (_option(i, english) for i in others) if o.text not in looks_alike],
+        MAX_DISTRACTORS - len(looks_alike),
         _rng,
         english=english,
     )

@@ -22,6 +22,7 @@ __all__ = [
     "describe_word",
     "explain_answer",
     "suggest_expressions",
+    "list_confusables",
     "transcribe_words",
 ]
 
@@ -443,5 +444,77 @@ def transcribe_words(llm: LlmClient, headwords: list[str], model: str) -> dict[s
     try:
         words = result.data["words"]
         return {w["headword"]: w["ipa"].strip().strip("/[]").strip() for w in words}
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise AiProviderError("AIの応答形式が不正です") from exc
+
+
+CONFUSABLES_TASK_NAME = "list_confusables"
+CONFUSABLES_TASK_DESCRIPTION = "英単語クイズの誤答選択肢になる、紛らわしい語を挙げる"
+CONFUSABLES_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "words": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "headword": {"type": "string", "description": "入力のとおりの見出し語"},
+                    "confusables": {
+                        "type": "array",
+                        "description": "紛らわしいが正解にはならない語（3個）",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "word": {"type": "string"},
+                                "meaning_ja": {
+                                    "type": "string",
+                                    "description": "その語の代表的な日本語の意味（短く）",
+                                },
+                            },
+                            "required": ["word", "meaning_ja"],
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+                "required": ["headword", "confusables"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["words"],
+    "additionalProperties": False,
+}
+CONFUSABLES_SYSTEM_PROMPT = """あなたはTOEICの問題作成者です。
+1行に1つずつ「見出し語: 意味」が渡されます。
+それぞれについて、4択問題の誤答選択肢にする紛らわしい英語を3個挙げてください。
+- 優先順: 同じ語根で品詞が違う語（happy / happily / happiness）、綴りや発音が似た語
+  （affect / effect）、意味を取り違えやすい語（borrow / lend）
+- 熟語なら、一語だけ違う熟語（look after / look for / look up）にする
+- 見出し語のどの意味とも同じ意味の語（同義語）は絶対に入れない。正解が2つになるため
+- 実在する語・熟語だけ。見出し語は入力のとおりに返す"""
+
+
+def list_confusables(
+    llm: LlmClient, words: list[tuple[str, list[str]]], model: str
+) -> dict[str, list[dict[str, str]]]:
+    """Headword → look-alikes as {word, meaning_ja}, for the words the AI answered."""
+    request = StructuredRequest(
+        CONFUSABLES_TASK_NAME,
+        CONFUSABLES_TASK_DESCRIPTION,
+        CONFUSABLES_SYSTEM_PROMPT,
+        CONFUSABLES_SCHEMA,
+        "\n".join(f"{headword}: {'／'.join(meanings)}" for headword, meanings in words),
+        model,
+    )
+    result = _ask(llm, request)
+    try:
+        return {
+            w["headword"]: [
+                {"word": c["word"].strip(), "meaning_ja": c["meaning_ja"].strip()}
+                for c in w["confusables"]
+                if c["word"].strip() and c["meaning_ja"].strip()
+            ]
+            for w in result.data["words"]
+        }
     except (KeyError, TypeError, AttributeError) as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc

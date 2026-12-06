@@ -20,6 +20,7 @@ MOCK = "【モック】"
 WORD_TASK = "describe_word"
 EXPLAIN_TASK = "explain_answer"
 IPA_TASK = "transcribe_words"
+CONFUSABLES_TASK = "list_confusables"
 SAMPLE = Path(__file__).parent.parent / "mock_data" / "sample_wordbook.json"
 RANDOM_PHRASES = 3
 EXAMPLES = 3

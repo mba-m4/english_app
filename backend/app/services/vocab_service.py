@@ -1,5 +1,6 @@
 """Register the words and idioms of saved phrases in the word book."""
 
+import json
 from datetime import datetime
 
 from fastapi import status
@@ -20,11 +21,11 @@ from app.models import (
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
 from app.schemas.tag import TagRead
 from app.schemas.vocab import (
+    BatchFill,
     CefrFilter,
     ContextSource,
     ContextUpdate,
     MeaningUpdate,
-    PronunciationFill,
     SuggestedVocab,
     TagCount,
     VocabContextRead,
@@ -39,7 +40,7 @@ from app.schemas.vocab import (
     VocabUpdate,
     WordRegistration,
 )
-from app.services.ai_service import transcribe_words
+from app.services.ai_service import list_confusables, transcribe_words
 from app.services.llm.base import LlmClient
 from app.services.parts_of_speech import to_japanese
 from app.services.tag_service import resolve_tags
@@ -472,7 +473,7 @@ def backfill_from_entries(db: Session) -> int:
 PRONUNCIATION_BATCH = 100
 
 
-def fill_pronunciations(db: Session, llm: LlmClient, model: str) -> PronunciationFill:
+def fill_pronunciations(db: Session, llm: LlmClient, model: str) -> BatchFill:
     """Ask the AI for the IPA of up to one batch of words that have none yet."""
     missing = select(VocabItem).where(VocabItem.ipa.is_(None)).order_by(VocabItem.id)
     batch = list(db.scalars(missing.limit(PRONUNCIATION_BATCH)))
@@ -482,4 +483,27 @@ def fill_pronunciations(db: Session, llm: LlmClient, model: str) -> Pronunciatio
             item.ipa = found.get(item.headword, "")
         db.commit()
     remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
-    return PronunciationFill(filled=sum(1 for i in batch if i.ipa), remaining=remaining)
+    return BatchFill(filled=sum(1 for i in batch if i.ipa), remaining=remaining)
+
+
+CONFUSABLES_BATCH = 40
+
+
+def fill_confusables(db: Session, llm: LlmClient, model: str) -> BatchFill:
+    """Ask the AI for look-alike wrong choices for one batch of studyable words."""
+    missing = (
+        select(VocabItem)
+        .where(VocabItem.confusables.is_(None), VocabItem.meanings.any())
+        .order_by(VocabItem.id)
+    )
+    batch = list(db.scalars(missing.limit(CONFUSABLES_BATCH)))
+    if batch:
+        found = list_confusables(
+            llm, [(i.headword, [m.meaning_ja for m in i.meanings]) for i in batch], model
+        )
+        for item in batch:
+            item.confusables = json.dumps(found.get(item.headword, []), ensure_ascii=False)
+        db.commit()
+    remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
+    filled = sum(1 for i in batch if i.confusables != "[]")
+    return BatchFill(filled=filled, remaining=remaining)

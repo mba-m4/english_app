@@ -148,7 +148,9 @@ class MeaningUpdate(BaseModel):
     part_of_speech: str | None = None
 
 
-class PronunciationFill(BaseModel):
+class BatchFill(BaseModel):
+    """One batch of words given something by the AI."""
+
     filled: int
-    # Words still without a pronunciation after this batch.
+    # Words still waiting after this batch.
     remaining: int

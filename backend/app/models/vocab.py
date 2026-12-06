@@ -47,6 +47,9 @@ class VocabItem(Base):
     cefr: Mapped[str | None] = mapped_column(String)
     # American IPA without slashes; NULL until asked, "" when the AI gave none.
     ipa: Mapped[str | None] = mapped_column(Text)
+    # Look-alike words for wrong choices, as a JSON list of {word, meaning_ja};
+    # NULL until asked.
+    confusables: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     meanings: Mapped[list["VocabMeaning"]] = relationship(

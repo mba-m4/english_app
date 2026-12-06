@@ -7,10 +7,10 @@ from app.api.ai import LlmFactoryDep
 from app.api.entries import DbSession
 from app.core.clock import AddedWithin, added_since, get_today
 from app.schemas.vocab import (
+    BatchFill,
     CefrFilter,
     ContextUpdate,
     MeaningUpdate,
-    PronunciationFill,
     VocabDetail,
     VocabKind,
     VocabList,
@@ -61,10 +61,16 @@ def register_vocab(data: WordRegistration, db: DbSession, today: Today) -> Vocab
     return get_vocab(item.id, db, today)
 
 
-@router.post("/pronunciations", response_model=PronunciationFill)
-def fill_pronunciations(db: DbSession, llms: LlmFactoryDep) -> PronunciationFill:
+@router.post("/pronunciations", response_model=BatchFill)
+def fill_pronunciations(db: DbSession, llms: LlmFactoryDep) -> BatchFill:
     model = settings_service.get_settings(db).ai_model
     return vocab_service.fill_pronunciations(db, llms.for_model(model), model)
+
+
+@router.post("/confusables", response_model=BatchFill)
+def fill_confusables(db: DbSession, llms: LlmFactoryDep) -> BatchFill:
+    model = settings_service.get_settings(db).ai_model
+    return vocab_service.fill_confusables(db, llms.for_model(model), model)
 
 
 @router.get("/{vocab_id}", response_model=VocabDetail)
