@@ -1,4 +1,5 @@
 from app.models.chat import ChatMessage, Conversation, WordCandidate
+from app.models.diary import DiaryCorrection, DiaryEntry, DiaryScore, DiaryWord
 from app.models.entry import (
     Entry,
     EntryEmbedding,
@@ -15,6 +16,10 @@ __all__ = [
     "AppSettings",
     "ChatMessage",
     "Conversation",
+    "DiaryCorrection",
+    "DiaryEntry",
+    "DiaryScore",
+    "DiaryWord",
     "Entry",
     "EntryEmbedding",
     "ExampleSentence",

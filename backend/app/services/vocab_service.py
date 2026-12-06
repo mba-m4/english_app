@@ -157,6 +157,8 @@ def register_word(
     data: WordRegistration,
     source: ContextSource,
     conversation_id: int | None = None,
+    diary_id: int | None = None,
+    commit: bool = True,
 ) -> VocabItem:
     """Get-or-create the word, add its meaning and the sentence it was met in.
 
@@ -178,9 +180,11 @@ def register_word(
                 japanese_translation=(data.example_translation or "").strip(),
                 source=source,
                 conversation_id=conversation_id,
+                diary_id=diary_id,
             )
         )
-    db.commit()
+    if commit:
+        db.commit()
     return item
 
 

@@ -32,6 +32,7 @@ def test_registers_a_word_with_the_sentence_it_came_from(client: TestClient) -> 
             "japanese_translation": "請求書を見て完全にパニクった。",
             "source": "mcp",
             "conversation_id": None,
+            "diary_id": None,
         }
     ]
     assert client.get(f"/api/vocab/{word['id']}").json()["contexts"] == word["contexts"]

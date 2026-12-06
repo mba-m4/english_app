@@ -23,7 +23,7 @@ class SuggestedVocab(BaseModel):
 
 
 CefrFilter = Literal["A1", "A2", "B1", "B2", "C1", "C2", "none"]
-ContextSource = Literal["chat", "mcp"]
+ContextSource = Literal["chat", "mcp", "diary"]
 
 
 class WordRegistration(BaseModel):
@@ -46,6 +46,7 @@ class VocabContextRead(BaseModel):
     japanese_translation: str
     source: ContextSource
     conversation_id: int | None
+    diary_id: int | None
 
 
 class VocabSummary(BaseModel):
