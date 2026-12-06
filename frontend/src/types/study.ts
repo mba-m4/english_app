@@ -136,3 +136,25 @@ export interface StudyProgress {
   tagged: RecallCounts
   added_today: RecallCounts
 }
+
+/** The question as the learner saw it, sent to be explained by the AI. */
+export interface ExplainRequest {
+  quiz_type: QuizType
+  prompt: string
+  hint?: string | null
+  choices: string[]
+  selected_answer: string | null
+}
+
+/** The AI's teacher-style explanation of one answered question. */
+export interface AnswerExplanationAi {
+  /** The one thing to take away. */
+  point: string
+  /** How the sentence's grammar decides the answer; empty without a sentence. */
+  grammar: string
+  why_not: { choice: string; reason: string }[]
+  word_notes: string
+  related: { expression: string; note: string }[]
+  /** Saved earlier, so the AI was not asked again. */
+  cached: boolean
+}

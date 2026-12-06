@@ -6,6 +6,7 @@ import {
   getStudyStats,
   reviewStudyItem,
   startStudySession,
+  explainStudyItem,
 } from './study'
 
 const fetchMock = vi.fn()
@@ -72,6 +73,24 @@ describe('study api', () => {
       selected_answer: "I'm tired.",
       response_time_ms: 2400,
     })
+  })
+
+  it('asks the AI to explain an answered question', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ point: 'p' }))
+    const question = {
+      quiz_type: 'cloze' as const,
+      prompt: "I'm _____.",
+      hint: '疲れた',
+      choices: ['exhausted', 'hungry'],
+      selected_answer: 'hungry',
+    }
+
+    await explainStudyItem(901, question)
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/study/901/explanation')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual(question)
   })
 
   it('getStudyStats GETs the stats', async () => {

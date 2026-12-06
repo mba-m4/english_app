@@ -1,5 +1,7 @@
 import type {
+  AnswerExplanationAi,
   BoardCard,
+  ExplainRequest,
   QuizItem,
   RecallState,
   ReviewRequest,
@@ -33,6 +35,17 @@ export async function startStudySession(data: SessionRequest): Promise<QuizItem[
 
 export function reviewStudyItem(studyItemId: number, data: ReviewRequest): Promise<ReviewResponse> {
   return request(buildUrl(`/api/study/${studyItemId}/review`), {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+/** The AI's explanation of an answered question (saved, so asking again is free). */
+export function explainStudyItem(
+  studyItemId: number,
+  data: ExplainRequest,
+): Promise<AnswerExplanationAi> {
+  return request(buildUrl(`/api/study/${studyItemId}/explanation`), {
     method: 'POST',
     body: JSON.stringify(data),
   })

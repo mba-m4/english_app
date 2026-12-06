@@ -1,7 +1,12 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
+import {
+  explainStudyItem,
+  getStudyOverview,
+  reviewStudyItem,
+  startStudySession,
+} from '../api/study'
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
 import { renderWithQuery } from '../test/render'
@@ -76,6 +81,14 @@ async function start(user: ReturnType<typeof userEvent.setup>) {
 
 beforeEach(() => {
   vi.mocked(getStudyOverview).mockResolvedValue(overview)
+  vi.mocked(explainStudyItem).mockResolvedValue({
+    point: 'AIのポイント',
+    grammar: '',
+    why_not: [],
+    word_notes: '',
+    related: [],
+    cached: false,
+  })
   vi.mocked(startStudySession).mockResolvedValue(quiz)
   vi.mocked(listTags).mockResolvedValue([])
 })

@@ -4,6 +4,7 @@ import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
 import { recognizeEnglish, speak } from '../../lib/speech'
 import { CheckIcon, CloseIcon } from '../icons'
+import { AiExplanation } from './AiExplanation'
 import { AnswerExplanation } from './AnswerExplanation'
 
 export interface AnsweredItem {
@@ -460,6 +461,12 @@ export function QuizRunner({
                 </p>
               )}
             </div>
+            <AiExplanation
+              key={index}
+              item={item}
+              selected={selected}
+              result={current.review.result}
+            />
             <AnswerExplanation review={current.review} />
             <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-2 pb-6">
               <button
