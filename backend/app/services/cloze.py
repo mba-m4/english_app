@@ -12,12 +12,15 @@ and a particle may be split off by an object ("throwing that away").
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import simplemma
 
 from app.services.answer_check import phrase_core, straighten_quotes
 
 CLOZE_BLANK = "_____"
+# A word the sentence keeps between two blanks, as shown in a choice.
+GAP = "___"
 
 _TOKEN = re.compile(r"[A-Za-z]+(?=n't\b)|n't\b|'[A-Za-z]+|[A-Za-z]+(?:-[A-Za-z]+)*")
 _CONTRACTIONS = {
@@ -122,9 +125,12 @@ def _part(word: str, idiom: bool) -> _Part:
     return _Part(lambda ts: lower in ts[0].forms, range(1, 2), blank=True)
 
 
+def _words_of(headword: str) -> list[str]:
+    return re.sub(r"\([^)]*\)", " ", straighten_quotes(headword)).strip().rstrip(".!?").split()
+
+
 def _parts(headword: str) -> list[_Part]:
-    text = re.sub(r"\([^)]*\)", " ", straighten_quotes(headword)).strip().rstrip(".!?")
-    words = text.split()
+    words = _words_of(headword)
     parts = [_part(w, idiom=len(words) > 1) for w in words]
     # An object may split a phrasal verb from its particle.
     return [
@@ -135,45 +141,72 @@ def _parts(headword: str) -> list[_Part]:
     ]
 
 
-# How a headword lines up with a sentence: (token index, blanked?) pairs.
-_Match = list[tuple[int, bool]]
+# How a headword lines up with a sentence: (token index, blanked?, headword word index)
+# triples; words the idiom lets in between have no headword word (-1).
+_Match = list[tuple[int, bool, int]]
 
 
-def _matches_at(parts: list[_Part], tokens: list[_Token], at: int) -> Iterator[_Match]:
-    if not parts:
+def _matches_at(
+    parts: list[_Part], tokens: list[_Token], at: int, word: int = 0
+) -> Iterator[_Match]:
+    if word == len(parts):
         yield []
         return
-    part, rest = parts[0], parts[1:]
+    part = parts[word]
+    rest = word + 1 < len(parts)
     for size in part.sizes:
         taken = tokens[at : at + size]
         if len(taken) < size or (size and not part.accepts(taken)):
             continue
-        took = [(at + i, part.blank and not t.contraction) for i, t in enumerate(taken)]
+        took = [(at + i, part.blank and not t.contraction, word) for i, t in enumerate(taken)]
         after = at + size
         for gap in range(min(part.gap_after if rest else 0, len(tokens) - after) + 1):
-            for tail in _matches_at(rest, tokens, after + gap):
-                yield [*took, *[(after + i, False) for i in range(gap)], *tail]
+            for tail in _matches_at(parts, tokens, after + gap, word + 1):
+                yield [*took, *[(after + i, False, -1) for i in range(gap)], *tail]
 
 
-def _blank_tokens(sentence: str, headword: str) -> str | None:
+def _blank_tokens(sentence: str, headword: str) -> tuple[str, str] | None:
     tokens = _tokens(sentence)
+    words = _words_of(headword)
     parts = _parts(headword)
     for at in range(len(tokens)):
         for match in _matches_at(parts, tokens, at):
-            blanked = [i for i, blank in match if blank]
+            blanked = [(i, w) for i, blank, w in match if blank]
             if blanked:
-                return _replace(sentence, tokens, blanked)
+                runs = _runs([i for i, _ in blanked])
+                return _replace(sentence, tokens, runs), _shape(headword, words, blanked, runs)
     return None
 
 
-def _replace(sentence: str, tokens: list[_Token], blanked: list[int]) -> str:
-    # Neighbouring blanked words become one blank.
+def _runs(indexes: list[int]) -> list[list[int]]:
+    """Neighbouring blanked words, which become one blank."""
     runs: list[list[int]] = []
-    for i in blanked:
+    for i in indexes:
         if runs and runs[-1][-1] == i - 1:
             runs[-1].append(i)
         else:
             runs.append([i])
+    return runs
+
+
+def _shape(
+    headword: str, words: list[str], blanked: list[tuple[int, int]], runs: list[list[int]]
+) -> str:
+    """The headword with a gap wherever the sentence keeps a word between two blanks."""
+    if len(runs) == 1:
+        return headword
+    word_of = dict(blanked)
+    groups = []
+    for run in runs:
+        seen: list[int] = []
+        for i in run:
+            if word_of[i] not in seen:
+                seen.append(word_of[i])
+        groups.append(" ".join(words[w] for w in seen))
+    return f" {GAP} ".join(groups)
+
+
+def _replace(sentence: str, tokens: list[_Token], runs: list[list[int]]) -> str:
     out, pos = [], 0
     for run in runs:
         out += [sentence[pos : tokens[run[0]].start], CLOZE_BLANK]
@@ -190,11 +223,59 @@ def _blank_as_written(sentence: str, headword: str) -> str | None:
     return blanked if found else None
 
 
-def cloze_of(headword: str, phrases: list[tuple[str, str]]) -> tuple[str, str] | None:
+class Cloze(NamedTuple):
+    sentence: str
+    translation: str
+    # The headword as the choice to show: with a gap per word the sentence keeps
+    # between blanks ("throw ___ away"), else as it is.
+    answer: str
+
+    @property
+    def gaps(self) -> int:
+        return self.answer.split().count(GAP)
+
+
+def cloze_of(headword: str, phrases: list[tuple[str, str]]) -> Cloze | None:
     """The first phrase with the word blanked out, and the phrase's Japanese."""
-    for blank in (_blank_as_written, _blank_tokens):
-        for sentence, translation in phrases:
-            blanked = blank(straighten_quotes(sentence), headword)
-            if blanked is not None:
-                return blanked, translation
+    for sentence, translation in phrases:
+        blanked = _blank_as_written(straighten_quotes(sentence), headword)
+        if blanked is not None:
+            return Cloze(blanked, translation, headword)
+    for sentence, translation in phrases:
+        found = _blank_tokens(straighten_quotes(sentence), headword)
+        if found is not None:
+            return Cloze(found[0], translation, found[1])
     return None
+
+
+_STAND_INS = _OBJECTS | _POSSESSIVES | _REFLEXIVES | {"~", "doing", "~ing"}
+
+
+def _stand_in(word: str) -> bool:
+    # "A" and "B" stand in for anything only in capitals: "a" is the article.
+    return word in ("A", "B") or word.lower() in _STAND_INS
+
+
+def shape_like(text: str, gaps: int) -> str | None:
+    """Another choice with as many gaps: its placeholders (someone, one's) become the
+    gaps, then words after its first ones do. None if it is too short."""
+    if gaps == 0:
+        return text
+    words = text.split()
+    shaped: list[str] = []
+    left = gaps
+    for word in words:
+        if left and _stand_in(word) and shaped:
+            shaped.append(GAP)
+            left -= 1
+        else:
+            shaped.append(word)
+    at = 1
+    while left and at < len(shaped):
+        if shaped[at] != GAP and shaped[at - 1] != GAP:
+            shaped.insert(at, GAP)
+            left -= 1
+        at += 1
+    if left or shaped[-1] == GAP:
+        return None
+    return " ".join(shaped)

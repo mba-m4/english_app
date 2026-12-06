@@ -100,3 +100,27 @@ def test_an_inflected_word_in_the_ai_example_sentence_is_blanked(client: TestCli
 
     assert item["prompt"] == "Taking care of the _____ all day wore me out."
     assert item["hint"] == "一日中子どもの世話でくたくた。"
+
+
+def test_a_split_idiom_is_asked_with_gaps_in_every_choice(
+    client: TestClient, db_session: Session
+) -> None:
+    save(
+        client, "捨てる", "You're throwing that away?", vocab("throw away", "捨てる", kind="idiom")
+    )
+    save(client, "世話", "I look after him.", vocab("look after", "世話をする", kind="idiom"))
+    save(client, "延期", "Let's put it off.", vocab("put off", "延期する", kind="idiom"))
+    save(client, "眠い", "I'm sleepy.", vocab("sleepy", "眠い"))
+
+    items = client.post("/api/study/session", json={"quiz_type": "cloze"}).json()["items"]
+    [item] = [i for i in items if i["prompt"] == "You're _____ that _____?"]
+
+    assert sorted(item["choices"]) == ["look ___ after", "put ___ off", "throw ___ away"]
+    assert set(item["choice_notes"]) == {"look ___ after", "put ___ off"}
+    study_id = study_items(client, db_session)["throw away"].id
+    body = client.post(
+        f"/api/study/{study_id}/review",
+        json={"quiz_type": "cloze", "selected_answer": "throw ___ away"},
+    ).json()
+    assert body["result"] == "correct"
+    assert body["correct_answer"] == "throw ___ away"

@@ -36,7 +36,7 @@ from app.schemas.study import (
 from app.schemas.vocab import CefrFilter, VocabKind
 from app.services import settings_service, vocab_service
 from app.services.answer_check import answers_match
-from app.services.cloze import cloze_of
+from app.services.cloze import Cloze, cloze_of, shape_like
 from app.services.distractors import Option, pick_distractors
 from app.services.srs import (
     DEFAULT_EASE_FACTOR,
@@ -159,7 +159,7 @@ def _pick(candidates: list[StudyItem], limit: int, today: date) -> list[StudyIte
 MEANING_SEPARATOR = "／"
 
 
-def _cloze_for(item: StudyItem) -> tuple[str, str] | None:
+def _cloze_for(item: StudyItem) -> Cloze | None:
     """The word blanked in a translated phrase, else its example sentences, else a chat's."""
     vocab = item.vocab_item
     return cloze_of(vocab.headword, vocab_service.sentences_of(vocab))
@@ -204,6 +204,11 @@ def answer_of(item: StudyItem, quiz_type: QuizType) -> str:
         return meanings_of(item)[0]
     if quiz_type == "flashcard":
         return MEANING_SEPARATOR.join(meanings_of(item))
+    if quiz_type in ("ja_to_en", "cloze"):
+        # The choices of a split idiom show where the sentence keeps a word.
+        cloze = _cloze_for(item)
+        if cloze is not None:
+            return cloze.answer
     return item.vocab_item.headword
 
 
@@ -253,10 +258,14 @@ def _quiz_item(
     elif quiz_type == "cloze":
         cloze = _cloze_for(item)
         assert cloze is not None, "build_session only asks items that have a cloze"
-        prompt, hint = cloze
+        prompt, hint = cloze.sentence, cloze.translation
     else:
         prompt = meanings
+    # Every choice gets as many gaps as the answer, so the answer is not the only one.
+    blanks = (example or _cloze_for(item)) if english else None
+    gaps = blanks.gaps if blanks is not None else 0
     looks_alike, notes = _look_alikes(item, english, answer, own)
+    looks_alike = [t for t in looks_alike if shape_like(t, gaps)]
     for other in others:
         o = other.vocab_item
         if english:
@@ -265,14 +274,19 @@ def _quiz_item(
             notes.setdefault(meanings_of(other)[0], o.headword)
     distractors = looks_alike + pick_distractors(
         _option(item, english),
-        [o for o in (_option(i, english) for i in others) if o.text not in looks_alike],
+        [
+            o
+            for o in (_option(i, english) for i in others)
+            if o.text not in looks_alike and shape_like(o.text, gaps)
+        ],
         MAX_DISTRACTORS - len(looks_alike),
         _rng,
         english=english,
     )
-    choices = [answer, *distractors]
+    shaped = {str(shape_like(d, gaps)): notes[d] for d in distractors}
+    choices = [answer, *shaped]
     _rng.shuffle(choices)
-    return quiz(prompt, choices, hint=hint, choice_notes={d: notes[d] for d in distractors})
+    return quiz(prompt, choices, hint=hint, choice_notes=shaped)
 
 
 def build_session(db: Session, request: SessionRequest, today: date) -> SessionResponse:
