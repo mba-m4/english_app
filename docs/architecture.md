@@ -150,6 +150,7 @@ erDiagram
 - 登録：`mcp/src/english_app_mcp/server.py` の `register_word`／`register_words` → `tools.py` → `client.py` → `POST /api/vocab` → `vocab_service.register_word`（例文は `source=mcp`）。まとめて登録も、MCP の中で1件ずつ API を呼んでいます。
 - 修正・削除：`show_word`（意味#・例文# の番号を表示）→ `update_word`（`PATCH /api/vocab/{id}`）、`update_meaning`／`delete_meaning`（`/api/vocab/{id}/meanings/{id}`）、`update_example`／`delete_example`（`/api/vocab/{id}/contexts/{id}`）、`delete_word`（`DELETE /api/vocab/{id}`）。
 - 単語の解説の作り置き：`list_unexplained_words`（`GET /api/vocab/explanations/pending`）→ Claude Desktop が書く → `save_explanations`（`PUT /api/vocab/{id}/explanation`）。保存済みの単語は、テストで `POST /api/vocab/{id}/explanation` が AI を呼ばずにそれを返す。
+- 英語日記：`save_diary`／`list_diaries`／`show_diary`／`update_diary`／`delete_diary` → `/api/diaries`（`api/diary.py` → `services/diary_service.py`、テーブル `diary_entries`・`diary_scores`・`diary_corrections`・`diary_words`）。単語は `vocab_service.register_word(source="diary", diary_id=…)` で登録。画面は `frontend/src/pages/DiaryListPage.tsx`・`DiaryDetailPage.tsx`。
 - MCP は Claude Desktop が Mac の中で起動するプログラム（stdio）なので、ブラウザやスマホの Claude からは使えません。
 
 ### 学習
