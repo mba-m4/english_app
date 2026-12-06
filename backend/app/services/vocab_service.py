@@ -19,7 +19,7 @@ from app.models import (
     vocab_tags,
 )
 from app.models.vocab import CEFR_LEVELS, VOCAB_KINDS
-from app.schemas.ai import WordExplanationResponse
+from app.schemas.ai import WordExplanation, WordExplanationResponse
 from app.schemas.tag import TagRead
 from app.schemas.vocab import (
     BatchFill,
@@ -27,6 +27,8 @@ from app.schemas.vocab import (
     ContextSource,
     ContextUpdate,
     MeaningUpdate,
+    PendingExplanation,
+    PendingExplanations,
     SuggestedVocab,
     TagCount,
     VocabContextRead,
@@ -546,16 +548,13 @@ def sentences_of(item: VocabItem) -> list[tuple[str, str]]:
     )
 
 
-def explain(db: Session, llm: LlmClient, model: str, vocab_id: int) -> WordExplanationResponse:
-    """The AI's explanation of a word: made on the first request, then kept with the word."""
-    item = get_item(db, vocab_id)
-    if item.explanation is not None:
-        return WordExplanationResponse(**json.loads(item.explanation), cached=True)
+def _facts(item: VocabItem) -> WordFacts:
+    """What the word book knows about a word, for whoever explains it."""
     sentences = sentences_of(item)
     # The sentence a question blanks the word in, so the usage note fits the quiz.
     blanked = cloze_of(item.headword, sentences)
     example = next((s for s, t in sentences if cloze_of(item.headword, [(s, t)]) == blanked), None)
-    facts = WordFacts(
+    return WordFacts(
         headword=item.headword,
         meanings=[
             f"{m.part_of_speech}: {m.meaning_ja}" if m.part_of_speech else m.meaning_ja
@@ -565,7 +564,50 @@ def explain(db: Session, llm: LlmClient, model: str, vocab_id: int) -> WordExpla
         example=example or (sentences[0][0] if sentences else None),
         look_alikes=[c["word"] for c in json.loads(item.confusables or "[]")],
     )
+
+
+def explain(db: Session, llm: LlmClient, model: str, vocab_id: int) -> WordExplanationResponse:
+    """The AI's explanation of a word: made on the first request, then kept with the word."""
+    item = get_item(db, vocab_id)
+    if item.explanation is not None:
+        return WordExplanationResponse(**json.loads(item.explanation), cached=True)
+    facts = _facts(item)
     explanation = explain_word(llm, facts, model)
     item.explanation = explanation.model_dump_json()
     db.commit()
     return WordExplanationResponse(**explanation.model_dump(), cached=False)
+
+
+def pending_explanations(db: Session, limit: int) -> PendingExplanations:
+    """Studyable words with no explanation yet, for one to be written elsewhere."""
+    missing = (
+        select(VocabItem)
+        .where(VocabItem.explanation.is_(None), VocabItem.meanings.any())
+        .order_by(VocabItem.id)
+    )
+    words = []
+    for item in db.scalars(missing.limit(limit)):
+        facts = _facts(item)
+        words.append(
+            PendingExplanation(
+                id=item.id,
+                headword=item.headword,
+                kind=item.kind,  # type: ignore[arg-type]
+                cefr=item.cefr,
+                meanings=facts.meanings,
+                example=facts.example,
+                look_alikes=facts.look_alikes,
+            )
+        )
+    remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
+    return PendingExplanations(words=words, remaining=remaining)
+
+
+def save_explanation(
+    db: Session, vocab_id: int, explanation: WordExplanation
+) -> WordExplanationResponse:
+    """Keep an explanation written outside the app; it replaces any earlier one."""
+    item = get_item(db, vocab_id)
+    item.explanation = explanation.model_dump_json()
+    db.commit()
+    return WordExplanationResponse(**explanation.model_dump(), cached=True)

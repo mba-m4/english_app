@@ -80,3 +80,68 @@ def test_a_word_is_explained_once_and_then_from_the_saved_copy(
 def test_a_missing_word_is_not_found(client: TestClient, fake: FakeAnthropic) -> None:
     assert client.post("/api/vocab/999/explanation").status_code == 404
     assert fake.calls == []
+
+
+# Explanations written elsewhere (Claude Desktop through the MCP server) and saved here,
+# so the word book does not pay for the AI.
+
+
+def test_words_waiting_for_an_explanation_come_with_what_is_known_about_them(
+    client: TestClient, db_session: Session
+) -> None:
+    item = _exhausted(client, db_session)
+    item.confusables = json.dumps([{"word": "exhaustive", "meaning_ja": "徹底的な"}])
+    db_session.commit()
+
+    pending = client.get("/api/vocab/explanations/pending", params={"limit": 10}).json()
+
+    [word] = [w for w in pending["words"] if w["headword"] == "exhausted"]
+    assert word == {
+        "id": item.id,
+        "headword": "exhausted",
+        "kind": "word",
+        "cefr": "B1",
+        "meanings": ["形容詞: 疲れ切った"],
+        "example": "I'm exhausted.",
+        "look_alikes": ["exhaustive"],
+    }
+    assert pending["remaining"] == len(pending["words"])
+
+
+def test_pending_words_come_in_batches(client: TestClient, db_session: Session) -> None:
+    save(
+        client,
+        "疲れた",
+        "I'm exhausted.",
+        vocab("exhausted", "疲れ切った"),
+        vocab("sleepy", "眠い"),
+    )
+
+    pending = client.get("/api/vocab/explanations/pending", params={"limit": 1}).json()
+
+    assert len(pending["words"]) == 1
+    assert pending["remaining"] >= 2
+
+
+def test_a_saved_explanation_is_used_without_the_ai(
+    client: TestClient, db_session: Session, fake: FakeAnthropic
+) -> None:
+    item = _exhausted(client, db_session)
+
+    saved = client.put(f"/api/vocab/{item.id}/explanation", json=EXPLANATION)
+    shown = client.post(f"/api/vocab/{item.id}/explanation").json()
+    pending = client.get("/api/vocab/explanations/pending").json()
+
+    assert saved.status_code == 200
+    assert shown == {**EXPLANATION, "cached": True}
+    assert fake.calls == []
+    assert "exhausted" not in [w["headword"] for w in pending["words"]]
+
+
+def test_an_explanation_needs_its_point(client: TestClient, db_session: Session) -> None:
+    item = _exhausted(client, db_session)
+
+    response = client.put(f"/api/vocab/{item.id}/explanation", json={**EXPLANATION, "point": ""})
+
+    assert response.status_code == 422
+    assert client.put("/api/vocab/999/explanation", json=EXPLANATION).status_code == 404

@@ -154,3 +154,24 @@ class BatchFill(BaseModel):
     filled: int
     # Words still waiting after this batch.
     remaining: int
+
+
+class PendingExplanation(BaseModel):
+    """A word with no explanation yet, and what is known to write one."""
+
+    id: int
+    headword: str
+    kind: VocabKind
+    cefr: str | None
+    # "part of speech: meaning" when the part of speech is known.
+    meanings: list[str]
+    # The sentence a quiz blanks the word in, if any.
+    example: str | None
+    # Look-alike words offered as wrong choices.
+    look_alikes: list[str]
+
+
+class PendingExplanations(BaseModel):
+    words: list[PendingExplanation]
+    # All words still waiting, including these.
+    remaining: int

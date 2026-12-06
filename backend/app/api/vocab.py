@@ -6,12 +6,13 @@ from fastapi import APIRouter, Depends, Query, status
 from app.api.ai import LlmFactoryDep
 from app.api.entries import DbSession
 from app.core.clock import AddedWithin, added_since, get_today
-from app.schemas.ai import WordExplanationResponse
+from app.schemas.ai import WordExplanation, WordExplanationResponse
 from app.schemas.vocab import (
     BatchFill,
     CefrFilter,
     ContextUpdate,
     MeaningUpdate,
+    PendingExplanations,
     VocabDetail,
     VocabKind,
     VocabList,
@@ -72,6 +73,21 @@ def fill_pronunciations(db: DbSession, llms: LlmFactoryDep) -> BatchFill:
 def fill_confusables(db: DbSession, llms: LlmFactoryDep) -> BatchFill:
     model = settings_service.get_settings(db).ai_model
     return vocab_service.fill_confusables(db, llms.for_model(model), model)
+
+
+@router.get("/explanations/pending", response_model=PendingExplanations)
+def pending_explanations(
+    db: DbSession, limit: Annotated[int, Query(ge=1, le=100)] = 20
+) -> PendingExplanations:
+    """Words with no explanation yet (Claude Desktop writes them through the MCP server)."""
+    return vocab_service.pending_explanations(db, limit)
+
+
+@router.put("/{vocab_id}/explanation", response_model=WordExplanationResponse)
+def save_explanation(
+    vocab_id: int, data: WordExplanation, db: DbSession
+) -> WordExplanationResponse:
+    return vocab_service.save_explanation(db, vocab_id, data)
 
 
 @router.post("/{vocab_id}/explanation", response_model=WordExplanationResponse)
