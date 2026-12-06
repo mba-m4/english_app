@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   deleteVocab,
+  fillConfusables,
   fillPronunciations,
   getVocab,
   getVocabOverview,
@@ -27,6 +28,15 @@ afterEach(() => {
 })
 
 describe('vocab api', () => {
+  it('asks for missing look-alike choices', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { filled: 40, remaining: 2 }))
+
+    expect(await fillConfusables()).toEqual({ filled: 40, remaining: 2 })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(new URL(url).pathname).toBe('/api/vocab/confusables')
+    expect(init.method).toBe('POST')
+  })
+
   it('asks for missing pronunciations', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { filled: 3, remaining: 0 }))
 

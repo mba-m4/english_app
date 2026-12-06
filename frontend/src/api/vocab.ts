@@ -52,3 +52,8 @@ export function deleteVocab(id: number): Promise<void> {
 export function fillPronunciations(): Promise<{ filled: number; remaining: number }> {
   return request(buildUrl('/api/vocab/pronunciations'), { method: 'POST' })
 }
+
+/** Ask the AI for look-alike wrong choices for up to 40 words that have none yet. */
+export function fillConfusables(): Promise<{ filled: number; remaining: number }> {
+  return request(buildUrl('/api/vocab/confusables'), { method: 'POST' })
+}

@@ -9,7 +9,7 @@ import {
 } from '../api/study'
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
-import { fillPronunciations } from '../api/vocab'
+import { fillConfusables, fillPronunciations } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
 import type { VocabDetail } from '../types/vocab'
@@ -94,6 +94,7 @@ beforeEach(() => {
   vi.mocked(startStudySession).mockResolvedValue(quiz)
   vi.mocked(listTags).mockResolvedValue([])
   vi.mocked(fillPronunciations).mockResolvedValue({ filled: 0, remaining: 0 })
+  vi.mocked(fillConfusables).mockResolvedValue({ filled: 0, remaining: 0 })
 })
 
 afterEach(() => {
@@ -981,11 +982,12 @@ describe('StudyPage typing quiz', () => {
 })
 
 describe('StudyPage pronunciations', () => {
-  it('fills in missing pronunciations in the background', async () => {
+  it('fills in missing pronunciations and look-alikes in the background', async () => {
     renderWithQuery(<StudyPage />)
 
     await screen.findByRole('button', { name: '学習を始める' })
     expect(fillPronunciations).toHaveBeenCalledTimes(1)
+    expect(fillConfusables).toHaveBeenCalledTimes(1)
   })
 
   it('shows the pronunciation under an English prompt', async () => {
