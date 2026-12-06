@@ -1,4 +1,6 @@
+import json
 import logging
+import re
 from typing import Any
 
 import anthropic
@@ -25,6 +27,38 @@ MODELS_WITHOUT_EFFORT = {"claude-haiku-4-5"}
 # A reply may call the tool, see its result and go on; this caps the round trips.
 MAX_TOOL_ROUNDS = 3
 TOOL_RESULT = "登録候補カードとしてユーザーに表示しました。登録するかはユーザーが選びます。"
+
+
+# Seen with Haiku: a string parameter ends with "</name>" and the remaining
+# parameters follow as raw tool-call markup instead of being sent as parameters.
+_LEAK = re.compile(r"</(\w+)>\s*<parameter name=\"")
+_LEAKED_PARAMETER = re.compile(
+    r"<parameter name=\"(\w+)\">(.*?)(?:</parameter>\s*)?(?=<parameter name=|\Z)", re.S
+)
+
+
+def _leaked_value(raw: str) -> Any:
+    raw = raw.strip()
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return raw
+
+
+def repair_tool_input(data: dict[str, Any]) -> dict[str, Any]:
+    """Cut leaked parameters out of string values and use them where the real one is empty."""
+    repaired = dict(data)
+    for key, value in data.items():
+        if not isinstance(value, str):
+            continue
+        leak = _LEAK.search(value)
+        if leak is None:
+            continue
+        repaired[key] = value[: leak.start()].rstrip()
+        for name, raw in _LEAKED_PARAMETER.findall(value[leak.end() - len('<parameter name="') :]):
+            if not repaired.get(name):
+                repaired[name] = _leaked_value(raw)
+    return repaired
 
 
 def _effort(model: str) -> dict[str, Any]:
@@ -83,7 +117,7 @@ class AnthropicLlm:
         usage = AiUsage(
             input_tokens=response.usage.input_tokens, output_tokens=response.usage.output_tokens
         )
-        return StructuredResult(data=tool_input, usage=usage)
+        return StructuredResult(data=repair_tool_input(tool_input), usage=usage)
 
     def chat(self, request: ChatRequest) -> ChatReply:
         tool = {
