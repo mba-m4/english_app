@@ -3,12 +3,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.api.ai import LlmFactoryDep
 from app.api.entries import DbSession
 from app.core.clock import AddedWithin, added_since, get_today
 from app.schemas.vocab import (
     CefrFilter,
     ContextUpdate,
     MeaningUpdate,
+    PronunciationFill,
     VocabDetail,
     VocabKind,
     VocabList,
@@ -16,7 +18,7 @@ from app.schemas.vocab import (
     VocabUpdate,
     WordRegistration,
 )
-from app.services import study_service, vocab_service
+from app.services import settings_service, study_service, vocab_service
 
 Today = Annotated[date, Depends(get_today)]
 
@@ -57,6 +59,12 @@ def register_vocab(data: WordRegistration, db: DbSession, today: Today) -> Vocab
     """Add one word straight to the word book (used by the MCP server for Claude)."""
     item = vocab_service.register_word(db, data, source="mcp")
     return get_vocab(item.id, db, today)
+
+
+@router.post("/pronunciations", response_model=PronunciationFill)
+def fill_pronunciations(db: DbSession, llms: LlmFactoryDep) -> PronunciationFill:
+    model = settings_service.get_settings(db).ai_model
+    return vocab_service.fill_pronunciations(db, llms.for_model(model), model)
 
 
 @router.get("/{vocab_id}", response_model=VocabDetail)

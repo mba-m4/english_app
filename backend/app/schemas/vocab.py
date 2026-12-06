@@ -95,6 +95,8 @@ class VocabDetail(BaseModel):
     kind: VocabKind
     headword: str
     cefr: Cefr | None
+    # Pronunciation in IPA, without slashes.
+    ipa: str | None = None
     meanings: list[VocabMeaningRead]
     tags: list[TagRead]
     occurrences: list[VocabOccurrenceRead]
@@ -144,3 +146,9 @@ class MeaningUpdate(BaseModel):
 
     meaning_ja: NonEmptyStr | None = None
     part_of_speech: str | None = None
+
+
+class PronunciationFill(BaseModel):
+    filled: int
+    # Words still without a pronunciation after this batch.
+    remaining: int

@@ -13,6 +13,9 @@ class MockLlm:
             data = mock_ai.describe_word(request.text)
         elif request.name == mock_ai.EXPLAIN_TASK:
             data = mock_ai.explain_answer(request.text)
+        elif request.name == mock_ai.IPA_TASK:
+            # No real pronunciations without an API key: leave them empty.
+            data = {"words": []}
         else:
             data = mock_ai.propose_expressions(request.text, request.schema)
         return StructuredResult(data=data, usage=AiUsage(input_tokens=0, output_tokens=0))

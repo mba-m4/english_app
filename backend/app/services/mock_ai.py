@@ -19,6 +19,7 @@ MOCK = "【モック】"
 # The task name `ai_service` uses for a word lookup; every other task is a translation.
 WORD_TASK = "describe_word"
 EXPLAIN_TASK = "explain_answer"
+IPA_TASK = "transcribe_words"
 SAMPLE = Path(__file__).parent.parent / "mock_data" / "sample_wordbook.json"
 RANDOM_PHRASES = 3
 EXAMPLES = 3

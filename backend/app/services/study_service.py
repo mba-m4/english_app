@@ -222,6 +222,7 @@ def _quiz_item(
             hint=hint,
             example=example[0] if example else None,
             example_translation=example[1] if example else None,
+            ipa=vocab.ipa or None,
         )
 
     if quiz_type in ("ja_to_en_input", "speaking"):

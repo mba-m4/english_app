@@ -24,6 +24,7 @@ from app.schemas.vocab import (
     ContextSource,
     ContextUpdate,
     MeaningUpdate,
+    PronunciationFill,
     SuggestedVocab,
     TagCount,
     VocabContextRead,
@@ -38,6 +39,8 @@ from app.schemas.vocab import (
     VocabUpdate,
     WordRegistration,
 )
+from app.services.ai_service import transcribe_words
+from app.services.llm.base import LlmClient
 from app.services.parts_of_speech import to_japanese
 from app.services.tag_service import resolve_tags
 from app.services.vocab_extract import extract_lemmas
@@ -298,6 +301,7 @@ def detail(db: Session, vocab_id: int) -> VocabDetail:
         kind=item.kind,  # type: ignore[arg-type]
         headword=item.headword,
         cefr=item.cefr,  # type: ignore[arg-type]
+        ipa=item.ipa or None,
         meanings=[VocabMeaningRead.model_validate(m) for m in item.meanings],
         tags=[TagRead.model_validate(t) for t in item.tags],
         contexts=[VocabContextRead.model_validate(c) for c in item.contexts],
@@ -463,3 +467,19 @@ def backfill_from_entries(db: Session) -> int:
     db.commit()
     after = db.scalar(select(func.count()).select_from(VocabItem)) or 0
     return after - before
+
+
+PRONUNCIATION_BATCH = 100
+
+
+def fill_pronunciations(db: Session, llm: LlmClient, model: str) -> PronunciationFill:
+    """Ask the AI for the IPA of up to one batch of words that have none yet."""
+    missing = select(VocabItem).where(VocabItem.ipa.is_(None)).order_by(VocabItem.id)
+    batch = list(db.scalars(missing.limit(PRONUNCIATION_BATCH)))
+    if batch:
+        found = transcribe_words(llm, [i.headword for i in batch], model)
+        for item in batch:
+            item.ipa = found.get(item.headword, "")
+        db.commit()
+    remaining = db.scalar(select(func.count()).select_from(missing.subquery())) or 0
+    return PronunciationFill(filled=sum(1 for i in batch if i.ipa), remaining=remaining)

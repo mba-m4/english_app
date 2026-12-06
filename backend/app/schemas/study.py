@@ -52,6 +52,8 @@ class QuizItem(BaseModel):
     # Japanese, when the word has one.
     example: str | None = None
     example_translation: str | None = None
+    # The word's pronunciation (IPA, without slashes), when known.
+    ipa: str | None = None
 
 
 class SessionResponse(BaseModel):

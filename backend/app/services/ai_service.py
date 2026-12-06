@@ -22,6 +22,7 @@ __all__ = [
     "describe_word",
     "explain_answer",
     "suggest_expressions",
+    "transcribe_words",
 ]
 
 logger = logging.getLogger(__name__)
@@ -394,4 +395,53 @@ def explain_answer(llm: LlmClient, question: QuizQuestion, model: str) -> Answer
     try:
         return AnswerExplanation(**result.data)
     except (ValidationError, TypeError) as exc:
+        raise AiProviderError("AIの応答形式が不正です") from exc
+
+
+IPA_TASK_NAME = "transcribe_words"
+IPA_TASK_DESCRIPTION = "英単語・熟語の発音をIPAで書く"
+IPA_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "words": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "headword": {"type": "string", "description": "入力のとおりの見出し語"},
+                    "ipa": {
+                        "type": "string",
+                        "description": "米音のIPA（スラッシュなし、強勢記号つき）",
+                    },
+                },
+                "required": ["headword", "ipa"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["words"],
+    "additionalProperties": False,
+}
+IPA_SYSTEM_PROMPT = """あなたは英語の発音辞書です。1行に1つずつ渡される英単語・熟語すべてについて、
+辞書に載っている標準的なアメリカ英語の発音をIPAで書いてください。
+- 熟語は語ごとにスペースで区切り、文中で普通に言うときの発音にする
+- 「~」「A」「B」「someone」などの記号やプレースホルダーはそのまま残す
+- 見出し語は入力のとおりに返す"""
+
+
+def transcribe_words(llm: LlmClient, headwords: list[str], model: str) -> dict[str, str]:
+    """Headword → IPA without slashes, for the words the AI answered."""
+    request = StructuredRequest(
+        IPA_TASK_NAME,
+        IPA_TASK_DESCRIPTION,
+        IPA_SYSTEM_PROMPT,
+        IPA_SCHEMA,
+        "\n".join(headwords),
+        model,
+    )
+    result = _ask(llm, request)
+    try:
+        words = result.data["words"]
+        return {w["headword"]: w["ipa"].strip().strip("/[]").strip() for w in words}
+    except (KeyError, TypeError, AttributeError) as exc:
         raise AiProviderError("AIの応答形式が不正です") from exc
