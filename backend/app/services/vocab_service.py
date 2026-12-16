@@ -311,6 +311,9 @@ def detail(db: Session, vocab_id: int) -> VocabDetail:
         headword=item.headword,
         cefr=item.cefr,  # type: ignore[arg-type]
         ipa=item.ipa or None,
+        explanation=(
+            WordExplanation.model_validate_json(item.explanation) if item.explanation else None
+        ),
         meanings=[VocabMeaningRead.model_validate(m) for m in item.meanings],
         tags=[TagRead.model_validate(t) for t in item.tags],
         contexts=[VocabContextRead.model_validate(c) for c in item.contexts],

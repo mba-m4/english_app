@@ -4,7 +4,16 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from app.schemas.common import NonEmptyStr
 from app.schemas.entry import Formality, SimilarEntryRead
-from app.schemas.vocab import Cefr, SuggestedVocab, VocabKind
+from app.schemas.vocab import (
+    Cefr,
+    LookAlikeNote,
+    RelatedExpression,
+    SuggestedVocab,
+    VocabKind,
+    WordExplanation,
+)
+
+__all__ = ["LookAlikeNote", "RelatedExpression", "WordExplanation"]
 
 
 class SuggestedExpression(BaseModel):
@@ -81,29 +90,6 @@ class WordDescription(BaseModel):
 class WordLookupResponse(WordDescription):
     # Set when the word is already in the word book.
     vocab_id: int | None
-
-
-class LookAlikeNote(BaseModel):
-    word: str
-    note: str
-
-
-class RelatedExpression(BaseModel):
-    expression: str
-    note: str
-
-
-class WordExplanation(BaseModel):
-    """The AI's teacher-style explanation of one word, kept with the word."""
-
-    # The one thing to take away: core image, how to remember it.
-    point: NonEmptyStr
-    # Part of speech, usage, collocations, its role in the example sentence.
-    usage: str
-    # How to tell the word from its look-alike wrong choices.
-    look_alikes: list[LookAlikeNote]
-    # Similar words, other ways to say it, opposites, with the difference.
-    related: list[RelatedExpression]
 
 
 class WordExplanationResponse(WordExplanation):

@@ -145,3 +145,15 @@ def test_an_explanation_needs_its_point(client: TestClient, db_session: Session)
 
     assert response.status_code == 422
     assert client.put("/api/vocab/999/explanation", json=EXPLANATION).status_code == 404
+
+
+def test_the_word_page_shows_the_saved_explanation_without_asking_the_ai(
+    client: TestClient, db_session: Session, fake: FakeAnthropic
+) -> None:
+    item = _exhausted(client, db_session)
+    assert client.get(f"/api/vocab/{item.id}").json()["explanation"] is None
+
+    client.put(f"/api/vocab/{item.id}/explanation", json=EXPLANATION)
+
+    assert client.get(f"/api/vocab/{item.id}").json()["explanation"] == EXPLANATION
+    assert fake.calls == []

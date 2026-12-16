@@ -91,6 +91,29 @@ class VocabOccurrenceRead(BaseModel):
     examples: list[VocabExample] = []
 
 
+class LookAlikeNote(BaseModel):
+    word: str
+    note: str
+
+
+class RelatedExpression(BaseModel):
+    expression: str
+    note: str
+
+
+class WordExplanation(BaseModel):
+    """The AI's teacher-style explanation of one word, kept with the word."""
+
+    # The one thing to take away: core image, how to remember it.
+    point: NonEmptyStr
+    # Part of speech, usage, collocations, its role in the example sentence.
+    usage: str
+    # How to tell the word from its look-alike wrong choices.
+    look_alikes: list[LookAlikeNote]
+    # Similar words, other ways to say it, opposites, with the difference.
+    related: list[RelatedExpression]
+
+
 class VocabDetail(BaseModel):
     id: int
     kind: VocabKind
@@ -105,6 +128,8 @@ class VocabDetail(BaseModel):
     contexts: list[VocabContextRead] = []
     # Same learning state as the board column the word sits in.
     recall_state: RecallState = "new"
+    # The saved AI explanation, if one was made (in a quiz or by Claude Desktop).
+    explanation: WordExplanation | None = None
 
 
 class TagCount(TagRead):
