@@ -6,6 +6,9 @@ from app.core.db import Base
 
 DEFAULT_DAILY_GOAL = 20
 DEFAULT_SESSION_SIZE = 20
+# When the quiz shows the AI's explanation without being asked.
+AUTO_EXPLANATIONS = ("always", "missed", "never")
+DEFAULT_AUTO_EXPLANATION = "missed"
 
 
 class AppSettings(Base):
@@ -21,6 +24,9 @@ class AppSettings(Base):
     # Questions in one study session.
     session_size: Mapped[int] = mapped_column(
         default=DEFAULT_SESSION_SIZE, server_default=str(DEFAULT_SESSION_SIZE)
+    )
+    auto_explanation: Mapped[str] = mapped_column(
+        String, default=DEFAULT_AUTO_EXPLANATION, server_default=DEFAULT_AUTO_EXPLANATION
     )
     # API keys entered on the settings screen; they win over the ones in .env.
     anthropic_api_key: Mapped[str | None] = mapped_column(Text)

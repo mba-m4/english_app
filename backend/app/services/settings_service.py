@@ -76,6 +76,7 @@ def read_settings(row: AppSettings) -> SettingsRead:
         daily_goal=row.daily_goal,
         time_limit_seconds=row.time_limit_seconds,
         session_size=row.session_size,
+        auto_explanation=row.auto_explanation,  # type: ignore[arg-type]
         api_keys=[_status(row, p) for p in PROVIDER_LABELS],
     )
 

@@ -14,6 +14,9 @@ DailyGoal = Annotated[int, Field(ge=1, le=1000)]
 # Seconds per question (a minute at most) and questions per session (up to 100).
 TimeLimit = Annotated[int, Field(ge=1, le=60)]
 SessionSize = Annotated[int, Field(ge=1, le=100)]
+# The quiz shows the AI's explanation by itself after every answer, after a miss, or never
+# (only from the button).
+AutoExplanation = Literal["always", "missed", "never"]
 
 
 class AiModelOption(BaseModel):
@@ -58,6 +61,7 @@ class SettingsRead(BaseModel):
     daily_goal: int
     time_limit_seconds: TimeLimit | None
     session_size: SessionSize
+    auto_explanation: AutoExplanation
     available_models: list[AiModelOption] = AI_MODEL_OPTIONS
     api_keys: list[ApiKeyStatus] = []
 
@@ -74,6 +78,7 @@ class SettingsUpdate(BaseModel):
     daily_goal: DailyGoal | None = None
     time_limit_seconds: TimeLimit | None = None
     session_size: SessionSize | None = None
+    auto_explanation: AutoExplanation | None = None
     # A key to keep; null or blank removes it.
     anthropic_api_key: Annotated[str, Field(max_length=500)] | None = None
     gemini_api_key: Annotated[str, Field(max_length=500)] | None = None

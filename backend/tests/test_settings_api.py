@@ -110,3 +110,16 @@ def test_questions_per_session_default_to_20_and_take_any_count_up_to_100(
     assert client.patch("/api/settings", json={"session_size": 15}).json()["session_size"] == 15
     for bad in (0, 101, None):
         assert client.patch("/api/settings", json={"session_size": bad}).status_code == 422
+
+
+def test_ai_explanations_come_after_misses_unless_set_otherwise(client: TestClient) -> None:
+    assert client.get("/api/settings").json()["auto_explanation"] == "missed"
+    assert client.get("/api/study/overview").json()["auto_explanation"] == "missed"
+
+    for mode in ("always", "never", "missed"):
+        changed = client.patch("/api/settings", json={"auto_explanation": mode})
+        assert changed.json()["auto_explanation"] == mode
+        assert client.get("/api/study/overview").json()["auto_explanation"] == mode
+    for bad in ("sometimes", None):
+        response = client.patch("/api/settings", json={"auto_explanation": bad})
+        assert response.status_code == 422

@@ -130,6 +130,7 @@ def get_overview(db: Session, today: date, part: Slice | None = None) -> StudyOv
         daily_goal=app_settings.daily_goal,
         time_limit_seconds=app_settings.time_limit_seconds,
         session_size=app_settings.session_size,
+        auto_explanation=app_settings.auto_explanation,  # type: ignore[arg-type]
     )
 
 

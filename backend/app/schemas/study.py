@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.clock import AddedWithin
+from app.schemas.settings import AutoExplanation
 from app.schemas.vocab import Cefr, CefrFilter, VocabDetail, VocabKind
 from app.services.srs import RecallState, SelfGrade
 
@@ -23,6 +24,7 @@ class StudyOverview(BaseModel):
     daily_goal: int
     time_limit_seconds: int | None
     session_size: int
+    auto_explanation: AutoExplanation
 
 
 class SessionRequest(BaseModel):
