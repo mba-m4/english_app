@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { moveBoardCard } from '../api/study'
 import { listTags } from '../api/tags'
-import { deleteVocab, getVocab, updateVocab } from '../api/vocab'
+import { deleteVocab, explainVocab, getVocab, updateVocab } from '../api/vocab'
 import { renderWithQuery } from '../test/render'
 import { hungryDetail } from '../test/vocabFixtures'
 import { VocabDetailPage } from './VocabDetailPage'
@@ -39,7 +39,38 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const explanation = {
+  point: '空腹の「おなかすいた」',
+  usage: 'be hungry の形で',
+  look_alikes: [{ word: 'angry', note: '「怒った」。綴りが似ている' }],
+  related: [{ expression: 'starving', note: 'もっと強い' }],
+}
+
 describe('VocabDetailPage', () => {
+  it('shows the saved AI explanation without asking the AI', async () => {
+    vi.mocked(getVocab).mockResolvedValue({ ...hungryDetail, explanation })
+    setup()
+
+    const section = await screen.findByRole('region', { name: 'AIの解説' })
+    expect(section).toHaveTextContent('空腹の「おなかすいた」')
+    expect(section).toHaveTextContent('angry')
+    expect(section).toHaveTextContent('starving')
+    expect(explainVocab).not.toHaveBeenCalled()
+  })
+
+  it('asks the AI for an explanation only when told to', async () => {
+    vi.mocked(explainVocab).mockResolvedValue({ ...explanation, cached: false })
+    const user = setup()
+
+    await user.click(await screen.findByRole('button', { name: 'AIに解説を作ってもらう' }))
+
+    expect(explainVocab).toHaveBeenCalledWith(5)
+    expect(await screen.findByRole('region', { name: 'AIの解説' })).toHaveTextContent(
+      '空腹の「おなかすいた」',
+    )
+    expect(screen.queryByRole('button', { name: 'AIに解説を作ってもらう' })).toBeNull()
+  })
+
   it('shows how the word is pronounced', async () => {
     vi.mocked(getVocab).mockResolvedValue({ ...hungryDetail, ipa: 'ˈhʌŋɡri' })
     setup()

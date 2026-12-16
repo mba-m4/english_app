@@ -56,6 +56,8 @@ export interface VocabDetail {
   contexts: VocabContext[]
   /** The board column the word sits in. */
   recall_state: RecallState
+  /** The saved AI explanation (from a quiz or Claude Desktop), if one was made. */
+  explanation?: WordExplanation | null
 }
 
 export interface VocabContext {
@@ -77,7 +79,7 @@ export interface VocabOverview {
 }
 
 /** The AI's explanation of a word, made once and kept with the word. */
-export interface WordExplanationAi {
+export interface WordExplanation {
   /** Core image, how to remember it. */
   point: string
   /** Part of speech, usage, collocations, its role in the quiz sentence. */
@@ -85,6 +87,9 @@ export interface WordExplanationAi {
   /** How to tell the word from its look-alike wrong choices. */
   look_alikes: { word: string; note: string }[]
   related: { expression: string; note: string }[]
+}
+
+export interface WordExplanationAi extends WordExplanation {
   /** The saved explanation was used; the AI was not asked. */
   cached: boolean
 }

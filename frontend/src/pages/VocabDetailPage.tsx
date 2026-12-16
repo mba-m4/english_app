@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { moveBoardCard } from '../api/study'
-import { deleteVocab, getVocab, updateVocab, type VocabUpdate } from '../api/vocab'
+import { deleteVocab, explainVocab, getVocab, updateVocab, type VocabUpdate } from '../api/vocab'
 import { ExampleList } from '../components/ExampleList'
 import { Ipa } from '../components/Ipa'
+import { ExplanationCard } from '../components/study/AiExplanation'
+import { FROM_STUDY_SUMMARY } from '../components/study/SessionSummary'
 import { SpeakButton } from '../components/SpeakButton'
 import { TagPicker } from '../components/TagPicker'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
@@ -15,6 +17,7 @@ import { CEFR_LEVELS, type Cefr, type VocabDetail } from '../types/vocab'
 export function VocabDetailPage() {
   const id = Number(useParams().id)
   const navigate = useNavigate()
+  const fromSummary = (useLocation().state as { from?: string } | null)?.from === FROM_STUDY_SUMMARY
   const queryClient = useQueryClient()
   const item = useQuery({ queryKey: ['vocab-item', id], queryFn: () => getVocab(id) })
 
@@ -44,6 +47,22 @@ export function VocabDetailPage() {
         ),
       ),
   })
+  // Only on request: a word with no saved explanation costs an AI call.
+  const explain = useMutation({
+    mutationFn: () => explainVocab(id),
+    onSuccess: (made) => {
+      const explanation = {
+        point: made.point,
+        usage: made.usage,
+        look_alikes: made.look_alikes,
+        related: made.related,
+      }
+      queryClient.setQueryData<VocabDetail>(['vocab-item', id], (d) =>
+        d ? { ...d, explanation } : d,
+      )
+      queryClient.setQueryData(['word-explanation', id], { ...made, cached: true })
+    },
+  })
   const remove = useMutation({
     mutationFn: () => deleteVocab(id),
     onSuccess: () => {
@@ -58,7 +77,15 @@ export function VocabDetailPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="" back={{ to: '/', label: 'ホーム' }} />
+      <PageHeader
+        title=""
+        back={
+          fromSummary
+            ? // Back in history, so the results come back as they were.
+              { to: '/study', label: '結果に戻る', onClick: () => navigate(-1) }
+            : { to: '/', label: 'ホーム' }
+        }
+      />
       <header className="-mt-8 space-y-2">
         <div className="flex items-center gap-2">
           <h2 className="font-serif text-4xl font-bold break-words">{data.headword}</h2>
@@ -117,6 +144,22 @@ export function VocabDetailPage() {
       </section>
 
       <ExampleList vocab={data} />
+
+      {data.explanation ? (
+        <ExplanationCard explanation={data.explanation} />
+      ) : (
+        <div className="space-y-2">
+          <button
+            type="button"
+            disabled={explain.isPending}
+            onClick={() => explain.mutate()}
+            className="w-full rounded-2xl border border-accent/40 px-4 py-3 text-sm font-bold text-accent-strong hover:bg-accent-soft disabled:opacity-60"
+          >
+            {explain.isPending ? 'AIが解説を書いています…' : 'AIに解説を作ってもらう'}
+          </button>
+          {explain.isError && <ErrorAlert error={explain.error} />}
+        </div>
+      )}
 
       <section className="space-y-2">
         <label className="block space-y-1">

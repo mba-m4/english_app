@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { explainVocab } from '../../api/vocab'
 import type { ReviewResult } from '../../types/study'
+import type { WordExplanation } from '../../types/vocab'
 
 interface AiExplanationProps {
   vocabId: number
@@ -54,7 +55,12 @@ export function AiExplanation({ vocabId, result }: AiExplanationProps) {
     )
   }
 
-  const { point, usage, look_alikes: lookAlikes, related } = query.data
+  return <ExplanationCard explanation={query.data} />
+}
+
+/** A saved explanation: the point, usage, look-alikes and related expressions. */
+export function ExplanationCard({ explanation }: { explanation: WordExplanation }) {
+  const { point, usage, look_alikes: lookAlikes, related } = explanation
   return (
     <section
       aria-label="AIの解説"
