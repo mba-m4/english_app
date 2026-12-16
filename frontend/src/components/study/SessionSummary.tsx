@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import type { QuizItem } from '../../types/study'
 import { SpeakButton } from '../SpeakButton'
@@ -5,17 +6,35 @@ import type { AnsweredItem } from './QuizRunner'
 
 interface SessionSummaryProps {
   answers: AnsweredItem[]
+  /** Where the list was scrolled to when a word was opened from it. */
+  scrollTop?: number
+  /** A word is about to be opened; the list is scrolled this far. */
+  onOpenWord: (scrollTop: number) => void
   onBack: () => void
   /** Run another quiz with just these items. */
   onRetry: (items: QuizItem[]) => void
 }
 
-function AnswerRow({ answer, missed }: { answer: AnsweredItem; missed: boolean }) {
+/** Opened from the results, the word page offers 「結果に戻る」. */
+export const FROM_STUDY_SUMMARY = 'study-summary'
+
+interface AnswerRowProps {
+  answer: AnsweredItem
+  missed: boolean
+  onOpen: () => void
+}
+
+function AnswerRow({ answer, missed, onOpen }: AnswerRowProps) {
   const { vocab } = answer.review
   return (
     <li className="flex items-center gap-3 border-b border-line-soft py-3">
       <SpeakButton text={vocab.headword} />
-      <Link to={`/vocab/${vocab.id}`} className="min-w-0 flex-1 hover:text-accent">
+      <Link
+        to={`/vocab/${vocab.id}`}
+        state={{ from: FROM_STUDY_SUMMARY }}
+        onClick={onOpen}
+        className="min-w-0 flex-1 hover:text-accent"
+      >
         <span className="block font-serif text-base break-words">{vocab.headword}</span>
         <span className="block text-[13px] text-muted">
           {vocab.meanings.map((m) => m.meaning_ja).join('・')}
@@ -26,12 +45,24 @@ function AnswerRow({ answer, missed }: { answer: AnsweredItem; missed: boolean }
   )
 }
 
-export function SessionSummary({ answers, onBack, onRetry }: SessionSummaryProps) {
+export function SessionSummary({
+  answers,
+  scrollTop,
+  onOpenWord,
+  onBack,
+  onRetry,
+}: SessionSummaryProps) {
+  const scroller = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (scroller.current && scrollTop) scroller.current.scrollTop = scrollTop
+  }, [scrollTop])
+  const open = () => onOpenWord(scroller.current?.scrollTop ?? 0)
+
   const correct = answers.filter((a) => a.review.result === 'correct')
   const misses = answers.filter((a) => a.review.result !== 'correct')
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-white">
+    <div ref={scroller} className="fixed inset-0 z-40 overflow-y-auto bg-white">
       <section className="flex flex-col items-center gap-1 bg-accent px-6 pt-12 pb-8 text-white">
         <p className="text-[15px]">{misses.length === 0 ? '全問正解！' : 'おつかれさま'}</p>
         <p className="text-6xl leading-tight font-bold tabular-nums">
@@ -52,7 +83,7 @@ export function SessionSummary({ answers, onBack, onRetry }: SessionSummaryProps
             </h3>
             <ul aria-label="間違えた問題">
               {misses.map((a) => (
-                <AnswerRow key={a.item.study_item_id} answer={a} missed />
+                <AnswerRow key={a.item.study_item_id} answer={a} missed onOpen={open} />
               ))}
             </ul>
           </section>
@@ -62,7 +93,7 @@ export function SessionSummary({ answers, onBack, onRetry }: SessionSummaryProps
             <h3 className="text-[15px] font-bold">正解した {correct.length}問</h3>
             <ul aria-label="正解した問題">
               {correct.map((a) => (
-                <AnswerRow key={a.item.study_item_id} answer={a} missed={false} />
+                <AnswerRow key={a.item.study_item_id} answer={a} missed={false} onOpen={open} />
               ))}
             </ul>
           </section>

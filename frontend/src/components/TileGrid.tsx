@@ -61,12 +61,23 @@ export function PageHeader({
   back,
 }: {
   title: string
-  back?: { to: string; label: string }
+  /** `onClick` replaces following the link, e.g. to go back in history instead. */
+  back?: { to: string; label: string; onClick?: () => void }
 }) {
   return (
     <header className="space-y-1">
       {back && (
-        <Link to={back.to} className="text-sm text-accent hover:underline">
+        <Link
+          to={back.to}
+          onClick={
+            back.onClick &&
+            ((e) => {
+              e.preventDefault()
+              back.onClick?.()
+            })
+          }
+          className="text-sm text-accent hover:underline"
+        >
           ← {back.label}
         </Link>
       )}

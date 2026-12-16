@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
-import { explainVocab, fillConfusables, fillPronunciations } from '../api/vocab'
+import { explainVocab, fillConfusables, fillPronunciations, getVocab } from '../api/vocab'
 import { playResultSound } from '../lib/sound'
 import { renderWithQuery } from '../test/render'
 import type { QuizItem, ReviewResponse, StudyOverview } from '../types/study'
 import type { VocabDetail } from '../types/vocab'
+import { Link, Route, Routes } from 'react-router'
 import { StudyPage } from './StudyPage'
+import { VocabDetailPage } from './VocabDetailPage'
 
 vi.mock('../api/study')
 vi.mock('../api/settings')
@@ -474,6 +476,47 @@ describe('StudyPage', () => {
     expect(within(misses).getByText('annoying')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '終わる' }))
+    expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+  })
+
+  it('comes back to the summary from a missed word', async () => {
+    vi.mocked(reviewStudyItem)
+      .mockResolvedValueOnce(reviewed({}))
+      .mockResolvedValueOnce(
+        reviewed({
+          study_item_id: 2,
+          result: 'incorrect',
+          correct_answer: "He's so annoying.",
+          vocab: word(102, 'annoying', 'むかつく'),
+        }),
+      )
+    vi.mocked(getVocab).mockResolvedValue(word(102, 'annoying', 'むかつく'))
+    const user = userEvent.setup()
+    renderWithQuery(
+      <>
+        <Link to="/study">学習タブ</Link>
+        <Routes>
+          <Route path="/study" element={<StudyPage />} />
+          <Route path="/vocab/:id" element={<VocabDetailPage />} />
+        </Routes>
+      </>,
+      { route: '/study' },
+    )
+    await start(user)
+    await user.click(screen.getByRole('button', { name: "I'm tired." }))
+    await user.click(await screen.findByRole('button', { name: '次へ' }))
+    await user.click(await screen.findByRole('button', { name: "I'm sleepy." }))
+    await user.click(await screen.findByRole('button', { name: '結果を見る' }))
+
+    const misses = await screen.findByRole('list', { name: '間違えた問題' })
+    await user.click(within(misses).getByRole('link', { name: /むかつく/ }))
+    await user.click(await screen.findByRole('link', { name: '← 結果に戻る' }))
+
+    expect(await screen.findByText('2問中 1問正解')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: '間違えた問題' })).toHaveTextContent('annoying')
+
+    // Opening the study tab afresh starts from the beginning, not the old results.
+    await user.click(screen.getByRole('link', { name: '学習タブ' }))
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 

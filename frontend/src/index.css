@@ -1,9 +1,9 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Design tokens from the UI design canvas (2026-10-24). */
 @theme {
-  --font-sans: "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Literata", Georgia, serif;
+  --font-sans: 'Zen Maru Gothic', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Literata', Georgia, serif;
 
   --color-ink: #1f2421;
   --color-ink-soft: #3a4440;

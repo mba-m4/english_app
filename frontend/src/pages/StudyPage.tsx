@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getStudyOverview, startStudySession } from '../api/study'
 import { listTags } from '../api/tags'
 import { fillConfusables, fillPronunciations } from '../api/vocab'
@@ -77,14 +77,32 @@ function RangePicker({ slice, tags }: { slice: StudySlice; tags: TagWithCount[] 
   )
 }
 
+/** What the /study history entry remembers, so going back to it shows the results again. */
+interface SummaryState {
+  summary?: { answers: AnsweredItem[]; listening: boolean; scrollTop?: number }
+}
+
 type Phase =
   | { name: 'home' }
   | { name: 'quiz'; items: QuizItem[]; listening: boolean }
-  | { name: 'summary'; answers: AnsweredItem[]; listening: boolean }
+  | { name: 'summary'; answers: AnsweredItem[]; listening: boolean; scrollTop?: number }
 
 export function StudyPage() {
   const queryClient = useQueryClient()
-  const [phase, setPhase] = useState<Phase>({ name: 'home' })
+  const location = useLocation()
+  const navigate = useNavigate()
+  const saved = (location.state as SummaryState | null)?.summary
+  const [phase, setPhase] = useState<Phase>(
+    saved ? { name: 'summary', ...saved } : { name: 'home' },
+  )
+  // Opening the study tab again is a fresh start; coming back from a word keeps the results.
+  const [seenKey, setSeenKey] = useState(location.key)
+  if (location.key !== seenKey) {
+    setSeenKey(location.key)
+    if (phase.name === 'summary' && !saved) setPhase({ name: 'home' })
+  }
+  const remember = (summary: SummaryState['summary']) =>
+    navigate({ search: location.search }, { replace: true, state: { summary } })
   // Which words to study comes from the URL, e.g. /study?cefr=B1 from a word list.
   const [searchParams] = useSearchParams()
   const slice = parseSlice(searchParams)
@@ -122,15 +140,14 @@ export function StudyPage() {
     queryClient.invalidateQueries({ queryKey: ['study-board'] })
     queryClient.invalidateQueries({ queryKey: ['study-progress'] })
     queryClient.invalidateQueries({ queryKey: ['study-calendar'] })
-    setPhase((prev) => ({
-      name: 'summary',
-      answers,
-      listening: prev.name === 'quiz' && prev.listening,
-    }))
+    const listening = phase.name === 'quiz' && phase.listening
+    setPhase({ name: 'summary', answers, listening })
+    remember({ answers, listening })
   }
   const backHome = () => {
     start.reset()
     setPhase({ name: 'home' })
+    remember(undefined)
   }
 
   const error = overview.error ?? start.error
@@ -157,8 +174,15 @@ export function StudyPage() {
       ) : phase.name === 'summary' ? (
         <SessionSummary
           answers={phase.answers}
+          scrollTop={phase.scrollTop}
+          onOpenWord={(scrollTop) =>
+            remember({ answers: phase.answers, listening: phase.listening, scrollTop })
+          }
           onBack={backHome}
-          onRetry={(items) => setPhase({ name: 'quiz', items, listening: phase.listening })}
+          onRetry={(items) => {
+            remember(undefined)
+            setPhase({ name: 'quiz', items, listening: phase.listening })
+          }}
         />
       ) : !overview.data ? (
         !overview.isError && <p className="text-muted">読み込み中…</p>
