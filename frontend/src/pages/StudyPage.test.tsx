@@ -27,6 +27,7 @@ const overview: StudyOverview = {
   daily_goal: 20,
   time_limit_seconds: null,
   session_size: 20,
+  auto_explanation: 'missed',
 }
 
 const quiz: QuizItem[] = [
@@ -479,6 +480,19 @@ describe('StudyPage', () => {
     expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
   })
 
+  it('leaves the AI explanation to the button when set never to make it by itself', async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, auto_explanation: 'never' })
+    vi.mocked(reviewStudyItem).mockResolvedValue(reviewed({ result: 'incorrect' }))
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />)
+    await start(user)
+
+    await user.click(screen.getByRole('button', { name: "I'm starving." }))
+
+    expect(await screen.findByRole('button', { name: 'AIの解説を見る' })).toBeInTheDocument()
+    expect(explainVocab).not.toHaveBeenCalled()
+  })
+
   it('comes back to the summary from a missed word', async () => {
     vi.mocked(reviewStudyItem)
       .mockResolvedValueOnce(reviewed({}))
@@ -668,6 +682,7 @@ describe('StudyPage', () => {
       daily_goal: 20,
       time_limit_seconds: null,
       session_size: 20,
+      auto_explanation: 'missed',
     })
 
     renderWithQuery(<StudyPage />)

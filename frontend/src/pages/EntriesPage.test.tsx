@@ -193,6 +193,7 @@ describe('EntriesPage review reminder', () => {
     daily_goal: 20,
     time_limit_seconds: null,
     session_size: 20,
+    auto_explanation: 'missed' as const,
   }
 
   it('reminds about reviews due today with a link to study', async () => {

@@ -30,18 +30,25 @@ export interface KeyCheck {
   message: string
 }
 
+/** When the quiz shows the AI explanation by itself: always, after a miss, or never (button only). */
+export type AutoExplanation = 'always' | 'missed' | 'never'
+
 export interface AppSettings {
   ai_model: AiModel
   daily_goal: number
   /** Seconds per quiz question; null means unlimited. */
   time_limit_seconds: TimeLimit | null
   session_size: SessionSize
+  auto_explanation: AutoExplanation
   available_models: AiModelOption[]
   api_keys: ApiKeyStatus[]
 }
 
 export type SettingsUpdate = Partial<
-  Pick<AppSettings, 'ai_model' | 'daily_goal' | 'time_limit_seconds' | 'session_size'> & {
+  Pick<
+    AppSettings,
+    'ai_model' | 'daily_goal' | 'time_limit_seconds' | 'session_size' | 'auto_explanation'
+  > & {
     /** A key to keep; null removes the one entered in the app. */
     anthropic_api_key: string | null
     gemini_api_key: string | null

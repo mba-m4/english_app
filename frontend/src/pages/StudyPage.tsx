@@ -168,6 +168,7 @@ export function StudyPage() {
           items={phase.items}
           listening={phase.listening}
           timeLimitSeconds={overview.data?.time_limit_seconds ?? null}
+          autoExplanation={overview.data?.auto_explanation}
           onFinish={finish}
           onQuit={(answers) => (answers.length > 0 ? finish(answers) : backHome())}
         />

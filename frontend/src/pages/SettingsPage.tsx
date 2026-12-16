@@ -5,7 +5,13 @@ import { backupUrl, checkApiKey, getSettings, updateSettings } from '../api/sett
 import { PlusIcon } from '../components/icons'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { WordbookSection } from '../components/WordbookSection'
-import type { AiModelOption, ApiKeyStatus, AppSettings, SettingsUpdate } from '../types/settings'
+import type {
+  AiModelOption,
+  ApiKeyStatus,
+  AppSettings,
+  AutoExplanation,
+  SettingsUpdate,
+} from '../types/settings'
 
 /** Saves a change and puts the saved settings in the cache. */
 function useSaveSettings() {
@@ -17,6 +23,54 @@ function useSaveSettings() {
       queryClient.invalidateQueries({ queryKey: ['study-overview'] })
     },
   })
+}
+
+const AUTO_EXPLANATION_OPTIONS: { value: AutoExplanation; label: string; detail: string }[] = [
+  { value: 'always', label: '常に生成', detail: '正解した問題でも、回答後に解説を表示' },
+  {
+    value: 'missed',
+    label: '間違えた問題だけ生成',
+    detail: '間違えた・わからなかった問題だけ自動で表示。正解はボタンで',
+  },
+  { value: 'never', label: '生成しない', detail: '「AIの解説を見る」を押したときだけ表示' },
+]
+
+/** When the quiz shows a word's AI explanation without its button. */
+function AutoExplanationPicker({ value }: { value: AutoExplanation }) {
+  const save = useSaveSettings()
+  return (
+    <div className="space-y-1.5">
+      <span id="auto-explanation-label" className="block text-sm font-bold text-ink-soft">
+        AI解説の自動生成
+      </span>
+      <div
+        role="radiogroup"
+        aria-labelledby="auto-explanation-label"
+        className="divide-y divide-line-soft rounded-2xl border border-line"
+      >
+        {AUTO_EXPLANATION_OPTIONS.map((option) => (
+          <label key={option.value} className="flex cursor-pointer items-start gap-3 px-4 py-3">
+            <input
+              type="radio"
+              name="auto-explanation"
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => save.mutate({ auto_explanation: option.value })}
+              className="mt-1 accent-accent"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{option.label}</span>
+              <span className="block text-sm text-muted">{option.detail}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">
+        保存済みの解説は料金なしで表示します。まだない単語だけAIが作ります（API料金）。
+      </p>
+      {save.isError && <ErrorAlert error={save.error} />}
+    </div>
+  )
 }
 
 export function SettingsPage() {
@@ -60,8 +114,9 @@ export function SettingsPage() {
               ))}
             </ul>
           </section>
-          <section className="space-y-1">
+          <section className="space-y-3">
             <h3 className="font-medium">学習</h3>
+            <AutoExplanationPicker value={settings.data.auto_explanation} />
             <p className="text-sm text-muted">
               1日の目標・1回の問題数・制限時間は
               <Link to="/study" className="mx-0.5 text-accent hover:underline">

@@ -62,6 +62,7 @@ describe('StudyCalendarSection', () => {
       daily_goal: 20,
       time_limit_seconds: null,
       session_size: 20,
+      auto_explanation: 'missed',
     })
     renderWithQuery(<StudyCalendarSection />)
 

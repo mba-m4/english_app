@@ -100,6 +100,7 @@ describe('App', () => {
       daily_goal: 20,
       time_limit_seconds: null,
       session_size: 20,
+      auto_explanation: 'missed',
     })
     const user = userEvent.setup()
     renderWithQuery(<App />)
@@ -116,6 +117,7 @@ describe('App', () => {
       daily_goal: 20,
       time_limit_seconds: null,
       session_size: 20,
+      auto_explanation: 'missed',
       available_models: [],
       api_keys: [],
     })

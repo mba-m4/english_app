@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { reviewStudyItem } from '../../api/study'
 import type { QuizItem, ReviewResponse, SelfGrade } from '../../types/study'
+import type { AutoExplanation } from '../../types/settings'
 import { playResultSound } from '../../lib/sound'
 import { recognizeEnglish, speak } from '../../lib/speech'
 import { CheckIcon, CloseIcon } from '../icons'
@@ -21,6 +22,8 @@ interface QuizRunnerProps {
   listening?: boolean
   /** Seconds per question; null means unlimited. */
   timeLimitSeconds: number | null
+  /** When the AI explanation shows without its button (the setting). */
+  autoExplanation?: AutoExplanation
   onFinish: (answers: AnsweredItem[]) => void
   /** ✕: stop early with whatever has been answered so far. */
   onQuit: (answers: AnsweredItem[]) => void
@@ -51,6 +54,7 @@ export function QuizRunner({
   items,
   listening = false,
   timeLimitSeconds: sessionTimeLimit,
+  autoExplanation,
   onFinish,
   onQuit,
 }: QuizRunnerProps) {
@@ -469,7 +473,12 @@ export function QuizRunner({
               )}
             </div>
             <ChoiceNotes notes={item.choice_notes ?? {}} selected={selected} />
-            <AiExplanation key={index} vocabId={item.vocab_id} result={current.review.result} />
+            <AiExplanation
+              key={index}
+              vocabId={item.vocab_id}
+              result={current.review.result}
+              auto={autoExplanation}
+            />
             <AnswerExplanation review={current.review} />
             <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-2 pb-6">
               <button

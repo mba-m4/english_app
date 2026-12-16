@@ -1,3 +1,4 @@
+import type { AutoExplanation } from './settings'
 import type { AddedWithin } from './entry'
 import type { Cefr, VocabDetail, VocabKind } from './vocab'
 /** The one learning state of a word, the same on every screen (it fades without review). */
@@ -22,6 +23,7 @@ export interface StudyOverview {
   time_limit_seconds: number | null
   /** Questions in one session. */
   session_size: number
+  auto_explanation: AutoExplanation
 }
 
 /** The part of the word book being studied, as chosen on the home tiles. */

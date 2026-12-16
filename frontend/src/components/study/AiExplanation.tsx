@@ -1,20 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { explainVocab } from '../../api/vocab'
+import type { AutoExplanation } from '../../types/settings'
 import type { ReviewResult } from '../../types/study'
 import type { WordExplanation } from '../../types/vocab'
 
 interface AiExplanationProps {
   vocabId: number
   result: ReviewResult
+  /** When to show it without the button (the setting): default after a miss. */
+  auto?: AutoExplanation
 }
 
 const heading = 'text-xs font-bold tracking-wide text-muted'
 
-/** The AI's explanation of the word: shown at once after a miss, on request after a hit.
+/** The AI's explanation of the word: by default shown at once after a miss and on request
+ * after a hit; the setting can make it always or only on request.
  * It is made once per word and kept, so showing it again costs nothing. */
-export function AiExplanation({ vocabId, result }: AiExplanationProps) {
-  const [asked, setAsked] = useState(result !== 'correct')
+export function AiExplanation({ vocabId, result, auto = 'missed' }: AiExplanationProps) {
+  const [asked, setAsked] = useState(
+    auto === 'always' || (auto === 'missed' && result !== 'correct'),
+  )
   const query = useQuery({
     queryKey: ['word-explanation', vocabId],
     queryFn: () => explainVocab(vocabId),

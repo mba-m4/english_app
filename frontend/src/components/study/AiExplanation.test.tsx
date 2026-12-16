@@ -50,6 +50,22 @@ describe('AiExplanation', () => {
     expect(await screen.findByRole('region', { name: 'AIの解説' })).toHaveTextContent('決定的')
   })
 
+  it('waits for the button even after a miss when set never to explain by itself', async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<AiExplanation vocabId={70} result="incorrect" auto="never" />)
+
+    expect(explainVocab).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'AIの解説を見る' }))
+
+    expect(await screen.findByRole('region', { name: 'AIの解説' })).toHaveTextContent('決定的')
+  })
+
+  it('explains after a right answer too when set always to explain', async () => {
+    renderWithQuery(<AiExplanation vocabId={70} result="correct" auto="always" />)
+
+    expect(await screen.findByRole('region', { name: 'AIの解説' })).toHaveTextContent('決定的')
+  })
+
   it('shows why it failed and lets the learner try again', async () => {
     const user = userEvent.setup()
     vi.mocked(explainVocab).mockRejectedValueOnce(new Error('APIキーが設定されていません'))
