@@ -413,6 +413,22 @@ class CorrectionInput(BaseModel):
     explanation: Annotated[str, Field(description="なぜ直すのかの解説（日本語）")]
 
 
+class ModelNoteInput(BaseModel):
+    corrected: Annotated[
+        str,
+        Field(description="添削後の日記の該当部分（そのまま）。お手本で新しく足した内容なら空"),
+    ] = ""
+    model: Annotated[str, Field(min_length=1, description="お手本の該当部分（そのまま）")]
+    explanation: Annotated[
+        str,
+        Field(
+            min_length=1,
+            description="添削版も正しいのに、なぜお手本の方が良いのか（日本語。"
+            "自然さ・情報量・つながり・語彙の幅など）",
+        ),
+    ]
+
+
 class DiaryWordInput(BaseModel):
     role: Annotated[
         Literal["used", "suggested"],
@@ -449,6 +465,10 @@ class DiaryInput(BaseModel):
     comment: Annotated[str, Field(description="総評（良かった点と次に気をつける点、日本語）")] = ""
     scores: IeltsScores
     corrections: Annotated[list[CorrectionInput], Field(description="直した箇所の一覧")] = []
+    model_notes: Annotated[
+        list[ModelNoteInput],
+        Field(description="お手本が添削版より良い点（2〜5個）"),
+    ] = []
     words: Annotated[
         list[DiaryWordInput], Field(description="単語帳に自動登録する語（used と suggested）")
     ] = []
@@ -465,6 +485,7 @@ class DiaryUpdateInput(BaseModel):
     comment: str | None = None
     scores: IeltsScores | None = None
     corrections: list[CorrectionInput] | None = None
+    model_notes: list[ModelNoteInput] | None = None
     words: list[DiaryWordInput] | None = None
 
 
@@ -498,6 +519,14 @@ def _describe_diary(diary: dict[str, Any]) -> str:
     lines.append(f"■ お手本\n{diary['model_text']}")
     if diary["model_translation"]:
         lines.append(diary["model_translation"])
+    if diary.get("model_notes"):
+        lines.append("■ 添削版との違い")
+        lines += [
+            f"・{n['corrected']} → {n['model']}: {n['explanation']}"
+            if n["corrected"]
+            else f"・＋ {n['model']}: {n['explanation']}"
+            for n in diary["model_notes"]
+        ]
     if diary["comment"]:
         lines.append(f"■ 総評\n{diary['comment']}")
     for name, label in CRITERIA.items():

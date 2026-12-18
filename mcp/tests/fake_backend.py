@@ -125,6 +125,10 @@ class FakeBackend:
             "scores": body["scores"],
             "overall_band": int(sum(bands) / len(bands) * 2 + 0.5) / 2,
             "corrections": [{"id": i + 1, **c} for i, c in enumerate(body.get("corrections", []))],
+            "model_notes": [
+                {"id": i + 1, "corrected": "", **n}
+                for i, n in enumerate(body.get("model_notes", []))
+            ],
             "words": [
                 {
                     "vocab_id": w.get("vocab_id", i + 1),

@@ -41,6 +41,13 @@ DIARY = DiaryInput.model_validate(
         "corrections": [
             {"original": "go", "corrected": "went", "category": "grammar", "explanation": "過去"}
         ],
+        "model_notes": [
+            {
+                "corrected": "Today I went to the park.",
+                "model": "I spent the afternoon at the park.",
+                "explanation": "spend で過ごし方まで伝わる",
+            }
+        ],
         "words": [
             {"role": "used", "headword": "park", "meaning_ja": "公園"},
             {"role": "suggested", "headword": "spend", "meaning_ja": "過ごす"},
@@ -65,7 +72,14 @@ async def test_list_and_show_diaries(backend: FakeBackend) -> None:
     shown = await show_diary(backend.api(), 1)
 
     assert "#1 2026-12-07 Overall 6.0" in listed
-    for part in ("Today I go to the park.", "Today I went to the park.", "go → went", "LR 5"):
+    for part in (
+        "Today I go to the park.",
+        "Today I went to the park.",
+        "go → went",
+        "LR 5",
+        "■ 添削版との違い",
+        "→ I spent the afternoon at the park.: spend で過ごし方まで伝わる",
+    ):
         assert part in shown
 
 
@@ -93,3 +107,17 @@ async def test_update_needs_something_to_change(backend: FakeBackend) -> None:
 async def test_a_missing_diary_is_a_readable_error(backend: FakeBackend) -> None:
     with pytest.raises(ToolError, match="日記が見つかりません"):
         await show_diary(backend.api(), 9)
+
+
+async def test_why_the_ai_version_is_better_is_added_to_a_saved_diary(
+    backend: FakeBackend,
+) -> None:
+    await save_diary(backend.api(), DIARY.model_copy(update={"model_notes": []}))
+
+    changes = DiaryUpdateInput.model_validate(
+        {"model_notes": [{"model": "the afternoon", "explanation": "時間の幅が伝わる"}]}
+    )
+    updated = await update_diary(backend.api(), 1, changes)
+
+    assert "＋ the afternoon: 時間の幅が伝わる" in updated
+    assert backend.diaries[1]["model_notes"][0]["corrected"] == ""
