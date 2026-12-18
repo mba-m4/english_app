@@ -19,6 +19,15 @@ export interface DiaryCorrection {
   explanation: string
 }
 
+/** Why the AI's version reads better than the (already correct) corrected diary. */
+export interface ModelNote {
+  id: number
+  /** The corrected diary's phrase; empty when the AI's version adds something new. */
+  corrected: string
+  model: string
+  explanation: string
+}
+
 export interface DiaryWord {
   vocab_id: number
   /** used: written in the diary; suggested: from the correction or the model text. */
@@ -43,6 +52,8 @@ export interface Diary {
   /** IELTS overall: the mean of the four bands to the nearest half band. */
   overall_band: number
   corrections: DiaryCorrection[]
+  /** Missing from diaries saved before the notes existed. */
+  model_notes?: ModelNote[]
   words: DiaryWord[]
 }
 

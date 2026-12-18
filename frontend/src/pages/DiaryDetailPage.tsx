@@ -19,7 +19,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** The text with the given phrases struck out (what was wrong) or highlighted (the fix). */
-function Marked({ text, phrases, as }: { text: string; phrases: string[]; as: 'del' | 'ins' }) {
+interface MarkedProps {
+  text: string
+  phrases: string[]
+  /** del: what was wrong; ins: what it became; mark: what the AI's version does better. */
+  as: 'del' | 'ins' | 'mark'
+}
+
+function Marked({ text, phrases, as }: MarkedProps) {
   return (
     <p className="font-serif text-[17px] leading-relaxed whitespace-pre-wrap">
       {markPhrases(text, phrases).map((s, i) =>
@@ -29,6 +36,10 @@ function Marked({ text, phrases, as }: { text: string; phrases: string[]; as: 'd
           <del key={i} className="text-red-700 decoration-red-400 decoration-2">
             {s.text}
           </del>
+        ) : as === 'mark' ? (
+          <mark key={i} className="rounded bg-amber-100 px-0.5 text-ink">
+            {s.text}
+          </mark>
         ) : (
           <ins
             key={i}
@@ -195,14 +206,47 @@ export function DiaryDetailPage() {
         <div className="flex items-start gap-2">
           <SpeakButton text={data.model_text} />
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="font-serif text-[17px] leading-relaxed whitespace-pre-wrap">
-              {data.model_text}
-            </p>
+            <Marked
+              text={data.model_text}
+              phrases={(data.model_notes ?? []).map((n) => n.model)}
+              as="mark"
+            />
             {data.model_translation && (
               <p className="text-sm whitespace-pre-wrap text-muted">{data.model_translation}</p>
             )}
           </div>
         </div>
+        {data.model_notes && data.model_notes.length > 0 && (
+          <div className="space-y-2">
+            <h4 id="model-notes" className="text-sm font-bold text-ink-soft">
+              添削版との違い
+            </h4>
+            <ul aria-labelledby="model-notes" className="space-y-2">
+              {data.model_notes.map((n) => (
+                <li key={n.id} className="space-y-1 rounded-xl border border-line p-3">
+                  <p className="flex flex-wrap items-center gap-2">
+                    {n.corrected ? (
+                      <>
+                        <span className="font-serif text-ink-soft">{n.corrected}</span>
+                        <span aria-hidden className="text-muted">
+                          →
+                        </span>
+                      </>
+                    ) : (
+                      <span className="rounded-full bg-line-soft px-2 py-0.5 text-[11px] text-muted">
+                        追加
+                      </span>
+                    )}
+                    <span className="rounded bg-amber-100 px-0.5 font-serif font-bold">
+                      {n.model}
+                    </span>
+                  </p>
+                  <p className="text-sm text-ink-soft">{n.explanation}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Section>
 
       <Section title="単語">

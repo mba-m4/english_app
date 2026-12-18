@@ -31,6 +31,15 @@ export const parkDiary: Diary = {
       explanation: 'relax は動詞。「くつろげる」は形容詞 relaxing',
     },
   ],
+  model_notes: [
+    {
+      id: 1,
+      corrected: 'Today I went to the park.',
+      model: 'I spent a relaxing afternoon',
+      explanation: '「行った」だけでなく、どう過ごしたかまで伝わる',
+    },
+    { id: 2, corrected: '', model: 'today', explanation: '文末に置くと流れが自然' },
+  ],
   words: [
     {
       vocab_id: 11,

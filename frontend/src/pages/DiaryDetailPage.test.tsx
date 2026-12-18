@@ -82,6 +82,33 @@ describe('DiaryDetailPage', () => {
     expect(within(model).getByRole('button', { name: /を読み上げ/ })).toBeInTheDocument()
   })
 
+  it('says why the AI version reads better than the correction', async () => {
+    setup()
+
+    const model = await screen.findByRole('region', { name: 'AIが書くなら' })
+    expect(
+      within(model)
+        .getAllByRole('mark')
+        .map((m) => m.textContent),
+    ).toEqual(['I spent a relaxing afternoon', 'today'])
+    const notes = within(model).getByRole('list', { name: '添削版との違い' })
+    const [changed, added] = within(notes).getAllByRole('listitem')
+    expect(changed).toHaveTextContent('Today I went to the park.')
+    expect(changed).toHaveTextContent('I spent a relaxing afternoon')
+    expect(changed).toHaveTextContent('どう過ごしたかまで伝わる')
+    expect(added).toHaveTextContent('追加')
+    expect(added).toHaveTextContent('文末に置くと流れが自然')
+  })
+
+  it('leaves the notes out of a diary saved before they existed', async () => {
+    vi.mocked(getDiary).mockResolvedValue({ ...parkDiary, model_notes: undefined })
+    setup()
+
+    const model = await screen.findByRole('region', { name: 'AIが書くなら' })
+    expect(within(model).queryByRole('list')).toBeNull()
+    expect(within(model).queryByRole('mark')).toBeNull()
+  })
+
   it('lists the words used and the ones to learn, each opening the word', async () => {
     setup()
 
