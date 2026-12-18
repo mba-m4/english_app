@@ -42,6 +42,9 @@ class DiaryEntry(Base):
     corrections: Mapped[list["DiaryCorrection"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True, order_by="DiaryCorrection.id"
     )
+    model_notes: Mapped[list["DiaryModelNote"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True, order_by="DiaryModelNote.id"
+    )
     words: Mapped[list["DiaryWord"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True, order_by="DiaryWord.id"
     )
@@ -83,6 +86,21 @@ class DiaryCorrection(Base):
     original: Mapped[str] = mapped_column(Text)
     corrected: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String)
+    explanation: Mapped[str] = mapped_column(Text)
+
+
+class DiaryModelNote(Base):
+    """Why the AI's version reads better than the correction: a phrase of each and why."""
+
+    __tablename__ = "diary_model_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    diary_id: Mapped[int] = mapped_column(
+        ForeignKey("diary_entries.id", ondelete="CASCADE"), index=True
+    )
+    # The phrase of the corrected diary; empty when the AI's version adds something new.
+    corrected: Mapped[str] = mapped_column(Text, default="", server_default="")
+    model: Mapped[str] = mapped_column(Text)
     explanation: Mapped[str] = mapped_column(Text)
 
 

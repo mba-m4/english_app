@@ -36,6 +36,19 @@ class DiaryCorrectionRead(DiaryCorrectionIn):
     id: int
 
 
+class ModelNoteIn(BaseModel):
+    """Why the AI's version is better than the corrected one at one point."""
+
+    # The corrected diary's phrase; empty when the AI's version adds something new.
+    corrected: str = ""
+    model: NonEmptyStr
+    explanation: NonEmptyStr
+
+
+class ModelNoteRead(ModelNoteIn):
+    id: int
+
+
 class DiaryWordIn(BaseModel):
     """A word to keep: registered in the word book with its diary sentence as an example."""
 
@@ -68,6 +81,7 @@ class DiaryIn(BaseModel):
     comment: str = ""
     scores: IeltsScores
     corrections: list[DiaryCorrectionIn] = []
+    model_notes: list[ModelNoteIn] = []
     words: list[DiaryWordIn] = []
 
 
@@ -82,6 +96,7 @@ class DiaryUpdate(BaseModel):
     comment: str | None = None
     scores: IeltsScores | None = None
     corrections: list[DiaryCorrectionIn] | None = None
+    model_notes: list[ModelNoteIn] | None = None
     words: list[DiaryWordIn] | None = None
 
 
@@ -97,6 +112,7 @@ class DiaryRead(BaseModel):
     # The mean of the four bands to the nearest half band, as IELTS reports it.
     overall_band: float
     corrections: list[DiaryCorrectionRead]
+    model_notes: list[ModelNoteRead]
     words: list[DiaryWordRead]
 
 

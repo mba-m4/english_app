@@ -42,6 +42,13 @@ def _diary(**changes: Any) -> dict[str, Any]:
                 "explanation": "relax は動詞。「くつろげる」は形容詞 relaxing",
             },
         ],
+        "model_notes": [
+            {
+                "corrected": "Today I went to the park.",
+                "model": "I spent a relaxing afternoon at the park today.",
+                "explanation": "「行った」だけでなく、どう過ごしたかまで1文で伝わる",
+            }
+        ],
         "words": [
             {
                 "role": "used",
@@ -178,3 +185,31 @@ def test_deleting_a_diary_keeps_its_words(client: TestClient, db_session: Sessio
     db_session.refresh(item)
     assert item.contexts[0].diary_id is None
     assert client.delete(f"/api/diaries/{diary_id}").status_code == 404
+
+
+def test_the_ai_version_says_why_it_reads_better_than_the_correction(client: TestClient) -> None:
+    diary = client.post("/api/diaries", json=_diary()).json()
+
+    assert diary["model_notes"] == [
+        {
+            "id": diary["model_notes"][0]["id"],
+            "corrected": "Today I went to the park.",
+            "model": "I spent a relaxing afternoon at the park today.",
+            "explanation": "「行った」だけでなく、どう過ごしたかまで1文で伝わる",
+        }
+    ]
+
+
+def test_why_the_ai_version_is_better_is_added_to_an_older_diary(client: TestClient) -> None:
+    body = _diary()
+    del body["model_notes"]
+    diary_id = client.post("/api/diaries", json=body).json()["id"]
+    assert client.get(f"/api/diaries/{diary_id}").json()["model_notes"] == []
+
+    note = {"corrected": "", "model": "in the shade of a tree", "explanation": "情景が浮かぶ"}
+    updated = client.patch(f"/api/diaries/{diary_id}", json={"model_notes": [note]}).json()
+
+    assert [(n["model"], n["corrected"]) for n in updated["model_notes"]] == [
+        ("in the shade of a tree", "")
+    ]
+    assert len(updated["corrections"]) == 2  # left as it was

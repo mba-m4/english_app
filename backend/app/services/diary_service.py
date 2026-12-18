@@ -8,7 +8,14 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import DiaryCorrection, DiaryEntry, DiaryScore, DiaryWord, VocabContext
+from app.models import (
+    DiaryCorrection,
+    DiaryEntry,
+    DiaryModelNote,
+    DiaryScore,
+    DiaryWord,
+    VocabContext,
+)
 from app.models.diary import IELTS_CRITERIA
 from app.schemas.diary import (
     CriterionScore,
@@ -21,6 +28,8 @@ from app.schemas.diary import (
     DiaryWordIn,
     DiaryWordRead,
     IeltsScores,
+    ModelNoteIn,
+    ModelNoteRead,
 )
 from app.schemas.vocab import WordRegistration
 from app.services import vocab_service
@@ -50,6 +59,10 @@ def _corrections(entry: DiaryEntry, corrections: list[DiaryCorrectionIn]) -> Non
     entry.corrections = [DiaryCorrection(**c.model_dump()) for c in corrections]
 
 
+def _model_notes(entry: DiaryEntry, notes: list[ModelNoteIn]) -> None:
+    entry.model_notes = [DiaryModelNote(**n.model_dump()) for n in notes]
+
+
 def _words(db: Session, entry: DiaryEntry, words: list[DiaryWordIn]) -> None:
     kept: dict[int, DiaryWord] = {}
     for word in words:
@@ -77,6 +90,7 @@ def create(db: Session, data: DiaryIn, today: date) -> DiaryEntry:
     db.add(entry)
     _scores(entry, data.scores)
     _corrections(entry, data.corrections)
+    _model_notes(entry, data.model_notes)
     db.flush()  # the id the words' example sentences point back to
     _words(db, entry, data.words)
     db.commit()
@@ -92,7 +106,9 @@ def get(db: Session, diary_id: int) -> DiaryEntry:
 
 def update_entry(db: Session, diary_id: int, data: DiaryUpdate) -> DiaryEntry:
     entry = get(db, diary_id)
-    fields = data.model_dump(exclude_unset=True, exclude={"scores", "corrections", "words"})
+    fields = data.model_dump(
+        exclude_unset=True, exclude={"scores", "corrections", "model_notes", "words"}
+    )
     for name, value in fields.items():
         if value is not None:
             setattr(entry, name, value)
@@ -102,6 +118,8 @@ def update_entry(db: Session, diary_id: int, data: DiaryUpdate) -> DiaryEntry:
         _scores(entry, data.scores)
     if data.corrections is not None:
         _corrections(entry, data.corrections)
+    if data.model_notes is not None:
+        _model_notes(entry, data.model_notes)
     if data.words is not None:
         entry.words = []
         db.flush()
@@ -152,6 +170,10 @@ def read(entry: DiaryEntry) -> DiaryRead:
                 explanation=c.explanation,
             )
             for c in entry.corrections
+        ],
+        model_notes=[
+            ModelNoteRead(id=n.id, corrected=n.corrected, model=n.model, explanation=n.explanation)
+            for n in entry.model_notes
         ],
         words=[
             DiaryWordRead(
