@@ -1,8 +1,7 @@
-"""IELTS course tools: Claude writes lessons and prompts, and grades essays written in the app."""
+"""IELTS course tools: Claude writes prompts and grades essays written in the app."""
 
 from typing import Annotated, Any, Literal
 
-from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from english_app_mcp.client import VocabApi
@@ -48,15 +47,6 @@ PART_LABELS: dict[str, str] = {
 }
 
 
-class LessonInput(BaseModel):
-    part: Annotated[IeltsPart, Field(description="どのパートの講義か")]
-    title: Annotated[str, Field(min_length=1, description="講義のタイトル（日本語）")]
-    body: Annotated[
-        str,
-        Field(min_length=1, description="講義の本文（Markdown。見出し・箇条書き・太字・表）"),
-    ]
-
-
 class PromptInput(BaseModel):
     part: Annotated[WritingPart, Field(description="writing_task2（エッセイ）など")]
     essay_type: Annotated[
@@ -92,45 +82,6 @@ class EssayFeedbackInput(BaseModel):
 
 def _part(part: str) -> str:
     return PART_LABELS.get(part, part)
-
-
-async def save_ielts_lesson(api: VocabApi, lesson: LessonInput) -> str:
-    saved = await _call(
-        lambda: api.create_ielts_lesson(lesson.model_dump()), "講義を保存できませんでした"
-    )
-    return (
-        f"講義#{saved['id']}「{saved['title']}」を保存しました（{_part(saved['part'])}）。"
-        "アプリの IELTS コースから読めます"
-    )
-
-
-async def list_ielts_lessons(api: VocabApi, part: IeltsPart | None) -> str:
-    lessons = await _call(lambda: api.ielts_lessons(part), "講義を取得できませんでした")
-    if not lessons:
-        return "まだ講義がありません"
-    return "\n".join(f"#{x['id']} {_part(x['part'])}「{x['title']}」" for x in lessons)
-
-
-async def show_ielts_lesson(api: VocabApi, lesson_id: int) -> str:
-    lesson = await _call(lambda: api.ielts_lesson(lesson_id), "講義を取得できませんでした")
-    return f"講義#{lesson['id']} {_part(lesson['part'])}「{lesson['title']}」\n\n{lesson['body']}"
-
-
-async def update_ielts_lesson(
-    api: VocabApi, lesson_id: int, *, title: str | None, body: str | None
-) -> str:
-    changes = {k: v for k, v in {"title": title, "body": body}.items() if v}
-    if not changes:
-        raise ToolError("変更する項目（title か body）を指定してください")
-    lesson = await _call(
-        lambda: api.update_ielts_lesson(lesson_id, changes), "講義を直せませんでした"
-    )
-    return f"講義#{lesson['id']} を直しました（「{lesson['title']}」）"
-
-
-async def delete_ielts_lesson(api: VocabApi, lesson_id: int) -> str:
-    await _call(lambda: api.delete_ielts_lesson(lesson_id), "講義を削除できませんでした")
-    return f"講義#{lesson_id} を削除しました"
 
 
 async def add_writing_prompts(api: VocabApi, prompts: list[PromptInput]) -> str:

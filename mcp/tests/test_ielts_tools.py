@@ -1,22 +1,16 @@
-"""IELTS: Claude writes lessons and prompts, then grades the essays written in the app."""
+"""IELTS: Claude writes prompts, then grades the essays written in the app."""
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from english_app_mcp.ielts_tools import (
     EssayFeedbackInput,
-    LessonInput,
     PromptInput,
     add_writing_prompts,
-    delete_ielts_lesson,
     grade_essay,
     list_essays,
-    list_ielts_lessons,
     list_writing_prompts,
-    save_ielts_lesson,
     show_essay,
-    show_ielts_lesson,
-    update_ielts_lesson,
 )
 from tests.fake_backend import FakeBackend
 
@@ -24,33 +18,6 @@ from tests.fake_backend import FakeBackend
 @pytest.fixture
 def backend() -> FakeBackend:
     return FakeBackend()
-
-
-LESSON = LessonInput(part="writing_task2", title="Task 2 の基本", body="## 構成\n- 序論")
-
-
-async def test_a_lesson_is_saved_listed_shown_rewritten_and_deleted(backend: FakeBackend) -> None:
-    saved = await save_ielts_lesson(backend.api(), LESSON)
-    listed = await list_ielts_lessons(backend.api(), "writing_task2")
-    shown = await show_ielts_lesson(backend.api(), 1)
-    updated = await update_ielts_lesson(backend.api(), 1, title=None, body="## 新しい構成")
-    deleted = await delete_ielts_lesson(backend.api(), 1)
-
-    assert "講義#1「Task 2 の基本」を保存しました" in saved
-    assert "Writing Task 2" in saved
-    assert "#1 Writing Task 2「Task 2 の基本」" in listed
-    assert "## 構成" in shown
-    assert "講義#1 を直しました" in updated
-    assert "削除しました" in deleted and backend.lessons == {}
-
-
-async def test_no_lessons_yet(backend: FakeBackend) -> None:
-    assert "まだ講義がありません" in await list_ielts_lessons(backend.api(), None)
-
-
-async def test_updating_a_lesson_needs_something_to_change(backend: FakeBackend) -> None:
-    with pytest.raises(ToolError, match="変更する項目"):
-        await update_ielts_lesson(backend.api(), 1, title=None, body=None)
 
 
 async def test_prompts_are_added_and_listed(backend: FakeBackend) -> None:

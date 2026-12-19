@@ -411,6 +411,13 @@ class CorrectionInput(BaseModel):
         ),
     ]
     explanation: Annotated[str, Field(description="なぜ直すのかの解説（日本語）")]
+    lesson_id: Annotated[
+        int | None,
+        Field(
+            description="この直しに当たる英文法の講義の #番号（show_syllabus grammar）。"
+            "文法の直しは分かる限り付ける（弱点を講義ごとに数えるため）"
+        ),
+    ] = None
 
 
 class ModelNoteInput(BaseModel):

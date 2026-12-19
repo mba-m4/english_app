@@ -211,25 +211,42 @@ class VocabApi:
         path = f"/api/diaries/{diary_id}"
         return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
 
-    async def ielts_lessons(self, part: str | None) -> list[dict[str, Any]]:
-        params = {"part": part} if part else {}
+    async def syllabus(self, course: str) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("GET", f"/api/curriculum/courses/{course}"))
+
+    async def lessons(
+        self, course: str, *, written: bool | None, limit: int
+    ) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"course": course, "limit": limit}
+        if written is not None:
+            params["written"] = "true" if written else "false"
         return cast(
-            list[dict[str, Any]], await self._request("GET", "/api/ielts/lessons", params=params)
+            list[dict[str, Any]],
+            await self._request("GET", "/api/curriculum/lessons", params=params),
         )
 
-    async def ielts_lesson(self, lesson_id: int) -> dict[str, Any]:
-        path = f"/api/ielts/lessons/{lesson_id}"
+    async def lesson(self, lesson_id: int) -> dict[str, Any]:
+        path = f"/api/curriculum/lessons/{lesson_id}"
         return cast(dict[str, Any], await self._request("GET", path))
 
-    async def create_ielts_lesson(self, lesson: dict[str, Any]) -> dict[str, Any]:
-        return cast(dict[str, Any], await self._request("POST", "/api/ielts/lessons", json=lesson))
-
-    async def update_ielts_lesson(self, lesson_id: int, changes: dict[str, Any]) -> dict[str, Any]:
-        path = f"/api/ielts/lessons/{lesson_id}"
+    async def update_lesson(self, lesson_id: int, changes: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/curriculum/lessons/{lesson_id}"
         return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
 
-    async def delete_ielts_lesson(self, lesson_id: int) -> None:
-        await self._request("DELETE", f"/api/ielts/lessons/{lesson_id}")
+    async def add_lesson(self, chapter_id: int, lesson: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/curriculum/chapters/{chapter_id}/lessons"
+        return cast(dict[str, Any], await self._request("POST", path, json=lesson))
+
+    async def move_lesson(self, lesson_id: int, move: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/curriculum/lessons/{lesson_id}/move"
+        return cast(dict[str, Any], await self._request("POST", path, json=move))
+
+    async def delete_lesson(self, lesson_id: int) -> None:
+        await self._request("DELETE", f"/api/curriculum/lessons/{lesson_id}")
+
+    async def add_lesson_note(self, lesson_id: int, note: dict[str, str]) -> dict[str, Any]:
+        path = f"/api/curriculum/lessons/{lesson_id}/notes"
+        return cast(dict[str, Any], await self._request("POST", path, json=note))
 
     async def writing_prompts(self, part: str | None) -> list[dict[str, Any]]:
         params = {"part": part} if part else {}

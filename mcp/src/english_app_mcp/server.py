@@ -10,12 +10,10 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from english_app_mcp import ielts_tools, tools
+from english_app_mcp import curriculum_tools, ielts_tools, tools
 from english_app_mcp.client import VocabApi, api_base_url
 from english_app_mcp.ielts_tools import (
     EssayFeedbackInput,
-    IeltsPart,
-    LessonInput,
     PromptInput,
     WritingPart,
 )
@@ -43,8 +41,12 @@ update_example・delete_meaning・delete_example で直します。単語ごと�
 英語の日記を見せられて添削を頼まれたら、会話で添削・解説・IELTS の評価・お手本を伝えたうえで、
 save_diary で保存します（保存しないでと言われたときを除く）。\
 過去の日記は list_diaries・show_diary で見られます。
-IELTS（General Training）の講義は save_ielts_lesson、\
-練習のお題は add_writing_prompts で保存します。\
+英文法と IELTS の講義は、目次（show_syllabus）の枠を順に埋めます。「講義を作って」と言われたら \
+next_lessons_to_write で次の空き枠を取り、write_lesson で本文を書きます。目次の講義を足したり \
+並べ替えたりするのはユーザーが頼んだときだけで、\
+弱点に合わせた補習は「あなた専用」の章に add_lesson で足します。\
+講義を読んだユーザーの質問に答えたら、add_lesson_note で講義に残します。
+IELTS の練習のお題は add_writing_prompts で保存します。\
 ユーザーはアプリでお題を選んで書き、提出します。「エッセイを採点して」と言われたら \
 list_essays で採点待ちを確かめ、show_essay で読み、grade_essay で採点を保存します。"""
 
@@ -117,7 +119,8 @@ words の語は単語帳に自動で登録されます。
 - original_text: ユーザーが書いた英文をそのまま。\
 corrected_text: 学習者の文と言いたいことを活かした最小限の添削
 - corrections: 直した箇所ごとに、元の部分・直した部分・種類・日本語の解説（なぜそうなるか、\
-品詞や時制などの考え方）
+品詞や時制などの考え方）。文法の直しには、当たる英文法の講義の lesson_id を付ける\
+（show_syllabus grammar で一度確かめる）
 - model_text: 同じ内容をネイティブが自然に書くならこう、\
 というお手本（レベルは学習者より少し上）と、その和訳
 - model_notes: 添削版も間違いではないのに、なぜお手本の方が良いのかを2〜5個。\
@@ -139,20 +142,6 @@ UPDATE_DIARY_DESCRIPTION = """\
 corrections・model_notes・words を指定すると、\
 その一覧がまるごと置き換わります（words の語は単語帳に登録されます）。"""
 
-
-SAVE_LESSON_DESCRIPTION = """\
-IELTS（General Training）のパート別の講義をアプリに保存します。\
-ユーザーはアプリの IELTS コースで、練習の前に読みます。
-本文は日本語の Markdown で、次の順に書きます:
-1. このパートで何を問われるか（時間・語数・形式）
-2. 採点基準（どの観点で何を見られるか、バンド6と7の違い）
-3. 解き方の手順（時間配分、構成の型）
-4. よくある失敗（日本人学習者が落としやすい点）
-5. 使える表現（英語＋日本語、場面ごと）
-6. 短いお手本と、その良い点
-ユーザーの日記（list_diaries・show_diary）や採点済みエッセイ（list_essays）があれば、\
-そこで多かった間違いに合わせた注意点を入れてください。\
-1つの講義は1テーマに絞り、長くなるなら分けます（例: 「Task 2 の全体像」「序論の書き方」）。"""
 
 ADD_PROMPTS_DESCRIPTION = """\
 IELTS Writing の練習用のお題をアプリに追加します（まとめて複数可）。\
@@ -182,12 +171,37 @@ GRADE_ESSAY_DESCRIPTION = """\
 目安: 5=立場や展開が不十分で誤りが目立つ / 6=問いに答え意味は明確だが展開や正確さにむらがある / \
 7=立場が明確で展開も十分、誤りは時々 / 8=ほぼ誤りがなく、主張の展開が的確
 - corrected_text: 書き手の構成と主張を活かした最小限の添削。\
-corrections: 直した箇所ごとに元の部分・直した部分・種類・日本語の解説
+corrections: 直した箇所ごとに元の部分・直した部分・種類・日本語の解説。\
+文法の直しには当たる英文法の講義の lesson_id（show_syllabus grammar の #番号）を付ける
 - model_text: 同じお題で、書き手より1バンドほど上のお手本（250〜300語）と和訳。\
 model_notes: 添削版も正しいのに、なぜお手本の方が良いのか2〜5個（構成・展開・語彙・つなぎ方）
 - comment: 良かった点と、次のバンドに上がるために直すべき1〜3点
 - words: used はエッセイで使った覚える価値のある語、suggested は添削・お手本の\
 IELTS で役立つ語・表現。例文は添削後の文かお手本の文を和訳と一緒に"""
+
+
+WRITE_LESSON_DESCRIPTION = """\
+目次の講義の枠に本文を書きます（next_lessons_to_write や show_syllabus の #番号）。\
+すでに本文があれば書き直しになります（先に show_lesson で読む）。
+本文は日本語の Markdown。枠のタイトルと目的（goal）の範囲だけを扱い、\
+前後の講義の内容は「第N章で扱います」と触れるだけにします。
+英文法の講義の順番:
+1. ひとことで（この文法の核心を1〜2文）
+2. 形と意味（表や箇条書き）
+3. 使い方と例文（英文＋和訳を5〜8個、日常と IELTS ライティング寄りの両方）
+4. 日本人が間違えやすい点（誤文 → 正しい文）
+5. IELTS ライティングでの使い方（バンドを上げる使い方、使いすぎの注意）
+6. まとめ（3行）
+IELTS のパートの講義は、何を問われるか・採点基準・解き方の手順・よくある失敗・\
+使える表現・お手本の順。
+ユーザーの日記（list_diaries・show_diary）や採点済みエッセイ（list_essays）があれば、\
+この講義に当たる実際の間違いを例に使います。"""
+
+ADD_LESSON_DESCRIPTION = """\
+章に講義の枠を足します（本文はあとで write_lesson）。\
+弱点に合わせた補習は「あなた専用」の章（show_syllabus の章#）に足します。\
+それ以外の章（英文法の目次や IELTS のパート）に足すのは、ユーザーが頼んだときだけです。\
+同じ内容の講義がないか、先に show_syllabus で確かめてください。"""
 
 
 def _desc(field: str) -> str | None:
@@ -436,57 +450,129 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
         async with make_api() as api:
             return await tools.delete_diary(api, diary_id)
 
-    LessonId = Annotated[int, Field(description="講義の番号（list_ielts_lessons の #番号）")]
+    CourseArg = Annotated[curriculum_tools.Course, Field(description="grammar（英文法）か ielts")]
+    LessonId = Annotated[int, Field(description="講義の番号（show_syllabus の #番号）")]
     EssayId = Annotated[int, Field(description="エッセイの番号（list_essays の #番号）")]
 
     @server.tool(
-        title="IELTS の講義を保存", description=SAVE_LESSON_DESCRIPTION, annotations=writes
-    )
-    async def save_ielts_lesson(lesson: LessonInput) -> str:
-        async with make_api() as api:
-            return await ielts_tools.save_ielts_lesson(api, lesson)
-
-    @server.tool(
-        title="IELTS の講義の一覧",
-        description="保存した IELTS の講義の一覧を返します（part で絞り込み可）。",
+        title="目次を見る",
+        description=(
+            "コースの目次（章と講義の枠）を、講義の #番号・状態（未作成／作成済み／既読）つきで"
+            "表示します。★は IELTS に向けて特に大事な講義です。"
+        ),
         annotations=ToolAnnotations(read_only_hint=True),
     )
-    async def list_ielts_lessons(
-        part: Annotated[IeltsPart | None, Field(description="パートで絞り込む")] = None,
+    async def show_syllabus(course: CourseArg) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.show_syllabus(api, course)
+
+    @server.tool(
+        title="次に書く講義",
+        description=(
+            "目次の順で、まだ本文のない講義の枠を返します。上から順に write_lesson で書きます。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def next_lessons_to_write(
+        course: CourseArg,
+        limit: Annotated[int, Field(ge=1, le=20, description="何件返すか")] = 3,
     ) -> str:
         async with make_api() as api:
-            return await ielts_tools.list_ielts_lessons(api, part)
+            return await curriculum_tools.next_lessons_to_write(api, course, limit)
 
     @server.tool(
-        title="IELTS の講義を見る",
-        description="保存した講義の本文（Markdown）を表示します。",
+        title="講義を見る",
+        description="講義の本文と補足・Q&A を表示します。",
         annotations=ToolAnnotations(read_only_hint=True),
     )
-    async def show_ielts_lesson(lesson_id: LessonId) -> str:
+    async def show_lesson(lesson_id: LessonId) -> str:
         async with make_api() as api:
-            return await ielts_tools.show_ielts_lesson(api, lesson_id)
+            return await curriculum_tools.show_lesson(api, lesson_id)
+
+    @server.tool(title="講義を書く", description=WRITE_LESSON_DESCRIPTION, annotations=edits)
+    async def write_lesson(
+        lesson_id: LessonId,
+        body: Annotated[str, Field(min_length=1, description="講義の本文（Markdown）")],
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.write_lesson(api, lesson_id, body)
+
+    @server.tool(title="講義の枠を足す", description=ADD_LESSON_DESCRIPTION, annotations=writes)
+    async def add_lesson(
+        chapter_id: Annotated[int, Field(description="章の番号（show_syllabus の 章#）")],
+        title: Annotated[str, Field(min_length=1, description="講義のタイトル（番号は入れない）")],
+        goal: Annotated[str, Field(description="この講義で扱うこと（なぜ必要かも）")] = "",
+        cefr: Annotated[str | None, Field(description="目安の CEFR（B1 や B1–B2）")] = None,
+        after_lesson_id: Annotated[
+            int | None, Field(description="この講義の後ろに入れる（省略で章の最後）")
+        ] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.add_lesson(
+                api, chapter_id, title=title, cefr=cefr, goal=goal, after_lesson_id=after_lesson_id
+            )
 
     @server.tool(
-        title="IELTS の講義を直す",
-        description="講義のタイトルか本文を書き換えます（show_ielts_lesson で確かめてから）。",
+        title="講義の枠を直す",
+        description=(
+            "講義のタイトル・CEFR・目的を直します（本文は write_lesson）。"
+            "ユーザーが頼んだときだけ。"
+        ),
         annotations=edits,
     )
-    async def update_ielts_lesson(
+    async def update_lesson(
         lesson_id: LessonId,
         title: Annotated[str | None, Field(description="新しいタイトル")] = None,
-        body: Annotated[str | None, Field(description="新しい本文（全文を置き換え）")] = None,
+        cefr: Annotated[str | None, Field(description="新しい CEFR")] = None,
+        goal: Annotated[str | None, Field(description="新しい目的")] = None,
     ) -> str:
         async with make_api() as api:
-            return await ielts_tools.update_ielts_lesson(api, lesson_id, title=title, body=body)
+            return await curriculum_tools.update_lesson(
+                api, lesson_id, title=title, cefr=cefr, goal=goal
+            )
 
     @server.tool(
-        title="IELTS の講義を削除",
-        description="講義を削除します。元に戻せないので、ユーザーがはっきり頼んだときだけ使います。",
+        title="講義を並べ替える",
+        description=(
+            "講義を章の中の別の位置（1が先頭）や、同じコースの別の章へ移します。"
+            "番号は並び順から自動で振り直されます。ユーザーが頼んだときだけ。"
+        ),
+        annotations=edits,
+    )
+    async def move_lesson(
+        lesson_id: LessonId,
+        position: Annotated[int, Field(ge=1, description="移した先で何番目か（1が先頭）")],
+        chapter_id: Annotated[int | None, Field(description="別の章へ移すときの章#")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.move_lesson(
+                api, lesson_id, position=position, chapter_id=chapter_id
+            )
+
+    @server.tool(
+        title="講義を削除",
+        description="講義の枠を本文ごと削除します。元に戻せないので、ユーザーがはっきり頼んだときだけ。",
         annotations=removes,
     )
-    async def delete_ielts_lesson(lesson_id: LessonId) -> str:
+    async def delete_lesson(lesson_id: LessonId) -> str:
         async with make_api() as api:
-            return await ielts_tools.delete_ielts_lesson(api, lesson_id)
+            return await curriculum_tools.delete_lesson(api, lesson_id)
+
+    @server.tool(
+        title="講義に補足を残す",
+        description=(
+            "講義を読んだユーザーの質問と、あなたの答えを、講義の末尾の「補足・Q&A」に足します。"
+            "講義について質問に答えたら、残すかどうか確かめずに保存して構いません。"
+        ),
+        annotations=writes,
+    )
+    async def add_lesson_note(
+        lesson_id: LessonId,
+        question: Annotated[str, Field(min_length=1, description="ユーザーの質問（要約可）")],
+        answer: Annotated[str, Field(min_length=1, description="答え（Markdown）")],
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.add_lesson_note(api, lesson_id, question, answer)
 
     @server.tool(
         title="Writing のお題を追加", description=ADD_PROMPTS_DESCRIPTION, annotations=writes

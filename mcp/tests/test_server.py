@@ -43,11 +43,15 @@ async def test_offers_exactly_these_tools(server: MCPServer) -> None:
         "show_diary",
         "update_diary",
         "delete_diary",
-        "save_ielts_lesson",
-        "list_ielts_lessons",
-        "show_ielts_lesson",
-        "update_ielts_lesson",
-        "delete_ielts_lesson",
+        "show_syllabus",
+        "next_lessons_to_write",
+        "show_lesson",
+        "write_lesson",
+        "add_lesson",
+        "update_lesson",
+        "move_lesson",
+        "delete_lesson",
+        "add_lesson_note",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -219,11 +223,15 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
     assert not result.is_error
     assert backend.essays[essay_id]["feedback"]["overall_band"] == 6.0
     for name in (
-        "save_ielts_lesson",
-        "list_ielts_lessons",
-        "show_ielts_lesson",
-        "update_ielts_lesson",
-        "delete_ielts_lesson",
+        "show_syllabus",
+        "next_lessons_to_write",
+        "show_lesson",
+        "write_lesson",
+        "add_lesson",
+        "update_lesson",
+        "move_lesson",
+        "delete_lesson",
+        "add_lesson_note",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -233,7 +241,9 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
         assert name in tools, name
     grading = tools["grade_essay"].description or ""
     assert "250" in grading and "Task Response" in grading and "General Training" in grading
-    lesson = tools["save_ielts_lesson"].description or ""
-    assert "採点基準" in lesson and "よくある失敗" in lesson
+    lesson = tools["write_lesson"].description or ""
+    assert "日本人が間違えやすい点" in lesson and "よくある失敗" in lesson
+    assert "あなた専用" in (tools["add_lesson"].description or "")
+    assert "lesson_id" in grading
     prompts = tools["add_writing_prompts"].description or ""
     assert "To what extent do you agree or disagree?" in prompts

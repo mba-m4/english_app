@@ -17,9 +17,9 @@ class FakeBackend:
         self.posts: list[dict[str, Any]] = []
         self.diaries: dict[int, dict[str, Any]] = {}
         self.lessons: dict[int, dict[str, Any]] = {}
+        self.chapters: dict[int, dict[str, Any]] = {}
         self.prompts: dict[int, dict[str, Any]] = {}
         self.essays: dict[int, dict[str, Any]] = {}
-        self._lesson_ids = 0
 
     def api(self) -> VocabApi:
         transport = httpx.MockTransport(self.handle)
@@ -69,6 +69,8 @@ class FakeBackend:
             return self._diary(request)
         if path.startswith("/api/ielts/"):
             return self._ielts(request)
+        if path.startswith("/api/curriculum/"):
+            return self._curriculum(request)
         if request.method == "GET" and path == "/api/vocab":
             return self._list(request)
         if request.method == "GET" and path == "/api/vocab/explanations/pending":
@@ -85,6 +87,149 @@ class FakeBackend:
         if path.startswith("/api/vocab/") and request.method in ("PATCH", "DELETE"):
             return self._edit(request)
         return _error(404, "NOT_FOUND", "Not Found")
+
+    def add_chapter(
+        self,
+        course: str,
+        title: str,
+        lessons: list[tuple[str, str, bool]],
+        *,
+        key: str | None = None,
+    ) -> int:
+        chapter_id = len(self.chapters) + 1
+        self.chapters[chapter_id] = {
+            "id": chapter_id,
+            "course": course,
+            "key": key,
+            "title": title,
+            "lesson_ids": [],
+        }
+        for title_, cefr, focus in lessons:
+            self._new_lesson(chapter_id, {"title": title_, "cefr": cefr, "focus": focus})
+        return chapter_id
+
+    def _new_lesson(self, chapter_id: int, data: dict[str, Any], at: int | None = None) -> int:
+        lesson_id = max(self.lessons, default=0) + 1
+        self.lessons[lesson_id] = {
+            "id": lesson_id,
+            "chapter_id": chapter_id,
+            "title": data["title"],
+            "cefr": data.get("cefr"),
+            "goal": data.get("goal", ""),
+            "focus": data.get("focus", False),
+            "body": None,
+            "notes": "",
+            "read": False,
+        }
+        ids = self.chapters[chapter_id]["lesson_ids"]
+        ids.insert(len(ids) if at is None else at, lesson_id)
+        return lesson_id
+
+    def _places(self, course: str) -> tuple[dict[int, str], dict[int, str], list[int]]:
+        labels: dict[int, str] = {}
+        numbers: dict[int, str] = {}
+        order: list[int] = []
+        running = numbered = 0
+        for chapter in self.chapters.values():
+            if chapter["course"] != course:
+                continue
+            if chapter["key"] is not None:
+                labels[chapter["id"]] = chapter["title"]
+                for i, lesson_id in enumerate(chapter["lesson_ids"], start=1):
+                    numbers[lesson_id] = f"{i}."
+            else:
+                numbered += 1
+                labels[chapter["id"]] = f"第{numbered}章"
+                for lesson_id in chapter["lesson_ids"]:
+                    running += 1
+                    numbers[lesson_id] = f"{running}."
+            order += chapter["lesson_ids"]
+        return labels, numbers, order
+
+    def _lesson_read(self, lesson_id: int) -> dict[str, Any]:
+        lesson = self.lessons[lesson_id]
+        chapter = self.chapters[lesson["chapter_id"]]
+        labels, numbers, order = self._places(chapter["course"])
+        i = order.index(lesson_id)
+        return {
+            **lesson,
+            "course": chapter["course"],
+            "chapter_title": chapter["title"],
+            "label": f"{labels[chapter['id']]} {numbers[lesson_id]}",
+            "prev_id": order[i - 1] if i > 0 else None,
+            "next_id": order[i + 1] if i + 1 < len(order) else None,
+        }
+
+    def _curriculum(self, request: httpx.Request) -> httpx.Response:
+        parts = request.url.path.split("/")[3:]
+        method = request.method
+        if parts[0] == "courses":
+            course = parts[1]
+            labels, numbers, _ = self._places(course)
+            chapters = [
+                {
+                    "id": c["id"],
+                    "key": c["key"],
+                    "label": labels[c["id"]],
+                    "title": c["title"],
+                    "personal": c["key"] == "personal",
+                    "lessons": [
+                        {
+                            "id": i,
+                            "label": numbers[i],
+                            "title": self.lessons[i]["title"],
+                            "cefr": self.lessons[i]["cefr"],
+                            "focus": self.lessons[i]["focus"],
+                            "written": self.lessons[i]["body"] is not None,
+                            "read": self.lessons[i]["read"],
+                        }
+                        for i in c["lesson_ids"]
+                    ],
+                }
+                for c in self.chapters.values()
+                if c["course"] == course
+            ]
+            return httpx.Response(200, json={"course": course, "chapters": chapters})
+        if parts[0] == "chapters":
+            chapter = self.chapters[int(parts[1])]
+            body = json.loads(request.content)
+            at = None
+            if body.get("after_lesson_id"):
+                at = chapter["lesson_ids"].index(body["after_lesson_id"]) + 1
+            return httpx.Response(
+                201, json=self._lesson_read(self._new_lesson(chapter["id"], body, at))
+            )
+        if len(parts) == 1:
+            params = request.url.params
+            _, _, order = self._places(params["course"])
+            written = params.get("written")
+            chosen = [
+                i
+                for i in order
+                if written is None or (self.lessons[i]["body"] is not None) == (written == "true")
+            ]
+            limit = int(params.get("limit", 20))
+            return httpx.Response(200, json=[self._lesson_read(i) for i in chosen[:limit]])
+        lesson_id = int(parts[1])
+        if lesson_id not in self.lessons:
+            return _error(404, "CURRICULUM_NOT_FOUND", "指定された講義が見つかりません")
+        lesson = self.lessons[lesson_id]
+        action = parts[2] if len(parts) > 2 else None
+        if method == "DELETE":
+            self.chapters[lesson["chapter_id"]]["lesson_ids"].remove(lesson_id)
+            del self.lessons[lesson_id]
+            return httpx.Response(204)
+        if method == "PATCH":
+            lesson.update(json.loads(request.content))
+        elif action == "move":
+            body = json.loads(request.content)
+            self.chapters[lesson["chapter_id"]]["lesson_ids"].remove(lesson_id)
+            lesson["chapter_id"] = body.get("chapter_id") or lesson["chapter_id"]
+            self.chapters[lesson["chapter_id"]]["lesson_ids"].insert(body["position"], lesson_id)
+        elif action == "notes":
+            body = json.loads(request.content)
+            lesson["notes"] += f"\n\n### Q. {body['question']}\n\n{body['answer']}"
+        return httpx.Response(200, json=self._lesson_read(lesson_id))
 
     def add_essay(self, text: str, *, prompt: str = "Task", part: str = "writing_task2") -> int:
         essay_id = len(self.essays) + 1
@@ -106,33 +251,6 @@ class FakeBackend:
     def _ielts(self, request: httpx.Request) -> httpx.Response:
         kind, *rest = request.url.path.split("/")[3:]
         method = request.method
-        if kind == "lessons":
-            if not rest:
-                if method == "GET":
-                    part = request.url.params.get("part")
-                    lessons = [
-                        {k: v for k, v in lesson.items() if k != "body"}
-                        for lesson in self.lessons.values()
-                        if part is None or lesson["part"] == part
-                    ]
-                    return httpx.Response(200, json=lessons)
-                self._lesson_ids += 1
-                lesson = {
-                    "id": self._lesson_ids,
-                    "updated_at": "2026-12-19T10:00:00",
-                    **json.loads(request.content),
-                }
-                self.lessons[lesson["id"]] = lesson
-                return httpx.Response(201, json=lesson)
-            lesson = self.lessons.get(int(rest[0]))
-            if lesson is None:
-                return _error(404, "IELTS_NOT_FOUND", "指定された講義が見つかりません")
-            if method == "DELETE":
-                del self.lessons[lesson["id"]]
-                return httpx.Response(204)
-            if method == "PATCH":
-                lesson.update(json.loads(request.content))
-            return httpx.Response(200, json=lesson)
         if kind == "prompts":
             if method == "GET":
                 part = request.url.params.get("part")
