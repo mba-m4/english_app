@@ -24,7 +24,7 @@ async def tools_by_name(server: MCPServer) -> dict[str, Tool]:
         return {tool.name: tool for tool in (await client.list_tools()).tools}
 
 
-async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> None:
+async def test_offers_exactly_these_tools(server: MCPServer) -> None:
     assert set(await tools_by_name(server)) == {
         "register_word",
         "register_words",
@@ -43,6 +43,16 @@ async def test_offers_exactly_the_three_word_book_tools(server: MCPServer) -> No
         "show_diary",
         "update_diary",
         "delete_diary",
+        "save_ielts_lesson",
+        "list_ielts_lessons",
+        "show_ielts_lesson",
+        "update_ielts_lesson",
+        "delete_ielts_lesson",
+        "add_writing_prompts",
+        "list_writing_prompts",
+        "list_essays",
+        "show_essay",
+        "grade_essay",
     }
 
 
@@ -180,3 +190,50 @@ async def test_save_diary_end_to_end_with_the_scoring_guide(
     description = tools["save_diary"].description or ""
     assert "IELTS" in description and "Task Response" in description
     assert "単語帳に自動で登録" in description
+
+
+async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
+    server: MCPServer, backend: FakeBackend
+) -> None:
+    essay_id = backend.add_essay("Children should start school early.")
+    band = {"band": 6, "comment": ""}
+    async with Client(server) as client:
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+        result = await client.call_tool(
+            "grade_essay",
+            {
+                "essay_id": essay_id,
+                "feedback": {
+                    "corrected_text": "Children should start school early.",
+                    "model_text": "Children benefit from starting school early.",
+                    "scores": {
+                        "task_response": band,
+                        "coherence_cohesion": band,
+                        "lexical_resource": band,
+                        "grammatical_range_accuracy": band,
+                    },
+                },
+            },
+        )
+
+    assert not result.is_error
+    assert backend.essays[essay_id]["feedback"]["overall_band"] == 6.0
+    for name in (
+        "save_ielts_lesson",
+        "list_ielts_lessons",
+        "show_ielts_lesson",
+        "update_ielts_lesson",
+        "delete_ielts_lesson",
+        "add_writing_prompts",
+        "list_writing_prompts",
+        "list_essays",
+        "show_essay",
+        "grade_essay",
+    ):
+        assert name in tools, name
+    grading = tools["grade_essay"].description or ""
+    assert "250" in grading and "Task Response" in grading and "General Training" in grading
+    lesson = tools["save_ielts_lesson"].description or ""
+    assert "採点基準" in lesson and "よくある失敗" in lesson
+    prompts = tools["add_writing_prompts"].description or ""
+    assert "To what extent do you agree or disagree?" in prompts

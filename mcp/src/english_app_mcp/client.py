@@ -211,5 +211,49 @@ class VocabApi:
         path = f"/api/diaries/{diary_id}"
         return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
 
+    async def ielts_lessons(self, part: str | None) -> list[dict[str, Any]]:
+        params = {"part": part} if part else {}
+        return cast(
+            list[dict[str, Any]], await self._request("GET", "/api/ielts/lessons", params=params)
+        )
+
+    async def ielts_lesson(self, lesson_id: int) -> dict[str, Any]:
+        path = f"/api/ielts/lessons/{lesson_id}"
+        return cast(dict[str, Any], await self._request("GET", path))
+
+    async def create_ielts_lesson(self, lesson: dict[str, Any]) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("POST", "/api/ielts/lessons", json=lesson))
+
+    async def update_ielts_lesson(self, lesson_id: int, changes: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/ielts/lessons/{lesson_id}"
+        return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
+
+    async def delete_ielts_lesson(self, lesson_id: int) -> None:
+        await self._request("DELETE", f"/api/ielts/lessons/{lesson_id}")
+
+    async def writing_prompts(self, part: str | None) -> list[dict[str, Any]]:
+        params = {"part": part} if part else {}
+        return cast(
+            list[dict[str, Any]], await self._request("GET", "/api/ielts/prompts", params=params)
+        )
+
+    async def add_writing_prompts(self, prompts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return cast(
+            list[dict[str, Any]], await self._request("POST", "/api/ielts/prompts", json=prompts)
+        )
+
+    async def essays(self, status: str | None) -> list[dict[str, Any]]:
+        params = {"status": status} if status else {}
+        return cast(
+            list[dict[str, Any]], await self._request("GET", "/api/ielts/essays", params=params)
+        )
+
+    async def essay(self, essay_id: int) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("GET", f"/api/ielts/essays/{essay_id}"))
+
+    async def grade_essay(self, essay_id: int, feedback: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/ielts/essays/{essay_id}/feedback"
+        return cast(dict[str, Any], await self._request("PUT", path, json=feedback))
+
     async def delete_diary(self, diary_id: int) -> None:
         await self._request("DELETE", f"/api/diaries/{diary_id}")

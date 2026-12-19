@@ -10,8 +10,15 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from english_app_mcp import tools
+from english_app_mcp import ielts_tools, tools
 from english_app_mcp.client import VocabApi, api_base_url
+from english_app_mcp.ielts_tools import (
+    EssayFeedbackInput,
+    IeltsPart,
+    LessonInput,
+    PromptInput,
+    WritingPart,
+)
 from english_app_mcp.tools import (
     Cefr,
     DiaryInput,
@@ -35,7 +42,11 @@ update_example・delete_meaning・delete_example で直します。単語ごと�
 1語ずつ解説を書いて save_explanations で保存します（アプリの学習テストで表示されます）。
 英語の日記を見せられて添削を頼まれたら、会話で添削・解説・IELTS の評価・お手本を伝えたうえで、
 save_diary で保存します（保存しないでと言われたときを除く）。\
-過去の日記は list_diaries・show_diary で見られます。"""
+過去の日記は list_diaries・show_diary で見られます。
+IELTS（General Training）の講義は save_ielts_lesson、\
+練習のお題は add_writing_prompts で保存します。\
+ユーザーはアプリでお題を選んで書き、提出します。「エッセイを採点して」と言われたら \
+list_essays で採点待ちを確かめ、show_essay で読み、grade_essay で採点を保存します。"""
 
 REGISTER_RULES = """\
 - ユーザーが頼んだとき（「この単語登録して」「今の単語、単語帳に入れて」など）か、\
@@ -127,6 +138,56 @@ UPDATE_DIARY_DESCRIPTION = """\
 保存済みの日記を直します（show_diary で中身を確かめてから）。変えたい項目だけ指定します。\
 corrections・model_notes・words を指定すると、\
 その一覧がまるごと置き換わります（words の語は単語帳に登録されます）。"""
+
+
+SAVE_LESSON_DESCRIPTION = """\
+IELTS（General Training）のパート別の講義をアプリに保存します。\
+ユーザーはアプリの IELTS コースで、練習の前に読みます。
+本文は日本語の Markdown で、次の順に書きます:
+1. このパートで何を問われるか（時間・語数・形式）
+2. 採点基準（どの観点で何を見られるか、バンド6と7の違い）
+3. 解き方の手順（時間配分、構成の型）
+4. よくある失敗（日本人学習者が落としやすい点）
+5. 使える表現（英語＋日本語、場面ごと）
+6. 短いお手本と、その良い点
+ユーザーの日記（list_diaries・show_diary）や採点済みエッセイ（list_essays）があれば、\
+そこで多かった間違いに合わせた注意点を入れてください。\
+1つの講義は1テーマに絞り、長くなるなら分けます（例: 「Task 2 の全体像」「序論の書き方」）。"""
+
+ADD_PROMPTS_DESCRIPTION = """\
+IELTS Writing の練習用のお題をアプリに追加します（まとめて複数可）。\
+ユーザーはアプリでお題を選び、時間を計って書いて提出します。
+Task 2（General Training）: 仕事・家族・暮らし・教育・技術・環境など身近な話題で、\
+本番と同じ英語の問題文にします。型（essay_type）ごとの決まった問いかけを使います:
+- opinion: "To what extent do you agree or disagree?"
+- discussion: "Discuss both views and give your own opinion."
+- advantages: "Do the advantages outweigh the disadvantages?"
+- problem_solution: "What are the causes of this problem and what solutions can you suggest?"
+- two_part: 2つの直接の質問
+最後に "Write at least 250 words." を付けます。\
+既存のお題（list_writing_prompts）と話題が重ならないようにし、型が偏らないようにします。"""
+
+GRADE_ESSAY_DESCRIPTION = """\
+アプリで提出された IELTS Writing のエッセイを採点して保存します（先に show_essay で読む）。\
+アプリのエッセイページに、日記と同じく「点数 → 書いた英文 → 添削 → お手本と良い理由 → 単語」で\
+表示され、words の語は単語帳に自動で登録されます。もう一度採点すると上書きされます。
+採点は IELTS General Training Writing Task 2 の公開バンド基準に合わせ、甘くつけません。\
+各観点 0〜9 の整数、理由は日本語で1〜2文:
+- task_response（Task Response）: 問いのすべての部分に答えているか、立場が最後まで明確か、\
+主張が具体例や理由で展開・裏付けられているか。250語未満は減点し、話題からずれた内容も減点
+- coherence_cohesion: 段落分け、論理の流れ、つなぎ言葉の適切さ（使いすぎ・機械的な使用も減点）、\
+指示語
+- lexical_resource: 語彙の幅と正確さ、コロケーション、言い換え、綴り
+- grammatical_range_accuracy: 複文などの文の幅、誤りの頻度、誤りが意味の妨げになるか
+目安: 5=立場や展開が不十分で誤りが目立つ / 6=問いに答え意味は明確だが展開や正確さにむらがある / \
+7=立場が明確で展開も十分、誤りは時々 / 8=ほぼ誤りがなく、主張の展開が的確
+- corrected_text: 書き手の構成と主張を活かした最小限の添削。\
+corrections: 直した箇所ごとに元の部分・直した部分・種類・日本語の解説
+- model_text: 同じお題で、書き手より1バンドほど上のお手本（250〜300語）と和訳。\
+model_notes: 添削版も正しいのに、なぜお手本の方が良いのか2〜5個（構成・展開・語彙・つなぎ方）
+- comment: 良かった点と、次のバンドに上がるために直すべき1〜3点
+- words: used はエッセイで使った覚える価値のある語、suggested は添削・お手本の\
+IELTS で役立つ語・表現。例文は添削後の文かお手本の文を和訳と一緒に"""
 
 
 def _desc(field: str) -> str | None:
@@ -374,6 +435,109 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     async def delete_diary(diary_id: DiaryId) -> str:
         async with make_api() as api:
             return await tools.delete_diary(api, diary_id)
+
+    LessonId = Annotated[int, Field(description="講義の番号（list_ielts_lessons の #番号）")]
+    EssayId = Annotated[int, Field(description="エッセイの番号（list_essays の #番号）")]
+
+    @server.tool(
+        title="IELTS の講義を保存", description=SAVE_LESSON_DESCRIPTION, annotations=writes
+    )
+    async def save_ielts_lesson(lesson: LessonInput) -> str:
+        async with make_api() as api:
+            return await ielts_tools.save_ielts_lesson(api, lesson)
+
+    @server.tool(
+        title="IELTS の講義の一覧",
+        description="保存した IELTS の講義の一覧を返します（part で絞り込み可）。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def list_ielts_lessons(
+        part: Annotated[IeltsPart | None, Field(description="パートで絞り込む")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await ielts_tools.list_ielts_lessons(api, part)
+
+    @server.tool(
+        title="IELTS の講義を見る",
+        description="保存した講義の本文（Markdown）を表示します。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_ielts_lesson(lesson_id: LessonId) -> str:
+        async with make_api() as api:
+            return await ielts_tools.show_ielts_lesson(api, lesson_id)
+
+    @server.tool(
+        title="IELTS の講義を直す",
+        description="講義のタイトルか本文を書き換えます（show_ielts_lesson で確かめてから）。",
+        annotations=edits,
+    )
+    async def update_ielts_lesson(
+        lesson_id: LessonId,
+        title: Annotated[str | None, Field(description="新しいタイトル")] = None,
+        body: Annotated[str | None, Field(description="新しい本文（全文を置き換え）")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await ielts_tools.update_ielts_lesson(api, lesson_id, title=title, body=body)
+
+    @server.tool(
+        title="IELTS の講義を削除",
+        description="講義を削除します。元に戻せないので、ユーザーがはっきり頼んだときだけ使います。",
+        annotations=removes,
+    )
+    async def delete_ielts_lesson(lesson_id: LessonId) -> str:
+        async with make_api() as api:
+            return await ielts_tools.delete_ielts_lesson(api, lesson_id)
+
+    @server.tool(
+        title="Writing のお題を追加", description=ADD_PROMPTS_DESCRIPTION, annotations=writes
+    )
+    async def add_writing_prompts(
+        prompts: Annotated[list[PromptInput], Field(min_length=1, description="追加するお題")],
+    ) -> str:
+        async with make_api() as api:
+            return await ielts_tools.add_writing_prompts(api, prompts)
+
+    @server.tool(
+        title="Writing のお題の一覧",
+        description="保存したお題の一覧（新しい順・書いた回数つき）。新しいお題が重ならないように使います。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def list_writing_prompts(
+        part: Annotated[WritingPart | None, Field(description="Task で絞り込む")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await ielts_tools.list_writing_prompts(api, part)
+
+    @server.tool(
+        title="エッセイの一覧",
+        description=(
+            "アプリで提出された IELTS Writing のエッセイの一覧です。status=submitted で採点待ち、"
+            "graded で採点済み（上達の振り返り用）。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def list_essays(
+        status: Annotated[
+            Literal["submitted", "graded"] | None,
+            Field(description="submitted: 採点待ち / graded: 採点済み / 省略: すべて"),
+        ] = "submitted",
+    ) -> str:
+        async with make_api() as api:
+            return await ielts_tools.list_essays(api, status)
+
+    @server.tool(
+        title="エッセイを見る",
+        description="エッセイ1つのお題・本文・語数・かかった時間と、採点済みなら採点結果を表示します。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_essay(essay_id: EssayId) -> str:
+        async with make_api() as api:
+            return await ielts_tools.show_essay(api, essay_id)
+
+    @server.tool(title="エッセイを採点", description=GRADE_ESSAY_DESCRIPTION, annotations=edits)
+    async def grade_essay(essay_id: EssayId, feedback: EssayFeedbackInput) -> str:
+        async with make_api() as api:
+            return await ielts_tools.grade_essay(api, essay_id, feedback)
 
     return server
 
