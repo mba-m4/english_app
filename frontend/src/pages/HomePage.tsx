@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { getSyllabus } from '../api/curriculum'
 import { listDiaries } from '../api/diary'
 import { getStudyProgress } from '../api/study'
 import { getVocabOverview } from '../api/vocab'
 import { ProgressRing } from '../components/ProgressRing'
+import { progressText } from '../lib/curriculum'
 import { formatBand } from '../lib/diary'
 import type { RecallCounts } from '../types/study'
 
@@ -48,6 +50,10 @@ export function HomePage() {
   const words = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview }).data
   const progress = useQuery({ queryKey: ['study-progress'], queryFn: getStudyProgress }).data
   const diaries = useQuery({ queryKey: ['diaries'], queryFn: listDiaries }).data
+  const grammar = useQuery({
+    queryKey: ['syllabus', 'grammar'],
+    queryFn: () => getSyllabus('grammar'),
+  }).data
   const latest = diaries?.[0]
 
   const courses: Course[] = [
@@ -57,6 +63,12 @@ export function HomePage() {
       detail: '自分の英語から育つ単語帳と学習テスト',
       status: words && `${words.total}語・熟語`,
       progress: progress?.all,
+    },
+    {
+      to: '/grammar',
+      title: '英文法',
+      detail: 'A2〜C1 の文法を目次の順に。講義は Claude が書く',
+      status: grammar && progressText(grammar),
     },
     {
       to: '/ielts',

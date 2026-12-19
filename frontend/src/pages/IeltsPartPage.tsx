@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { listEssays, listLessons, listPrompts } from '../api/ielts'
+import { getSyllabus } from '../api/curriculum'
+import { listEssays, listPrompts } from '../api/ielts'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { formatBand } from '../lib/diary'
 import { ESSAY_TYPE_LABELS, isIeltsPart, PARTS } from '../lib/ielts'
@@ -44,20 +45,26 @@ function shortLabel(part: IeltsPart): string {
 const card = 'block rounded-2xl border border-line px-4 py-3 hover:border-accent'
 
 function Lessons({ part }: { part: IeltsPart }) {
-  const lessons = useQuery({ queryKey: ['ielts-lessons', part], queryFn: () => listLessons(part) })
-  if (lessons.isError) return <ErrorAlert error={lessons.error} />
-  if (!lessons.data) return null
-  if (lessons.data.length === 0) {
+  const syllabus = useQuery({
+    queryKey: ['syllabus', 'ielts'],
+    queryFn: () => getSyllabus('ielts'),
+  })
+  if (syllabus.isError) return <ErrorAlert error={syllabus.error} />
+  if (!syllabus.data) return null
+  const lessons = syllabus.data.chapters.find((c) => c.key === part)?.lessons ?? []
+  if (lessons.length === 0) {
     return (
       <Ask>{`まだ講義がありません。Claude Desktop で「IELTS ${shortLabel(part)} の講義を作って」と頼むと、ここに追加されます。`}</Ask>
     )
   }
   return (
     <ul className="space-y-2">
-      {lessons.data.map((l) => (
+      {lessons.map((l) => (
         <li key={l.id}>
-          <Link to={`/ielts/lessons/${l.id}`} className={`${card} flex items-center gap-3`}>
+          <Link to={`/lessons/${l.id}`} className={`${card} flex items-center gap-3`}>
             <span className="min-w-0 flex-1 font-bold">{l.title}</span>
+            {!l.written && <span className="text-[11px] text-muted">未作成</span>}
+            {l.read && <span className="text-[11px] font-bold text-accent-strong">既読</span>}
             <span aria-hidden="true" className="text-muted">
               ›
             </span>

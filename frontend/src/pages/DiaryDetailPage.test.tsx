@@ -73,6 +73,15 @@ describe('DiaryDetailPage', () => {
     expect(fixes[1]).toHaveTextContent('relax は動詞')
   })
 
+  it('links a grammar fix to the lesson that teaches it', async () => {
+    setup()
+
+    const correction = await screen.findByRole('region', { name: '添削' })
+    expect(
+      within(correction).getByRole('link', { name: /第2章 8\. 過去形と過去進行形/ }),
+    ).toHaveAttribute('href', '/lessons/8')
+  })
+
   it('shows the model text with its translation, read aloud on request', async () => {
     setup()
 

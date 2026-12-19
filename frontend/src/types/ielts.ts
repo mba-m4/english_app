@@ -17,18 +17,6 @@ export type IeltsPart =
 
 export type WritingPart = 'writing_task1' | 'writing_task2'
 
-export interface LessonSummary {
-  id: number
-  part: IeltsPart
-  title: string
-  updated_at: string
-}
-
-export interface Lesson extends LessonSummary {
-  /** Markdown. */
-  body: string
-}
-
 export interface WritingPrompt {
   id: number
   part: WritingPart

@@ -1,21 +1,5 @@
-import type {
-  Essay,
-  EssaySummary,
-  IeltsPart,
-  Lesson,
-  LessonSummary,
-  WritingPart,
-  WritingPrompt,
-} from '../types/ielts'
+import type { Essay, EssaySummary, WritingPart, WritingPrompt } from '../types/ielts'
 import { buildUrl, request } from './client'
-
-export function listLessons(part: IeltsPart): Promise<LessonSummary[]> {
-  return request(buildUrl('/api/ielts/lessons', { part }))
-}
-
-export function getLesson(id: number): Promise<Lesson> {
-  return request(buildUrl(`/api/ielts/lessons/${id}`))
-}
 
 export function listPrompts(part: WritingPart): Promise<WritingPrompt[]> {
   return request(buildUrl('/api/ielts/prompts', { part }))

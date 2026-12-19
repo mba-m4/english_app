@@ -1,3 +1,4 @@
+import type { LessonRef } from './curriculum'
 import type { Cefr, VocabKind } from './vocab'
 
 export type IeltsCriterion =
@@ -17,6 +18,8 @@ export interface DiaryCorrection {
   corrected: string
   category: CorrectionCategory
   explanation: string
+  /** The grammar lesson the fix belongs to. */
+  lesson?: LessonRef | null
 }
 
 /** Why the AI's version reads better than the (already correct) corrected diary. */

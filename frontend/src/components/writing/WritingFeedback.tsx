@@ -200,6 +200,14 @@ export function WritingFeedback({
                   </span>
                 </p>
                 <p className="text-sm text-ink-soft">{c.explanation}</p>
+                {c.lesson && (
+                  <Link
+                    to={`/lessons/${c.lesson.id}`}
+                    className="inline-block text-xs text-accent hover:underline"
+                  >
+                    → {c.lesson.label} {c.lesson.title}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

@@ -22,6 +22,7 @@ export const parkDiary: Diary = {
       corrected: 'went',
       category: 'grammar',
       explanation: '今日のすでに終わったことなので過去形',
+      lesson: { id: 8, label: '第2章 8.', title: '過去形と過去進行形' },
     },
     {
       id: 2,

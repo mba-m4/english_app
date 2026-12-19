@@ -1,13 +1,5 @@
-import type { Essay, EssaySummary, Lesson, WritingPrompt } from '../types/ielts'
+import type { Essay, EssaySummary, WritingPrompt } from '../types/ielts'
 import { parkDiary } from './diaryFixtures'
-
-export const lesson: Lesson = {
-  id: 3,
-  part: 'writing_task2',
-  title: 'Task 2 の全体像',
-  updated_at: '2026-12-19T10:00:00',
-  body: '## 何を問われるか\n\n- 40分で**250語**以上\n\n| 段落 | 内容 |\n| --- | --- |\n| 序論 | 立場 |',
-}
 
 export const prompt: WritingPrompt = {
   id: 7,

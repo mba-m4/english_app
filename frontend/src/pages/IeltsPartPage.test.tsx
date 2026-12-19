@@ -1,12 +1,15 @@
 import { screen, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listEssays, listLessons, listPrompts } from '../api/ielts'
-import { gradedEssay, lesson, prompt, waitingEssay } from '../test/ieltsFixtures'
+import { getSyllabus } from '../api/curriculum'
+import { listEssays, listPrompts } from '../api/ielts'
+import { ielts } from '../test/curriculumFixtures'
+import { gradedEssay, prompt, waitingEssay } from '../test/ieltsFixtures'
 import { renderWithQuery } from '../test/render'
 import { IeltsPartPage } from './IeltsPartPage'
 
 vi.mock('../api/ielts')
+vi.mock('../api/curriculum')
 
 function setup() {
   renderWithQuery(
@@ -18,7 +21,7 @@ function setup() {
 }
 
 beforeEach(() => {
-  vi.mocked(listLessons).mockResolvedValue([lesson])
+  vi.mocked(getSyllabus).mockResolvedValue(ielts)
   vi.mocked(listPrompts).mockResolvedValue([prompt])
   vi.mocked(listEssays).mockResolvedValue([waitingEssay, gradedEssay])
 })
@@ -34,7 +37,7 @@ describe('IeltsPartPage', () => {
     expect(await screen.findByRole('heading', { name: 'Writing Task 2' })).toBeInTheDocument()
     const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
     expect(regions).toEqual(['講義', '練習', '書いたエッセイ'])
-    expect(listLessons).toHaveBeenCalledWith('writing_task2')
+    expect(getSyllabus).toHaveBeenCalledWith('ielts')
   })
 
   it('opens each lesson', async () => {
@@ -43,7 +46,7 @@ describe('IeltsPartPage', () => {
     const lessons = await screen.findByRole('region', { name: '講義' })
     expect(await within(lessons).findByRole('link', { name: /Task 2 の全体像/ })).toHaveAttribute(
       'href',
-      '/ielts/lessons/3',
+      '/lessons/31',
     )
   })
 
@@ -70,7 +73,10 @@ describe('IeltsPartPage', () => {
   })
 
   it('says how to get lessons and prompts from Claude Desktop', async () => {
-    vi.mocked(listLessons).mockResolvedValue([])
+    vi.mocked(getSyllabus).mockResolvedValue({
+      ...ielts,
+      chapters: ielts.chapters.map((c) => ({ ...c, lessons: [] })),
+    })
     vi.mocked(listPrompts).mockResolvedValue([])
     vi.mocked(listEssays).mockResolvedValue([])
     setup()

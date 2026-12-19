@@ -8,6 +8,7 @@ import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { EssayPage } from './pages/EssayPage'
 import { EssayWritePage } from './pages/EssayWritePage'
+import { GrammarPage } from './pages/GrammarPage'
 import { HomePage } from './pages/HomePage'
 import { IeltsPage } from './pages/IeltsPage'
 import { IeltsPartPage } from './pages/IeltsPartPage'
@@ -78,8 +79,9 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/words" element={<WordsHomePage />} />
+          <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/lessons/:id" element={<LessonPage />} />
           <Route path="/ielts" element={<IeltsPage />} />
-          <Route path="/ielts/lessons/:id" element={<LessonPage />} />
           <Route path="/ielts/essays/:id" element={<EssayPage />} />
           <Route path="/ielts/:part" element={<IeltsPartPage />} />
           <Route path="/ielts/:part/write/:promptId" element={<EssayWritePage />} />
