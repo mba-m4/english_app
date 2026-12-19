@@ -19,7 +19,5 @@ class TodayItem(BaseModel):
 
 
 class TodayMenu(BaseModel):
-    # The minutes a day set in the settings.
-    minutes: int
     total_minutes: int
     items: list[TodayItem]

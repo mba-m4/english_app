@@ -1,6 +1,6 @@
 """The IELTS course: prompts Claude writes, essays written in the app (lessons: curriculum)."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -61,6 +61,8 @@ class IeltsEssay(Base):
     text: Mapped[str] = mapped_column(Text)
     seconds_spent: Mapped[int | None]
     submitted_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The app's today when handed in (for today's menu).
+    submitted_on: Mapped[date | None] = mapped_column(index=True)
     # The grading as JSON (bands, corrections, model answer...); NULL until graded.
     feedback: Mapped[str | None] = mapped_column(Text)
     graded_at: Mapped[datetime | None]

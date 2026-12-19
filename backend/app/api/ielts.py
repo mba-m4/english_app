@@ -47,8 +47,8 @@ def list_essays(db: DbSession, status: EssayStatus | None = None) -> list[EssayS
 
 
 @router.post("/essays", response_model=EssayRead, status_code=status.HTTP_201_CREATED)
-def submit_essay(data: EssayIn, db: DbSession) -> EssayRead:
-    return ielts_service.submit_essay(db, data)
+def submit_essay(data: EssayIn, db: DbSession, today: Today) -> EssayRead:
+    return ielts_service.submit_essay(db, data, today)
 
 
 @router.get("/essays/{essay_id}", response_model=EssayRead)

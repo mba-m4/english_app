@@ -153,7 +153,7 @@ def get_essay(db: Session, essay_id: int) -> EssayRead:
     return read_essay(_essay(db, essay_id))
 
 
-def submit_essay(db: Session, data: EssayIn) -> EssayRead:
+def submit_essay(db: Session, data: EssayIn, today: date) -> EssayRead:
     prompt = db.get(IeltsPrompt, data.prompt_id)
     if prompt is None:
         raise NotFoundError("お題")
@@ -163,6 +163,7 @@ def submit_essay(db: Session, data: EssayIn) -> EssayRead:
         prompt=prompt.prompt,
         text=data.text.strip(),
         seconds_spent=data.seconds_spent,
+        submitted_on=today,
     )
     db.add(essay)
     db.commit()

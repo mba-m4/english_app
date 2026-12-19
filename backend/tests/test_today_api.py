@@ -44,7 +44,7 @@ def _write_first_lesson(client: TestClient) -> dict[str, Any]:
     return slot
 
 
-def test_a_monday_of_thirty_minutes_goes_words_lesson_then_the_diary(
+def test_a_monday_goes_words_lesson_ielts_words_diary_then_task_2(
     client: TestClient, on: Any
 ) -> None:
     on(MONDAY)
@@ -53,9 +53,9 @@ def test_a_monday_of_thirty_minutes_goes_words_lesson_then_the_diary(
 
     menu = _menu(client)
 
-    assert menu["minutes"] == 30
-    assert _keys(menu) == ["words", "lesson", "ielts_vocab", "diary"]
-    words, next_lesson, _, diary = menu["items"]
+    assert _keys(menu) == ["words", "lesson", "lesson", "ielts_vocab", "diary", "essay"]
+    words, next_lesson, second_lesson, _, diary, _ = menu["items"]
+    assert "2. 品詞と語の位置" in second_lesson["detail"]
     assert words["to"] == "/study" and "新しい単語 1語" in words["detail"]
     assert next_lesson["to"] == f"/lessons/{lesson['id']}"
     assert next_lesson["title"] == "英文法"
@@ -67,16 +67,47 @@ def test_a_monday_of_thirty_minutes_goes_words_lesson_then_the_diary(
 def test_the_lesson_waits_for_claude_while_its_slot_is_empty(client: TestClient, on: Any) -> None:
     on(MONDAY)
 
-    [lesson] = [i for i in _menu(client)["items"] if i["key"] == "lesson"]
+    lesson = next(i for i in _menu(client)["items"] if i["key"] == "lesson")
 
     assert "英文法の講義を作って" in lesson["hint"]
 
 
-def test_tuesday_brings_task_2_in_an_hour(client: TestClient, on: Any) -> None:
-    client.patch("/api/settings", json={"daily_minutes": 60})
-    on(TUESDAY)
+def _essay(client: TestClient) -> dict[str, Any] | None:
+    found = [i for i in _menu(client)["items"] if i["key"] == "essay"]
+    return found[0] if found else None
 
-    assert _keys(_menu(client))[-1] == "essay"
+
+def test_task_2_comes_every_day(client: TestClient, on: Any) -> None:
+    for day in (MONDAY, TUESDAY, SATURDAY, SUNDAY):
+        on(day)
+        assert _essay(client) is not None, day
+
+
+def test_task_2_asks_for_prompts_when_none_is_left_to_write(client: TestClient, on: Any) -> None:
+    on(TUESDAY)
+    essay = _essay(client)
+    assert essay is not None and "お題を5つ作って" in essay["hint"]
+
+    client.post(
+        "/api/ielts/prompts",
+        json=[{"part": "writing_task2", "essay_type": "opinion", "prompt": "Discuss."}],
+    )
+
+    essay = _essay(client)
+    assert essay is not None and essay["hint"] is None
+
+
+def test_task_2_is_ticked_once_an_essay_is_handed_in_today(client: TestClient, on: Any) -> None:
+    on(TUESDAY)
+    [prompt] = client.post(
+        "/api/ielts/prompts",
+        json=[{"part": "writing_task2", "essay_type": "opinion", "prompt": "Discuss."}],
+    ).json()
+
+    client.post("/api/ielts/essays", json={"prompt_id": prompt["id"], "text": "My essay."})
+
+    essay = _essay(client)
+    assert essay is not None and essay["done"] is True
 
 
 def _review(client: TestClient) -> dict[str, Any] | None:
@@ -148,24 +179,12 @@ def test_no_review_is_owed_for_a_week_without_study(client: TestClient, on: Any)
     assert _review(client) is None
 
 
-def test_a_quarter_of_an_hour_leaves_out_weekday_writing(client: TestClient, on: Any) -> None:
-    client.patch("/api/settings", json={"daily_minutes": 15})
-    on(MONDAY)
-
-    assert "diary" not in _keys(_menu(client))
-
-
-def test_the_minutes_are_one_of_three(client: TestClient) -> None:
-    assert client.get("/api/settings").json()["daily_minutes"] == 30
-    assert client.patch("/api/settings", json={"daily_minutes": 45}).status_code == 422
-
-
 def test_a_lesson_read_today_is_ticked(client: TestClient, on: Any) -> None:
     on(MONDAY)
     lesson = _write_first_lesson(client)
     client.put(f"/api/curriculum/lessons/{lesson['id']}/read", json={"read": True})
 
-    [item] = [i for i in _menu(client)["items"] if i["key"] == "lesson"]
+    item = next(i for i in _menu(client)["items"] if i["key"] == "lesson")
 
     assert item["done"] is True
     assert "1. 文型と語順" in item["detail"]
