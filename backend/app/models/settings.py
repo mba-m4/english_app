@@ -9,6 +9,8 @@ DEFAULT_SESSION_SIZE = 20
 # When the quiz shows the AI's explanation without being asked.
 AUTO_EXPLANATIONS = ("always", "missed", "never")
 DEFAULT_AUTO_EXPLANATION = "missed"
+# Minutes a day for today's menu.
+DEFAULT_DAILY_MINUTES = 30
 
 
 class AppSettings(Base):
@@ -27,6 +29,9 @@ class AppSettings(Base):
     )
     auto_explanation: Mapped[str] = mapped_column(
         String, default=DEFAULT_AUTO_EXPLANATION, server_default=DEFAULT_AUTO_EXPLANATION
+    )
+    daily_minutes: Mapped[int] = mapped_column(
+        default=DEFAULT_DAILY_MINUTES, server_default=str(DEFAULT_DAILY_MINUTES)
     )
     # API keys entered on the settings screen; they win over the ones in .env.
     anthropic_api_key: Mapped[str | None] = mapped_column(Text)

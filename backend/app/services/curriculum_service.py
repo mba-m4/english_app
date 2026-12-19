@@ -1,7 +1,7 @@
 """Courses as a syllabus of lesson slots, numbered by their order, filled in by Claude."""
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import date
 
 from fastapi import status
 from sqlalchemy import select
@@ -109,7 +109,7 @@ def _summary(lesson: Lesson, place: _Place) -> LessonSummary:
         cefr=lesson.cefr,
         focus=lesson.focus,
         written=lesson.body is not None,
-        read=lesson.read_at is not None,
+        read=lesson.read_on is not None,
     )
 
 
@@ -159,7 +159,7 @@ def _read(db: Session, lesson: Lesson) -> LessonRead:
         focus=lesson.focus,
         body=lesson.body,
         notes=lesson.notes,
-        read=lesson.read_at is not None,
+        read=lesson.read_on is not None,
         updated_at=lesson.updated_at,
         exercise_count=len(lesson.exercises),
         prev_id=order[i - 1] if i > 0 else None,
@@ -254,9 +254,9 @@ def add_note(db: Session, lesson_id: int, note: LessonNote) -> LessonRead:
     return _read(db, lesson)
 
 
-def set_read(db: Session, lesson_id: int, read: bool) -> LessonRead:
+def set_read(db: Session, lesson_id: int, read: bool, today: date) -> LessonRead:
     lesson = _lesson(db, lesson_id)
-    lesson.read_at = datetime.now(UTC).replace(tzinfo=None) if read else None
+    lesson.read_on = today if read else None
     db.commit()
     return _read(db, lesson)
 

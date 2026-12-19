@@ -58,7 +58,8 @@ class Lesson(Base):
     # Questions asked while reading and their answers, appended (Markdown).
     notes: Mapped[str] = mapped_column(Text, default="", server_default="")
     position: Mapped[int]
-    read_at: Mapped[datetime | None]
+    # The day it was marked read (the app's today).
+    read_on: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 

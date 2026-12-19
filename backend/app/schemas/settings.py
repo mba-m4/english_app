@@ -17,6 +17,8 @@ SessionSize = Annotated[int, Field(ge=1, le=100)]
 # The quiz shows the AI's explanation by itself after every answer, after a miss, or never
 # (only from the button).
 AutoExplanation = Literal["always", "missed", "never"]
+# Minutes a day the menu of the day is sized for.
+DailyMinutes = Literal[15, 30, 60]
 
 
 class AiModelOption(BaseModel):
@@ -62,6 +64,7 @@ class SettingsRead(BaseModel):
     time_limit_seconds: TimeLimit | None
     session_size: SessionSize
     auto_explanation: AutoExplanation
+    daily_minutes: DailyMinutes
     available_models: list[AiModelOption] = AI_MODEL_OPTIONS
     api_keys: list[ApiKeyStatus] = []
 
@@ -79,6 +82,7 @@ class SettingsUpdate(BaseModel):
     time_limit_seconds: TimeLimit | None = None
     session_size: SessionSize | None = None
     auto_explanation: AutoExplanation | None = None
+    daily_minutes: DailyMinutes | None = None
     # A key to keep; null or blank removes it.
     anthropic_api_key: Annotated[str, Field(max_length=500)] | None = None
     gemini_api_key: Annotated[str, Field(max_length=500)] | None = None

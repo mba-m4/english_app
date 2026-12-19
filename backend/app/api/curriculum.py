@@ -82,8 +82,8 @@ def add_note(lesson_id: int, note: LessonNote, db: DbSession) -> LessonRead:
 
 
 @router.put("/lessons/{lesson_id}/read", response_model=LessonRead)
-def mark_read(lesson_id: int, mark: ReadMark, db: DbSession) -> LessonRead:
-    return curriculum_service.set_read(db, lesson_id, mark.read)
+def mark_read(lesson_id: int, mark: ReadMark, db: DbSession, today: Today) -> LessonRead:
+    return curriculum_service.set_read(db, lesson_id, mark.read, today)
 
 
 @router.post(
