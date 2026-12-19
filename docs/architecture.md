@@ -1,7 +1,9 @@
 # アーキテクチャと読み方ガイド
 
-このアプリのコードを**どこから読めばいいか・どこを変えればいいか**をまとめた地図です（2026-12-03 時点）。
-設計の経緯や「なぜそう決めたか」は [design.html](design.html)、作った順番は [history.md](history.md) を見てください。
+このアプリのコードを**どこから読めばいいか・どこを変えればいいか**をまとめた地図です（2026-12-19 時点）。
+設計の経緯や「なぜそう決めたか」は [design.html](design.html)（11-25 まで）と [history.md](history.md)、学習の仕組みの仕様は [curriculum.md](curriculum.md)、これからやることは [roadmap.md](roadmap.md) を見てください。
+
+> コードが大きくなってきたので、ルーターの入れ子・設定の分割・DI・機能別フォルダ・コメントの追加などの**リファクタリングを計画中**です（[roadmap.md](roadmap.md) の 5）。この地図はリファクタリングのあとで書き直します。
 
 ---
 
@@ -21,12 +23,12 @@ flowchart LR
   BE --> EMB
   BE -->|"HTTPS"| AI["Claude API / Gemini API"]
   CD["Claude Desktop"] -->|"stdio"| MCP["mcp/<br/>MCP サーバー"]
-  MCP -->|"POST /api/vocab など"| BE
+  MCP -->|"/api/* を呼ぶ（単語・日記・講義・問題・採点…）"| BE
 ```
 
 - **frontend**（`frontend/`）：画面。React で作ったシングルページアプリ。データは全部 `/api/...` から取る。
 - **backend**（`backend/`）：API サーバー。データの保存、学習の計算（間隔反復）、AI の呼び出しをする。
-- **mcp**（`mcp/`）：Claude Desktop から単語を登録するための小さな別プログラム。中身は backend の API を呼ぶだけ。
+- **mcp**（`mcp/`）：Claude Desktop からアプリを操作する別プログラム。単語の登録、日記の添削、講義・確認問題・語彙の作成、エッセイの採点などを、backend の API を呼んで保存する。**講義や添削の中身を書くのは Claude Desktop（サブスク）**で、アプリは保存して見せるだけ。
 - データは **SQLite のファイル1つ**（`backend/dev.db`）。
 - AI は **backend からだけ**呼ぶ（API キーをブラウザに出さないため）。
 
@@ -61,8 +63,9 @@ flowchart TB
 | `app/models/` | DB のテーブル定義 | `vocab.py`（単語・意味・例文）、`study.py`（学習状態・解答履歴）、`chat.py`（会話） |
 | `app/schemas/` | API の入出力の形（Pydantic） | `study.py` の `BoardCard`、`settings.py` の `SettingsRead` |
 | `app/core/` | 共通部品 | `config.py`（環境変数）、`clock.py`（「今日」。テストで差し替える） |
+| `app/data/` | 最初に登録するデータ | `curriculum.py`（英文法の目次78講義・IELTS のパート・IELTS の12話題。[curriculum.md](curriculum.md) から生成） |
 | `alembic/versions/` | DB の変更履歴（マイグレーション） | テーブルを変えたら1ファイル増える |
-| `tests/` | pytest（約420本）。**機能ごとの使い方の見本**にもなる | `test_chat_api.py` を読むと会話 API の動きがわかる |
+| `tests/` | pytest（約570本）。**機能ごとの使い方の見本**にもなる | `test_chat_api.py` を読むと会話 API の動きがわかる |
 
 ### クリーンアーキテクチャか？
 
@@ -100,19 +103,32 @@ FastAPI の `Depends` を使っています。テストで差し替える主な�
 
 | URL | ファイル | 中身 |
 |---|---|---|
-| `/` | `pages/HomePage.tsx` | 単語帳のタイル |
+| `/` | `pages/HomePage.tsx`（＋`components/TodayMenu.tsx`） | 今日のメニューと4つのコース |
+| `/words` | `pages/WordsHomePage.tsx` | 単語帳のタイル（すべて・今日・CEFR別・シーン別・熟語・IELTS 話題別） |
 | `/vocab` | `pages/VocabListPage.tsx` → `components/WordBoard.tsx` | ボード／一覧、検索、並べ替え |
-| `/vocab/:id` | `pages/VocabDetailPage.tsx` | 単語の詳細、学習状況、会話で出てきた文 |
+| `/vocab/:id` | `pages/VocabDetailPage.tsx` | 単語の詳細、学習状況、例文、AIの解説、IELTS の話題 |
+| `/vocab/cefr`, `/vocab/scenes`, `/vocab/ielts` | `VocabCefrPage` / `VocabScenesPage` / `VocabIeltsPage` | 範囲を選ぶタイル |
+| `/study` | `pages/StudyPage.tsx` → `components/study/*` | 単語の学習テスト（設定 → 出題 → 結果） |
+| `/grammar` | `pages/GrammarPage.tsx` | 英文法の目次（次の講義、今日の復習、▲▼で並べ替え） |
+| `/grammar/review` | `pages/ExercisePages.tsx` の `GrammarReviewPage` | 文法の復習（期限の来た確認問題） |
+| `/lessons/:id` | `pages/LessonPage.tsx`（＋`components/Markdown.tsx`） | 講義（英文法・IELTS 共通）、補足・Q&A、既読 |
+| `/lessons/:id/practice` | `pages/ExercisePages.tsx` の `LessonPracticePage` → `components/exercises/ExerciseRunner.tsx` | 確認問題 |
+| `/ielts` | `pages/IeltsPage.tsx` | IELTS のパート一覧 |
+| `/ielts/:part` | `pages/IeltsPartPage.tsx` | パートの講義・練習のお題・書いたエッセイ |
+| `/ielts/:part/write/:promptId` | `pages/EssayWritePage.tsx` | エッセイを書く（タイマー・語数・下書きの自動保存） |
+| `/ielts/essays/:id` | `pages/EssayPage.tsx`（＋`components/writing/WritingFeedback.tsx`） | 採点待ち／採点結果 |
+| `/diary`, `/diary/:id` | `DiaryListPage` / `DiaryDetailPage`（＋`WritingFeedback`） | 英語日記の一覧・詳細 |
 | `/new` | `pages/TranslatePage.tsx` | 翻訳して保存 |
 | `/chat`, `/chat/:id` | `pages/ChatPage.tsx` | AIと話す、登録候補カード |
-| `/study` | `pages/StudyPage.tsx` → `components/study/*` | 学習（設定 → 出題 → 結果） |
 | `/stats` | `pages/StatsPage.tsx` | 統計 |
-| `/settings` | `pages/SettingsPage.tsx` | AI とキー、単語帳の管理、バックアップ |
+| `/settings` | `pages/SettingsPage.tsx` | AI とキー、学習の設定（1日の学習時間・AI解説の自動生成）、単語帳の管理、バックアップ |
 | `/search`, `/entries`, `/tags` | 各ページ | 単語検索、翻訳履歴、シーン管理 |
 
 ---
 
 ## 4. データの形（主なテーブル）
+
+**単語帳**
 
 ```mermaid
 erDiagram
@@ -121,18 +137,35 @@ erDiagram
   vocab_items ||--o{ vocab_meanings : "意味"
   vocab_items ||--o{ vocab_occurrences : "どのフレーズに出たか"
   expressions ||--o{ vocab_occurrences : ""
-  vocab_items ||--o{ vocab_contexts : "会話で出た文（chat / mcp）"
+  vocab_items ||--o{ vocab_contexts : "例文（chat / mcp / diary / essay）"
   vocab_items ||--|| study_items : "学習状態（SM-2）"
   study_items ||--o{ study_logs : "解答の履歴"
   conversations ||--o{ chat_messages : ""
   chat_messages ||--o{ word_candidates : "AIの登録候補"
   tags }o--o{ entries : ""
-  tags }o--o{ vocab_items : ""
+  tags }o--o{ vocab_items : "シーン（kind=scene）／IELTS の話題（kind=ielts）"
 ```
 
-- **単語帳の本体は `vocab_items`**（単語・熟語）。`entries`/`expressions` は「翻訳の記録」で、単語の出典・例文として使います。
+**英語日記・IELTS・英文法**
+
+```mermaid
+erDiagram
+  diary_entries ||--o{ diary_scores : "IELTS 4観点"
+  diary_entries ||--o{ diary_corrections : "直した箇所"
+  diary_entries ||--o{ diary_model_notes : "お手本が良い理由"
+  diary_entries ||--o{ diary_words : "単語帳に登録した語"
+  diary_corrections }o--o| lessons : "当たる文法の講義"
+  ielts_prompts ||--o{ ielts_essays : "お題 → 書いたエッセイ（採点は feedback に JSON）"
+  ielts_essays ||--o{ ielts_essay_words : ""
+  curriculum_chapters ||--o{ lessons : "章（grammar / ielts）→ 講義の枠"
+  lessons ||--o{ exercises : "確認問題（間隔反復）"
+  exercises ||--o{ exercise_attempts : "解答の記録（弱点の集計）"
+```
+
+- **単語帳の本体は `vocab_items`**（単語・熟語）。`entries`/`expressions` は「翻訳の記録」で、単語の出典・例文として使います。日記・エッセイ・Claude Desktop から入った語は `vocab_contexts` に例文が残り、出どころに戻れます。
 - 学習状況（未学習／覚えていない／覚えかけ／覚えた）は**保存していません**。`study_items` の間隔・最終学習日から毎回計算します（`services/srs.py` の `recall_state`）。
-- `app_settings` は1行だけのテーブル（AI モデル、目標、問題数、制限時間、画面で入れた API キー）。
+- **講義は「枠」が先**：`lessons` は目次として最初に登録され（`app/data/curriculum.py`）、`body` が空のあいだは未作成。Claude Desktop が本文を書きます。番号は保存せず、並び順（`position`）から表示のたびに付けます。
+- `app_settings` は1行だけのテーブル（AI モデル、目標、問題数、制限時間、AI解説の自動生成、1日の学習時間、画面で入れた API キー）。
 
 ---
 
@@ -146,14 +179,35 @@ erDiagram
 1. `ChatPage` → `POST /api/chat/conversations/{id}/messages` → `chat_service.send_message` が会話全体を AI に渡す。AI は必要なら `propose_words` という道具を呼ぶ → `word_candidates`（候補カード）に保存
 2. カードの「登録」→ `POST /api/chat/candidates/{id}/register` → `vocab_service.register_word`（会話の英文を `vocab_contexts` に保存）
 
-### Claude Desktop から登録・修正（MCP）
-- 登録：`mcp/src/english_app_mcp/server.py` の `register_word`／`register_words` → `tools.py` → `client.py` → `POST /api/vocab` → `vocab_service.register_word`（例文は `source=mcp`）。まとめて登録も、MCP の中で1件ずつ API を呼んでいます。
-- 修正・削除：`show_word`（意味#・例文# の番号を表示）→ `update_word`（`PATCH /api/vocab/{id}`）、`update_meaning`／`delete_meaning`（`/api/vocab/{id}/meanings/{id}`）、`update_example`／`delete_example`（`/api/vocab/{id}/contexts/{id}`）、`delete_word`（`DELETE /api/vocab/{id}`）。
-- 単語の解説の作り置き：`list_unexplained_words`（`GET /api/vocab/explanations/pending`）→ Claude Desktop が書く → `save_explanations`（`PUT /api/vocab/{id}/explanation`）。保存済みの単語は、テストで `POST /api/vocab/{id}/explanation` が AI を呼ばずにそれを返す。
-- 英語日記：`save_diary`／`list_diaries`／`show_diary`／`update_diary`／`delete_diary` → `/api/diaries`（`api/diary.py` → `services/diary_service.py`、テーブル `diary_entries`・`diary_scores`・`diary_corrections`・`diary_words`）。単語は `vocab_service.register_word(source="diary", diary_id=…)` で登録。画面は `frontend/src/pages/DiaryListPage.tsx`・`DiaryDetailPage.tsx`。
+### Claude Desktop から（MCP）
+MCP サーバーは `mcp/src/english_app_mcp/` にあり、`server.py`（道具の登録と Claude への説明文）→ 機能ごとのファイル（中身）→ `client.py`（backend の API の呼び方）の順に呼びます。
+
+| 機能 | 道具（`server.py`） | 中身 | backend |
+|---|---|---|---|
+| 単語の登録・修正 | `register_word(s)`, `search_words`, `show_word`, `update_*`, `delete_*` | `tools.py` | `/api/vocab` → `vocab_service`（例文は `source=mcp`） |
+| 単語の解説の作り置き | `list_unexplained_words`, `save_explanations` | `tools.py` | `/api/vocab/explanations/pending`, `PUT /api/vocab/{id}/explanation` |
+| 英語日記 | `save_diary`, `list_diaries`, `show_diary`, `update_diary`, `delete_diary` | `tools.py` | `/api/diaries` → `diary_service` |
+| 英文法・IELTS の講義 | `show_syllabus`, `next_lessons_to_write`, `write_lesson`, `show_lesson`, `add_lesson`, `update_lesson`, `move_lesson`, `delete_lesson`, `add_lesson_note` | `curriculum_tools.py` | `/api/curriculum` → `curriculum_service` |
+| 確認問題・弱点 | `add_exercises`, `show_exercises`, `update_exercise`, `delete_exercise`, `show_weak_points` | `curriculum_tools.py` | `/api/curriculum/.../exercises`, `/weak-points` → `exercise_service` |
+| IELTS のお題・採点 | `add_writing_prompts`, `list_writing_prompts`, `list_essays`, `show_essay`, `grade_essay` | `ielts_tools.py` | `/api/ielts/prompts`, `/api/ielts/essays` → `ielts_service` |
+| 今日の授業・IELTS 語彙 | `show_today_menu`, `show_ielts_topics`, `add_topic_words` | `today_tools.py` | `/api/today` → `today_service`、`/api/ielts/topics` → `ielts_service` |
+
+- 添削・採点で「文法」の直しには、当たる英文法の講義の番号（`lesson_id`）を付けてもらいます。存在しない番号は保存時に捨てます（`diary_service.known_lessons`）。
 - MCP は Claude Desktop が Mac の中で起動するプログラム（stdio）なので、ブラウザやスマホの Claude からは使えません。
 
-### 学習
+### 英文法：講義 → 確認問題 → 復習
+1. `GrammarPage` → `GET /api/curriculum/courses/grammar` → `curriculum_service.syllabus`（初回は目次を登録）
+2. 講義を開く `GET /api/curriculum/lessons/{id}`、「読んだ」`PUT .../read`（アプリの日付で `read_on`）
+3. 確認問題 `GET .../lessons/{id}/exercises`（答えは返さない）→ 1問ごとに `POST /api/curriculum/exercises/{id}/attempts` → `exercise_service.answer` が採点し、次に出す日（間違い→翌日、正解→1・3・7・14・30・60日後）を決める
+4. 復習 `GET /api/curriculum/exercises/due`、弱点 `GET /api/curriculum/weak-points`（確認問題のミス＋添削の講義番号）
+
+### 今日のメニュー
+`HomePage` の `TodayMenu` → `GET /api/today` → `today_service.menu`。AI を使わず、単語の復習期限（`study_service.get_overview`）・期限の来た確認問題・目次の次の講義・IELTS 話題の新しい語・曜日と設定の「1日の学習時間」から組み立て、記録から完了を判定します。
+
+### IELTS Writing
+お題（Claude Desktop が `add_writing_prompts`）→ `EssayWritePage` で書いて `POST /api/ielts/essays` → Claude Desktop が `grade_essay`（`PUT /api/ielts/essays/{id}/feedback`、採点は JSON で保存、単語は単語帳へ）→ `EssayPage` が日記と同じ `WritingFeedback` で表示。
+
+### 単語の学習テスト
 1. `StudyPage` → `POST /api/study/session` → `study_service.build_session`（出題の選び方・選択肢・例文の穴埋め）
 2. 1問答えるごとに `POST /api/study/{id}/review` → `study_service.review` → `srs.apply_review`（次の復習日を計算）＋ `study_logs` に記録
 
@@ -164,6 +218,11 @@ erDiagram
 | やりたいこと | 触る場所 |
 |---|---|
 | AI への指示（プロンプト）を変える | 翻訳：`backend/app/services/ai_service.py` の `SYSTEM_PROMPT`／会話：`chat_service.py` の `SYSTEM_PROMPT`／Claude Desktop：`mcp/src/english_app_mcp/server.py` |
+| Claude Desktop への指示（講義の書き方・採点の厳しさ・確認問題の作り方・今日の授業の用意の手順） | `mcp/src/english_app_mcp/server.py` の説明文（`WRITE_LESSON_DESCRIPTION`、`GRADE_ESSAY_DESCRIPTION`、`ADD_EXERCISES_DESCRIPTION`、`SHOW_TODAY_DESCRIPTION` など） |
+| 英文法の目次・IELTS の話題 | `docs/curriculum.md` と `backend/app/data/curriculum.py`（目次は初回に DB へ登録。あとからの変更は Claude Desktop かアプリの並べ替えで） |
+| 今日のメニューの量・曜日の割り振り | `backend/app/services/today_service.py`（`WORDS`・`LESSONS`・`WRITING` など） |
+| 確認問題の採点のゆるさ・復習の間隔 | `backend/app/services/exercise_service.py`（`normalize`・`INTERVALS`） |
+| 日記・エッセイの採点結果の表示 | `frontend/src/components/writing/WritingFeedback.tsx`（両方で共通） |
 | 選べる AI モデルを足す | `backend/app/schemas/settings.py` の `AI_MODEL_OPTIONS`（別の会社なら `services/llm/` にアダプター＋`factory.py`） |
 | 復習の間隔の計算を変える | `backend/app/services/srs.py` |
 | 出題の選び方・問題の種類 | `backend/app/services/study_service.py`（`build_session`）、画面は `frontend/src/components/study/QuizRunner.tsx` |
@@ -199,13 +258,15 @@ erDiagram
 
 1. `README.md` — 起動とコマンド
 2. `frontend/src/App.tsx` — 画面の一覧
-3. `frontend/src/pages/HomePage.tsx` → `VocabListPage.tsx` — 小さいページで React＋TanStack Query の書き方を見る
+3. `frontend/src/pages/WordsHomePage.tsx` → `VocabListPage.tsx` — 小さいページで React＋TanStack Query の書き方を見る
 4. `frontend/src/api/client.ts` と `api/vocab.ts` — backend の呼び方
 5. `backend/app/api/vocab.py` → `backend/app/services/vocab_service.py` — API → ロジックの流れ
 6. `backend/app/models/vocab.py` — データの形
 7. `backend/app/services/llm/base.py` → `anthropic_llm.py` → `ai_service.py` — AI の呼び方
-8. `backend/app/services/srs.py` → `study_service.py` — 学習の仕組み（いちばん大きいファイル）
-9. 気になる機能のテスト（`backend/tests/test_*.py`、`frontend/src/**/*.test.tsx`）— 使い方の見本
+8. `backend/app/services/srs.py` → `study_service.py` — 単語の学習の仕組み
+9. `backend/app/services/curriculum_service.py` → `exercise_service.py` → `today_service.py` — 英文法の目次・確認問題・今日のメニュー
+10. `mcp/src/english_app_mcp/server.py` — Claude Desktop に何をどう頼んでいるか（説明文）
+11. 気になる機能のテスト（`backend/tests/test_*.py`、`frontend/src/**/*.test.tsx`）— 使い方の見本
 
 ---
 
@@ -219,5 +280,7 @@ erDiagram
 
 - Vite（Docker 内）が古い画面を出し続けたら：`docker compose restart frontend`（ポーリング設定で起きにくくしてあります）
 - `prettier --write src` は全体に掛けない（`index.css` を壊してコンテナが落ちたことがある）。変えたファイルだけ整形する
-- 依存パッケージを変えたら Docker のボリュームを消して作り直す（README 参照）
+- 依存パッケージを変えたら Docker のボリュームを消して作り直す（README 参照）。足すだけなら `pnpm add` のあと `docker compose exec -T -e CI=true frontend pnpm install --frozen-lockfile` でコンテナ側にも入る
+- マイグレーションは本物の `dev.db` に当てる前に、コピーで `upgrade → downgrade → upgrade` を試し、`backend/backups/` にバックアップを取ってから。autogenerate は CHECK 制約の変更と外部キーの名前を拾わないので手で書く
+- Claude Desktop は起動したときに MCP の道具を読み込む。道具や説明文を変えたら Cmd+Q で終了して起動し直す
 - API キーは `backend/.env` か設定画面に。`frontend/.env` には絶対に入れない
