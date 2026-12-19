@@ -133,8 +133,22 @@ npx @modelcontextprotocol/inspector uv --directory "$PWD" run english-app-mcp
 
 | ツール | 使い方 |
 |---|---|
-| `save_ielts_lesson` / `list_ielts_lessons` / `show_ielts_lesson` / `update_ielts_lesson` / `delete_ielts_lesson` | 「Task 2 の講義を作って」。何を問われるか・採点基準・解き方・よくある失敗・使える表現・お手本の順の Markdown |
 | `add_writing_prompts` / `list_writing_prompts` | 「Task 2 のお題を5つ作って」。本番と同じ形の英語の問題文 |
 | `list_essays` / `show_essay` / `grade_essay` | 「エッセイを採点して」。日記と同じく4観点・添削・お手本と良い理由・単語（単語帳に自動登録） |
 
 アプリでは ホーム →「IELTS」→「Writing Task 2」で、講義 → 練習（40分タイマー・語数カウント・下書きの自動保存）→ 書いたエッセイ の順に並びます。
+
+## 講義（英文法・IELTS）
+
+講義は目次の「枠」を順に埋める形です。目次は先に決まっていて（英文法は A2〜C1 の78講義、IELTS はパートごと）、Claude Desktop が本文を書きます。
+
+| ツール | 使い方 |
+|---|---|
+| `show_syllabus` | 目次を #番号・状態（未作成／作成済み／既読）つきで見る |
+| `next_lessons_to_write` / `write_lesson` | 「英文法の講義を作って」。次の空き枠を取り、本文（Markdown）を書く |
+| `show_lesson` | 講義の本文と補足・Q&A を見る |
+| `add_lesson_note` | 講義を読んで質問したことと答えを、講義の「補足・Q&A」に残す |
+| `add_lesson` | 弱点に合わせた補習を「あなた専用」の章に足す（ほかの章はユーザーが頼んだときだけ） |
+| `update_lesson` / `move_lesson` / `delete_lesson` | 目次の枠を直す・並べ替える・消す（ユーザーが頼んだときだけ） |
+
+日記の添削（`save_diary`）とエッセイの採点（`grade_essay`）では、文法の直しに当たる講義の番号（`lesson_id`）を付けます。アプリでは直しの下に講義へのリンクが出て、弱点を講義ごとに数えられます。
