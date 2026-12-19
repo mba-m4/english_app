@@ -154,3 +154,10 @@ npx @modelcontextprotocol/inspector uv --directory "$PWD" run english-app-mcp
 | `show_weak_points` | 間違いの多い講義（確認問題のミス＋添削の講義番号）。「今週の振り返りをして」で使う |
 
 日記の添削（`save_diary`）とエッセイの採点（`grade_essay`）では、文法の直しに当たる講義の番号（`lesson_id`）を付けます。アプリでは直しの下に講義へのリンクが出て、弱点を講義ごとに数えられます。
+
+## 今日の授業
+
+| ツール | 使い方 |
+|---|---|
+| `show_today_menu` | 「今日の授業を用意して」。アプリの今日のメニューを読み、足りない講義・確認問題・語彙を用意してから、今日やることを順に伝える |
+| `show_ielts_topics` / `add_topic_words` | IELTS の12の話題と、その語彙。「IELTS の語彙を用意して」で話題ごとに10〜20語（例文つき）を登録 |
