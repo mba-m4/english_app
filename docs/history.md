@@ -112,6 +112,7 @@
 
 - 単語帳アプリから**英語アプリ**に。ホームは「単語」「IELTS」「英語日記」のコースカード。今までのホームは「単語」コース（`/words`）に移動
 - IELTS は **General Training**。Writing（Task 1 手紙・Task 2 エッセイ）、Reading（Section 1〜3）、Listening（Part 1〜4）、Speaking（Part 1〜3）のパート別。中身は順に作る（今は「準備中」）
+- **Writing Task 2**：講義 → 練習 → 振り返りの3段構成。講義とお題は Claude Desktop が作って保存（Markdown の講義、本番形式のお題）、エッセイはアプリで40分タイマー・語数カウント（スペルチェックなし）で書いて提出、採点は Claude Desktop が日記と同じ形（4観点・添削・お手本と良い理由・単語）で保存。単語の例文ラベルは「IELTS」
 
 ## 次にやること（2026-12-07 時点）
 

@@ -126,3 +126,15 @@ uv run mypy src tests     # 型チェック
 ```sh
 npx @modelcontextprotocol/inspector uv --directory "$PWD" run english-app-mcp
 ```
+
+## IELTS（General Training）
+
+講義とお題は Claude Desktop が作り、エッセイはアプリで書いて提出、採点は Claude Desktop が行います（API 料金なし）。
+
+| ツール | 使い方 |
+|---|---|
+| `save_ielts_lesson` / `list_ielts_lessons` / `show_ielts_lesson` / `update_ielts_lesson` / `delete_ielts_lesson` | 「Task 2 の講義を作って」。何を問われるか・採点基準・解き方・よくある失敗・使える表現・お手本の順の Markdown |
+| `add_writing_prompts` / `list_writing_prompts` | 「Task 2 のお題を5つ作って」。本番と同じ形の英語の問題文 |
+| `list_essays` / `show_essay` / `grade_essay` | 「エッセイを採点して」。日記と同じく4観点・添削・お手本と良い理由・単語（単語帳に自動登録） |
+
+アプリでは ホーム →「IELTS」→「Writing Task 2」で、講義 → 練習（40分タイマー・語数カウント・下書きの自動保存）→ 書いたエッセイ の順に並びます。
