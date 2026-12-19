@@ -10,6 +10,7 @@ from app.api import (
     examples,
     expressions,
     ielts,
+    reviews,
     study,
     tags,
     today,
@@ -42,6 +43,7 @@ app.include_router(diary.router)
 app.include_router(ielts.router)
 app.include_router(curriculum.router)
 app.include_router(today.router)
+app.include_router(reviews.router)
 
 
 @app.get("/health")

@@ -11,6 +11,7 @@ from app.services import (
     curriculum_service,
     exercise_service,
     ielts_service,
+    review_service,
     settings_service,
     study_service,
 )
@@ -22,7 +23,7 @@ LESSONS = {15: 1, 30: 1, 60: 2}
 WORD_MINUTES = {15: 5, 30: 8, 60: 15}
 # New IELTS topic words a day.
 TOPIC_WORDS = {15: 5, 30: 10, 60: 15}
-# Weekday (Monday = 0) to the writing of the day; weekends are a review with Claude.
+# Weekday (Monday = 0) to the writing of the day; Sunday is the weekly review with Claude.
 WRITING = {
     15: {},
     30: {0: "diary", 2: "diary", 4: "diary"},
@@ -130,19 +131,28 @@ def _topic_words(db: Session, today: date, minutes: int) -> TodayItem | None:
     )
 
 
+def _review(db: Session, today: date) -> TodayItem | None:
+    """Sunday's weekly review; a missed one stays the next week if that week was studied."""
+    week = review_service.target_week(today)
+    done = review_service.find(db, week)
+    sunday = today.weekday() == 6
+    if not sunday and (done is not None or not review_service.studied_in(db, week)):
+        return None
+    return TodayItem(
+        key="review",
+        title="今週の振り返り" if sunday else "先週の振り返り",
+        detail=f"来週の重点: {done.focus}"
+        if done is not None and done.focus
+        else "弱点を確かめて、来週の重点を決める",
+        minutes=10,
+        to=None,
+        done=done is not None,
+        hint="Claude Desktop で「今週の振り返りをして」と頼みます",
+    )
+
+
 def _writing(db: Session, today: date, minutes: int) -> TodayItem | None:
-    weekday = today.weekday()
-    if weekday >= 5:
-        return TodayItem(
-            key="review",
-            title="今週の振り返り",
-            detail="弱点を確かめて、来週の重点を決める",
-            minutes=10,
-            to=None,
-            done=False,
-            hint="Claude Desktop で「今週の振り返りをして」と頼みます",
-        )
-    kind = WRITING[minutes].get(weekday)
+    kind = WRITING[minutes].get(today.weekday())
     if kind == "diary":
         written = db.scalar(select(DiaryEntry.id).where(DiaryEntry.written_on == today).limit(1))
         return TodayItem(
@@ -180,7 +190,7 @@ def menu(db: Session, today: date) -> TodayMenu:
     topic_words = _topic_words(db, today, minutes)
     if topic_words is not None:
         items.append(topic_words)
-    writing = _writing(db, today, minutes)
-    if writing is not None:
-        items.append(writing)
+    for extra in (_writing(db, today, minutes), _review(db, today)):
+        if extra is not None:
+            items.append(extra)
     return TodayMenu(minutes=minutes, total_minutes=sum(i.minutes for i in items), items=items)

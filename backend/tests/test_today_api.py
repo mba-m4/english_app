@@ -14,6 +14,7 @@ from tests.study_helpers import save, vocab
 MONDAY = date(2026, 10, 12)
 TUESDAY = date(2026, 10, 13)
 SATURDAY = date(2026, 10, 10)
+SUNDAY = date(2026, 10, 11)
 
 
 @pytest.fixture
@@ -71,18 +72,80 @@ def test_the_lesson_waits_for_claude_while_its_slot_is_empty(client: TestClient,
     assert "英文法の講義を作って" in lesson["hint"]
 
 
-def test_tuesday_brings_task_2_in_an_hour_and_the_weekend_a_review(
-    client: TestClient, on: Any
-) -> None:
+def test_tuesday_brings_task_2_in_an_hour(client: TestClient, on: Any) -> None:
     client.patch("/api/settings", json={"daily_minutes": 60})
     on(TUESDAY)
+
     assert _keys(_menu(client))[-1] == "essay"
 
-    on(SATURDAY)
-    review = _menu(client)["items"][-1]
 
-    assert review["key"] == "review"
+def _review(client: TestClient) -> dict[str, Any] | None:
+    found = [i for i in _menu(client)["items"] if i["key"] == "review"]
+    return found[0] if found else None
+
+
+def test_the_weekly_review_comes_on_sunday_only(client: TestClient, on: Any) -> None:
+    on(SATURDAY)
+    assert _review(client) is None
+
+    on(SUNDAY)
+    review = _review(client)
+
+    assert review is not None
+    assert review["title"] == "今週の振り返り" and review["done"] is False
     assert "今週の振り返りをして" in review["hint"]
+
+
+def test_a_saved_review_ticks_sunday_and_is_kept(client: TestClient, on: Any) -> None:
+    on(SUNDAY)
+
+    saved = client.post(
+        "/api/reviews",
+        json={"summary": "冠詞のミスが多い", "focus": "冠詞と時制を重点的に"},
+    )
+
+    assert saved.status_code == 201
+    assert saved.json()["week_end"] == str(SUNDAY)
+    review = _review(client)
+    assert review is not None and review["done"] is True
+    assert "冠詞と時制を重点的に" in review["detail"]
+    [kept] = client.get("/api/reviews").json()
+    assert kept["summary"] == "冠詞のミスが多い"
+
+
+def test_a_second_review_in_the_same_week_replaces_the_first(client: TestClient, on: Any) -> None:
+    on(SUNDAY)
+    client.post("/api/reviews", json={"summary": "a", "focus": "b"})
+    client.post("/api/reviews", json={"summary": "c", "focus": "d"})
+
+    assert [r["focus"] for r in client.get("/api/reviews").json()] == ["d"]
+
+
+def test_a_missed_review_stays_into_the_next_week_after_a_week_of_study(
+    client: TestClient, on: Any
+) -> None:
+    lesson = _write_first_lesson(client)
+    [exercise] = client.post(
+        f"/api/curriculum/lessons/{lesson['id']}/exercises",
+        json=[{"kind": "fill", "prompt": "I ___ tired.", "answers": ["am"]}],
+    ).json()
+    on(SATURDAY)
+    client.post(f"/api/curriculum/exercises/{exercise['id']}/attempts", json={"answer": "am"})
+
+    on(MONDAY)
+    review = _review(client)
+
+    assert review is not None and review["title"] == "先週の振り返り"
+    on(SUNDAY)
+    client.post("/api/reviews", json={"summary": "x", "focus": "y"})
+    on(MONDAY)
+    assert _review(client) is None
+
+
+def test_no_review_is_owed_for_a_week_without_study(client: TestClient, on: Any) -> None:
+    on(MONDAY)
+
+    assert _review(client) is None
 
 
 def test_a_quarter_of_an_hour_leaves_out_weekday_writing(client: TestClient, on: Any) -> None:
