@@ -18,6 +18,8 @@ class FakeBackend:
         self.diaries: dict[int, dict[str, Any]] = {}
         self.lessons: dict[int, dict[str, Any]] = {}
         self.chapters: dict[int, dict[str, Any]] = {}
+        self.exercises: dict[int, dict[str, Any]] = {}
+        self.weak: list[dict[str, Any]] = []
         self.prompts: dict[int, dict[str, Any]] = {}
         self.essays: dict[int, dict[str, Any]] = {}
 
@@ -190,6 +192,33 @@ class FakeBackend:
                 if c["course"] == course
             ]
             return httpx.Response(200, json={"course": course, "chapters": chapters})
+        if parts[0] == "weak-points":
+            return httpx.Response(200, json=self.weak)
+        if parts[0] == "exercises":
+            exercise = self.exercises[int(parts[1])]
+            if method == "DELETE":
+                del self.exercises[exercise["id"]]
+                return httpx.Response(204)
+            exercise.update(json.loads(request.content))
+            return httpx.Response(200, json=exercise)
+        if len(parts) == 3 and parts[2] == "exercises":
+            lesson_id = int(parts[1])
+            if method == "GET":
+                mine = [e for e in self.exercises.values() if e["lesson_id"] == lesson_id]
+                return httpx.Response(200, json=mine)
+            added = []
+            for body in json.loads(request.content):
+                exercise_id = max(self.exercises, default=0) + 1
+                self.exercises[exercise_id] = {
+                    "id": exercise_id,
+                    "lesson_id": lesson_id,
+                    "choices": [],
+                    "origin": "",
+                    "explanation": "",
+                    **body,
+                }
+                added.append(self.exercises[exercise_id])
+            return httpx.Response(201, json=added)
         if parts[0] == "chapters":
             chapter = self.chapters[int(parts[1])]
             body = json.loads(request.content)

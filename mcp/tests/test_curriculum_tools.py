@@ -112,3 +112,58 @@ async def test_a_question_is_kept_with_the_lesson(backend: FakeBackend) -> None:
 async def test_a_missing_lesson_is_a_readable_error(backend: FakeBackend) -> None:
     with pytest.raises(ToolError, match="講義が見つかりません"):
         await show_lesson(backend.api(), 99)
+
+
+async def test_exercises_are_added_listed_fixed_and_removed(backend: FakeBackend) -> None:
+    from english_app_mcp.curriculum_tools import (
+        ExerciseInput,
+        add_exercises,
+        delete_exercise,
+        show_exercises,
+        update_exercise,
+    )
+
+    added = await add_exercises(
+        backend.api(),
+        2,
+        [
+            ExerciseInput(
+                kind="choice", prompt="Everyone ___ here.", choices=["is", "are"], answers=["is"]
+            ),
+            ExerciseInput(
+                kind="correct",
+                prompt="There is many people.",
+                answers=["There are many people."],
+                origin="12/18 の日記より",
+            ),
+        ],
+    )
+    listed = await show_exercises(backend.api(), 2)
+    fixed = await update_exercise(backend.api(), 1, answers=["is", "'s"], explanation=None)
+    removed = await delete_exercise(backend.api(), 2)
+
+    assert "講義#2 に確認問題を2問追加しました" in added
+    assert "問#1 [選択] Everyone ___ here.（is / are） → is" in listed
+    assert (
+        "問#2 [誤文訂正] There is many people. → There are many people.（12/18 の日記より）"
+        in listed
+    )
+    assert "問#1 を直しました" in fixed
+    assert "問#2 を削除しました" in removed and list(backend.exercises) == [1]
+
+
+async def test_weak_points_list_the_lessons_that_go_wrong(backend: FakeBackend) -> None:
+    from english_app_mcp.curriculum_tools import show_weak_points
+
+    backend.weak = [
+        {
+            "lesson": {"id": 2, "label": "第1章 2.", "title": "主語と動詞の一致"},
+            "attempts": 5,
+            "misses": 3,
+            "corrections": 2,
+        }
+    ]
+
+    text = await show_weak_points(backend.api())
+
+    assert "#2 第1章 2. 主語と動詞の一致: 確認問題 5回中3回ミス・添削 2件" in text

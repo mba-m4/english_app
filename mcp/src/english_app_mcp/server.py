@@ -46,6 +46,8 @@ next_lessons_to_write で次の空き枠を取り、write_lesson で本文を書
 並べ替えたりするのはユーザーが頼んだときだけで、\
 弱点に合わせた補習は「あなた専用」の章に add_lesson で足します。\
 講義を読んだユーザーの質問に答えたら、add_lesson_note で講義に残します。
+講義を書いたら、続けてその講義の確認問題を add_exercises で作ります。\
+「今週の振り返りをして」と言われたら show_weak_points で弱い講義を確かめます。
 IELTS の練習のお題は add_writing_prompts で保存します。\
 ユーザーはアプリでお題を選んで書き、提出します。「エッセイを採点して」と言われたら \
 list_essays で採点待ちを確かめ、show_essay で読み、grade_essay で採点を保存します。"""
@@ -196,6 +198,21 @@ IELTS のパートの講義は、何を問われるか・採点基準・解き�
 使える表現・お手本の順。
 ユーザーの日記（list_diaries・show_diary）や採点済みエッセイ（list_essays）があれば、\
 この講義に当たる実際の間違いを例に使います。"""
+
+ADD_EXERCISES_DESCRIPTION = """\
+講義の確認問題をアプリに保存します（講義を書いたら続けて作る。\
+先に show_exercises で重複を確認）。\
+ユーザーは講義を読んだあとアプリで解き、答えはアプリが自動で採点します。間違えた問題は翌日、\
+正解した問題は間隔を空けて、また出題されます。
+- 1講義に6〜10問。形式を混ぜる（choice・fill を中心に、correct・reorder・transform も必ず入れる）
+- 講義で扱った範囲だけを問い、易しいものから難しいものへ並べる
+- answers には正解として認めるものを全部入れる（短縮形 it's / it is、言い方の違う書き換えなど）。\
+採点は大文字小文字・空白・文末のピリオドを区別しない
+- choice の選択肢は、日本人が実際に迷うもの（時制・品詞・単数複数など）にする
+- reorder の choices は正しい順の語句で、アプリが混ぜて出す。prompt はその日本語訳
+- explanation は「なぜその答えか」を日本語で1〜2文
+- ユーザーの日記・エッセイで実際に間違えた文（show_diary・show_essay）があれば、\
+correct の問題にして origin に出どころ（例: 12/18 の日記より）を書く"""
 
 ADD_LESSON_DESCRIPTION = """\
 章に講義の枠を足します（本文はあとで write_lesson）。\
@@ -557,6 +574,68 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     async def delete_lesson(lesson_id: LessonId) -> str:
         async with make_api() as api:
             return await curriculum_tools.delete_lesson(api, lesson_id)
+
+    @server.tool(title="確認問題を作る", description=ADD_EXERCISES_DESCRIPTION, annotations=writes)
+    async def add_exercises(
+        lesson_id: LessonId,
+        exercises: Annotated[
+            list[curriculum_tools.ExerciseInput], Field(min_length=1, description="追加する問題")
+        ],
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.add_exercises(api, lesson_id, exercises)
+
+    @server.tool(
+        title="確認問題を見る",
+        description="講義の確認問題を、問#番号・形式・正解つきで表示します（重複の確認や見直しに）。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_exercises(lesson_id: LessonId) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.show_exercises(api, lesson_id)
+
+    @server.tool(
+        title="確認問題を直す",
+        description=(
+            "問題の正解（認める答えの一覧）や解説を直します。ユーザーが「正しいのに不正解になった」"
+            "と言ったときは、その答えを answers に足します。"
+        ),
+        annotations=edits,
+    )
+    async def update_exercise(
+        exercise_id: Annotated[int, Field(description="問題の番号（show_exercises の 問#）")],
+        answers: Annotated[
+            list[str] | None, Field(description="認める答えの一覧（全部を置き換え）")
+        ] = None,
+        explanation: Annotated[str | None, Field(description="新しい解説")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.update_exercise(
+                api, exercise_id, answers=answers, explanation=explanation
+            )
+
+    @server.tool(
+        title="確認問題を削除",
+        description="問題を削除します（問題が不適切なとき、またはユーザーが頼んだとき）。",
+        annotations=removes,
+    )
+    async def delete_exercise(
+        exercise_id: Annotated[int, Field(description="問題の番号（show_exercises の 問#）")],
+    ) -> str:
+        async with make_api() as api:
+            return await curriculum_tools.delete_exercise(api, exercise_id)
+
+    @server.tool(
+        title="弱点を見る",
+        description=(
+            "間違いが多い講義を、確認問題のミスと日記・エッセイの添削（講義番号つき）から多い順に返します。"
+            "振り返りで、補習の講義（あなた専用の章）や復習の提案に使います。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_weak_points() -> str:
+        async with make_api() as api:
+            return await curriculum_tools.show_weak_points(api)
 
     @server.tool(
         title="講義に補足を残す",

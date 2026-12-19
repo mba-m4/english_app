@@ -52,6 +52,11 @@ async def test_offers_exactly_these_tools(server: MCPServer) -> None:
         "move_lesson",
         "delete_lesson",
         "add_lesson_note",
+        "add_exercises",
+        "show_exercises",
+        "update_exercise",
+        "delete_exercise",
+        "show_weak_points",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -232,6 +237,11 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
         "move_lesson",
         "delete_lesson",
         "add_lesson_note",
+        "add_exercises",
+        "show_exercises",
+        "update_exercise",
+        "delete_exercise",
+        "show_weak_points",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -245,5 +255,7 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
     assert "日本人が間違えやすい点" in lesson and "よくある失敗" in lesson
     assert "あなた専用" in (tools["add_lesson"].description or "")
     assert "lesson_id" in grading
+    exercises = tools["add_exercises"].description or ""
+    assert "answers" in exercises and "origin" in exercises
     prompts = tools["add_writing_prompts"].description or ""
     assert "To what extent do you agree or disagree?" in prompts

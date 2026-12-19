@@ -248,6 +248,29 @@ class VocabApi:
         path = f"/api/curriculum/lessons/{lesson_id}/notes"
         return cast(dict[str, Any], await self._request("POST", path, json=note))
 
+    async def exercises(self, lesson_id: int) -> list[dict[str, Any]]:
+        path = f"/api/curriculum/lessons/{lesson_id}/exercises"
+        return cast(
+            list[dict[str, Any]],
+            await self._request("GET", path, params={"with_answers": "true"}),
+        )
+
+    async def add_exercises(
+        self, lesson_id: int, exercises: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        path = f"/api/curriculum/lessons/{lesson_id}/exercises"
+        return cast(list[dict[str, Any]], await self._request("POST", path, json=exercises))
+
+    async def update_exercise(self, exercise_id: int, changes: dict[str, Any]) -> dict[str, Any]:
+        path = f"/api/curriculum/exercises/{exercise_id}"
+        return cast(dict[str, Any], await self._request("PATCH", path, json=changes))
+
+    async def delete_exercise(self, exercise_id: int) -> None:
+        await self._request("DELETE", f"/api/curriculum/exercises/{exercise_id}")
+
+    async def weak_points(self) -> list[dict[str, Any]]:
+        return cast(list[dict[str, Any]], await self._request("GET", "/api/curriculum/weak-points"))
+
     async def writing_prompts(self, part: str | None) -> list[dict[str, Any]]:
         params = {"part": part} if part else {}
         return cast(
