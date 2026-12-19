@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.mocked(getVocabOverview).mockResolvedValue(overview)
   vi.mocked(getStudyProgress).mockResolvedValue(progress)
   vi.mocked(getSyllabus).mockResolvedValue(grammar)
-  vi.mocked(getTodayMenu).mockResolvedValue({ minutes: 30, total_minutes: 0, items: [] })
+  vi.mocked(getTodayMenu).mockResolvedValue({ total_minutes: 0, items: [] })
   vi.mocked(listDiaries).mockResolvedValue([
     {
       id: 2,

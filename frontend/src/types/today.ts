@@ -15,8 +15,6 @@ export interface TodayItem {
 }
 
 export interface TodayMenu {
-  /** Minutes a day, as set in the settings. */
-  minutes: number
   total_minutes: number
   items: TodayItem[]
 }

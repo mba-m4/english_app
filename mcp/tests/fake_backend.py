@@ -22,7 +22,7 @@ class FakeBackend:
         self.weak: list[dict[str, Any]] = []
         self.topics: list[dict[str, Any]] = []
         self.topic_posts: list[tuple[int, list[str]]] = []
-        self.today: dict[str, Any] = {"minutes": 30, "total_minutes": 0, "items": []}
+        self.today: dict[str, Any] = {"total_minutes": 0, "items": []}
         self.reviews: list[dict[str, Any]] = []
         self.prompts: dict[int, dict[str, Any]] = {}
         self.essays: dict[int, dict[str, Any]] = {}

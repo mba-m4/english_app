@@ -121,7 +121,7 @@ FastAPI の `Depends` を使っています。テストで差し替える主な�
 | `/new` | `pages/TranslatePage.tsx` | 翻訳して保存 |
 | `/chat`, `/chat/:id` | `pages/ChatPage.tsx` | AIと話す、登録候補カード |
 | `/stats` | `pages/StatsPage.tsx` | 統計 |
-| `/settings` | `pages/SettingsPage.tsx` | AI とキー、学習の設定（1日の学習時間・AI解説の自動生成）、単語帳の管理、バックアップ |
+| `/settings` | `pages/SettingsPage.tsx` | AI とキー、学習の設定（AI解説の自動生成）、単語帳の管理、バックアップ |
 | `/search`, `/entries`, `/tags` | 各ページ | 単語検索、翻訳履歴、シーン管理 |
 
 ---
@@ -165,7 +165,7 @@ erDiagram
 - **単語帳の本体は `vocab_items`**（単語・熟語）。`entries`/`expressions` は「翻訳の記録」で、単語の出典・例文として使います。日記・エッセイ・Claude Desktop から入った語は `vocab_contexts` に例文が残り、出どころに戻れます。
 - 学習状況（未学習／覚えていない／覚えかけ／覚えた）は**保存していません**。`study_items` の間隔・最終学習日から毎回計算します（`services/srs.py` の `recall_state`）。
 - **講義は「枠」が先**：`lessons` は目次として最初に登録され（`app/data/curriculum.py`）、`body` が空のあいだは未作成。Claude Desktop が本文を書きます。番号は保存せず、並び順（`position`）から表示のたびに付けます。
-- `app_settings` は1行だけのテーブル（AI モデル、目標、問題数、制限時間、AI解説の自動生成、1日の学習時間、画面で入れた API キー）。
+- `app_settings` は1行だけのテーブル（AI モデル、目標、問題数、制限時間、AI解説の自動生成、画面で入れた API キー）。
 
 ---
 
@@ -202,7 +202,7 @@ MCP サーバーは `mcp/src/english_app_mcp/` にあり、`server.py`（道具�
 4. 復習 `GET /api/curriculum/exercises/due`、弱点 `GET /api/curriculum/weak-points`（確認問題のミス＋添削の講義番号）
 
 ### 今日のメニュー
-`HomePage` の `TodayMenu` → `GET /api/today` → `today_service.menu`。AI を使わず、単語の復習期限（`study_service.get_overview`）・期限の来た確認問題・目次の次の講義・IELTS 話題の新しい語・曜日と設定の「1日の学習時間」から組み立て、記録から完了を判定します。
+`HomePage` の `TodayMenu` → `GET /api/today` → `today_service.menu`。AI を使わず、単語の復習期限（`study_service.get_overview`）・期限の来た確認問題・目次の次の講義・IELTS 話題の新しい語・曜日から組み立て（量は `today_service.py` の `WORDS`・`LESSONS`・`TOPIC_WORDS` で固定）、記録から完了を判定します。
 
 ### IELTS Writing
 お題（Claude Desktop が `add_writing_prompts`）→ `EssayWritePage` で書いて `POST /api/ielts/essays` → Claude Desktop が `grade_essay`（`PUT /api/ielts/essays/{id}/feedback`、採点は JSON で保存、単語は単語帳へ）→ `EssayPage` が日記と同じ `WritingFeedback` で表示。
@@ -220,7 +220,7 @@ MCP サーバーは `mcp/src/english_app_mcp/` にあり、`server.py`（道具�
 | AI への指示（プロンプト）を変える | 翻訳：`backend/app/services/ai_service.py` の `SYSTEM_PROMPT`／会話：`chat_service.py` の `SYSTEM_PROMPT`／Claude Desktop：`mcp/src/english_app_mcp/server.py` |
 | Claude Desktop への指示（講義の書き方・採点の厳しさ・確認問題の作り方・今日の授業の用意の手順） | `mcp/src/english_app_mcp/server.py` の説明文（`WRITE_LESSON_DESCRIPTION`、`GRADE_ESSAY_DESCRIPTION`、`ADD_EXERCISES_DESCRIPTION`、`SHOW_TODAY_DESCRIPTION` など） |
 | 英文法の目次・IELTS の話題 | `docs/curriculum.md` と `backend/app/data/curriculum.py`（目次は初回に DB へ登録。あとからの変更は Claude Desktop かアプリの並べ替えで） |
-| 今日のメニューの量・曜日の割り振り | `backend/app/services/today_service.py`（`WORDS`・`LESSONS`・`WRITING` など） |
+| 今日のメニューの量・曜日の割り振り | `backend/app/services/today_service.py`（`WORDS`・`LESSONS`・`TOPIC_WORDS`・`DIARY_DAYS`） |
 | 確認問題の採点のゆるさ・復習の間隔 | `backend/app/services/exercise_service.py`（`normalize`・`INTERVALS`） |
 | 日記・エッセイの採点結果の表示 | `frontend/src/components/writing/WritingFeedback.tsx`（両方で共通） |
 | 選べる AI モデルを足す | `backend/app/schemas/settings.py` の `AI_MODEL_OPTIONS`（別の会社なら `services/llm/` にアダプター＋`factory.py`） |

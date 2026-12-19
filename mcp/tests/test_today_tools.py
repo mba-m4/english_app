@@ -29,7 +29,6 @@ def backend() -> FakeBackend:
         },
     ]
     backend.today = {
-        "minutes": 30,
         "total_minutes": 28,
         "items": [
             {
@@ -60,7 +59,7 @@ async def test_todays_menu_names_what_is_missing_and_the_lesson_numbers(
 ) -> None:
     text = await show_today_menu(backend.api())
 
-    assert "今日のメニュー（30分・目安28分）" in text
+    assert "今日のメニュー（目安28分）" in text
     assert "1. ⬜ 英文法: 第1章 1. 文型と語順（講義#1）" in text
     assert "→ 用意が必要: 英文法の講義を作って" in text
     assert "2. ✅ 単語: 期限の来た復習 20語" in text

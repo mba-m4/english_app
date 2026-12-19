@@ -14,7 +14,6 @@ const SETTINGS: AppSettings = {
   time_limit_seconds: null,
   session_size: 20,
   auto_explanation: 'missed',
-  daily_minutes: 30,
   available_models: [
     { id: 'claude-haiku-5-5', label: 'Haiku 5.5（速い・低コスト）', provider: 'anthropic' },
     { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5（高品質・高コスト）', provider: 'anthropic' },
@@ -208,18 +207,6 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('使用中のモデルのキーがありません')
   })
-  it("chooses how long a day today's menu is made for", async () => {
-    vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, daily_minutes: 60 })
-    const user = userEvent.setup()
-    renderWithQuery(<SettingsPage />)
-
-    const group = await screen.findByRole('radiogroup', { name: '1日の学習時間' })
-    expect(within(group).getByRole('radio', { name: /30分/ })).toBeChecked()
-    await user.click(within(group).getByRole('radio', { name: /60分/ }))
-
-    expect(updateSettings).toHaveBeenCalledWith({ daily_minutes: 60 })
-  })
-
   it('chooses when the quiz explains a word by itself', async () => {
     vi.mocked(updateSettings).mockResolvedValue({ ...SETTINGS, auto_explanation: 'never' })
     const user = userEvent.setup()

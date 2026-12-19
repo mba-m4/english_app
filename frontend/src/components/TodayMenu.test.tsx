@@ -8,7 +8,6 @@ import { TodayMenu } from './TodayMenu'
 vi.mock('../api/today')
 
 const menu: Menu = {
-  minutes: 30,
   total_minutes: 28,
   items: [
     {

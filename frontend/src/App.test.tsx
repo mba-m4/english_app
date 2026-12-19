@@ -123,7 +123,6 @@ describe('App', () => {
       time_limit_seconds: null,
       session_size: 20,
       auto_explanation: 'missed',
-      daily_minutes: 30,
       available_models: [],
       api_keys: [],
     })

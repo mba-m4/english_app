@@ -20,7 +20,7 @@ def _menu_line(i: int, item: dict[str, Any]) -> list[str]:
 
 async def show_today_menu(api: VocabApi) -> str:
     menu = await _call(api.today, "今日のメニューを取得できませんでした")
-    lines = [f"今日のメニュー（{menu['minutes']}分・目安{menu['total_minutes']}分）"]
+    lines = [f"今日のメニュー（目安{menu['total_minutes']}分）"]
     for i, item in enumerate(menu["items"], start=1):
         lines += _menu_line(i, item)
     return "\n".join(lines)
