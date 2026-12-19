@@ -1,7 +1,7 @@
 import type { VocabDetail } from '../types/vocab'
 
 /** Where an example came from; shown only as a small label. */
-export type ExampleSource = 'chat' | 'mcp' | 'diary' | 'phrase' | 'example'
+export type ExampleSource = 'chat' | 'mcp' | 'diary' | 'essay' | 'phrase' | 'example'
 
 export interface Example {
   english: string
@@ -15,6 +15,7 @@ export const SOURCE_LABELS: Record<ExampleSource, string> = {
   chat: '会話',
   mcp: 'Claude',
   diary: '日記',
+  essay: 'IELTS',
   phrase: '翻訳',
   example: '例文',
 }
@@ -38,7 +39,9 @@ export function examplesOf(vocab: VocabDetail): Example[] {
           ? `/chat/${c.conversation_id}`
           : c.diary_id
             ? `/diary/${c.diary_id}`
-            : undefined,
+            : c.essay_id
+              ? `/ielts/essays/${c.essay_id}`
+              : undefined,
     })),
     ...vocab.occurrences.map((o) => ({
       english: o.english_text,
@@ -57,10 +60,8 @@ export function examplesOf(vocab: VocabDetail): Example[] {
   )
   // A word can come from a translation's example only, so its phrase may not contain it:
   // translated sentences without the word are left out, unless none can be spotted
-  // (irregular forms such as went for go). Chat and diary sentences always stay.
-  const fromChat = own.filter(
-    (e) => e.source === 'chat' || e.source === 'mcp' || e.source === 'diary',
-  )
+  // (irregular forms such as went for go). Chat, diary and essay sentences always stay.
+  const fromChat = own.filter((e) => e.source !== 'phrase' && e.source !== 'example')
   const translated = [...own, ...generated].filter((e) => !fromChat.includes(e))
   const withWord = translated.filter((e) => splitHighlight(e.english, vocab.headword).length > 1)
   const seen = new Set<string>()

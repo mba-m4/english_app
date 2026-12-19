@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { PageHeader } from '../components/TileGrid'
 
 interface Part {
@@ -20,7 +21,7 @@ const SKILLS: Skill[] = [
     minutes: '60分',
     parts: [
       { name: 'Task 1', detail: '手紙（150語以上・20分）' },
-      { name: 'Task 2', detail: 'エッセイ（250語以上・40分）' },
+      { name: 'Task 2', detail: 'エッセイ（250語以上・40分）', to: '/ielts/writing_task2' },
     ],
   },
   {
@@ -54,12 +55,25 @@ const SKILLS: Skill[] = [
 ]
 
 function PartRow({ part }: { part: Part }) {
+  const text = (
+    <span className="min-w-0 flex-1">
+      <span className="block font-bold">{part.name}</span>
+      <span className="block text-sm text-muted">{part.detail}</span>
+    </span>
+  )
+  if (part.to) {
+    return (
+      <Link to={part.to} className="flex items-center gap-3 px-4 py-3.5 hover:text-accent">
+        {text}
+        <span aria-hidden="true" className="text-muted">
+          ›
+        </span>
+      </Link>
+    )
+  }
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
-      <span className="min-w-0 flex-1">
-        <span className="block font-bold">{part.name}</span>
-        <span className="block text-sm text-muted">{part.detail}</span>
-      </span>
+      {text}
       <span className="shrink-0 rounded-full bg-line-soft px-2.5 py-0.5 text-[11px] text-muted">
         準備中
       </span>

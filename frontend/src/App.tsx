@@ -6,8 +6,12 @@ import { DiaryDetailPage } from './pages/DiaryDetailPage'
 import { DiaryListPage } from './pages/DiaryListPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
+import { EssayPage } from './pages/EssayPage'
+import { EssayWritePage } from './pages/EssayWritePage'
 import { HomePage } from './pages/HomePage'
 import { IeltsPage } from './pages/IeltsPage'
+import { IeltsPartPage } from './pages/IeltsPartPage'
+import { LessonPage } from './pages/LessonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SearchPage } from './pages/SearchPage'
 import { TranslatePage } from './pages/TranslatePage'
@@ -75,6 +79,10 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/words" element={<WordsHomePage />} />
           <Route path="/ielts" element={<IeltsPage />} />
+          <Route path="/ielts/lessons/:id" element={<LessonPage />} />
+          <Route path="/ielts/essays/:id" element={<EssayPage />} />
+          <Route path="/ielts/:part" element={<IeltsPartPage />} />
+          <Route path="/ielts/:part/write/:promptId" element={<EssayWritePage />} />
           <Route path="/vocab" element={<VocabListPage />} />
           <Route path="/vocab/cefr" element={<VocabCefrPage />} />
           <Route path="/vocab/scenes" element={<VocabScenesPage />} />

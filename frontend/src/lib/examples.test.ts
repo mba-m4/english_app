@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VocabDetail } from '../types/vocab'
-import { examplesOf, splitHighlight } from './examples'
+import { SOURCE_LABELS, examplesOf, splitHighlight } from './examples'
 
 const dread: VocabDetail = {
   id: 7,
@@ -68,6 +68,22 @@ describe('examplesOf', () => {
     const [first] = examplesOf({ ...dread, contexts: [diary] })
 
     expect([first.source, first.link]).toEqual(['diary', '/diary/9'])
+  })
+
+  it('labels an essay sentence IELTS and links it to its essay, kept like a diary one', () => {
+    const essay = {
+      id: 4,
+      english_sentence: 'Starting school early has drawbacks.',
+      japanese_translation: '早く学校を始めることには欠点がある。',
+      source: 'essay' as const,
+      conversation_id: null,
+      essay_id: 12,
+    }
+
+    const [first] = examplesOf({ ...dread, contexts: [essay] })
+
+    expect([first.source, first.link]).toEqual(['essay', '/ielts/essays/12'])
+    expect(SOURCE_LABELS.essay).toBe('IELTS')
   })
 
   it('links a translated phrase to its translation', () => {

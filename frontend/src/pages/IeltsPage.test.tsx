@@ -21,11 +21,15 @@ describe('IeltsPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('marks the parts not built yet instead of linking them', () => {
+  it('opens the parts built so far and marks the rest', () => {
     renderWithQuery(<IeltsPage />)
 
     const writing = screen.getByRole('region', { name: 'Writing' })
-    expect(within(writing).getAllByText('準備中').length).toBeGreaterThan(0)
-    expect(within(writing).queryByRole('link')).toBeNull()
+    expect(within(writing).getByRole('link', { name: /Task 2/ })).toHaveAttribute(
+      'href',
+      '/ielts/writing_task2',
+    )
+    expect(within(writing).queryByRole('link', { name: /Task 1/ })).toBeNull()
+    expect(within(writing).getAllByText('準備中')).toHaveLength(1)
   })
 })
