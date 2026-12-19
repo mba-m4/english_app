@@ -7,6 +7,7 @@ import { DiaryListPage } from './pages/DiaryListPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { EssayPage } from './pages/EssayPage'
+import { GrammarReviewPage, LessonPracticePage } from './pages/ExercisePages'
 import { EssayWritePage } from './pages/EssayWritePage'
 import { GrammarPage } from './pages/GrammarPage'
 import { HomePage } from './pages/HomePage'
@@ -80,7 +81,9 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/words" element={<WordsHomePage />} />
           <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/grammar/review" element={<GrammarReviewPage />} />
           <Route path="/lessons/:id" element={<LessonPage />} />
+          <Route path="/lessons/:id/practice" element={<LessonPracticePage />} />
           <Route path="/ielts" element={<IeltsPage />} />
           <Route path="/ielts/essays/:id" element={<EssayPage />} />
           <Route path="/ielts/:part" element={<IeltsPartPage />} />

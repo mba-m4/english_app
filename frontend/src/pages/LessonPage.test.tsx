@@ -60,6 +60,23 @@ describe('LessonPage', () => {
     expect(screen.getByRole('link', { name: /前の講義/ })).toHaveAttribute('href', '/lessons/11')
   })
 
+  it("leads on to the lesson's exercises", async () => {
+    vi.mocked(getLesson).mockResolvedValue(lesson)
+    setup()
+
+    expect(await screen.findByRole('link', { name: '確認問題を解く（5問）' })).toHaveAttribute(
+      'href',
+      '/lessons/12/practice',
+    )
+  })
+
+  it('says how to get exercises when there are none', async () => {
+    vi.mocked(getLesson).mockResolvedValue({ ...lesson, exercise_count: 0 })
+    setup()
+
+    expect(await screen.findByText(/講義の確認問題を作って/)).toBeInTheDocument()
+  })
+
   it('says how to have an empty slot written', async () => {
     vi.mocked(getLesson).mockResolvedValue(emptySlot)
     setup('/lessons/13')

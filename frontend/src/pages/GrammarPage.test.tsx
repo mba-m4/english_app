@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getSyllabus, moveLesson } from '../api/curriculum'
-import { emptySlot, grammar } from '../test/curriculumFixtures'
+import { dueExercises, getSyllabus, moveLesson } from '../api/curriculum'
+import { dueExercise, emptySlot, grammar } from '../test/curriculumFixtures'
 import { renderWithQuery } from '../test/render'
 import { GrammarPage } from './GrammarPage'
 
@@ -11,6 +11,7 @@ vi.mock('../api/curriculum')
 beforeEach(() => {
   vi.mocked(getSyllabus).mockResolvedValue(grammar)
   vi.mocked(moveLesson).mockResolvedValue(emptySlot)
+  vi.mocked(dueExercises).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -25,6 +26,16 @@ describe('GrammarPage', () => {
     const next = screen.getByRole('link', { name: /次の講義/ })
     expect(next).toHaveAttribute('href', '/lessons/12')
     expect(next).toHaveTextContent('主語と動詞の一致')
+  })
+
+  it('offers the review due today', async () => {
+    vi.mocked(dueExercises).mockResolvedValue([dueExercise, { ...dueExercise, id: 2 }])
+    renderWithQuery(<GrammarPage />)
+
+    expect(await screen.findByRole('link', { name: /今日の復習 2問/ })).toHaveAttribute(
+      'href',
+      '/grammar/review',
+    )
   })
 
   it('lists every chapter with its lessons, their state and level', async () => {

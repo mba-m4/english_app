@@ -51,6 +51,25 @@ export function LessonPage() {
         </div>
       )}
 
+      {data.body !== null && (
+        <section aria-label="確認問題" className="space-y-2">
+          {data.exercise_count > 0 ? (
+            <Link
+              to={`/lessons/${data.id}/practice`}
+              className="block w-full rounded-full bg-accent py-3 text-center text-[15px] font-bold text-white hover:bg-accent-strong"
+            >
+              {`確認問題を解く（${data.exercise_count}問）`}
+            </Link>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-muted">
+              {
+                '確認問題はまだありません。Claude Desktop で「この講義の確認問題を作って」と頼むと追加されます。'
+              }
+            </p>
+          )}
+        </section>
+      )}
+
       {data.notes && (
         <section aria-label="補足・Q&A" className="rounded-2xl bg-line-soft/60 px-4 py-3">
           <h3 className="font-bold">補足・Q&A</h3>

@@ -1,4 +1,4 @@
-import type { Lesson, LessonSummary, Syllabus } from '../types/curriculum'
+import type { DueExercise, Exercise, Lesson, LessonSummary, Syllabus } from '../types/curriculum'
 
 const summary = (id: number, label: string, title: string, more: Partial<LessonSummary> = {}) => ({
   id,
@@ -81,6 +81,7 @@ export const lesson: Lesson = {
   notes: '### Q. the number of は？\n\n単数扱い。',
   read: false,
   updated_at: '2026-12-19T10:00:00',
+  exercise_count: 5,
   prev_id: 11,
   next_id: 13,
 }
@@ -96,4 +97,37 @@ export const emptySlot: Lesson = {
   notes: '',
   prev_id: 12,
   next_id: null,
+}
+
+const exercise = (id: number, more: Partial<Exercise>): Exercise => ({
+  id,
+  lesson_id: 12,
+  kind: 'fill',
+  prompt: '',
+  choices: [],
+  origin: '',
+  due_on: null,
+  ...more,
+})
+
+export const exercises: Exercise[] = [
+  exercise(1, { kind: 'choice', prompt: 'Everyone ___ here.', choices: ['is', 'are'] }),
+  exercise(2, { kind: 'fill', prompt: 'The number of students ___ (be) rising.' }),
+  exercise(3, {
+    kind: 'correct',
+    prompt: 'There is many disadvantages.',
+    origin: '12/18 の日記より',
+  }),
+  exercise(4, {
+    kind: 'reorder',
+    prompt: '私のオフィスの人たちは親切だ',
+    choices: ['The people', 'in my office', 'are', 'kind'],
+  }),
+  exercise(5, { kind: 'transform', prompt: '受動態に: They built this bridge in 1990.' }),
+]
+
+export const dueExercise: DueExercise = {
+  ...exercises[0],
+  due_on: '2026-12-19',
+  lesson: { id: 12, label: '第1章 2.', title: '主語と動詞の一致' },
 }

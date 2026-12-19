@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { getSyllabus, moveLesson } from '../api/curriculum'
+import { dueExercises, getSyllabus, moveLesson } from '../api/curriculum'
 import { ErrorAlert, PageHeader } from '../components/TileGrid'
 import { nextLesson, progressText } from '../lib/curriculum'
 import type { Chapter, LessonSummary } from '../types/curriculum'
@@ -99,6 +99,7 @@ export function GrammarPage() {
     queryFn: () => getSyllabus('grammar'),
   })
   const [sorting, setSorting] = useState(false)
+  const due = useQuery({ queryKey: ['due-exercises'], queryFn: dueExercises })
 
   if (syllabus.isError) return <ErrorAlert error={syllabus.error} />
   if (!syllabus.data) return <p className="text-muted">読み込み中…</p>
@@ -118,6 +119,17 @@ export function GrammarPage() {
           <span className="block text-sm opacity-90">次の講義</span>
           <span className="block text-xl font-bold">
             {next.label} {next.title}
+          </span>
+        </Link>
+      )}
+      {due.data && due.data.length > 0 && (
+        <Link
+          to="/grammar/review"
+          className="flex items-center justify-between rounded-2xl border border-accent px-5 py-4 hover:bg-accent-soft"
+        >
+          <span className="font-bold">今日の復習 {due.data.length}問</span>
+          <span aria-hidden="true" className="text-accent">
+            ›
           </span>
         </Link>
       )}
