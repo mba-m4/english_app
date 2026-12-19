@@ -271,6 +271,18 @@ class VocabApi:
     async def weak_points(self) -> list[dict[str, Any]]:
         return cast(list[dict[str, Any]], await self._request("GET", "/api/curriculum/weak-points"))
 
+    async def today(self) -> dict[str, Any]:
+        return cast(dict[str, Any], await self._request("GET", "/api/today"))
+
+    async def topics(self) -> list[dict[str, Any]]:
+        return cast(list[dict[str, Any]], await self._request("GET", "/api/ielts/topics"))
+
+    async def add_topic_words(
+        self, topic_id: int, words: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        path = f"/api/ielts/topics/{topic_id}/words"
+        return cast(list[dict[str, Any]], await self._request("POST", path, json=words))
+
     async def writing_prompts(self, part: str | None) -> list[dict[str, Any]]:
         params = {"part": part} if part else {}
         return cast(

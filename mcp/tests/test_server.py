@@ -57,6 +57,9 @@ async def test_offers_exactly_these_tools(server: MCPServer) -> None:
         "update_exercise",
         "delete_exercise",
         "show_weak_points",
+        "show_today_menu",
+        "show_ielts_topics",
+        "add_topic_words",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -242,6 +245,9 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
         "update_exercise",
         "delete_exercise",
         "show_weak_points",
+        "show_today_menu",
+        "show_ielts_topics",
+        "add_topic_words",
         "add_writing_prompts",
         "list_writing_prompts",
         "list_essays",
@@ -255,6 +261,9 @@ async def test_ielts_tools_carry_the_task_2_rubric_and_lesson_guide(
     assert "日本人が間違えやすい点" in lesson and "よくある失敗" in lesson
     assert "あなた専用" in (tools["add_lesson"].description or "")
     assert "lesson_id" in grading
+    today = tools["show_today_menu"].description or ""
+    assert "今日の授業を用意して" in today and "show_weak_points" in today
+    assert "コロケーション" in (tools["add_topic_words"].description or "")
     exercises = tools["add_exercises"].description or ""
     assert "answers" in exercises and "origin" in exercises
     prompts = tools["add_writing_prompts"].description or ""

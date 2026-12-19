@@ -10,7 +10,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from english_app_mcp import curriculum_tools, ielts_tools, tools
+from english_app_mcp import curriculum_tools, ielts_tools, today_tools, tools
 from english_app_mcp.client import VocabApi, api_base_url
 from english_app_mcp.ielts_tools import (
     EssayFeedbackInput,
@@ -48,6 +48,7 @@ next_lessons_to_write で次の空き枠を取り、write_lesson で本文を書
 講義を読んだユーザーの質問に答えたら、add_lesson_note で講義に残します。
 講義を書いたら、続けてその講義の確認問題を add_exercises で作ります。\
 「今週の振り返りをして」と言われたら show_weak_points で弱い講義を確かめます。
+「今日の授業を用意して」と言われたら、PREPARE の手順（show_today_menu の説明）で用意します。
 IELTS の練習のお題は add_writing_prompts で保存します。\
 ユーザーはアプリでお題を選んで書き、提出します。「エッセイを採点して」と言われたら \
 list_essays で採点待ちを確かめ、show_essay で読み、grade_essay で採点を保存します。"""
@@ -213,6 +214,32 @@ ADD_EXERCISES_DESCRIPTION = """\
 - explanation は「なぜその答えか」を日本語で1〜2文
 - ユーザーの日記・エッセイで実際に間違えた文（show_diary・show_essay）があれば、\
 correct の問題にして origin に出どころ（例: 12/18 の日記より）を書く"""
+
+SHOW_TODAY_DESCRIPTION = """\
+アプリの今日のメニュー（今日やることの順番と、終わったかどうか）を返します。\
+「今日の授業を用意して」「今日の勉強は？」と言われたら、まずこれを使います。
+PREPARE の手順:
+1. show_today_menu で今日の項目を見る。「用意が必要」と出た項目を用意する
+2. 英文法の講義が未作成なら、その講義#に write_lesson で本文を書き、\
+add_exercises で確認問題も作る。\
+書く前に show_weak_points と最近の日記（list_diaries・show_diary）を見て、\
+ユーザーの実際の間違いを例や確認問題（origin つき）に使う
+3. IELTS 語彙の用意が必要なら、show_ielts_topics で語の少ない話題を選び、\
+add_topic_words で10〜20語入れる
+4. ユーザーが「今日は○○を重点的に」と言ったら、それに合わせる\
+（目次にない補習なら「あなた専用」の章に add_lesson して書く）
+5. 最後に、今日のメニューを上から順に、何をどこでやるかを短く伝える\
+（用意したもの・アプリで開く場所・目安の時間）"""
+
+ADD_TOPIC_WORDS_DESCRIPTION = """\
+IELTS の話題（show_ielts_topics の #番号）に語彙を登録します。単語帳に入り、その話題の\
+学習テストで出題されます。すでにある語は重複せず、新しい例文だけ足されます。
+- 1回に10〜20語。CEFR B1〜C1（B2中心）で、その話題の IELTS ライティング・スピーキングで\
+実際に使える語。a / the / go のような基本語や A1〜A2 の語は入れない
+- 単語だけでなく、よく使うコロケーション・言い回し（kind=idiom。例: tackle climate change）も入れる
+- headword は辞書形、meaning_ja はこの話題での意味、part_of_speech と cefr も付ける
+- example_sentence は IELTS のエッセイで使える自然な1文（15〜25語）、example_translation は和訳
+- 先に show_ielts_topics（topic_id 指定）でその話題の登録済みの語を見て、重ならないようにする"""
 
 ADD_LESSON_DESCRIPTION = """\
 章に講義の枠を足します（本文はあとで write_lesson）。\
@@ -636,6 +663,41 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     async def show_weak_points() -> str:
         async with make_api() as api:
             return await curriculum_tools.show_weak_points(api)
+
+    @server.tool(
+        title="今日のメニューを見る",
+        description=SHOW_TODAY_DESCRIPTION,
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_today_menu() -> str:
+        async with make_api() as api:
+            return await today_tools.show_today_menu(api)
+
+    @server.tool(
+        title="IELTS の話題を見る",
+        description=(
+            "IELTS 語彙の12の話題を、登録語数・未学習の語数つきで返します。"
+            "topic_id を指定すると、その話題の登録済みの語の一覧も返します。"
+        ),
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_ielts_topics(
+        topic_id: Annotated[int | None, Field(description="話題の #番号（省略で全部）")] = None,
+    ) -> str:
+        async with make_api() as api:
+            return await today_tools.show_ielts_topics(api, topic_id)
+
+    @server.tool(
+        title="IELTS の話題に語彙を登録",
+        description=ADD_TOPIC_WORDS_DESCRIPTION,
+        annotations=writes,
+    )
+    async def add_topic_words(
+        topic_id: Annotated[int, Field(description="話題の #番号（show_ielts_topics）")],
+        words: Annotated[list[WordInput], Field(min_length=1, description="登録する語")],
+    ) -> str:
+        async with make_api() as api:
+            return await today_tools.add_topic_words(api, topic_id, words)
 
     @server.tool(
         title="講義に補足を残す",

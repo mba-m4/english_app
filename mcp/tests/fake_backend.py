@@ -20,6 +20,9 @@ class FakeBackend:
         self.chapters: dict[int, dict[str, Any]] = {}
         self.exercises: dict[int, dict[str, Any]] = {}
         self.weak: list[dict[str, Any]] = []
+        self.topics: list[dict[str, Any]] = []
+        self.topic_posts: list[tuple[int, list[str]]] = []
+        self.today: dict[str, Any] = {"minutes": 30, "total_minutes": 0, "items": []}
         self.prompts: dict[int, dict[str, Any]] = {}
         self.essays: dict[int, dict[str, Any]] = {}
 
@@ -69,6 +72,19 @@ class FakeBackend:
         path = request.url.path
         if path.startswith("/api/diaries"):
             return self._diary(request)
+        if path == "/api/today":
+            return httpx.Response(200, json=self.today)
+        if path == "/api/ielts/topics":
+            return httpx.Response(200, json=self.topics)
+        if path.startswith("/api/ielts/topics/"):
+            topic_id = int(path.split("/")[4])
+            words = json.loads(request.content)
+            self.topic_posts.append((topic_id, [w["headword"] for w in words]))
+            added = [
+                {"id": 100 + i, "kind": w.get("kind", "word"), "headword": w["headword"]}
+                for i, w in enumerate(words)
+            ]
+            return httpx.Response(201, json=added)
         if path.startswith("/api/ielts/"):
             return self._ielts(request)
         if path.startswith("/api/curriculum/"):
