@@ -161,6 +161,7 @@ def _read(db: Session, lesson: Lesson) -> LessonRead:
         notes=lesson.notes,
         read=lesson.read_at is not None,
         updated_at=lesson.updated_at,
+        exercise_count=len(lesson.exercises),
         prev_id=order[i - 1] if i > 0 else None,
         next_id=order[i + 1] if i + 1 < len(order) else None,
     )

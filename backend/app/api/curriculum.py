@@ -1,10 +1,18 @@
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.api.entries import DbSession
+from app.core.clock import get_today
 from app.schemas.curriculum import (
+    AttemptIn,
+    AttemptResult,
     Course,
+    DueExercise,
+    ExerciseIn,
+    ExerciseRead,
+    ExerciseUpdate,
     LessonIn,
     LessonMove,
     LessonNote,
@@ -12,10 +20,13 @@ from app.schemas.curriculum import (
     LessonUpdate,
     ReadMark,
     SyllabusRead,
+    WeakPoint,
 )
-from app.services import curriculum_service
+from app.services import curriculum_service, exercise_service
 
 router = APIRouter(prefix="/api/curriculum", tags=["curriculum"])
+
+Today = Annotated[date, Depends(get_today)]
 
 
 @router.get("/courses/{course}", response_model=SyllabusRead)
@@ -72,3 +83,52 @@ def add_note(lesson_id: int, note: LessonNote, db: DbSession) -> LessonRead:
 @router.put("/lessons/{lesson_id}/read", response_model=LessonRead)
 def mark_read(lesson_id: int, mark: ReadMark, db: DbSession) -> LessonRead:
     return curriculum_service.set_read(db, lesson_id, mark.read)
+
+
+@router.post(
+    "/lessons/{lesson_id}/exercises",
+    response_model=list[ExerciseRead],
+    status_code=status.HTTP_201_CREATED,
+)
+def add_exercises(lesson_id: int, data: list[ExerciseIn], db: DbSession) -> list[ExerciseRead]:
+    """Check questions Claude wrote for the lesson (through the MCP server)."""
+    return exercise_service.add(db, lesson_id, data)
+
+
+@router.get("/lessons/{lesson_id}/exercises", response_model=list[ExerciseRead])
+def lesson_exercises(lesson_id: int, db: DbSession) -> list[ExerciseRead]:
+    return exercise_service.for_lesson(db, lesson_id)
+
+
+@router.get("/exercises/due", response_model=list[DueExercise])
+def due_exercises(
+    db: DbSession,
+    today: Today,
+    on: date | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> list[DueExercise]:
+    """Exercises answered before that are due again (today unless another day is given)."""
+    return exercise_service.due(db, on or today, limit)
+
+
+@router.post("/exercises/{exercise_id}/attempts", response_model=AttemptResult)
+def answer_exercise(
+    exercise_id: int, data: AttemptIn, db: DbSession, today: Today
+) -> AttemptResult:
+    return exercise_service.answer(db, exercise_id, data.answer, today)
+
+
+@router.patch("/exercises/{exercise_id}", response_model=ExerciseRead)
+def update_exercise(exercise_id: int, data: ExerciseUpdate, db: DbSession) -> ExerciseRead:
+    return exercise_service.update(db, exercise_id, data)
+
+
+@router.delete("/exercises/{exercise_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_exercise(exercise_id: int, db: DbSession) -> None:
+    exercise_service.delete(db, exercise_id)
+
+
+@router.get("/weak-points", response_model=list[WeakPoint])
+def weak_points(db: DbSession) -> list[WeakPoint]:
+    """Lessons by how often they go wrong, for Claude to decide what to work on."""
+    return exercise_service.weak_points(db)

@@ -1,5 +1,5 @@
 from app.models.chat import ChatMessage, Conversation, WordCandidate
-from app.models.curriculum import CurriculumChapter, Lesson
+from app.models.curriculum import CurriculumChapter, Exercise, ExerciseAttempt, Lesson
 from app.models.diary import DiaryCorrection, DiaryEntry, DiaryModelNote, DiaryScore, DiaryWord
 from app.models.entry import (
     Entry,
@@ -25,6 +25,8 @@ __all__ = [
     "DiaryScore",
     "DiaryWord",
     "Entry",
+    "Exercise",
+    "ExerciseAttempt",
     "EntryEmbedding",
     "ExampleSentence",
     "Expression",

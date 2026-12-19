@@ -1,7 +1,7 @@
-from datetime import datetime
-from typing import Annotated, Literal
+from datetime import date, datetime
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.common import NonEmptyStr
 
@@ -61,6 +61,7 @@ class LessonRead(BaseModel):
     notes: str
     read: bool
     updated_at: datetime
+    exercise_count: int = 0
     prev_id: int | None
     next_id: int | None
 
@@ -97,3 +98,65 @@ class LessonNote(BaseModel):
 
 class ReadMark(BaseModel):
     read: bool
+
+
+ExerciseKind = Literal["choice", "fill", "correct", "reorder", "transform"]
+
+
+class ExerciseIn(BaseModel):
+    kind: ExerciseKind
+    prompt: NonEmptyStr
+    # choice: the options; reorder: the pieces in the right order (the app shuffles them).
+    choices: list[NonEmptyStr] = []
+    # Every answer to accept; the first is the one shown.
+    answers: Annotated[list[NonEmptyStr], Field(min_length=1)]
+    explanation: str = ""
+    origin: str = ""
+
+    @model_validator(mode="after")
+    def _choices_where_needed(self) -> Self:
+        if self.kind in ("choice", "reorder") and len(self.choices) < 2:
+            raise ValueError("choice と reorder には choices が2つ以上必要です")
+        return self
+
+
+class ExerciseUpdate(BaseModel):
+    prompt: NonEmptyStr | None = None
+    choices: list[NonEmptyStr] | None = None
+    answers: Annotated[list[NonEmptyStr], Field(min_length=1)] | None = None
+    explanation: str | None = None
+
+
+class ExerciseRead(BaseModel):
+    """A question as the learner sees it: no answers until answered."""
+
+    id: int
+    lesson_id: int
+    kind: ExerciseKind
+    prompt: str
+    choices: list[str]
+    origin: str
+    due_on: date | None
+
+
+class DueExercise(ExerciseRead):
+    lesson: LessonRef
+
+
+class AttemptIn(BaseModel):
+    answer: str
+
+
+class AttemptResult(BaseModel):
+    correct: bool
+    answers: list[str]
+    explanation: str
+    due_on: date
+
+
+class WeakPoint(BaseModel):
+    lesson: LessonRef
+    attempts: int
+    misses: int
+    # Fixes in diaries and essays that point to this lesson.
+    corrections: int
