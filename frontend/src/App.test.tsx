@@ -11,6 +11,7 @@ import { renderWithQuery } from './test/render'
 import { hungryDetail, overview } from './test/vocabFixtures'
 
 vi.mock('./api/diary')
+vi.mock('./api/today')
 vi.mock('./api/entries')
 vi.mock('./api/study')
 vi.mock('./api/settings')
@@ -122,6 +123,7 @@ describe('App', () => {
       time_limit_seconds: null,
       session_size: 20,
       auto_explanation: 'missed',
+      daily_minutes: 30,
       available_models: [],
       api_keys: [],
     })

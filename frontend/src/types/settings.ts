@@ -33,6 +33,9 @@ export interface KeyCheck {
 /** When the quiz shows the AI explanation by itself: always, after a miss, or never (button only). */
 export type AutoExplanation = 'always' | 'missed' | 'never'
 
+/** Minutes a day today's menu is sized for. */
+export type DailyMinutes = 15 | 30 | 60
+
 export interface AppSettings {
   ai_model: AiModel
   daily_goal: number
@@ -40,6 +43,7 @@ export interface AppSettings {
   time_limit_seconds: TimeLimit | null
   session_size: SessionSize
   auto_explanation: AutoExplanation
+  daily_minutes: DailyMinutes
   available_models: AiModelOption[]
   api_keys: ApiKeyStatus[]
 }
@@ -47,7 +51,12 @@ export interface AppSettings {
 export type SettingsUpdate = Partial<
   Pick<
     AppSettings,
-    'ai_model' | 'daily_goal' | 'time_limit_seconds' | 'session_size' | 'auto_explanation'
+    | 'ai_model'
+    | 'daily_goal'
+    | 'time_limit_seconds'
+    | 'session_size'
+    | 'auto_explanation'
+    | 'daily_minutes'
   > & {
     /** A key to keep; null removes the one entered in the app. */
     anthropic_api_key: string | null

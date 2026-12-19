@@ -6,6 +6,7 @@ import { listDiaries } from '../api/diary'
 import { getStudyProgress } from '../api/study'
 import { getVocabOverview } from '../api/vocab'
 import { ProgressRing } from '../components/ProgressRing'
+import { TodayMenu } from '../components/TodayMenu'
 import { progressText } from '../lib/curriculum'
 import { formatBand } from '../lib/diary'
 import type { RecallCounts } from '../types/study'
@@ -90,6 +91,7 @@ export function HomePage() {
   return (
     <div className="space-y-5">
       <h2 className="text-[26px] font-bold tracking-wide">英語アプリ</h2>
+      <TodayMenu />
       <ul className="space-y-3">
         {courses.map((course) => (
           <li key={course.to}>

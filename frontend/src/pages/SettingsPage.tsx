@@ -10,6 +10,7 @@ import type {
   ApiKeyStatus,
   AppSettings,
   AutoExplanation,
+  DailyMinutes,
   SettingsUpdate,
 } from '../types/settings'
 
@@ -34,6 +35,48 @@ const AUTO_EXPLANATION_OPTIONS: { value: AutoExplanation; label: string; detail:
   },
   { value: 'never', label: '生成しない', detail: '「AIの解説を見る」を押したときだけ表示' },
 ]
+
+const DAILY_MINUTES: { value: DailyMinutes; detail: string }[] = [
+  { value: 15, detail: '単語・文法の復習・講義1つ。平日の英作文はなし' },
+  { value: 30, detail: '＋月水金は英語日記' },
+  { value: 60, detail: '単語・講義を倍に、火木は IELTS Task 2' },
+]
+
+/** Minutes a day, which sizes today's menu on the home screen. */
+function DailyMinutesPicker({ value }: { value: DailyMinutes }) {
+  const save = useSaveSettings()
+  return (
+    <div className="space-y-1.5">
+      <span id="daily-minutes-label" className="block text-sm font-bold text-ink-soft">
+        1日の学習時間
+      </span>
+      <div
+        role="radiogroup"
+        aria-labelledby="daily-minutes-label"
+        className="divide-y divide-line-soft rounded-2xl border border-line"
+      >
+        {DAILY_MINUTES.map((option) => (
+          <label key={option.value} className="flex cursor-pointer items-start gap-3 px-4 py-3">
+            <input
+              type="radio"
+              name="daily-minutes"
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => save.mutate({ daily_minutes: option.value })}
+              className="mt-1 accent-accent"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{option.value}分</span>
+              <span className="block text-sm text-muted">{option.detail}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">ホームの「今日のメニュー」の量が変わります。</p>
+      {save.isError && <ErrorAlert error={save.error} />}
+    </div>
+  )
+}
 
 /** When the quiz shows a word's AI explanation without its button. */
 function AutoExplanationPicker({ value }: { value: AutoExplanation }) {
@@ -116,6 +159,7 @@ export function SettingsPage() {
           </section>
           <section className="space-y-3">
             <h3 className="font-medium">学習</h3>
+            <DailyMinutesPicker value={settings.data.daily_minutes} />
             <AutoExplanationPicker value={settings.data.auto_explanation} />
             <p className="text-sm text-muted">
               1日の目標・1回の問題数・制限時間は
