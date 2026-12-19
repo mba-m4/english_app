@@ -8,7 +8,7 @@ import { ErrorAlert, PageHeader, TileGrid } from '../components/TileGrid'
 
 export function VocabScenesPage() {
   const overview = useQuery({ queryKey: ['vocab-overview'], queryFn: getVocabOverview })
-  const tags = overview.data?.tags
+  const tags = overview.data?.tags.filter((tag) => tag.kind !== 'ielts')
   const progress = useQuery({ queryKey: ['study-progress'], queryFn: getStudyProgress }).data
 
   return (

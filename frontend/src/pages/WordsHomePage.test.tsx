@@ -47,6 +47,16 @@ describe('WordsHomePage', () => {
     expect(screen.queryByText('hungry')).not.toBeInTheDocument()
   })
 
+  it('opens the IELTS topics', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    renderWithQuery(<WordsHomePage />)
+
+    expect(await screen.findByRole('link', { name: /IELTS 話題別/ })).toHaveAttribute(
+      'href',
+      '/vocab/ielts',
+    )
+  })
+
   it('links to the words registered today with their count', async () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
     vi.mocked(listVocab).mockResolvedValue({ items: [], total: 4, page: 1, page_size: 1 })

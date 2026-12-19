@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { moveBoardCard } from '../api/study'
 import { deleteVocab, explainVocab, getVocab, updateVocab, type VocabUpdate } from '../api/vocab'
 import { ExampleList } from '../components/ExampleList'
@@ -185,6 +185,22 @@ export function VocabDetailPage() {
             onChange={(tagIds) => update.mutate({ tag_ids: tagIds })}
           />
         </div>
+        {data.tags.some((t) => t.kind === 'ielts') && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-bold text-ink-soft">IELTS 話題</span>
+            {data.tags
+              .filter((t) => t.kind === 'ielts')
+              .map((t) => (
+                <Link
+                  key={t.id}
+                  to={`/vocab?tag_id=${t.id}`}
+                  className="rounded-full bg-accent-soft px-3 py-1 text-accent-strong hover:underline"
+                >
+                  {t.name}
+                </Link>
+              ))}
+          </p>
+        )}
         {update.isError && <ErrorAlert error={update.error} />}
       </section>
 

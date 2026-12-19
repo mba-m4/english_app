@@ -1,4 +1,4 @@
-import type { Essay, EssaySummary, WritingPart, WritingPrompt } from '../types/ielts'
+import type { Essay, EssaySummary, Topic, WritingPart, WritingPrompt } from '../types/ielts'
 import { buildUrl, request } from './client'
 
 export function listPrompts(part: WritingPart): Promise<WritingPrompt[]> {
@@ -26,4 +26,8 @@ export function submitEssay(data: {
 
 export function deleteEssay(id: number): Promise<void> {
   return request(buildUrl(`/api/ielts/essays/${id}`), { method: 'DELETE' })
+}
+
+export function listTopics(): Promise<Topic[]> {
+  return request(buildUrl('/api/ielts/topics'))
 }

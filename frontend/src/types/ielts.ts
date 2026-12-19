@@ -50,3 +50,20 @@ export interface Essay {
   feedback: Feedback | null
   words: DiaryWord[]
 }
+
+export interface TopicWord {
+  id: number
+  kind: 'word' | 'idiom'
+  headword: string
+}
+
+/** An IELTS vocabulary topic: Claude adds its words, studied like the word book. */
+export interface Topic {
+  id: number
+  name: string
+  english: string
+  count: number
+  /** Words not studied yet. */
+  new_count: number
+  words: TopicWord[]
+}

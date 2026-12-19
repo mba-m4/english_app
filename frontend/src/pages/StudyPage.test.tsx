@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getStudyOverview, reviewStudyItem, startStudySession } from '../api/study'
+import { listTopics } from '../api/ielts'
 import { updateSettings } from '../api/settings'
 import { listTags } from '../api/tags'
 import { explainVocab, fillConfusables, fillPronunciations, getVocab } from '../api/vocab'
@@ -18,6 +19,7 @@ vi.mock('../api/settings')
 vi.mock('../api/tags')
 vi.mock('../api/vocab')
 vi.mock('../lib/sound')
+vi.mock('../api/ielts')
 
 const overview: StudyOverview = {
   total: 5,
@@ -102,6 +104,16 @@ afterEach(() => {
 })
 
 describe('StudyPage', () => {
+  it('names an IELTS topic chosen from the menu as the range', async () => {
+    vi.mocked(listTopics).mockResolvedValue([
+      { id: 21, name: '教育', english: 'Education', count: 3, new_count: 3, words: [] },
+    ])
+    renderWithQuery(<StudyPage />, { route: '/study?tag_id=21' })
+
+    const range = await screen.findByRole('combobox', { name: '学習する範囲' })
+    await waitFor(() => expect(range).toHaveDisplayValue('IELTS 教育'))
+  })
+
   it('offers the same four learning states as the word board', async () => {
     renderWithQuery(<StudyPage />)
 

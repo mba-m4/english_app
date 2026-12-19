@@ -24,6 +24,7 @@ import { TagsPage } from './pages/TagsPage'
 import { VocabCefrPage } from './pages/VocabCefrPage'
 import { VocabDetailPage } from './pages/VocabDetailPage'
 import { VocabListPage } from './pages/VocabListPage'
+import { VocabIeltsPage } from './pages/VocabIeltsPage'
 import { VocabScenesPage } from './pages/VocabScenesPage'
 import { WordsHomePage } from './pages/WordsHomePage'
 
@@ -91,6 +92,7 @@ function App() {
           <Route path="/vocab" element={<VocabListPage />} />
           <Route path="/vocab/cefr" element={<VocabCefrPage />} />
           <Route path="/vocab/scenes" element={<VocabScenesPage />} />
+          <Route path="/vocab/ielts" element={<VocabIeltsPage />} />
           <Route path="/vocab/:id" element={<VocabDetailPage />} />
           {/* その他 was folded into the 設定 tab; old links still work. */}
           <Route path="/more" element={<Navigate to="/settings" replace />} />

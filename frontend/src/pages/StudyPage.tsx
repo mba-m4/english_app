@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getStudyOverview, startStudySession } from '../api/study'
+import { listTopics } from '../api/ielts'
 import { listTags } from '../api/tags'
 import { fillConfusables, fillPronunciations } from '../api/vocab'
 import { QuizRunner, type AnsweredItem } from '../components/study/QuizRunner'
@@ -9,11 +10,26 @@ import { SessionSummary } from '../components/study/SessionSummary'
 import { StudyHome } from '../components/study/StudyHome'
 import { isWholeBook, parseSlice, sliceQuery, sliceTitle } from '../lib/slice'
 import type { TagWithCount } from '../types/entry'
+import type { Topic } from '../types/ielts'
 import type { QuizItem, SessionRequest, StudySlice } from '../types/study'
 import { CEFR_LEVELS } from '../types/vocab'
 
+/** A scene's name, or an IELTS topic's as "IELTS 教育". */
+function tagName(id: number | undefined, tags: TagWithCount[], topics: Topic[]) {
+  const topic = topics.find((t) => t.id === id)
+  return topic ? `IELTS ${topic.name}` : tags.find((t) => t.id === id)?.name
+}
+
 /** The sections of the word book, as on the home tiles, to pick what to study. */
-function RangePicker({ slice, tags }: { slice: StudySlice; tags: TagWithCount[] }) {
+function RangePicker({
+  slice,
+  tags,
+  topics,
+}: {
+  slice: StudySlice
+  tags: TagWithCount[]
+  topics: Topic[]
+}) {
   const [, setSearchParams] = useSearchParams()
   const current = sliceQuery(slice)
   const groups: { label?: string; options: { value: string; label: string }[] }[] = [
@@ -51,9 +67,7 @@ function RangePicker({ slice, tags }: { slice: StudySlice; tags: TagWithCount[] 
       >
         {/* A combination opened from a word list, e.g. a level within a scene. */}
         {!known && (
-          <option value={current}>
-            {sliceTitle(slice, tags.find((t) => t.id === slice.tagId)?.name)}
-          </option>
+          <option value={current}>{sliceTitle(slice, tagName(slice.tagId, tags, topics))}</option>
         )}
         {groups.map((group, i) =>
           group.label
@@ -112,6 +126,7 @@ export function StudyPage() {
     placeholderData: keepPreviousData,
   })
   const tags = useQuery({ queryKey: ['tags'], queryFn: listTags })
+  const topics = useQuery({ queryKey: ['ielts-topics'], queryFn: listTopics })
   // Words registered since the last visit get their pronunciation and look-alike
   // wrong choices in the background.
   useQuery({
@@ -155,7 +170,9 @@ export function StudyPage() {
   return (
     <div className="space-y-4">
       <h2 className="text-[26px] font-bold tracking-wide">学習</h2>
-      {phase.name === 'home' && <RangePicker slice={slice} tags={tags.data ?? []} />}
+      {phase.name === 'home' && (
+        <RangePicker slice={slice} tags={tags.data ?? []} topics={topics.data ?? []} />
+      )}
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">

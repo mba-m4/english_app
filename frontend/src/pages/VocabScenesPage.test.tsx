@@ -29,6 +29,17 @@ describe('VocabScenesPage', () => {
     expect(screen.getByRole('link', { name: 'シーンを管理' })).toHaveAttribute('href', '/tags')
   })
 
+  it('leaves the IELTS topics to their own page', async () => {
+    vi.mocked(getVocabOverview).mockResolvedValue({
+      ...overview,
+      tags: [...overview.tags, { id: 9, name: '教育', color: '#2F6E58', kind: 'ielts', count: 3 }],
+    })
+    renderWithQuery(<VocabScenesPage />)
+
+    await screen.findByRole('link', { name: /日常/ })
+    expect(screen.queryByRole('link', { name: /教育/ })).toBeNull()
+  })
+
   it('shows how far each scene is learned', async () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
     renderWithQuery(<VocabScenesPage />)

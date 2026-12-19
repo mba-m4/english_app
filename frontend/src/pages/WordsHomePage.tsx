@@ -44,6 +44,7 @@ export function WordsHomePage() {
       detail: count(data?.kinds.idiom, '件'),
       progress: progress?.kinds.idiom,
     },
+    { to: '/vocab/ielts', title: 'IELTS 話題別', detail: '教育・環境・技術など12の話題' },
     { to: '/new', title: '翻訳する', detail: '調べた英語を単語帳に', accent: true },
   ]
 

@@ -30,6 +30,8 @@ export interface Tag {
   id: number
   name: string
   color: string
+  /** The learner's own scene, or an IELTS topic (kept apart from the scenes). */
+  kind?: 'scene' | 'ielts'
 }
 
 export interface TagWithCount extends Tag {

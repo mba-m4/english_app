@@ -47,6 +47,19 @@ const explanation = {
 }
 
 describe('VocabDetailPage', () => {
+  it('names the IELTS topics the word belongs to', async () => {
+    vi.mocked(getVocab).mockResolvedValue({
+      ...hungryDetail,
+      tags: [{ id: 21, name: '健康', color: '#2F6E58', kind: 'ielts' }],
+    })
+    setup()
+
+    expect(await screen.findByRole('link', { name: '健康' })).toHaveAttribute(
+      'href',
+      '/vocab?tag_id=21',
+    )
+  })
+
   it('shows the saved AI explanation without asking the AI', async () => {
     vi.mocked(getVocab).mockResolvedValue({ ...hungryDetail, explanation })
     setup()
