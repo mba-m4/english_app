@@ -150,5 +150,7 @@ npx @modelcontextprotocol/inspector uv --directory "$PWD" run english-app-mcp
 | `add_lesson_note` | 講義を読んで質問したことと答えを、講義の「補足・Q&A」に残す |
 | `add_lesson` | 弱点に合わせた補習を「あなた専用」の章に足す（ほかの章はユーザーが頼んだときだけ） |
 | `update_lesson` / `move_lesson` / `delete_lesson` | 目次の枠を直す・並べ替える・消す（ユーザーが頼んだときだけ） |
+| `add_exercises` / `show_exercises` / `update_exercise` / `delete_exercise` | 講義の確認問題（選択・穴埋め・誤文訂正・並べ替え・書き換え）を作る・見る・直す。講義を書いたら続けて作る |
+| `show_weak_points` | 間違いの多い講義（確認問題のミス＋添削の講義番号）。「今週の振り返りをして」で使う |
 
 日記の添削（`save_diary`）とエッセイの採点（`grade_essay`）では、文法の直しに当たる講義の番号（`lesson_id`）を付けます。アプリでは直しの下に講義へのリンクが出て、弱点を講義ごとに数えられます。
