@@ -57,12 +57,18 @@ class Entry(Base):
     )
 
 
+# A scene of the learner's own life, or an IELTS topic (kept apart from the scenes).
+TAG_KINDS = ("scene", "ielts")
+
+
 class Tag(Base):
     __tablename__ = "tags"
+    __table_args__ = (CheckConstraint(_in("kind", TAG_KINDS), name="ck_tags_kind"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(Text, unique=True)
     color: Mapped[str] = mapped_column(String, default="#2F6E58", server_default="#2F6E58")
+    kind: Mapped[str] = mapped_column(String, default="scene", server_default="scene")
 
     entries: Mapped[list[Entry]] = relationship(
         secondary=entry_tags, back_populates="tags", passive_deletes=True

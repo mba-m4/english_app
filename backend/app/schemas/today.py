@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-TodayKey = Literal["words", "grammar_review", "lesson", "diary", "essay", "review"]
+TodayKey = Literal["words", "grammar_review", "lesson", "ielts_vocab", "diary", "essay", "review"]
 
 
 class TodayItem(BaseModel):

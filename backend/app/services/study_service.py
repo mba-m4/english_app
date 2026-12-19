@@ -536,7 +536,7 @@ def get_progress(db: Session, today: date) -> StudyProgress:
         cefr[vocab.cefr or "none"][state] += 1
         for tag in vocab.tags:
             tags.setdefault(tag.id, _no_counts())[state] += 1
-        if vocab.tags:
+        if any(tag.kind == "scene" for tag in vocab.tags):
             tagged[state] += 1
         if since is not None and vocab.created_at >= since:
             added_today[state] += 1

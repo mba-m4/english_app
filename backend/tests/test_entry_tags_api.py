@@ -25,7 +25,7 @@ def test_create_entry_with_tags_returns_them_sorted_by_name(client: TestClient) 
     assert response.status_code == 201
     tags = response.json()["tags"]
     assert [t["name"] for t in tags] == sorted(["職場", "感情"])
-    assert set(tags[0]) == {"id", "name", "color"}
+    assert set(tags[0]) == {"id", "name", "color", "kind"}
     detail = client.get(f"/api/entries/{response.json()['id']}").json()
     assert detail["tags"] == tags
 

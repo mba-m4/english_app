@@ -297,7 +297,7 @@ def overview(db: Session) -> VocabOverview:
             "cefr": {level: levels.get(level, 0) for level in CEFR_LEVELS}
             | {"none": levels.get(None, 0)},
             "tags": [
-                TagCount(id=tag.id, name=tag.name, color=tag.color, count=count)
+                TagCount(id=tag.id, name=tag.name, color=tag.color, kind=tag.kind, count=count)
                 for tag, count in tag_counts
             ],
         }

@@ -68,7 +68,9 @@ def _with_count(tag: Tag, entry_count: int, vocab_count: int) -> TagWithCount:
 def list_tags(db: Session) -> list[TagWithCount]:
     entry_count = _tagged_count_of(entry_tags, Tag.id).correlate(Tag)
     vocab_count = _tagged_count_of(vocab_tags, Tag.id).correlate(Tag)
-    rows = db.execute(select(Tag, entry_count, vocab_count).order_by(Tag.name)).all()
+    rows = db.execute(
+        select(Tag, entry_count, vocab_count).where(Tag.kind == "scene").order_by(Tag.name)
+    ).all()
     return [_with_count(tag, entries, words) for tag, entries, words in rows]
 
 

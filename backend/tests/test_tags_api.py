@@ -74,7 +74,7 @@ def test_rename_tag_and_change_color(client: TestClient) -> None:
     response = client.patch(f"/api/tags/{tag_id}", json={"name": " 職場 ", "color": "#AA3300"})
 
     assert response.status_code == 200
-    assert response.json() == {"id": tag_id, "name": "職場", "color": "#AA3300"}
+    assert response.json() == {"id": tag_id, "name": "職場", "color": "#AA3300", "kind": "scene"}
 
 
 def test_rename_tag_to_an_existing_name_conflicts(client: TestClient) -> None:

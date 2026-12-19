@@ -33,7 +33,9 @@ def suggest(
     embedder: EmbedderDep,
 ) -> SuggestResponse:
     model = settings_service.get_settings(db).ai_model
-    tag_ids = {tag.name: tag.id for tag in db.scalars(select(Tag).order_by(Tag.id))}
+    # Only the learner's scenes: IELTS topics are for the words Claude picks per topic.
+    scenes = select(Tag).where(Tag.kind == "scene").order_by(Tag.id)
+    tag_ids = {tag.name: tag.id for tag in db.scalars(scenes)}
     suggestion = suggest_expressions(
         llms.for_model(model),
         data.text,

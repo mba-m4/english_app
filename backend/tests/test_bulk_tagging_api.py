@@ -26,6 +26,7 @@ def test_add_tag_to_several_entries_keeps_their_other_tags(client: TestClient) -
         "id": work,
         "name": "仕事",
         "color": "#2F6E58",
+        "kind": "scene",
         "entry_count": 2,
         "vocab_count": 0,
     }

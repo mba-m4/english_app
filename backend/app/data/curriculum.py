@@ -178,3 +178,19 @@ IELTS_CHAPTERS: list[tuple[str, str]] = [
     ("speaking_part2", "Speaking Part 2"),
     ("speaking_part3", "Speaking Part 3"),
 ]
+
+# IELTS topics for vocabulary (Japanese name, English name), in the order they are taken.
+IELTS_TOPICS: list[tuple[str, str]] = [
+    ("教育", "Education"),
+    ("環境", "Environment"),
+    ("技術", "Technology"),
+    ("健康", "Health"),
+    ("仕事", "Work"),
+    ("都市", "Cities"),
+    ("犯罪と法", "Crime and Law"),
+    ("政府と社会", "Government and Society"),
+    ("メディア", "Media"),
+    ("文化と旅行", "Culture and Travel"),
+    ("家族", "Family"),
+    ("消費", "Consumerism"),
+]

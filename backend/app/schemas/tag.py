@@ -18,6 +18,8 @@ class TagRead(BaseModel):
     id: int
     name: str
     color: str
+    # "scene" (the learner's own) or "ielts" (an IELTS topic).
+    kind: str = "scene"
 
 
 class TagWithCount(TagRead):

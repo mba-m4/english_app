@@ -1,6 +1,10 @@
-from fastapi import APIRouter, status
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, status
 
 from app.api.entries import DbSession
+from app.core.clock import get_today
 from app.schemas.ielts import (
     EssayFeedbackIn,
     EssayIn,
@@ -9,11 +13,16 @@ from app.schemas.ielts import (
     EssaySummary,
     PromptIn,
     PromptRead,
+    TopicRead,
+    TopicWord,
+    TopicWordIn,
     WritingPart,
 )
 from app.services import ielts_service
 
 router = APIRouter(prefix="/api/ielts", tags=["ielts"])
+
+Today = Annotated[date, Depends(get_today)]
 
 
 @router.get("/prompts", response_model=list[PromptRead])
@@ -56,3 +65,17 @@ def grade_essay(essay_id: int, data: EssayFeedbackIn, db: DbSession) -> EssayRea
 @router.delete("/essays/{essay_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_essay(essay_id: int, db: DbSession) -> None:
     ielts_service.delete_essay(db, essay_id)
+
+
+@router.get("/topics", response_model=list[TopicRead])
+def list_topics(db: DbSession, today: Today) -> list[TopicRead]:
+    """The IELTS vocabulary topics with their words (laid out on first look)."""
+    return ielts_service.topics(db, today)
+
+
+@router.post(
+    "/topics/{topic_id}/words", response_model=list[TopicWord], status_code=status.HTTP_201_CREATED
+)
+def add_topic_words(topic_id: int, words: list[TopicWordIn], db: DbSession) -> list[TopicWord]:
+    """Words Claude picked for the topic, with an IELTS-style example sentence each."""
+    return ielts_service.add_topic_words(db, topic_id, words)

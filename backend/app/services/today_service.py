@@ -7,13 +7,21 @@ from sqlalchemy.orm import Session
 
 from app.models import DiaryEntry, ExerciseAttempt, IeltsEssay, Lesson
 from app.schemas.today import TodayItem, TodayMenu
-from app.services import curriculum_service, exercise_service, settings_service, study_service
+from app.services import (
+    curriculum_service,
+    exercise_service,
+    ielts_service,
+    settings_service,
+    study_service,
+)
 from app.services.study_service import _local_date
 
 # Per minutes a day: words to study, lessons to read, minutes the words take.
 WORDS = {15: 10, 30: 20, 60: 40}
 LESSONS = {15: 1, 30: 1, 60: 2}
 WORD_MINUTES = {15: 5, 30: 8, 60: 15}
+# New IELTS topic words a day.
+TOPIC_WORDS = {15: 5, 30: 10, 60: 15}
 # Weekday (Monday = 0) to the writing of the day; weekends are a review with Claude.
 WRITING = {
     15: {},
@@ -84,6 +92,44 @@ def _lessons(db: Session, today: date, minutes: int) -> list[TodayItem]:
     ]
 
 
+def _topic_words(db: Session, today: date, minutes: int) -> TodayItem | None:
+    """New words of one IELTS topic, a different topic each day."""
+    topics = ielts_service.topics(db, today)
+    if not any(t.count for t in topics):
+        return TodayItem(
+            key="ielts_vocab",
+            title="IELTS 語彙",
+            detail="話題別（教育・環境・技術など）の語彙",
+            minutes=5,
+            to="/vocab/ielts",
+            done=False,
+            hint="Claude Desktop で「IELTS の語彙を用意して」と頼むと、話題ごとに単語が入ります",
+        )
+    items = study_service.ensure_study_items(db, today)
+    studied_today = {
+        i.vocab_item_id
+        for i in items
+        if i.last_reviewed_at and _local_date(i.last_reviewed_at) == today
+    }
+    candidates = [
+        (t, sum(1 for w in t.words if w.id in studied_today))
+        for t in topics
+        if t.new_count or any(w.id in studied_today for w in t.words)
+    ]
+    if not candidates:
+        return None
+    topic, done_today = candidates[today.toordinal() % len(candidates)]
+    planned = min(topic.new_count + done_today, TOPIC_WORDS[minutes])
+    return TodayItem(
+        key="ielts_vocab",
+        title="IELTS 語彙",
+        detail=f"「{topic.name}」の新しい単語 {planned}語",
+        minutes=5 if minutes == 15 else 8,
+        to=f"/study?tag_id={topic.id}",
+        done=done_today >= planned,
+    )
+
+
 def _writing(db: Session, today: date, minutes: int) -> TodayItem | None:
     weekday = today.weekday()
     if weekday >= 5:
@@ -131,6 +177,9 @@ def menu(db: Session, today: date) -> TodayMenu:
         if item is not None
     ]
     items += _lessons(db, today, minutes)
+    topic_words = _topic_words(db, today, minutes)
+    if topic_words is not None:
+        items.append(topic_words)
     writing = _writing(db, today, minutes)
     if writing is not None:
         items.append(writing)

@@ -53,8 +53,8 @@ def test_a_monday_of_thirty_minutes_goes_words_lesson_then_the_diary(
     menu = _menu(client)
 
     assert menu["minutes"] == 30
-    assert _keys(menu) == ["words", "lesson", "diary"]
-    words, next_lesson, diary = menu["items"]
+    assert _keys(menu) == ["words", "lesson", "ielts_vocab", "diary"]
+    words, next_lesson, _, diary = menu["items"]
     assert words["to"] == "/study" and "新しい単語 1語" in words["detail"]
     assert next_lesson["to"] == f"/lessons/{lesson['id']}"
     assert next_lesson["title"] == "英文法"

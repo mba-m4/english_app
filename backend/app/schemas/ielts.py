@@ -13,6 +13,7 @@ from app.schemas.diary import (
     ModelNoteIn,
     ModelNoteRead,
 )
+from app.schemas.vocab import VocabKind, WordRegistration
 
 IeltsPart = Literal[
     "writing_task1",
@@ -97,3 +98,23 @@ class EssayRead(BaseModel):
     graded_at: datetime | None
     feedback: EssayFeedbackRead | None
     words: list[DiaryWordRead]
+
+
+class TopicWord(BaseModel):
+    id: int
+    kind: VocabKind
+    headword: str
+
+
+class TopicRead(BaseModel):
+    id: int
+    name: str
+    english: str
+    count: int
+    # Words not studied yet.
+    new_count: int
+    # Every word of the topic, so Claude does not add one twice.
+    words: list[TopicWord]
+
+
+TopicWordIn = WordRegistration

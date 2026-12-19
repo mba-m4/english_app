@@ -1,14 +1,15 @@
 """The IELTS course: prompts from Claude, essays written here and graded by Claude."""
 
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from fastapi import status
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, object_session
 
 from app.core.errors import AppError
-from app.models import IeltsEssay, IeltsEssayWord, IeltsPrompt, VocabContext
+from app.data.curriculum import IELTS_TOPICS
+from app.models import IeltsEssay, IeltsEssayWord, IeltsPrompt, Tag, VocabContext, VocabItem
 from app.schemas.diary import DiaryCorrectionRead, DiaryWordIn, DiaryWordRead, ModelNoteRead
 from app.schemas.ielts import (
     EssayFeedbackIn,
@@ -19,10 +20,12 @@ from app.schemas.ielts import (
     EssaySummary,
     PromptIn,
     PromptRead,
+    TopicRead,
+    TopicWord,
     WritingPart,
 )
 from app.schemas.vocab import WordRegistration
-from app.services import curriculum_service, vocab_service
+from app.services import curriculum_service, study_service, vocab_service
 from app.services.diary_service import known_lessons, overall_band
 
 # Words as IELTS counts them: "don't", "well-known" and "2026" are one word each.
@@ -223,3 +226,65 @@ def delete_essay(db: Session, essay_id: int) -> None:
     db.execute(update(VocabContext).where(VocabContext.essay_id == essay_id).values(essay_id=None))
     db.delete(essay)
     db.commit()
+
+
+# Topic vocabulary
+
+
+def topic_tags(db: Session) -> list[Tag]:
+    """The IELTS topics in order, created as tags (kind "ielts") on first use."""
+    tags = list(db.scalars(select(Tag).where(Tag.kind == "ielts").order_by(Tag.id)))
+    if tags:
+        return tags
+    taken = set(db.scalars(select(Tag.name)))
+    for name, _ in IELTS_TOPICS:
+        db.add(Tag(name=name if name not in taken else f"{name}（IELTS）", kind="ielts"))
+    db.commit()
+    return list(db.scalars(select(Tag).where(Tag.kind == "ielts").order_by(Tag.id)))
+
+
+def topics(db: Session, today: date) -> list[TopicRead]:
+    tags = topic_tags(db)
+    new_words = {
+        item.vocab_item_id
+        for item in study_service.ensure_study_items(db, today)
+        if study_service.status_of(item, today) == "new"
+    }
+    english = dict(IELTS_TOPICS)
+    read = []
+    for tag in tags:
+        words = list(
+            db.scalars(
+                select(VocabItem).where(VocabItem.tags.any(Tag.id == tag.id)).order_by(VocabItem.id)
+            )
+        )
+        read.append(
+            TopicRead(
+                id=tag.id,
+                name=tag.name,
+                english=english.get(tag.name.removesuffix("（IELTS）"), ""),
+                count=len(words),
+                new_count=sum(1 for v in words if v.id in new_words),
+                words=[
+                    TopicWord(id=v.id, kind=v.kind, headword=v.headword)  # type: ignore[arg-type]
+                    for v in words
+                ],
+            )
+        )
+    return read
+
+
+def add_topic_words(db: Session, topic_id: int, words: list[WordRegistration]) -> list[TopicWord]:
+    """Register the words (a known one gets the new sentence) and put them in the topic."""
+    tag = db.get(Tag, topic_id)
+    if tag is None or tag.kind != "ielts":
+        raise NotFoundError("話題")
+    added = []
+    for word in words:
+        item = vocab_service.register_word(db, word, source="mcp", commit=False)
+        db.flush()
+        if tag not in item.tags:
+            item.tags.append(tag)
+        added.append(TopicWord(id=item.id, kind=item.kind, headword=item.headword))  # type: ignore[arg-type]
+    db.commit()
+    return added
