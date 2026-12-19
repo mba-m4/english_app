@@ -139,6 +139,13 @@ class ExerciseRead(BaseModel):
     due_on: date | None
 
 
+class ExerciseWithAnswers(ExerciseRead):
+    """For whoever writes the exercises, to review them."""
+
+    answers: list[str]
+    explanation: str
+
+
 class DueExercise(ExerciseRead):
     lesson: LessonRef
 

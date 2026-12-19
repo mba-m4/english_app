@@ -177,3 +177,15 @@ def test_misses_are_counted_per_lesson_for_weak_points(client: TestClient) -> No
 
     assert row["lesson"]["id"] == lesson_id
     assert (row["attempts"], row["misses"]) == (3, 2)
+
+
+def test_claude_can_read_the_answers_to_review_its_exercises(client: TestClient) -> None:
+    lesson_id = _lesson_id(client)
+    _add(client, lesson_id)
+
+    listed = client.get(
+        f"/api/curriculum/lessons/{lesson_id}/exercises", params={"with_answers": True}
+    ).json()
+
+    assert listed[4]["answers"] == EXERCISES[4]["answers"]
+    assert listed[0]["explanation"] == "everyone は単数扱い"

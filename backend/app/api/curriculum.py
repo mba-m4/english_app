@@ -13,6 +13,7 @@ from app.schemas.curriculum import (
     ExerciseIn,
     ExerciseRead,
     ExerciseUpdate,
+    ExerciseWithAnswers,
     LessonIn,
     LessonMove,
     LessonNote,
@@ -95,9 +96,15 @@ def add_exercises(lesson_id: int, data: list[ExerciseIn], db: DbSession) -> list
     return exercise_service.add(db, lesson_id, data)
 
 
-@router.get("/lessons/{lesson_id}/exercises", response_model=list[ExerciseRead])
-def lesson_exercises(lesson_id: int, db: DbSession) -> list[ExerciseRead]:
-    return exercise_service.for_lesson(db, lesson_id)
+@router.get(
+    "/lessons/{lesson_id}/exercises",
+    response_model=list[ExerciseWithAnswers] | list[ExerciseRead],
+)
+def lesson_exercises(
+    lesson_id: int, db: DbSession, with_answers: bool = False
+) -> list[ExerciseRead]:
+    """The lesson's questions; answers only when asked for (Claude reviewing them)."""
+    return exercise_service.for_lesson(db, lesson_id, with_answers)
 
 
 @router.get("/exercises/due", response_model=list[DueExercise])

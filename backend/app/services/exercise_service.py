@@ -17,6 +17,7 @@ from app.schemas.curriculum import (
     ExerciseIn,
     ExerciseRead,
     ExerciseUpdate,
+    ExerciseWithAnswers,
     WeakPoint,
 )
 from app.services import curriculum_service
@@ -81,11 +82,20 @@ def add(db: Session, lesson_id: int, exercises: list[ExerciseIn]) -> list[Exerci
     return [_read(row) for row in rows]
 
 
-def for_lesson(db: Session, lesson_id: int) -> list[ExerciseRead]:
+def for_lesson(db: Session, lesson_id: int, with_answers: bool) -> list[ExerciseRead]:
     lesson = db.get(Lesson, lesson_id)
     if lesson is None:
         raise curriculum_service.CurriculumNotFoundError("講義")
-    return [_read(e) for e in lesson.exercises]
+    if not with_answers:
+        return [_read(e) for e in lesson.exercises]
+    return [
+        ExerciseWithAnswers(
+            **_read(e).model_dump(),
+            answers=json.loads(e.answers),
+            explanation=e.explanation,
+        )
+        for e in lesson.exercises
+    ]
 
 
 def answer(db: Session, exercise_id: int, given: str, today: date) -> AttemptResult:
