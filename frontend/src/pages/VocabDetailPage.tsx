@@ -83,7 +83,7 @@ export function VocabDetailPage() {
           fromSummary
             ? // Back in history, so the results come back as they were.
               { to: '/study', label: '結果に戻る', onClick: () => navigate(-1) }
-            : { to: '/', label: 'ホーム' }
+            : { to: '/words', label: '単語帳' }
         }
       />
       <header className="-mt-8 space-y-2">

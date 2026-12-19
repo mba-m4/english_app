@@ -13,7 +13,7 @@ const PAGE_SIZE = 50
 function backOf(filters: StudySlice) {
   if (filters.tagId !== undefined) return { to: '/vocab/scenes', label: 'シーン別' }
   if (filters.cefr) return { to: '/vocab/cefr', label: 'CEFR別' }
-  return { to: '/', label: 'ホーム' }
+  return { to: '/words', label: '単語帳' }
 }
 
 function WordList({ slice }: { slice: StudySlice }) {

@@ -30,7 +30,7 @@ export function VocabCefrPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="CEFR別" back={{ to: '/', label: 'ホーム' }} />
+      <PageHeader title="CEFR別" back={{ to: '/words', label: '単語帳' }} />
       {overview.isError && <ErrorAlert error={overview.error} />}
       <ProgressLegend />
       <TileGrid tiles={tiles} />

@@ -13,7 +13,7 @@ export function VocabScenesPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="シーン別" back={{ to: '/', label: 'ホーム' }} />
+      <PageHeader title="シーン別" back={{ to: '/words', label: '単語帳' }} />
       {overview.isError && <ErrorAlert error={overview.error} />}
       {tags && tags.length === 0 && (
         <p className="text-muted">

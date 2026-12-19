@@ -117,7 +117,7 @@ export function SearchPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="単語を調べる" back={{ to: '/', label: 'ホーム' }} />
+      <PageHeader title="単語を調べる" back={{ to: '/words', label: '単語帳' }} />
       <WordSearchBox key={q} initial={q} />
 
       {results.isError && <ErrorAlert error={results.error} />}

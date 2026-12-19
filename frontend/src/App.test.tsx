@@ -10,6 +10,7 @@ import { getVocab, getVocabOverview } from './api/vocab'
 import { renderWithQuery } from './test/render'
 import { hungryDetail, overview } from './test/vocabFixtures'
 
+vi.mock('./api/diary')
 vi.mock('./api/entries')
 vi.mock('./api/study')
 vi.mock('./api/settings')
@@ -24,11 +25,14 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/')
   })
 
-  it('opens on the tile home instead of every word', async () => {
+  it('opens on the courses, the word book one tap away', async () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
+    const user = userEvent.setup()
 
     renderWithQuery(<App />)
 
+    expect(screen.getByRole('heading', { name: '英語アプリ' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: /^単語/ }))
     expect(screen.getByRole('heading', { name: '単語帳' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /すべての単語/ })).toBeInTheDocument()
     expect(listEntries).not.toHaveBeenCalled()
@@ -71,10 +75,10 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: '疲れた' })).toBeInTheDocument()
   })
 
-  it('opens translation from the home tile', async () => {
+  it('opens translation from the word book tile', async () => {
     vi.mocked(getVocabOverview).mockResolvedValue(overview)
     const user = userEvent.setup()
-    renderWithQuery(<App />)
+    renderWithQuery(<App />, { route: '/words' })
 
     await user.click(screen.getByRole('link', { name: /翻訳する/ }))
 

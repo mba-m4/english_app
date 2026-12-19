@@ -7,6 +7,7 @@ import { DiaryListPage } from './pages/DiaryListPage'
 import { EntriesPage } from './pages/EntriesPage'
 import { EntryDetailPage } from './pages/EntryDetailPage'
 import { HomePage } from './pages/HomePage'
+import { IeltsPage } from './pages/IeltsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SearchPage } from './pages/SearchPage'
 import { TranslatePage } from './pages/TranslatePage'
@@ -18,6 +19,7 @@ import { VocabCefrPage } from './pages/VocabCefrPage'
 import { VocabDetailPage } from './pages/VocabDetailPage'
 import { VocabListPage } from './pages/VocabListPage'
 import { VocabScenesPage } from './pages/VocabScenesPage'
+import { WordsHomePage } from './pages/WordsHomePage'
 
 const TABS: { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { to: '/', label: 'ホーム', Icon: HomeIcon },
@@ -71,6 +73,8 @@ function App() {
       <main className={`mx-auto ${width} px-5 pt-6 pb-28`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/words" element={<WordsHomePage />} />
+          <Route path="/ielts" element={<IeltsPage />} />
           <Route path="/vocab" element={<VocabListPage />} />
           <Route path="/vocab/cefr" element={<VocabCefrPage />} />
           <Route path="/vocab/scenes" element={<VocabScenesPage />} />

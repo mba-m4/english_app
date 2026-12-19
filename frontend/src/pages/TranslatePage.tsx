@@ -142,7 +142,7 @@ export function TranslatePage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="翻訳" back={{ to: '/', label: 'ホーム' }} />
+      <PageHeader title="翻訳" back={{ to: '/words', label: '単語帳' }} />
 
       <form onSubmit={submitGenerate} noValidate>
         <div className="overflow-hidden rounded-2xl border border-line">
