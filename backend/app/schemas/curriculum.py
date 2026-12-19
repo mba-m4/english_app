@@ -48,6 +48,8 @@ class LessonRead(BaseModel):
     id: int
     course: Course
     chapter_id: int
+    # The IELTS part, or "personal"; null for ordinary chapters.
+    chapter_key: str | None
     chapter_title: str
     # Where it sits: "第2章 7.", "あなた専用 1.", "Writing Task 2 1.".
     label: str

@@ -150,6 +150,7 @@ def _read(db: Session, lesson: Lesson) -> LessonRead:
         id=lesson.id,
         course=course,
         chapter_id=lesson.chapter_id,
+        chapter_key=lesson.chapter.key,
         chapter_title=lesson.chapter.title,
         label=f"{place.chapter_label} {place.number}",
         title=lesson.title,

@@ -69,6 +69,7 @@ def test_a_lesson_knows_its_place_and_neighbours(client: TestClient) -> None:
     assert lesson["label"] == "第2章 7."
     assert lesson["title"] == "現在形と現在進行形・状態動詞"
     assert lesson["course"] == "grammar"
+    assert lesson["chapter_key"] is None
     assert lesson["prev_id"] == lessons[5]["id"]
     assert lesson["next_id"] == lessons[7]["id"]
     assert lesson["body"] is None
