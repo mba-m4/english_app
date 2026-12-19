@@ -131,6 +131,7 @@ def test_registering_a_card_adds_the_word_with_the_chat_sentence(
             "source": "chat",
             "conversation_id": chat,
             "diary_id": None,
+            "essay_id": None,
         }
     ]
 

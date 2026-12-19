@@ -158,6 +158,7 @@ def register_word(
     source: ContextSource,
     conversation_id: int | None = None,
     diary_id: int | None = None,
+    essay_id: int | None = None,
     commit: bool = True,
 ) -> VocabItem:
     """Get-or-create the word, add its meaning and the sentence it was met in.
@@ -181,6 +182,7 @@ def register_word(
                 source=source,
                 conversation_id=conversation_id,
                 diary_id=diary_id,
+                essay_id=essay_id,
             )
         )
     if commit:

@@ -17,7 +17,7 @@ from app.models.entry import Expression, Tag, _in
 
 VOCAB_KINDS = ("word", "idiom")
 # Where a sentence for a word came from: the in-app chat, Claude through MCP, or a diary.
-CONTEXT_SOURCES = ("chat", "mcp", "diary")
+CONTEXT_SOURCES = ("chat", "mcp", "diary", "essay")
 CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
 
@@ -131,6 +131,10 @@ class VocabContext(Base):
     # The diary it was written in; cleared when that diary is deleted.
     diary_id: Mapped[int | None] = mapped_column(
         ForeignKey("diary_entries.id", ondelete="SET NULL"), index=True
+    )
+    # The IELTS essay it was written in; cleared when that essay is deleted.
+    essay_id: Mapped[int | None] = mapped_column(
+        ForeignKey("ielts_essays.id", ondelete="SET NULL"), index=True
     )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

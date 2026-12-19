@@ -33,6 +33,7 @@ def test_registers_a_word_with_the_sentence_it_came_from(client: TestClient) -> 
             "source": "mcp",
             "conversation_id": None,
             "diary_id": None,
+            "essay_id": None,
         }
     ]
     assert client.get(f"/api/vocab/{word['id']}").json()["contexts"] == word["contexts"]
