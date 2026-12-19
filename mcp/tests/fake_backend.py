@@ -23,6 +23,7 @@ class FakeBackend:
         self.topics: list[dict[str, Any]] = []
         self.topic_posts: list[tuple[int, list[str]]] = []
         self.today: dict[str, Any] = {"minutes": 30, "total_minutes": 0, "items": []}
+        self.reviews: list[dict[str, Any]] = []
         self.prompts: dict[int, dict[str, Any]] = {}
         self.essays: dict[int, dict[str, Any]] = {}
 
@@ -72,6 +73,18 @@ class FakeBackend:
         path = request.url.path
         if path.startswith("/api/diaries"):
             return self._diary(request)
+        if path == "/api/reviews":
+            if request.method == "GET":
+                return httpx.Response(200, json=list(reversed(self.reviews)))
+            body = json.loads(request.content)
+            review = {
+                "id": len(self.reviews) + 1,
+                "week_end": "2026-10-11",
+                "reviewed_on": "2026-10-11",
+                **body,
+            }
+            self.reviews.append(review)
+            return httpx.Response(201, json=review)
         if path == "/api/today":
             return httpx.Response(200, json=self.today)
         if path == "/api/ielts/topics":

@@ -48,3 +48,26 @@ async def add_topic_words(api: VocabApi, topic_id: int, words: list[WordInput]) 
     )
     headwords = ", ".join(w["headword"] for w in added)
     return f"「{name}」に{len(added)}語を登録しました: {headwords}"
+
+
+async def save_weekly_review(api: VocabApi, summary: str, focus: str) -> str:
+    review = await _call(lambda: api.save_review(summary, focus), "振り返りを保存できませんでした")
+    lines = [
+        f"{review['week_end']} の週の振り返りを保存しました（今日のメニューにチェックが付きます）"
+    ]
+    if review["focus"]:
+        lines.append(f"来週の重点: {review['focus']}")
+    return "\n".join(lines)
+
+
+async def show_weekly_reviews(api: VocabApi, limit: int) -> str:
+    reviews = await _call(lambda: api.reviews(limit), "振り返りを取得できませんでした")
+    if not reviews:
+        return "まだ振り返りがありません"
+    blocks = []
+    for r in reviews:
+        focus = f"\n来週の重点: {r['focus']}" if r["focus"] else ""
+        blocks.append(
+            f"■ {r['week_end']} の週（{r['reviewed_on']} に振り返り）\n{r['summary']}{focus}"
+        )
+    return "\n\n".join(blocks)

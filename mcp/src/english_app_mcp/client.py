@@ -274,6 +274,14 @@ class VocabApi:
     async def today(self) -> dict[str, Any]:
         return cast(dict[str, Any], await self._request("GET", "/api/today"))
 
+    async def save_review(self, summary: str, focus: str) -> dict[str, Any]:
+        body = {"summary": summary, "focus": focus}
+        return cast(dict[str, Any], await self._request("POST", "/api/reviews", json=body))
+
+    async def reviews(self, limit: int) -> list[dict[str, Any]]:
+        params = {"limit": limit}
+        return cast(list[dict[str, Any]], await self._request("GET", "/api/reviews", params=params))
+
     async def topics(self) -> list[dict[str, Any]]:
         return cast(list[dict[str, Any]], await self._request("GET", "/api/ielts/topics"))
 

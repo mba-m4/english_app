@@ -47,7 +47,7 @@ next_lessons_to_write で次の空き枠を取り、write_lesson で本文を書
 弱点に合わせた補習は「あなた専用」の章に add_lesson で足します。\
 講義を読んだユーザーの質問に答えたら、add_lesson_note で講義に残します。
 講義を書いたら、続けてその講義の確認問題を add_exercises で作ります。\
-「今週の振り返りをして」と言われたら show_weak_points で弱い講義を確かめます。
+「今週の振り返りをして」と言われたら、save_weekly_review の説明の手順で振り返り、最後に保存します。
 「今日の授業を用意して」と言われたら、PREPARE の手順（show_today_menu の説明）で用意します。
 IELTS の練習のお題は add_writing_prompts で保存します。\
 ユーザーはアプリでお題を選んで書き、提出します。「エッセイを採点して」と言われたら \
@@ -230,6 +230,20 @@ add_topic_words で10〜20語入れる
 （目次にない補習なら「あなた専用」の章に add_lesson して書く）
 5. 最後に、今日のメニューを上から順に、何をどこでやるかを短く伝える\
 （用意したもの・アプリで開く場所・目安の時間）"""
+
+SAVE_REVIEW_DESCRIPTION = """\
+週に1回（日曜）の振り返りを保存します。保存するとアプリの今日のメニューの「今週の振り返り」に\
+チェックが付き、同じ週にもう一度保存すると上書きされます。日曜にできなかった分は、翌週の月〜土に\
+保存すると先週の分になります。
+振り返りの手順（「今週の振り返りをして」と言われたら）:
+1. show_weekly_reviews で先週決めた重点を確かめる
+2. show_weak_points（確認問題のミス・添削の講義番号）、list_diaries・show_diary、list_essays で\
+今週の間違いの傾向を見る
+3. 弱い文法には「あなた専用」の章に補習の講義を add_lesson して書き\
+（write_lesson・add_exercises）、\
+必要なら IELTS 語彙も足す
+4. ユーザーに、今週の良かった点・弱点・来週の重点を短く伝え、意見を聞いて調整する
+5. summary（今週の弱点と、足した補習など、Markdown）と focus（来週の重点を1〜2行）を保存する"""
 
 ADD_TOPIC_WORDS_DESCRIPTION = """\
 IELTS の話題（show_ielts_topics の #番号）に語彙を登録します。単語帳に入り、その話題の\
@@ -672,6 +686,29 @@ def build_server(make_api: ApiFactory = backend_api) -> MCPServer:
     async def show_today_menu() -> str:
         async with make_api() as api:
             return await today_tools.show_today_menu(api)
+
+    @server.tool(
+        title="週の振り返りを保存", description=SAVE_REVIEW_DESCRIPTION, annotations=writes
+    )
+    async def save_weekly_review(
+        summary: Annotated[
+            str, Field(min_length=1, description="今週の弱点と、足した補習など（Markdown）")
+        ],
+        focus: Annotated[str, Field(description="来週の重点（1〜2行）")] = "",
+    ) -> str:
+        async with make_api() as api:
+            return await today_tools.save_weekly_review(api, summary, focus)
+
+    @server.tool(
+        title="過去の振り返りを見る",
+        description="これまでの週の振り返り（弱点と来週の重点）を新しい順に返します。",
+        annotations=ToolAnnotations(read_only_hint=True),
+    )
+    async def show_weekly_reviews(
+        limit: Annotated[int, Field(ge=1, le=52, description="何週分")] = 4,
+    ) -> str:
+        async with make_api() as api:
+            return await today_tools.show_weekly_reviews(api, limit)
 
     @server.tool(
         title="IELTS の話題を見る",

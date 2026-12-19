@@ -92,3 +92,20 @@ async def test_words_are_added_to_a_topic(backend: FakeBackend) -> None:
 
     assert "「環境」に1語を登録しました: emission" in text
     assert backend.topic_posts == [(22, ["emission"])]
+
+
+async def test_a_weekly_review_is_saved_and_read_back(backend: FakeBackend) -> None:
+    from english_app_mcp.today_tools import save_weekly_review, show_weekly_reviews
+
+    saved = await save_weekly_review(backend.api(), "冠詞のミスが多い", "冠詞と時制を重点的に")
+    shown = await show_weekly_reviews(backend.api(), 4)
+
+    assert "2026-10-11 の週の振り返りを保存しました" in saved
+    assert "来週の重点: 冠詞と時制を重点的に" in saved
+    assert "■ 2026-10-11 の週" in shown and "冠詞のミスが多い" in shown
+
+
+async def test_no_reviews_yet(backend: FakeBackend) -> None:
+    from english_app_mcp.today_tools import show_weekly_reviews
+
+    assert "まだ振り返りがありません" in await show_weekly_reviews(backend.api(), 4)
