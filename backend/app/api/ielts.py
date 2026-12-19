@@ -7,11 +7,6 @@ from app.schemas.ielts import (
     EssayRead,
     EssayStatus,
     EssaySummary,
-    IeltsPart,
-    LessonIn,
-    LessonRead,
-    LessonSummary,
-    LessonUpdate,
     PromptIn,
     PromptRead,
     WritingPart,
@@ -19,32 +14,6 @@ from app.schemas.ielts import (
 from app.services import ielts_service
 
 router = APIRouter(prefix="/api/ielts", tags=["ielts"])
-
-
-@router.get("/lessons", response_model=list[LessonSummary])
-def list_lessons(db: DbSession, part: IeltsPart | None = None) -> list[LessonSummary]:
-    return ielts_service.list_lessons(db, part)
-
-
-@router.post("/lessons", response_model=LessonRead, status_code=status.HTTP_201_CREATED)
-def create_lesson(data: LessonIn, db: DbSession) -> LessonRead:
-    """A lesson Claude wrote (through the MCP server)."""
-    return ielts_service.create_lesson(db, data)
-
-
-@router.get("/lessons/{lesson_id}", response_model=LessonRead)
-def get_lesson(lesson_id: int, db: DbSession) -> LessonRead:
-    return ielts_service.get_lesson(db, lesson_id)
-
-
-@router.patch("/lessons/{lesson_id}", response_model=LessonRead)
-def update_lesson(lesson_id: int, data: LessonUpdate, db: DbSession) -> LessonRead:
-    return ielts_service.update_lesson(db, lesson_id, data)
-
-
-@router.delete("/lessons/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_lesson(lesson_id: int, db: DbSession) -> None:
-    ielts_service.delete_lesson(db, lesson_id)
 
 
 @router.get("/prompts", response_model=list[PromptRead])

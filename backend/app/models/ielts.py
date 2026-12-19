@@ -1,4 +1,4 @@
-"""The IELTS course: lessons and prompts Claude writes, essays written in the app."""
+"""The IELTS course: prompts Claude writes, essays written in the app (lessons: curriculum)."""
 
 from datetime import datetime
 
@@ -27,21 +27,6 @@ IELTS_PARTS = (
 )
 # The parts answered by writing an essay or a letter.
 WRITING_PARTS = ("writing_task1", "writing_task2")
-
-
-class IeltsLesson(Base):
-    """A lesson on one part: what it asks, how it is scored and how to tackle it (Markdown)."""
-
-    __tablename__ = "ielts_lessons"
-    __table_args__ = (CheckConstraint(_in("part", IELTS_PARTS), name="ck_ielts_lessons_part"),)
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(default=1, server_default="1", index=True)
-    part: Mapped[str] = mapped_column(String, index=True)
-    title: Mapped[str] = mapped_column(Text)
-    body: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
 class IeltsPrompt(Base):

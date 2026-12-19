@@ -1,14 +1,14 @@
-"""The IELTS course: lessons and prompts from Claude, essays written here and graded by Claude."""
+"""The IELTS course: prompts from Claude, essays written here and graded by Claude."""
 
 import re
 from datetime import UTC, datetime
 
 from fastapi import status
 from sqlalchemy import func, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.errors import AppError
-from app.models import IeltsEssay, IeltsEssayWord, IeltsLesson, IeltsPrompt, VocabContext
+from app.models import IeltsEssay, IeltsEssayWord, IeltsPrompt, VocabContext
 from app.schemas.diary import DiaryCorrectionRead, DiaryWordIn, DiaryWordRead, ModelNoteRead
 from app.schemas.ielts import (
     EssayFeedbackIn,
@@ -17,18 +17,13 @@ from app.schemas.ielts import (
     EssayRead,
     EssayStatus,
     EssaySummary,
-    IeltsPart,
-    LessonIn,
-    LessonRead,
-    LessonSummary,
-    LessonUpdate,
     PromptIn,
     PromptRead,
     WritingPart,
 )
 from app.schemas.vocab import WordRegistration
-from app.services import vocab_service
-from app.services.diary_service import overall_band
+from app.services import curriculum_service, vocab_service
+from app.services.diary_service import known_lessons, overall_band
 
 # Words as IELTS counts them: "don't", "well-known" and "2026" are one word each.
 _WORD = re.compile(r"[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*")
@@ -43,47 +38,6 @@ class NotFoundError(AppError):
         super().__init__(
             status.HTTP_404_NOT_FOUND, "IELTS_NOT_FOUND", f"指定された{what}が見つかりません"
         )
-
-
-# Lessons
-
-
-def _lesson(db: Session, lesson_id: int) -> IeltsLesson:
-    lesson = db.get(IeltsLesson, lesson_id)
-    if lesson is None:
-        raise NotFoundError("講義")
-    return lesson
-
-
-def list_lessons(db: Session, part: IeltsPart | None) -> list[LessonSummary]:
-    query = select(IeltsLesson).order_by(IeltsLesson.id)
-    if part is not None:
-        query = query.where(IeltsLesson.part == part)
-    return [LessonSummary.model_validate(row, from_attributes=True) for row in db.scalars(query)]
-
-
-def get_lesson(db: Session, lesson_id: int) -> LessonRead:
-    return LessonRead.model_validate(_lesson(db, lesson_id), from_attributes=True)
-
-
-def create_lesson(db: Session, data: LessonIn) -> LessonRead:
-    lesson = IeltsLesson(**data.model_dump())
-    db.add(lesson)
-    db.commit()
-    return get_lesson(db, lesson.id)
-
-
-def update_lesson(db: Session, lesson_id: int, data: LessonUpdate) -> LessonRead:
-    lesson = _lesson(db, lesson_id)
-    for name, value in data.model_dump(exclude_none=True).items():
-        setattr(lesson, name, value)
-    db.commit()
-    return get_lesson(db, lesson_id)
-
-
-def delete_lesson(db: Session, lesson_id: int) -> None:
-    db.delete(_lesson(db, lesson_id))
-    db.commit()
 
 
 # Prompts
@@ -145,11 +99,19 @@ def _feedback(essay: IeltsEssay) -> EssayFeedbackRead | None:
     if essay.feedback is None:
         return None
     data = EssayFeedbackIn.model_validate_json(essay.feedback)
+    db = object_session(essay)
+    ids = {c.lesson_id for c in data.corrections if c.lesson_id is not None}
+    refs = curriculum_service.lesson_refs(db, ids) if db is not None else {}
     return EssayFeedbackRead(
         **data.model_dump(exclude={"corrections", "model_notes", "words"}),
         overall_band=overall_band([score.band for _, score in data.scores]),
         corrections=[
-            DiaryCorrectionRead(id=i + 1, **c.model_dump()) for i, c in enumerate(data.corrections)
+            DiaryCorrectionRead(
+                id=i + 1,
+                **c.model_dump(),
+                lesson=refs.get(c.lesson_id) if c.lesson_id is not None else None,
+            )
+            for i, c in enumerate(data.corrections)
         ],
         model_notes=[
             ModelNoteRead(id=i + 1, **n.model_dump()) for i, n in enumerate(data.model_notes)
@@ -248,7 +210,8 @@ def _words(db: Session, essay: IeltsEssay, words: list[DiaryWordIn]) -> None:
 def grade_essay(db: Session, essay_id: int, data: EssayFeedbackIn) -> EssayRead:
     """Keep Claude's grading (it replaces any earlier one); the words join the word book."""
     essay = _essay(db, essay_id)
-    essay.feedback = data.model_dump_json(exclude={"words"})
+    checked = data.model_copy(update={"corrections": known_lessons(db, data.corrections)})
+    essay.feedback = checked.model_dump_json(exclude={"words"})
     essay.graded_at = datetime.now(UTC).replace(tzinfo=None)
     _words(db, essay, data.words)
     db.commit()

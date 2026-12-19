@@ -1,0 +1,180 @@
+"""The grammar syllabus (CEFR A2–C1), as in docs/curriculum.md.
+
+Checked against the British Council / EAQUALS Core Inventory for General English; lessons are
+laid out as empty slots and Claude Desktop writes each one later.
+"""
+
+# (chapter title, [(lesson title, CEFR, focus)]); focus marks what matters most for IELTS.
+GRAMMAR_SYLLABUS: list[tuple[str, list[tuple[str, str, bool]]]] = [
+    (
+        "文の基本",
+        [
+            ("文型と語順", "A2", False),
+            ("品詞と語の位置", "A2", False),
+            ("主語と動詞の一致", "B1", True),
+            ("疑問文・否定文・付加疑問", "A2–B1", False),
+            ("間接疑問", "B1", False),
+            ("命令文", "A2", False),
+        ],
+    ),
+    (
+        "時制",
+        [
+            ("現在形と現在進行形・状態動詞", "A2", False),
+            ("過去形と過去進行形", "A2", False),
+            ("現在完了", "B1", True),
+            ("現在完了と過去形の使い分け", "B1", True),
+            ("現在完了進行形", "B1", False),
+            ("過去完了・過去完了進行形", "B1–B2", False),
+            ("物語の時制：過去形・過去進行形・過去完了の組み合わせ", "B2", True),
+            ("未来の表し方（will / going to / 進行形 / 現在形）", "A2–B1", False),
+            ("未来進行形・未来完了・未来完了進行形", "B1–B2", False),
+            ("時・条件を表す節の中の時制", "B1", False),
+            ("時制の一致と話法", "B1–B2", False),
+        ],
+    ),
+    (
+        "助動詞",
+        [
+            ("能力・許可・依頼（can / could / may）", "A2", False),
+            ("義務・必要（must / have to / should / need）", "A2–B1", False),
+            ("推量と確率（must / might / can't、probably / likely）", "B1–B2", False),
+            (
+                "助動詞＋完了形（should have / must have / can't have / needn't have）",
+                "B1–C1",
+                True,
+            ),
+            ("used to / would / be used to", "B1–B2", False),
+        ],
+    ),
+    (
+        "受動態",
+        [
+            ("受動態の基本", "B1", False),
+            ("進行形・完了形・助動詞の受動態", "B1–B2", False),
+            ("不定詞・動名詞の受動態（to be done / being done）", "C1", False),
+            ("It is said that / be said to", "B2", True),
+            ("have something done", "B2", False),
+        ],
+    ),
+    (
+        "名詞・冠詞・限定詞",
+        [
+            ("可算・不可算", "A2–B1", False),
+            ("冠詞 a / the / 無冠詞", "B1–B2", True),
+            ("数量詞（much / many / few / little）", "A2–B1", False),
+            ("all / both / each / either / neither / none", "B1", False),
+            ("所有格（'s / s' / of）", "A2", False),
+            ("代名詞と one / ones", "B1", False),
+        ],
+    ),
+    (
+        "形容詞・副詞・比較",
+        [
+            ("-ed / -ing 形容詞", "B1", False),
+            ("副詞と頻度・時・場所の副詞句の位置", "A2–B1", False),
+            ("比較級・最上級", "A2–B1", False),
+            ("比較の応用（the more…, as…as, far / much＋比較級）", "B2", True),
+            ("so / such・too / enough と強意語", "B1", False),
+        ],
+    ),
+    (
+        "不定詞と動名詞",
+        [
+            ("不定詞の3用法", "B1", False),
+            ("to do と doing の使い分け（like / want / stop / remember / try）", "A2–B2", True),
+            ("前置詞＋動名詞（look forward to）", "B1–B2", False),
+            ("使役動詞・知覚動詞", "B1–B2", False),
+            ("完了不定詞・意味上の主語", "B2", False),
+        ],
+    ),
+    (
+        "分詞",
+        [
+            ("名詞を修飾する分詞", "B1", False),
+            ("分詞構文", "B2", True),
+            ("with＋名詞＋分詞", "B2", False),
+        ],
+    ),
+    (
+        "関係詞",
+        [
+            ("who / which / that", "B1", False),
+            ("whose・前置詞＋which", "B2", False),
+            ("制限用法と非制限用法", "B2", True),
+            ("関係副詞（where / when / why）", "B1–B2", False),
+            ("what・複合関係詞（whatever など）", "B2", False),
+            ("関係詞節の省略", "C1", False),
+        ],
+    ),
+    (
+        "条件文と仮定法",
+        [
+            ("第0・第1条件", "A2–B1", False),
+            ("仮定法過去（第2条件）", "B1", False),
+            ("仮定法過去完了（第3条件）", "B1–B2", True),
+            ("混合条件", "B2–C1", False),
+            ("wish / if only / It's time", "B2–C1", False),
+            ("unless / provided / as long as / in case", "B2", False),
+        ],
+    ),
+    (
+        "接続詞",
+        [
+            ("等位接続詞と従属接続詞", "B1", False),
+            ("譲歩（although / despite の品詞の違い）", "B1–B2", True),
+            ("原因・結果（because / due to / so…that）", "B1–B2", False),
+            ("目的（so that / in order to）", "B1", False),
+            ("対比（while / whereas）", "B2", False),
+        ],
+    ),
+    (
+        "名詞節・強調・倒置",
+        [
+            ("that 節・whether 節", "B1–B2", False),
+            ("名詞化", "B2–C1", True),
+            ("強調構文（It is…that / What…is）", "B2–C1", False),
+            ("倒置（Not only / Rarely / Only when）", "C1", False),
+            ("省略と代用（so / not / do so）", "B2–C1", False),
+        ],
+    ),
+    (
+        "前置詞と句動詞",
+        [
+            ("時・場所・移動の前置詞", "A2–B1", False),
+            ("形容詞・動詞と組む前置詞", "B1–B2", True),
+            ("句動詞の基本", "A2–B1", False),
+            ("句動詞の分離（turn it down）", "B2–C1", False),
+        ],
+    ),
+    (
+        "IELTS ライティングのための文法",
+        [
+            ("断定を避ける言い方（may / tend to / it could be argued）", "B2–C1", True),
+            ("複文の組み立て方（GRA の「文の幅」）", "B2", True),
+            ("日本人に多い誤りの総点検", "B1–B2", True),
+            ("句読点（カンマ・セミコロン・コロン）", "B2", False),
+            ("硬い書き言葉と話し言葉の違い", "B2–C1", False),
+            ("総復習：時制と助動詞を混ぜて使う", "C1", False),
+        ],
+    ),
+]
+
+# Remedial lessons Claude adds for the learner's own weak points.
+PERSONAL_CHAPTER = "あなた専用"
+
+# IELTS General Training: a chapter per part, keyed by the part.
+IELTS_CHAPTERS: list[tuple[str, str]] = [
+    ("writing_task1", "Writing Task 1"),
+    ("writing_task2", "Writing Task 2"),
+    ("reading_section1", "Reading Section 1"),
+    ("reading_section2", "Reading Section 2"),
+    ("reading_section3", "Reading Section 3"),
+    ("listening_part1", "Listening Part 1"),
+    ("listening_part2", "Listening Part 2"),
+    ("listening_part3", "Listening Part 3"),
+    ("listening_part4", "Listening Part 4"),
+    ("speaking_part1", "Speaking Part 1"),
+    ("speaking_part2", "Speaking Part 2"),
+    ("speaking_part3", "Speaking Part 3"),
+]

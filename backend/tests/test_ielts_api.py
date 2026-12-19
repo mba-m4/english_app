@@ -1,4 +1,4 @@
-"""IELTS course: lessons and prompts written by Claude, essays written here and graded by Claude."""
+"""IELTS course: prompts written by Claude, essays written here and graded by Claude."""
 
 from typing import Any
 
@@ -55,40 +55,6 @@ FEEDBACK: dict[str, Any] = {
         }
     ],
 }
-
-
-# Lessons: what a part asks, how it is scored and how to tackle it.
-
-
-def test_a_lesson_is_kept_for_its_part_and_read_later(client: TestClient) -> None:
-    created = client.post(
-        "/api/ielts/lessons",
-        json={"part": "writing_task2", "title": "Task 2 の基本", "body": "## 構成\n- 序論"},
-    )
-
-    assert created.status_code == 201
-    lesson_id = created.json()["id"]
-    listed = client.get("/api/ielts/lessons", params={"part": "writing_task2"}).json()
-    assert [(item["id"], item["title"]) for item in listed] == [(lesson_id, "Task 2 の基本")]
-    assert client.get("/api/ielts/lessons", params={"part": "reading_section1"}).json() == []
-    assert client.get(f"/api/ielts/lessons/{lesson_id}").json()["body"] == "## 構成\n- 序論"
-
-
-def test_a_lesson_is_rewritten_and_deleted(client: TestClient) -> None:
-    lesson_id = client.post(
-        "/api/ielts/lessons", json={"part": "writing_task2", "title": "基本", "body": "x"}
-    ).json()["id"]
-
-    patched = client.patch(f"/api/ielts/lessons/{lesson_id}", json={"body": "y"}).json()
-
-    assert (patched["title"], patched["body"]) == ("基本", "y")
-    assert client.delete(f"/api/ielts/lessons/{lesson_id}").status_code == 204
-    assert client.get(f"/api/ielts/lessons/{lesson_id}").status_code == 404
-
-
-def test_a_lesson_needs_a_known_part(client: TestClient) -> None:
-    body = {"part": "writing_task9", "title": "x", "body": "x"}
-    assert client.post("/api/ielts/lessons", json=body).status_code == 422
 
 
 # Prompts to practise with, then essays written in the app.
@@ -220,3 +186,20 @@ def test_an_essay_keeps_its_prompt_when_the_prompt_is_deleted(client: TestClient
 
     assert client.get(f"/api/ielts/essays/{essay_id}").json()["prompt"] == prompt["prompt"]
     assert client.get("/api/ielts/prompts").json() == []
+
+
+def test_an_essay_correction_points_to_its_grammar_lesson(client: TestClient) -> None:
+    syllabus = client.get("/api/curriculum/courses/grammar").json()
+    lesson = syllabus["chapters"][4]["lessons"][1]  # 冠詞
+    prompt = _prompt(client)
+    essay_id = client.post(
+        "/api/ielts/essays", json={"prompt_id": prompt["id"], "text": ESSAY}
+    ).json()["id"]
+    correction = {**FEEDBACK["corrections"][0], "lesson_id": lesson["id"]}
+
+    graded = client.put(
+        f"/api/ielts/essays/{essay_id}/feedback", json={**FEEDBACK, "corrections": [correction]}
+    ).json()
+
+    assert graded["feedback"]["corrections"][0]["lesson"]["title"] == lesson["title"]
+    assert graded["feedback"]["corrections"][0]["lesson"]["label"].startswith("第5章")

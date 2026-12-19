@@ -5,7 +5,7 @@ from datetime import date
 
 from fastapi import status
 from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.errors import AppError
 from app.models import (
@@ -32,7 +32,7 @@ from app.schemas.diary import (
     ModelNoteRead,
 )
 from app.schemas.vocab import WordRegistration
-from app.services import vocab_service
+from app.services import curriculum_service, vocab_service
 
 EXCERPT_LENGTH = 80
 
@@ -55,8 +55,20 @@ def _scores(entry: DiaryEntry, scores: IeltsScores) -> None:
     ]
 
 
-def _corrections(entry: DiaryEntry, corrections: list[DiaryCorrectionIn]) -> None:
-    entry.corrections = [DiaryCorrection(**c.model_dump()) for c in corrections]
+def known_lessons(db: Session, corrections: list[DiaryCorrectionIn]) -> list[DiaryCorrectionIn]:
+    """The corrections, with lesson ids that point nowhere dropped."""
+    ids = {c.lesson_id for c in corrections if c.lesson_id is not None}
+    known = set(curriculum_service.lesson_refs(db, ids))
+    return [
+        c
+        if c.lesson_id is None or c.lesson_id in known
+        else c.model_copy(update={"lesson_id": None})
+        for c in corrections
+    ]
+
+
+def _corrections(db: Session, entry: DiaryEntry, corrections: list[DiaryCorrectionIn]) -> None:
+    entry.corrections = [DiaryCorrection(**c.model_dump()) for c in known_lessons(db, corrections)]
 
 
 def _model_notes(entry: DiaryEntry, notes: list[ModelNoteIn]) -> None:
@@ -89,7 +101,7 @@ def create(db: Session, data: DiaryIn, today: date) -> DiaryEntry:
     )
     db.add(entry)
     _scores(entry, data.scores)
-    _corrections(entry, data.corrections)
+    _corrections(db, entry, data.corrections)
     _model_notes(entry, data.model_notes)
     db.flush()  # the id the words' example sentences point back to
     _words(db, entry, data.words)
@@ -117,7 +129,7 @@ def update_entry(db: Session, diary_id: int, data: DiaryUpdate) -> DiaryEntry:
         db.flush()
         _scores(entry, data.scores)
     if data.corrections is not None:
-        _corrections(entry, data.corrections)
+        _corrections(db, entry, data.corrections)
     if data.model_notes is not None:
         _model_notes(entry, data.model_notes)
     if data.words is not None:
@@ -151,6 +163,9 @@ def _band(entry: DiaryEntry) -> float:
 
 
 def read(entry: DiaryEntry) -> DiaryRead:
+    db = object_session(entry)
+    ids = {c.lesson_id for c in entry.corrections if c.lesson_id is not None}
+    refs = curriculum_service.lesson_refs(db, ids) if db is not None else {}
     return DiaryRead(
         id=entry.id,
         written_on=entry.written_on,
@@ -168,6 +183,8 @@ def read(entry: DiaryEntry) -> DiaryRead:
                 corrected=c.corrected,
                 category=c.category,  # type: ignore[arg-type]
                 explanation=c.explanation,
+                lesson_id=c.lesson_id,
+                lesson=refs.get(c.lesson_id) if c.lesson_id is not None else None,
             )
             for c in entry.corrections
         ],

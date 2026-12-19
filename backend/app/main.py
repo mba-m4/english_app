@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import (
     ai,
     chat,
+    curriculum,
     diary,
     entries,
     examples,
@@ -38,6 +39,7 @@ app.include_router(vocab.router)
 app.include_router(chat.router)
 app.include_router(diary.router)
 app.include_router(ielts.router)
+app.include_router(curriculum.router)
 
 
 @app.get("/health")

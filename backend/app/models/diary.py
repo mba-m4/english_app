@@ -4,6 +4,7 @@ from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstrai
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.models.curriculum import Lesson
 from app.models.entry import _in
 from app.models.vocab import VocabItem
 
@@ -87,6 +88,12 @@ class DiaryCorrection(Base):
     corrected: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String)
     explanation: Mapped[str] = mapped_column(Text)
+    # The grammar lesson the fix belongs to, to count weak points by lesson.
+    lesson_id: Mapped[int | None] = mapped_column(
+        ForeignKey("lessons.id", ondelete="SET NULL"), index=True
+    )
+
+    lesson: Mapped["Lesson | None"] = relationship()
 
 
 class DiaryModelNote(Base):

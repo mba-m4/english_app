@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.common import NonEmptyStr
+from app.schemas.curriculum import LessonRef
 from app.schemas.vocab import Cefr, VocabKind
 
 CorrectionCategory = Literal["grammar", "vocabulary", "naturalness", "spelling", "punctuation"]
@@ -30,10 +31,13 @@ class DiaryCorrectionIn(BaseModel):
     corrected: str
     category: CorrectionCategory
     explanation: str
+    # The grammar lesson the fix belongs to (an unknown id is dropped).
+    lesson_id: int | None = None
 
 
 class DiaryCorrectionRead(DiaryCorrectionIn):
     id: int
+    lesson: LessonRef | None = None
 
 
 class ModelNoteIn(BaseModel):

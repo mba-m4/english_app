@@ -32,30 +32,6 @@ WritingPart = Literal["writing_task1", "writing_task2"]
 EssayStatus = Literal["submitted", "graded"]
 
 
-class LessonIn(BaseModel):
-    part: IeltsPart
-    title: NonEmptyStr
-    # Markdown: headings, lists, bold, tables.
-    body: NonEmptyStr
-
-
-class LessonUpdate(BaseModel):
-    part: IeltsPart | None = None
-    title: NonEmptyStr | None = None
-    body: NonEmptyStr | None = None
-
-
-class LessonSummary(BaseModel):
-    id: int
-    part: IeltsPart
-    title: str
-    updated_at: datetime
-
-
-class LessonRead(LessonSummary):
-    body: str
-
-
 class PromptIn(BaseModel):
     part: WritingPart
     essay_type: str = ""
