@@ -53,8 +53,16 @@ def test_a_monday_goes_words_lesson_ielts_words_diary_then_task_2(
 
     menu = _menu(client)
 
-    assert _keys(menu) == ["words", "lesson", "lesson", "ielts_vocab", "diary", "essay"]
-    words, next_lesson, second_lesson, _, diary, _ = menu["items"]
+    assert _keys(menu) == [
+        "words",
+        "lesson",
+        "lesson",
+        "ielts_lesson",
+        "ielts_vocab",
+        "diary",
+        "essay",
+    ]
+    words, next_lesson, second_lesson, _, _, diary, _ = menu["items"]
     assert "2. 品詞と語の位置" in second_lesson["detail"]
     assert words["to"] == "/study?start=today" and "新しい単語 1語" in words["detail"]
     assert next_lesson["to"] == f"/lessons/{lesson['id']}"
@@ -75,6 +83,52 @@ def test_the_lesson_waits_for_claude_while_its_slot_is_empty(client: TestClient,
 def _essay(client: TestClient) -> dict[str, Any] | None:
     found = [i for i in _menu(client)["items"] if i["key"] == "essay"]
     return found[0] if found else None
+
+
+def _ielts_lesson(client: TestClient) -> dict[str, Any]:
+    return next(i for i in _menu(client)["items"] if i["key"] == "ielts_lesson")
+
+
+def _ielts_slot(client: TestClient, part: str, title: str) -> dict[str, Any]:
+    chapters = client.get("/api/curriculum/courses/ielts").json()["chapters"]
+    chapter = next(c for c in chapters if c["key"] == part)
+    return next(lesson for lesson in chapter["lessons"] if lesson["title"] == title)
+
+
+def test_an_ielts_lesson_comes_every_day_waiting_for_claude_while_empty(
+    client: TestClient, on: Any
+) -> None:
+    on(MONDAY)
+
+    item = _ielts_lesson(client)
+
+    assert item["title"] == "IELTS 講義"
+    assert "Writing Task 1 1. Task 1（手紙）の全体像と書き方の手順" in item["detail"]
+    assert "IELTS の講義を作って" in item["hint"]
+    assert item["done"] is False
+
+
+def test_a_written_ielts_lesson_comes_before_the_empty_slots(client: TestClient, on: Any) -> None:
+    on(MONDAY)
+    slot = _ielts_slot(client, "writing_task2", "Task 2 の全体像と書き方の手順")
+    client.patch(f"/api/curriculum/lessons/{slot['id']}", json={"body": "## 5つの型"})
+
+    item = _ielts_lesson(client)
+
+    assert item["to"] == f"/lessons/{slot['id']}"
+    assert "Writing Task 2 1." in item["detail"]
+    assert item["hint"] is None
+
+
+def test_an_ielts_lesson_read_today_stays_ticked(client: TestClient, on: Any) -> None:
+    on(MONDAY)
+    slot = _ielts_slot(client, "writing_task2", "Task 2 の全体像と書き方の手順")
+    client.patch(f"/api/curriculum/lessons/{slot['id']}", json={"body": "## 5つの型"})
+    client.put(f"/api/curriculum/lessons/{slot['id']}/read", json={"read": True})
+
+    item = _ielts_lesson(client)
+
+    assert item["to"] == f"/lessons/{slot['id']}" and item["done"] is True
 
 
 def test_task_2_comes_every_day(client: TestClient, on: Any) -> None:

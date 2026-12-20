@@ -1,5 +1,12 @@
 export type TodayKey =
-  'words' | 'grammar_review' | 'lesson' | 'ielts_vocab' | 'diary' | 'essay' | 'review'
+  | 'words'
+  | 'grammar_review'
+  | 'lesson'
+  | 'ielts_lesson'
+  | 'ielts_vocab'
+  | 'diary'
+  | 'essay'
+  | 'review'
 
 export interface TodayItem {
   key: TodayKey

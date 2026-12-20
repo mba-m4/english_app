@@ -1,12 +1,14 @@
 """Today's menu: what to do today, in order, built from the records (no AI)."""
 
+from dataclasses import dataclass
 from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import DiaryEntry, ExerciseAttempt, IeltsEssay, Lesson
-from app.schemas.today import TodayItem, TodayMenu
+from app.schemas.curriculum import Course
+from app.schemas.today import TodayItem, TodayKey, TodayMenu
 from app.services import (
     curriculum_service,
     exercise_service,
@@ -19,6 +21,7 @@ from app.services.study_service import _local_date
 # One plan for every day (the learner studies all of it daily, so there is no size setting).
 WORDS = 40  # words to study (reviews first, then new ones)
 LESSONS = 2  # grammar lessons to read
+IELTS_LESSONS = 1  # IELTS lessons to read (the parts in syllabus order)
 TOPIC_WORDS = 15  # new IELTS topic words
 DIARY_DAYS = {0, 2, 4}  # Monday, Wednesday, Friday; Sunday is the weekly review with Claude
 
@@ -59,27 +62,40 @@ def _grammar_review(db: Session, today: date) -> TodayItem | None:
     )
 
 
-def _lessons(db: Session, today: date) -> list[TodayItem]:
+@dataclass(frozen=True)
+class _Course:
+    course: Course
+    key: TodayKey
+    title: str
+    count: int  # lessons a day
+    ask: str  # what to ask Claude Desktop while the next slot is empty
+
+
+GRAMMAR = _Course("grammar", "lesson", "英文法", LESSONS, "英文法の講義を作って")
+IELTS = _Course("ielts", "ielts_lesson", "IELTS 講義", IELTS_LESSONS, "IELTS の講義を作って")
+
+
+def _lessons(db: Session, today: date, course: _Course) -> list[TodayItem]:
     """The lessons read today, then the next ones (written first, then empty slots)."""
-    chapters = curriculum_service.syllabus(db, "grammar").chapters
+    chapters = curriculum_service.syllabus(db, course.course).chapters
     placed = [(chapter, lesson) for chapter in chapters for lesson in chapter.lessons]
     rows = db.execute(select(Lesson.id, Lesson.read_on).where(Lesson.read_on.is_not(None)))
     read_on = {lesson_id: day for lesson_id, day in rows}
     read_today = [p for p in placed if read_on.get(p[1].id) == today]
     upcoming = [p for p in placed if p[1].written and not p[1].read]
     upcoming += [p for p in placed if not p[1].written]
-    chosen = (read_today + upcoming)[: max(LESSONS, len(read_today))]
+    chosen = (read_today + upcoming)[: max(course.count, len(read_today))]
     return [
         TodayItem(
-            key="lesson",
-            title="英文法",
+            key=course.key,
+            title=course.title,
             detail=f"{chapter.label} {lesson.label} {lesson.title}",
             minutes=10,
             to=f"/lessons/{lesson.id}",
             done=(chapter, lesson) in read_today,
             hint=None
             if lesson.written
-            else "Claude Desktop で「英文法の講義を作って」と頼むと、この講義が書かれます",
+            else f"Claude Desktop で「{course.ask}」と頼むと、この講義が書かれます",
         )
         for chapter, lesson in chosen
     ]
@@ -179,9 +195,10 @@ def _essay(db: Session, today: date) -> TodayItem | None:
 
 
 def menu(db: Session, today: date) -> TodayMenu:
-    """Words, grammar review, lessons, IELTS words, the diary, Task 2, then the weekly review."""
+    """Words, grammar review, lessons (grammar, then IELTS), IELTS words, the diary, Task 2,
+    then the weekly review."""
     items = [item for item in (_words(db, today), _grammar_review(db, today)) if item is not None]
-    items += _lessons(db, today)
+    items += _lessons(db, today, GRAMMAR) + _lessons(db, today, IELTS)
     for item in (_topic_words(db, today), _diary(db, today), _essay(db, today), _review(db, today)):
         if item is not None:
             items.append(item)
