@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.data.curriculum import GRAMMAR_SYLLABUS, IELTS_CHAPTERS, PERSONAL_CHAPTER
+from app.data.curriculum import GRAMMAR_SYLLABUS, IELTS_SYLLABUS, PERSONAL_CHAPTER
 from app.models import CurriculumChapter, Lesson
 from app.schemas.curriculum import (
     ChapterRead,
@@ -56,8 +56,12 @@ def _seed(db: Session, course: Course) -> None:
             )
         )
     else:
-        for i, (key, title) in enumerate(IELTS_CHAPTERS):
-            db.add(CurriculumChapter(course=course, key=key, title=title, position=i))
+        for i, (key, title, slots) in enumerate(IELTS_SYLLABUS):
+            chapter = CurriculumChapter(course=course, key=key, title=title, position=i)
+            chapter.lessons = [
+                Lesson(title=t, cefr=cefr, position=j) for j, (t, cefr) in enumerate(slots)
+            ]
+            db.add(chapter)
     db.commit()
 
 

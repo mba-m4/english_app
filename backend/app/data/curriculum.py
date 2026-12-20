@@ -163,20 +163,121 @@ GRAMMAR_SYLLABUS: list[tuple[str, list[tuple[str, str, bool]]]] = [
 # Remedial lessons Claude adds for the learner's own weak points.
 PERSONAL_CHAPTER = "あなた専用"
 
-# IELTS General Training: a chapter per part, keyed by the part.
-IELTS_CHAPTERS: list[tuple[str, str]] = [
-    ("writing_task1", "Writing Task 1"),
-    ("writing_task2", "Writing Task 2"),
-    ("reading_section1", "Reading Section 1"),
-    ("reading_section2", "Reading Section 2"),
-    ("reading_section3", "Reading Section 3"),
-    ("listening_part1", "Listening Part 1"),
-    ("listening_part2", "Listening Part 2"),
-    ("listening_part3", "Listening Part 3"),
-    ("listening_part4", "Listening Part 4"),
-    ("speaking_part1", "Speaking Part 1"),
-    ("speaking_part2", "Speaking Part 2"),
-    ("speaking_part3", "Speaking Part 3"),
+# IELTS General Training: a chapter per part, keyed by the part, with its lesson slots
+# (title, CEFR) that Claude Desktop writes in order. Each part opens with its overview.
+IELTS_SYLLABUS: list[tuple[str, str, list[tuple[str, str]]]] = [
+    (
+        "writing_task1",
+        "Writing Task 1",
+        [
+            ("Task 1（手紙）の全体像と書き方の手順", "B1–B2"),
+            ("手紙のトーン：formal / semi-formal / informal", "B1–B2"),
+            ("書き出しと結びの決まった言い方", "B1"),
+            ("苦情・お願いの手紙", "B1–B2"),
+            ("お礼・招待・謝罪の手紙", "B1–B2"),
+            ("3つの箇条書きを漏れなく広げる", "B2"),
+        ],
+    ),
+    (
+        "writing_task2",
+        "Writing Task 2",
+        [
+            ("Task 2 の全体像と書き方の手順", "B1–B2"),
+            ("opinion 型の書き方", "B2"),
+            ("discussion 型の書き方", "B2"),
+            ("advantages 型の書き方", "B2"),
+            ("problem_solution 型の書き方", "B2"),
+            ("two_part 型の書き方", "B2"),
+            ("序論：問題文の言い換えと立場の示し方", "B2"),
+            ("本論の段落：主張 → 理由 → 具体例", "B2"),
+            ("結論の書き方", "B2"),
+            ("つなぎ言葉と段落のつながり（CC）", "B2"),
+            ("バンド7の語彙：言い換えとコロケーション（LR）", "B2–C1"),
+        ],
+    ),
+    (
+        "reading_section1",
+        "Reading Section 1",
+        [
+            ("Reading（GT）の全体像と Section 1 の解き方", "B1"),
+            ("スキャニング：広告・時刻表から素早く探す", "B1"),
+            ("True / False / Not Given", "B1–B2"),
+        ],
+    ),
+    (
+        "reading_section2",
+        "Reading Section 2",
+        [
+            ("Section 2：仕事の文書の読み方", "B1–B2"),
+            ("見出しを選ぶ問題（Matching Headings）", "B2"),
+            ("文・要約の穴埋め", "B2"),
+        ],
+    ),
+    (
+        "reading_section3",
+        "Reading Section 3",
+        [
+            ("Section 3：長文の読み方と時間配分", "B2"),
+            ("言い換えを見抜く", "B2–C1"),
+            ("選択問題と Matching Information", "B2–C1"),
+        ],
+    ),
+    (
+        "listening_part1",
+        "Listening Part 1",
+        [
+            ("Listening の全体像と Part 1 の解き方", "B1"),
+            ("数字・綴り・日付の聞き取り", "B1"),
+        ],
+    ),
+    (
+        "listening_part2",
+        "Listening Part 2",
+        [
+            ("Part 2：案内・説明の聞き方", "B1–B2"),
+            ("地図・図の問題", "B1–B2"),
+        ],
+    ),
+    (
+        "listening_part3",
+        "Listening Part 3",
+        [
+            ("Part 3：複数人の会話の聞き方", "B2"),
+            ("意見の違いと言い換えの聞き取り", "B2"),
+        ],
+    ),
+    (
+        "listening_part4",
+        "Listening Part 4",
+        [
+            ("Part 4：講義の聞き方とメモの取り方", "B2"),
+            ("要約・ノートを完成させる問題", "B2–C1"),
+        ],
+    ),
+    (
+        "speaking_part1",
+        "Speaking Part 1",
+        [
+            ("Speaking の全体像と採点基準", "B1–B2"),
+            ("Part 1：身近な質問に2〜3文で答える", "B1"),
+        ],
+    ),
+    (
+        "speaking_part2",
+        "Speaking Part 2",
+        [
+            ("Part 2：1分の準備でメモを作る", "B1–B2"),
+            ("2分話し続ける組み立て方", "B2"),
+        ],
+    ),
+    (
+        "speaking_part3",
+        "Speaking Part 3",
+        [
+            ("Part 3：意見を理由と例で広げる", "B2"),
+            ("抽象的な質問への答え方", "B2–C1"),
+        ],
+    ),
 ]
 
 # IELTS topics for vocabulary (Japanese name, English name), in the order they are taken.

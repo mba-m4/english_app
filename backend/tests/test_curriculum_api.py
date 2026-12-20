@@ -37,7 +37,24 @@ def test_ielts_has_a_chapter_per_part(client: TestClient) -> None:
 
     assert [c["key"] for c in chapters][:2] == ["writing_task1", "writing_task2"]
     assert chapters[1]["title"] == "Writing Task 2"
-    assert chapters[1]["lessons"] == []
+
+
+def test_ielts_parts_are_laid_out_with_lesson_slots_numbered_per_part(
+    client: TestClient,
+) -> None:
+    chapters = _syllabus(client, "ielts")["chapters"]
+
+    assert all(c["lessons"] for c in chapters)
+    task2 = chapters[1]["lessons"]
+    assert [(lesson["label"], lesson["title"]) for lesson in task2[:2]] == [
+        ("1.", "Task 2 の全体像と書き方の手順"),
+        ("2.", "opinion 型の書き方"),
+    ]
+    assert task2[0]["written"] is False
+    [first] = client.get(
+        "/api/curriculum/lessons", params={"course": "ielts", "written": False, "limit": 1}
+    ).json()
+    assert first["chapter_title"] == "Writing Task 1"
 
 
 def test_an_unknown_course_is_not_found(client: TestClient) -> None:
