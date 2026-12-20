@@ -66,6 +66,9 @@ RecallState = Literal["new", "forgotten", "learning", "remembered"]
 
 # Below this estimated recall a word counts as forgotten again.
 LEARNING_RETENTION = 0.7
+# Below this a remembered word slides back to learning: on the same curve, so a word
+# with a long interval stays remembered a while after its due date (21 days: 12 more).
+REMEMBERED_RETENTION = 0.85
 REMEMBERED_INTERVAL_DAYS = 21
 
 
@@ -79,12 +82,14 @@ def recall_state(
     repetitions: int, interval_days: int, days_since_review: int | None
 ) -> RecallState:
     """new: never answered; forgotten: last answer wrong or recall below 70%;
-    remembered: a 21-day+ interval that is not overdue; learning: everything between."""
+    remembered: a 21-day+ interval with recall at or above 85%; learning: everything between."""
     if days_since_review is None:
         return "new"
     if repetitions == 0 or retention(interval_days, days_since_review) < LEARNING_RETENTION:
         return "forgotten"
-    # Recall stays at or above 90% until the interval has passed, i.e. while not overdue.
-    if interval_days >= REMEMBERED_INTERVAL_DAYS and days_since_review <= interval_days:
+    if (
+        interval_days >= REMEMBERED_INTERVAL_DAYS
+        and retention(interval_days, days_since_review) >= REMEMBERED_RETENTION
+    ):
         return "remembered"
     return "learning"

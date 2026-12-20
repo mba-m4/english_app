@@ -94,7 +94,9 @@ def test_retention_fades_slower_for_longer_intervals() -> None:
         (3, 7, 3, "learning"),
         (4, 21, 0, "remembered"),
         (4, 21, 21, "remembered"),  # still 90% recall at the interval
-        (4, 21, 22, "learning"),  # overdue: slides back
+        (4, 21, 22, "remembered"),  # a little overdue: recall is still high
+        (4, 21, 33, "remembered"),  # recall 85.1%
+        (4, 21, 34, "learning"),  # recall below 85%: slides back
         (4, 21, 90, "forgotten"),  # long unreviewed: forgotten again
         (1, 1, 4, "forgotten"),
     ],
