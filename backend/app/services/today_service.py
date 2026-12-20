@@ -37,7 +37,7 @@ def _words(db: Session, today: date) -> TodayItem | None:
         title="単語",
         detail="・".join(p for p in parts if p) or "今日の分は終わりました",
         minutes=15,
-        to="/study",
+        to="/study?start=today",  # the test starts at once
         done=overview.reviews_today >= planned,
     )
 

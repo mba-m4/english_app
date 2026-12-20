@@ -650,6 +650,28 @@ describe('StudyPage', () => {
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
   })
 
+  it("starts the test at once from today's menu: due reviews first, then new words", async () => {
+    vi.mocked(getStudyOverview).mockResolvedValue({ ...overview, session_size: 15 })
+    renderWithQuery(<StudyPage />, { route: '/study?start=today' })
+
+    expect(await screen.findByText('疲れた')).toBeInTheDocument()
+    expect(startStudySession).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'all', limit: 15, quiz_type: 'ja_to_en' }),
+    )
+  })
+
+  it("starts today's test only once: stopping it shows the study home", async () => {
+    const user = userEvent.setup()
+    renderWithQuery(<StudyPage />, { route: '/study?start=today' })
+    await screen.findByText('疲れた')
+
+    await user.click(screen.getByRole('button', { name: '学習をやめる' }))
+    await user.click(screen.getByRole('button', { name: '中断する' }))
+
+    expect(await screen.findByRole('button', { name: '学習を始める' })).toBeInTheDocument()
+    expect(startStudySession).toHaveBeenCalledTimes(1)
+  })
+
   it('goes back to the study home when stopped before any answer', async () => {
     const user = userEvent.setup()
     renderWithQuery(<StudyPage />)

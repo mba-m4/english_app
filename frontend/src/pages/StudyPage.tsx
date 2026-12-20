@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getStudyOverview, startStudySession } from '../api/study'
 import { listTopics } from '../api/ielts'
@@ -148,6 +148,28 @@ export function StudyPage() {
       if (items.length > 0) setPhase({ name: 'quiz', items, listening })
     },
   })
+
+  // Today's menu opens /study?start=today: the test starts at once, with the due reviews
+  // first and then new words (the session's own order), once; the URL drops the flag.
+  const startToday = searchParams.get('start') === 'today'
+  const startedToday = useRef(false)
+  useEffect(() => {
+    if (!startToday || !overview.data || startedToday.current) return
+    startedToday.current = true
+    navigate({ search: sliceQuery(slice) }, { replace: true })
+    start.mutate({
+      request: {
+        status: 'all',
+        limit: overview.data.session_size,
+        quiz_type: 'ja_to_en',
+        kind: slice.kind,
+        cefr: slice.cefr,
+        tag_id: slice.tagId,
+        added: slice.added,
+      },
+      listening: false,
+    })
+  }, [startToday, overview.data, slice, navigate, start])
 
   const finish = (answers: AnsweredItem[]) => {
     queryClient.invalidateQueries({ queryKey: ['study-overview'] })

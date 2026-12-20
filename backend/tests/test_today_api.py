@@ -56,7 +56,7 @@ def test_a_monday_goes_words_lesson_ielts_words_diary_then_task_2(
     assert _keys(menu) == ["words", "lesson", "lesson", "ielts_vocab", "diary", "essay"]
     words, next_lesson, second_lesson, _, diary, _ = menu["items"]
     assert "2. 品詞と語の位置" in second_lesson["detail"]
-    assert words["to"] == "/study" and "新しい単語 1語" in words["detail"]
+    assert words["to"] == "/study?start=today" and "新しい単語 1語" in words["detail"]
     assert next_lesson["to"] == f"/lessons/{lesson['id']}"
     assert next_lesson["title"] == "英文法"
     assert "1. 文型と語順" in next_lesson["detail"]
